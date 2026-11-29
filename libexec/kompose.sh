@@ -64,6 +64,7 @@ sort_by(.kind != "Namespace")[]
       else
         .
       end
+    | ((. | lens).spec | .containers[], .initContainers[]?).imagePullPolicy = "Always"
   end
 JQ
 
