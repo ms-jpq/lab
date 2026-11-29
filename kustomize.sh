@@ -44,7 +44,6 @@ fi
 
 CTL=(env -- KUBECONFIG="${0%/*}/.facts/$SRC.kubeconfig.yml.env" kubectl --insecure-skip-tls-verify)
 if ((DIFF)); then
-  CHANGED=0
   for FILE in "$DST"/*.yml; do
     NS="${FILE##*/}"
     NS="${NS%.yml}"
@@ -53,14 +52,8 @@ if ((DIFF)); then
       "${CTL[@]}" diff --filename "$FILE" | delta
     else
       delta -- /dev/null "$FILE"
-    fi || {
-      case "$?" in
-      1) CHANGED=1 ;;
-      *) exit "$?" ;;
-      esac
-    }
+    fi || [[ $? -eq 1 ]]
   done
-  exit "$CHANGED"
 else
   cat -- "$DST"/*.yml | "${CTL[@]}" apply "${PRUNE[@]}" --filename -
 fi
