@@ -47,6 +47,14 @@ model_list:
       model: zai/*
       use_chat_completions_api: true
 
+  - model_name: gemini/*
+    litellm_params:
+      model: gemini/*
+
+  - model_name: google/*
+    litellm_params:
+      model: gemini/*
+
   - model_name: openrouter/*
     litellm_params:
       model: openrouter/*
