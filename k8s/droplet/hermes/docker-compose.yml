@@ -1,25 +1,26 @@
 ---
 services:
   hermes:
-    image: nousresearch/hermes-agent:latest
+    image: docker.io/nousresearch/hermes-agent:latest
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: claw.${DOMAIN}
+      kompose.service.group: &hermes hermes
       kompose.volume.type: hostPath
     environment:
-      API_SERVER_CORS_ORIGINS: https://claw.${DOMAIN}
-      API_SERVER_HOST: ""
-      API_SERVER_KEY:
-      DOMAIN:
       HERMES_DASHBOARD: 1
-      HERMES_DASHBOARD_BASIC_AUTH_PASSWORD:
-      HERMES_DASHBOARD_BASIC_AUTH_USERNAME:
-      HERMES_DASHBOARD_HOST: "::"
-      HERMES_DASHBOARD_PUBLIC_URL: https://claw.${DOMAIN}
     command:
       - gateway
       - run
     ports:
-      - 9119
+      - 80
     volumes:
       - /var/lib/local/hermes:/opt/data
+
+  nginx:
+    image: docker.io/library/nginx:latest
+    labels:
+      kompose.controller.type: statefulset
+      kompose.service.group: *hermes
+    volumes:
+      - ./dashboard.nginx:/etc/nginx/nginx.conf:ro
