@@ -21,7 +21,7 @@ var/
 !!*
 !**/default/*.env
 !**/examples/*
-!*.m4.env
+!.m4.env
 !layers/**/var/
 !machines/**/var/
 !qemu.env
