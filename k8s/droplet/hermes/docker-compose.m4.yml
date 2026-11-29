@@ -1,0 +1,42 @@
+---
+x-k8s:
+  - apiVersion: gateway.networking.k8s.io/v1
+    kind: HTTPRoute
+    metadata:
+      labels:
+        io.kompose.service: &hermes hermes
+      name: *hermes
+      namespace: ${COMPOSE_PROJECT_NAME}
+    spec:
+      parentRefs:
+        - name: traefik-gateway
+          namespace: kube-system
+      hostnames:
+        - claw.m5_assert([ENV_DOMAIN])
+      rules:
+        - filters:
+            - type: RequestHeaderModifier
+              requestHeaderModifier:
+                set:
+                  - name: Authorization
+                    value: Bearer m5_assert([ENV_RAND_HEX])
+          backendRefs:
+            - name: *hermes
+              port: 9119
+
+services:
+  hermes:
+    image: docker.io/nousresearch/hermes-agent:latest
+    labels:
+      kompose.controller.type: statefulset
+      kompose.volume.type: hostPath
+    environment:
+      HERMES_DASHBOARD: 1
+      HERMES_DASHBOARD_SESSION_TOKEN:
+    command:
+      - gateway
+      - run
+    ports:
+      - 9119
+    volumes:
+      - /var/lib/local/hermes:/opt/data
