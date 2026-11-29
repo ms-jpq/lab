@@ -47,7 +47,7 @@ if ((DIFF)); then
   for FILE in "$DST"/*.yml; do
     NS="${FILE##*/}"
     NS="${NS%.yml}"
-    FOUND="$("${CTL[@]}" get namespace "$NS" --ignore-not-found -o name)"
+    FOUND="$("${CTL[@]}" get namespace --ignore-not-found -o name -- "$NS")"
     if [[ -n $FOUND ]]; then
       "${CTL[@]}" diff --filename "$FILE" | delta
     else
