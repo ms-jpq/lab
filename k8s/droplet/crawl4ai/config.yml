@@ -1,5 +1,8 @@
 # https://github.com/unclecode/crawl4ai/blob/main/deploy/docker/config.yml
 ---
+llm:
+  provider: openai/qwen-chat
+
 crawler:
   browser:
     kwargs:
