@@ -9,6 +9,7 @@ services:
       kompose.volume.type: hostPath
     environment:
       HERMES_DASHBOARD: 1
+      HERMES_DASHBOARD_HOST: 127.0.0.1
     command:
       - gateway
       - run
