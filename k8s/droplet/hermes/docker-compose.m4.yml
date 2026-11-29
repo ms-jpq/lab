@@ -50,6 +50,7 @@ services:
     environment:
       HERMES_DASHBOARD: 1
       HERMES_DASHBOARD_SESSION_TOKEN:
+      WEBHOOK_ENABLED: true
     command:
       - gateway
       - run
