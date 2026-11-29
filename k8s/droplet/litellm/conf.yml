@@ -31,15 +31,38 @@ model_list:
     model_info:
       supports_mid_conversation_system: false
 
+  - model_name: cohere/*
+    litellm_params:
+      model: cohere_chat/*
+
   - model_name: deepseek/*
     litellm_params:
       api_base: https://api.deepseek.com
       model: openai/*
 
+  - model_name: minimax/*
+    litellm_params:
+      model: minimax/*
+
   - model_name: moonshot/*
     litellm_params:
-      api_base: https://api.moonshot.ai/v1
-      model: openai/*
+      model: moonshot/*
+
+  - model_name: qwen/*
+    litellm_params:
+      model: dashscope/*
+
+  - model_name: tencent/*
+    litellm_params:
+      model: tencent/*
+
+  - model_name: volcengine/*
+    litellm_params:
+      model: volcengine/*
+
+  - model_name: xiaomi_mimo/*
+    litellm_params:
+      model: xiaomi_mimo/*
 
   - model_name: zai/*
     litellm_params:
@@ -47,9 +70,9 @@ model_list:
       model: zai/*
       use_chat_completions_api: true
 
-  - model_name: gemini/*
+  - model_name: mistral/*
     litellm_params:
-      model: gemini/*
+      model: mistral/*
 
   - model_name: google/*
     litellm_params:
