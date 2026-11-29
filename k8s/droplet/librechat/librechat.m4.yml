@@ -37,15 +37,22 @@ interface:
 
 modelSpecs:
   list:
-    - name: deepseek-v4-pro
-      label: DeepSeek V4 Pro
-      default: true
-      mcpServers:
+    - name: &qwen-chat qwen-chat
+      label: Qwen
+      mcpServers: &mcp
         - searx
         - crawl4ai
       preset:
+        endpoint: llama.cpp
+        model: *qwen-chat
+
+    - name: deepseek-v4-pro
+      label: DeepSeek
+      default: true
+      mcpServers: *mcp
+      preset:
         endpoint: deepseek
-        model: deepseek-v4-pro
+        model: &deepseek-pro deepseek-v4-pro
 
 endpoints:
   custom:
@@ -53,7 +60,7 @@ endpoints:
       apiKey: ${LLAMA_API_KEY}
       baseURL: "m5_assert([ENV_LLAMA_API_BASE])"
       modelDisplayLabel: llama.cpp
-      titleModel: &qwen-chat qwen-chat
+      titleModel: *qwen-chat
       models:
         default:
           - *qwen-chat
@@ -66,6 +73,6 @@ endpoints:
       titleModel: &deepseek-flash deepseek-v4-flash
       models:
         default:
-          - deepseek-v4-pro
+          - *deepseek-pro
           - *deepseek-flash
         fetch: true
