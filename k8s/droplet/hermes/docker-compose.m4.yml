@@ -1,10 +1,27 @@
 ---
 x-k8s:
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      labels:
+        io.kompose.service: &hermes hermes
+      name: &svc hermes-v4
+      namespace: ${COMPOSE_PROJECT_NAME}
+    spec:
+      ipFamilyPolicy: SingleStack
+      ipFamilies:
+        - IPv4
+      selector:
+        io.kompose.service: *hermes
+      ports:
+        - port: &port 9119
+          targetPort: *port
+
   - apiVersion: gateway.networking.k8s.io/v1
     kind: HTTPRoute
     metadata:
       labels:
-        io.kompose.service: &hermes hermes
+        io.kompose.service: *hermes
       name: *hermes
       namespace: ${COMPOSE_PROJECT_NAME}
     spec:
@@ -21,8 +38,8 @@ x-k8s:
                   - name: Authorization
                     value: Bearer m5_assert([ENV_RAND_HEX])
           backendRefs:
-            - name: *hermes
-              port: 9119
+            - name: *svc
+              port: *port
 
 services:
   hermes:
@@ -37,6 +54,6 @@ services:
       - gateway
       - run
     ports:
-      - 9119
+      - *port
     volumes:
       - /var/lib/local/hermes:/opt/data
