@@ -23,11 +23,11 @@ def _mappings() -> Mapping[str, str]:
     mappings: MutableMapping[str, str] = {
         "m.youtube.com": f"youku.{domain}",
         "mobile.twitter.com": f"xcancel.com",
-        "old.reddit.com": f"bbs.{domain}",
-        "reddit.com": f"bbs.{domain}",
+        "old.reddit.com": f"forum.{domain}",
+        "reddit.com": f"forum.{domain}",
         "www.google.ca": f"ask.{domain}",
         "www.google.com": f"ask.{domain}",
-        "www.reddit.com": f"bbs.{domain}",
+        "www.reddit.com": f"forum.{domain}",
         "x.com": f"xxcancel.com",
         "youtube.com": f"youku.{domain}",
     }
