@@ -16,6 +16,7 @@
     "crawl4ai.mcp",
     "dash",
     "debug",
+    "draw.mcp",
     "k8s.mcp",
     "lidarr.servarr",
     "mitm",
