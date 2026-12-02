@@ -11,7 +11,7 @@ services:
       - 80
 
   mcp:
-    image: docker.io/oven/bun:latest
+    image: docker.io/node:24
     labels:
       kompose.service.expose: draw.mcp.${DOMAIN}
     entrypoint:
@@ -19,11 +19,14 @@ services:
     command:
       - -euxc
       - |-
-        bunx degit excalidraw/excalidraw-mcp /tmp/app
+        mkdir -p /tmp/app
         cd -- /tmp/app
+        npx --yes degit excalidraw/excalidraw-mcp .
         sed -E --in-place -e 's/0\.0\.0\.0/::/g' -- src/main.ts
-        bun install --production
-        exec bun src/main.ts
+        sed -E --in-place -e 's|https://excalidraw\.com/#json=|https://draw.${DOMAIN}/#json=|g' -- src/server.ts
+        npm install
+        npm run build
+        exec node dist/index.js
     environment:
       PORT: 8080
     ports:
