@@ -47,9 +47,9 @@ V_TOFU       = $(patsubst v%,%,$(shell ./libexec/gh-latest.sh $(VAR) hashicorp/t
 S5_OS = $(shell perl -CASD -wpe 's/([a-z])/\u$$1/;s/Darwin/macOS/' <<<'$(OS)')
 
 
-$(VAR)/bin/shellcheck: | $(VAR)/bin
-	URI='https://github.com/koalaman/shellcheck/releases/latest/download/shellcheck-$(V_SHELLCHECK).$(OS).x86_64.tar.xz'
-	$(CURL) -- "$$URI" | tar --extract --xz --file - --directory '$(VAR)/bin' --strip-components 1 -- 'shellcheck-$(V_SHELLCHECK)/shellcheck'
+$(VAR)/bin/shellcheck: makelib/init.mk | $(VAR)/bin
+	URI='https://github.com/koalaman/shellcheck/releases/download/$(V_SHELLCHECK)/shellcheck-$(V_SHELLCHECK).$(OS).$(HOSTTYPE).tar.xz'
+	$(CURL) -- "$$URI" | tar -m --extract --xz --file - --directory '$(VAR)/bin' --strip-components 1 -- 'shellcheck-$(V_SHELLCHECK)/shellcheck'
 	chmod +x '$@'
 
 $(VAR)/bin/hadolint: | $(VAR)/bin
