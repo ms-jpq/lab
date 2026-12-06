@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "0 0 * * *" # daily
 
+defaults:
+  run:
+    shell: bash --norc --noprofile -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar {0}
+
 jobs:
   build_linux:
     runs-on: ubuntu-24.04
