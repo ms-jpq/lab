@@ -1,5 +1,6 @@
-#!/usr/bin/env -S -- bash -Eeuo pipefail -O dotglob -O nullglob -O extglob -O failglob -O globstar
+#!/usr/bin/env -S -- bash -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar
 
 set -o pipefail
+shopt -s inherit_errexit
 
 export -- SERVICE_NAME='2-nspawnd' LIB='nspawn'

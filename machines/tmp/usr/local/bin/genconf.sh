@@ -1,6 +1,7 @@
-#!/usr/bin/env -S -- bash -Eeuo pipefail -O dotglob -O nullglob -O extglob -O failglob -O globstar
+#!/usr/bin/env -S -- bash -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar
 
 set -o pipefail
+shopt -s inherit_errexit
 
 IF='nordlynx'
 A="$(ip --json addr show dev "$IF" | jq --exit-status --raw-output '.[].addr_info[] | "\(.local)/\(.prefixlen)"' | sed -E -n -e 's/(.+)/Address = \1/p')"
