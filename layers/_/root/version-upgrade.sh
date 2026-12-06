@@ -30,7 +30,9 @@ if "${TM[@]}" has-session -t "=$SESSION" 2> /dev/null; then
   STATE="$("${TM[@]}" display-message -p -t "=$SESSION:" '#{pane_dead}:#{pane_dead_status}')"
   case "$STATE" in
   0:* | 1:0) ;;
-  1:*) "${TM[@]}" respawn-pane -t "=$SESSION:" "${WORKER[@]}" ;;
+  1:*)
+    "${TM[@]}" respawn-pane -t "=$SESSION:" "${WORKER[@]}"
+    ;;
   *)
     printf -- 'Unexpected tmux pane state: %s\n' "$STATE" >&2
     exit 1
