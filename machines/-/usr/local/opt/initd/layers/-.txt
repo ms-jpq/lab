@@ -14,6 +14,7 @@
 + mail
 + media
 + nfs-client
++ nix
 + nspawn
 + oci-registry
 + openvpn
