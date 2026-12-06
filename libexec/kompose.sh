@@ -106,7 +106,7 @@ JQ
       ./libexec/m4.sh "$F" "${B//'.m4'/''}" "$DEFS" -D"ENV_RAND_HEX=$RAND_HEX"
       ;;
     *)
-      cp -fr --dereference -- "$F" "$B"
+      cp -fR --dereference -- "$F" "$B"
       ;;
     esac
   done
