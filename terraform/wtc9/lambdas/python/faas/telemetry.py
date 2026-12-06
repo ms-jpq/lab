@@ -64,7 +64,7 @@ with nullcontext():
 
 
 with nullcontext():
-    RequestsInstrumentor().instrument()
+    RequestsInstrumentor().instrument()  # type: ignore[no-untyped-call]
     BotocoreInstrumentor().instrument()  # type: ignore
 
 
