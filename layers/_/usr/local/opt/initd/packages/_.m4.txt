@@ -34,10 +34,11 @@
 + systemd-journal-remote
 + systemd-oomd
 + systemd-resolved
++ tmux
 + tree
 + ttyd
-+ unattended-upgrades
 + ubuntu-release-upgrader-core
++ unattended-upgrades
 + unzip
 # m4_ifelse(ENV_NO_HWE, [true], [], [
 + linux-generic-hwe-[]m5_assert([ENV_VERSION_ID])

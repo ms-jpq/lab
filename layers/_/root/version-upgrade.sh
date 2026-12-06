@@ -24,12 +24,21 @@ fi
 SELF="$(realpath -- "$0")"
 SESSION='version-upgrade'
 TM=(tmux -L "$SESSION" -f /dev/null)
+WORKER=(env RECUR=1 "$SELF")
 
 if "${TM[@]}" has-session -t "=$SESSION" 2> /dev/null; then
-  exec -- env -u TMUX "${TM[@]}" attach-session -t "=$SESSION"
+  STATE="$("${TM[@]}" display-message -p -t "=$SESSION:" '#{pane_dead}:#{pane_dead_status}')"
+  case "$STATE" in
+  0:* | 1:0) ;;
+  1:*) "${TM[@]}" respawn-pane -t "=$SESSION:" "${WORKER[@]}" ;;
+  *)
+    printf -- 'Unexpected tmux pane state: %s\n' "$STATE" >&2
+    exit 1
+    ;;
+  esac
+else
+  printf -- '%s\n' 'Before proceeding, ensure backups and a tested recovery console exist. tmux does not protect against loss of SSH access.' >&2
+  "${TM[@]}" new-session -d -s "$SESSION" /bin/sh \; set-option -w -t "=$SESSION:" remain-on-exit on \; respawn-pane -k -t "=$SESSION:" "${WORKER[@]}"
 fi
 
-printf -- '%s\n' 'Before proceeding, ensure backups and a tested recovery console exist. tmux does not protect against loss of SSH access.' >&2
-printf -v COMMAND -- 'exec -- env -- RECUR=1 %q' "$SELF"
-"${TM[@]}" new-session -d -s "$SESSION" /bin/sh \; set-option -w -t "=$SESSION:" remain-on-exit on \; respawn-pane -k -t "=$SESSION:" "$COMMAND"
 exec -- env -u TMUX "${TM[@]}" attach-session -t "=$SESSION"

@@ -1,3 +1,6 @@
 AllowStreamLocalForwarding yes
 AllowTcpForwarding yes
 GatewayPorts yes
+
+# TODO: OpenSSH 9.9+ - require hybrid post-quantum key exchange
+#KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512
