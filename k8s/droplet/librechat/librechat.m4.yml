@@ -70,6 +70,8 @@ endpoints:
       apiKey: ${DEEPSEEK_API_KEY}
       baseURL: https://api.deepseek.com
       modelDisplayLabel: DeepSeek
+      addParams:
+        reasoning_effort: low
       titleModel: &deepseek-flash deepseek-v4-flash
       models:
         default:
