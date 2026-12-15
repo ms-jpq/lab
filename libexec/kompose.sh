@@ -25,7 +25,7 @@ def mixin($other):
   elif $other == null then
     .
   elif type == "object" and ($other | type) == "object" then
-    reduce($other | keys_unsorted[]) as $k (.; .[$k] |= mixin($other[$k]))
+    reduce($other | keys[]) as $k (.; .[$k] |= mixin($other[$k]))
   elif type == "array" and ($other | type) == "array" then
     [range([length, ($other | length)] | max) as $i | .[$i] | mixin($other[$i])]
   else
@@ -114,6 +114,7 @@ JQ
   printf -- '%s\n' "@ $NAMESPACE" >&2
   HASHED="$(find "$TMP" "${FD_INNER[@]}" -exec cat -- '{}' + | b3sum --length 32 -- | cut -d ' ' -f 1)"
   FILE_IN="$TMP/docker-compose.yml"
+  YQ=(gojq --yaml-input --yaml-output)
   CONV=(
     ./var/sh/zsh/dev/bin/denv.py
     -- "$TMP/.env"
@@ -126,10 +127,13 @@ JQ
     --file "$FILE_IN"
   )
   {
-    "${CONV[@]}" | ./libexec/yq.sh --sort-keys --slurp --arg namespace "$NAMESPACE" --argjson keel "$KEEL" --arg hash "$HASHED" "$JQ"
+    printf -- '%s\n' '---'
+    "${CONV[@]}" | "${YQ[@]}" --slurp --arg namespace "$NAMESPACE" --argjson keel "$KEEL" --arg hash "$HASHED" "$JQ"
     cat -- ./k8s/networkpolicy.k8s.yml | K8S_NAMESPACE="$NAMESPACE" envsubst
-    ./libexec/yq.sh --sort-keys "$JQ_NETPOL" < "$FILE_IN" | COMPOSE_PROJECT_NAME="$NAMESPACE" envsubst
-    ./libexec/yq.sh --sort-keys '(.["x-k8s"] // [])[]' < "$FILE_IN" | COMPOSE_PROJECT_NAME="$NAMESPACE" envsubst
+    printf -- '%s\n' '---'
+    "${YQ[@]}" "$JQ_NETPOL" < "$FILE_IN" | COMPOSE_PROJECT_NAME="$NAMESPACE" envsubst
+    printf -- '%s\n' '---'
+    "${YQ[@]}" '(.["x-k8s"] // [])[]' < "$FILE_IN" | COMPOSE_PROJECT_NAME="$NAMESPACE" envsubst
   } > "$YAML"
 else
 
