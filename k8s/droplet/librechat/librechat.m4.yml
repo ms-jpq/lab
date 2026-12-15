@@ -40,8 +40,9 @@ modelSpecs:
     - name: &qwen-chat qwen-chat
       label: Qwen
       mcpServers: &mcp
-        - searx
         - crawl4ai
+        - searx
+        - time
       preset:
         endpoint: llama.cpp
         model: *qwen-chat
@@ -75,6 +76,6 @@ endpoints:
       titleModel: &deepseek-flash deepseek-v4-flash
       models:
         default:
-          - *deepseek-pro
           - *deepseek-flash
+          - *deepseek-pro
         fetch: true
