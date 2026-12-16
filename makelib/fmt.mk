@@ -18,7 +18,7 @@ black: $(BIN)
 prettier: $(BIN)
 	'$</prettier' --cache --write -- .
 
-nginx: $(BIN) node_modules/.bin
+nginx: $(BIN) node_modules/.package-lock.json
 	'$</prettier' --cache --write --tab-width 2 --plugin prettier-plugin-nginx -- '**/*.nginx'
 
 taplo: $(BIN)

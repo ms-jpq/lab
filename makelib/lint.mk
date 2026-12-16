@@ -2,8 +2,8 @@
 
 lint: mypy shellcheck hadolint tsc
 
-mypy: $(BIN) | $(VAR)/site-packages
-	git ls-files --deduplicate -z -- '*.py' | PYTHONPATH='$|' xargs -r -0 -- '$</mypy' --
+mypy: $(BIN) | ./.venv/bin
+	git ls-files --deduplicate -z -- '*.py' | xargs -r -0 -- '$</mypy' --python-executable '$|/python3' --
 
 shellcheck: $(BIN)
 	git ls-files --deduplicate -z -- '*.sh' | xargs -r -0 -- '$</shellcheck' --
@@ -15,5 +15,5 @@ tflint: $(BIN)
 	'$</tflint' --init --chdir=./terraform/bootstrap
 	printf -- '%s\0' ./terraform/*/ | xargs -r -0 -n 1 -P 0 -- '$</tflint' --chdir
 
-tsc: $(BIN) node_modules/.bin
+tsc: $(BIN) node_modules/.package-lock.json
 	'$</tsc' --noEmit
