@@ -1,13 +1,10 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "devDependencies": {
-    "@taplo/cli": "*",
     "@types/node": "*",
     "njs-types": "*",
     "playwright": "*",
-    "prettier": "*",
-    "prettier-plugin-nginx": "*",
-    "typescript": "*"
+    "prettier-plugin-nginx": "*"
   },
   "scripts": {
     "test": "node --test --test-concurrency=$(nproc) '{layers,machines}/**/*.test.ts'",

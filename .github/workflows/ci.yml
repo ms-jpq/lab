@@ -16,38 +16,36 @@ jobs:
       - uses: actions/checkout@v4
 
       - run: |-
-          gmake build
+          make build
 
   ubuntu:
     runs-on: ubuntu-24.04
+    env:
+      NIX_BUILD: sudo -- nix-build
 
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v6
-        with:
-          node-version: latest
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ">= 0"
+      - run: |-
+          sudo -- apt-get update
+          sudo -- apt-get install --no-install-recommends --yes -- nix-bin nix-setup-systemd
+          sudo -- apt purge --yes -- firefox
 
       - run: |-
-          sudo -- apt update
-          sudo -- apt install --yes -- b3sum
-          sudo -- apt purge --yes -- firefox
+          make init
+          printf -- '%s\n' "$PWD/var/nix/bin" >> "$GITHUB_PATH"
 
       - run: |-
           sudo -- touch -- /.dockerenv
 
       - run: |-
-          gmake lint test
+          make lint test
 
       - run: |-
-          LOCAL=1 gmake example k8s
+          LOCAL=1 make example k8s
 
       - run: |-
-          LOCAL=1 gmake --debug
+          LOCAL=1 make --debug
 
       - run: |-
           LOCAL=1 ./main.sh --machine -
@@ -56,5 +54,5 @@ jobs:
           LOCAL=1 ./main.sh --machine - -- --debug
 
       - run: |-
-          gmake fmt
+          make fmt
           git diff --exit-code

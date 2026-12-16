@@ -28,7 +28,7 @@ const render = async (
     .replace(/\$\{(\w+)\}/g, (_, key: string) => values[key] ?? "")
 
 try {
-  await run(join(root, "node_modules/.bin/tsc"), [
+  await run(join(root, "var/nix/bin/tsc"), [
     "-p",
     directory,
     "--outDir",

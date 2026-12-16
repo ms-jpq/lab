@@ -1,6 +1,10 @@
 terraform {
   required_version = ">= 0"
   required_providers {
+    functions = {
+      source  = "registry.terraform.io/ms-jpq/functions"
+      version = ">= 0"
+    }
     aws = {
       source  = "hashicorp/aws"
       version = "~> 6"
