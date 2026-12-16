@@ -1,4 +1,4 @@
 .PHONY: test
 
-test: ./node_modules/.bin
-	npm run test
+test: $(BIN)
+	'$</npm' run test

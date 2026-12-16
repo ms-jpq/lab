@@ -4,7 +4,7 @@ set -o pipefail
 shopt -s inherit_errexit
 
 AWS=(
-  aws
+  "${0%/*}/../var/nix/bin/aws"
   --output json
 )
 

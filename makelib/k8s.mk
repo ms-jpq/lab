@@ -1,4 +1,4 @@
 .PHONY: k8s helm
 
-k8s: $(VAR)/sh
-k8s: $(VAR)/bin/kompose $(VAR)/bin/kustomize
+k8s: $(VAR)/sh | $(BIN)
+helm: | $(BIN)

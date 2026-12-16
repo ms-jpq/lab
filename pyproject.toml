@@ -11,9 +11,8 @@ dependencies = [
   "opentelemetry-instrumentation-botocore",
   "opentelemetry-instrumentation-requests",
   "opentelemetry-sdk",
-  "s3cmd@https://github.com/s3tools/s3cmd/archive/heads/master.tar.gz",
   "twilio",
 ]
 
 [project.optional-dependencies]
-dev = ["mypy", "types-PyYAML", "types-requests", "black", "isort", "ssort"]
+dev = ["types-PyYAML", "types-requests"]

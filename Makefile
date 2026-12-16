@@ -25,6 +25,7 @@ clobber: clean
 
 VAR := ./var
 DIF := $(VAR)/diff
+BIN := $(VAR)/nix/bin
 
 ifeq ($(origin DIFF), command line)
 TMP := $(DIF)
@@ -41,6 +42,7 @@ $(TMP): | $(VAR)
 
 ifeq ($(origin MACHINE), command line)
 include makelib/facts.mk
+include makelib/init.mk
 include makelib/compile.mk
 include makelib/local.mk
 else

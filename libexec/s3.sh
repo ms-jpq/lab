@@ -11,7 +11,7 @@ TMP="$BASE/var/gpg"
 S3HOST='s3.ca-west-1.amazonaws.com'
 export -- AWS_SHARED_CREDENTIALS_FILE="$HOME/.config/aws/credentials"
 S3=(
-  "$(realpath -- "$BASE/.venv/bin/s3cmd")"
+  s3cmd
   --no-guess-mime-type
   --no-mime-magic
   --delete-after

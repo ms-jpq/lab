@@ -118,7 +118,7 @@ JQ
   CONV=(
     ./var/sh/zsh/dev/bin/denv.py
     -- "$TMP/.env"
-    ./var/bin/kompose convert
+    ./var/nix/bin/kompose convert
     --stdout
     --with-kompose-annotation=false
     --generate-network-policies
@@ -153,7 +153,7 @@ else
     FILES=("$COMPOSE"/*/docker-compose.{yml,m4.yml})
   fi
 
-  gmake k8s
+  make k8s
 
   ./libexec/facts.sh "$MACHINE" "./.facts/$SRC.k8s".{json,env} > "$DEFS"
 

@@ -55,7 +55,7 @@ if [[ -z ${UNDER:-} ]]; then
     if ((DIFF)); then
       MAKE_ARGS+=(DIFF=1)
     fi
-    gmake MACHINE="${MACHINES[*]}" local "${MAKE_ARGS[@]}" >&2
+    make MACHINE="${MACHINES[*]}" local "${MAKE_ARGS[@]}" >&2
   fi
 
   TEE=(tee)
@@ -89,7 +89,7 @@ else
     SRC="./var/tmp/machines/$MACHINE/fs"
     "${EXEC[@]}" exec <<< "$(< "$SH/libexec/essentials.sh")"
     "${EXEC[@]}" sync -- "$SRC/"
-    printf -v ESC -- '%q ' gmake --directory /usr/local/opt/initd "$@"
+    printf -v ESC -- '%q ' make --directory /usr/local/opt/initd "$@"
   fi
   "${EXEC[@]}" exec -- -c "$ESC"
 fi

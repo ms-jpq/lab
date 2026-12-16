@@ -2,27 +2,27 @@
 
 fmt: systemd-fmt shfmt black prettier nginx taplo terraform-fmt
 
-systemd-fmt: $(VAR)/sh
+systemd-fmt: $(VAR)/sh | $(BIN)
 	export -- SYSTEMD_FMT_IGNORE
 	SYSTEMD_FMT_IGNORE="$$(git ls-files -- '*/services/*.service')"
 	'$</layers/posix/home/.local/bin/systemd-fmt.sh' layers machines
 
-shfmt: $(VAR)/bin/shfmt
-	git ls-files --deduplicate -z -- '*.sh' | xargs -r -0 -- '$<' --write --simplify --binary-next-line --space-redirects --indent 2 --
+shfmt: $(BIN)
+	git ls-files --deduplicate -z -- '*.sh' | xargs -r -0 -- '$</shfmt' --write --simplify --binary-next-line --space-redirects --indent 2 --
 
-black: ./.venv/bin
+black: $(BIN)
 	'$</ssort' -- .
 	'$</isort' --profile=black --gitignore -- .
 	'$</black' --extend-exclude pack -- .
 
-prettier: ./node_modules/.bin
+prettier: $(BIN)
 	'$</prettier' --cache --write -- .
 
-nginx: ./node_modules/.bin
+nginx: $(BIN) node_modules/.bin
 	'$</prettier' --cache --write --tab-width 2 --plugin prettier-plugin-nginx -- '**/*.nginx'
 
-taplo: ./node_modules/.bin
+taplo: $(BIN)
 	git ls-files --deduplicate -z -- '*.toml' ':(exclude)*.m4.toml' | xargs -r -0 -- '$</taplo' format --
 
-terraform-fmt: $(VAR)/bin/terraform
-	git ls-files --deduplicate -z -- '*.tf' | xargs -r -0 -- '$<' fmt --write --
+terraform-fmt: $(BIN)
+	git ls-files --deduplicate -z -- '*.tf' | xargs -r -0 -- '$</tofu' fmt --write --

@@ -2,17 +2,18 @@
 
 lint: mypy shellcheck hadolint tsc
 
-mypy: ./.venv/bin
-	git ls-files --deduplicate -z -- '*.py' | xargs -r -0 -- '$</mypy' --
+mypy: $(BIN) | $(VAR)/site-packages
+	git ls-files --deduplicate -z -- '*.py' | PYTHONPATH='$|' xargs -r -0 -- '$</mypy' --
 
-shellcheck: $(VAR)/bin/shellcheck
-	git ls-files --deduplicate -z -- '*.sh' | xargs -r -0 -- '$<' --
+shellcheck: $(BIN)
+	git ls-files --deduplicate -z -- '*.sh' | xargs -r -0 -- '$</shellcheck' --
 
-hadolint: $(VAR)/bin/hadolint
-	git ls-files --deduplicate -z -- '*Dockerfile' | xargs -r -0 -- '$<' --
+hadolint: $(BIN)
+	git ls-files --deduplicate -z -- '*Dockerfile' | xargs -r -0 -- '$</hadolint' --
 
-tflint: $(VAR)/bin/tflint $(VAR)/tflint.d
-	printf -- '%s\0' ./terraform/*/ | xargs -r -0 -n 1 -P 0 -- '$<' --chdir
+tflint: $(BIN)
+	'$</tflint' --init --chdir=./terraform/bootstrap
+	printf -- '%s\0' ./terraform/*/ | xargs -r -0 -n 1 -P 0 -- '$</tflint' --chdir
 
-tsc: ./node_modules/.bin
+tsc: $(BIN) node_modules/.bin
 	'$</tsc' --noEmit

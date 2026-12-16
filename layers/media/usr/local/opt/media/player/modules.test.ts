@@ -138,11 +138,8 @@ test(
     const directory = await mkdtemp(join(tmpdir(), "player-modules-"))
     try {
       await exec(
-        execPath,
+        "./var/nix/bin/tsc",
         [
-          fileURLToPath(
-            new URL("../bin/tsc", import.meta.resolve("typescript")),
-          ),
           "--project",
           fileURLToPath(new URL("tsconfig.json", import.meta.url)),
           "--outDir",

@@ -43,7 +43,7 @@ if (($#)); then
   PRUNE=()
 fi
 
-CTL=(env -- KUBECONFIG="${0%/*}/.facts/$SRC.kubeconfig.yml.env" kubectl --insecure-skip-tls-verify)
+CTL=(env -- KUBECONFIG="${0%/*}/.facts/$SRC.kubeconfig.yml.env" "${0%/*}/var/nix/bin/kubectl" --insecure-skip-tls-verify)
 if ((DIFF)); then
   for FILE in "$DST"/*.yml; do
     NS="${FILE##*/}"

@@ -13,4 +13,4 @@ export -- HELM_CONFIG_HOME=./var/helm/config
 export -- HELM_DATA_HOME=./var/helm/data
 export -- KUBECONFIG="./.facts/$SRC.kubeconfig.yml.env"
 
-exec -- ./var/bin/helm --kube-insecure-skip-tls-verify "$@"
+exec -- ./var/nix/bin/helm --kube-insecure-skip-tls-verify "$@"
