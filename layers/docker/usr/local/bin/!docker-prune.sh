@@ -1,1 +1,1 @@
-../../../../podman/usr/local/bin/podman-prune.sh
+../../../../../packages/podman/bin/podman-prune.sh

@@ -7,7 +7,9 @@ let
     name: _:
     let
       src = ./packages + "/${name}";
+      inherit (import src { inherit pkgs; }) packages;
       package = pkgs.runCommandLocal name { } "ln -sTnf -- '${src}' \"$out\"";
+      bundle = [ package ] ++ packages;
       etc = src + "/etc";
       units = src + "/lib/systemd/system";
       services = lib.pipe (entries units) [
@@ -22,9 +24,10 @@ let
     in
     {
       systemd = {
-        packages = [ package ];
+        packages = bundle;
         services = lib.genAttrs services (_: {
-          restartTriggers = [ package ];
+          overrideStrategy = "asDropin";
+          restartTriggers = bundle;
         });
         targets = lib.mapAttrs' (
           dir: _:
@@ -35,7 +38,7 @@ let
       };
 
       environment = {
-        systemPackages = [ package ];
+        systemPackages = bundle;
         pathsToLink = map (item: "/share/${item}") (lib.attrNames (entries (src + "/share")));
         etc = lib.optionalAttrs (builtins.pathExists etc) (
           lib.listToAttrs (

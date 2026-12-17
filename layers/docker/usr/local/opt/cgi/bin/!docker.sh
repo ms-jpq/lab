@@ -1,1 +1,1 @@
-../../../../../../podman/usr/local/opt/cgi/bin/podman.sh
+../../../../../../../packages/podman/etc/local/cgi/bin/podman.sh
