@@ -1,0 +1,29 @@
+[Unit]
+Description          = dnsmasq - %I
+StopWhenUnneeded     = yes
+
+[Service]
+Restart              = on-failure
+ProtectSystem        = strict
+ProtectHome          = yes
+PrivateTmp           = yes
+ReadWritePaths       = %t/local/%J
+RuntimeDirectory     = local/%J/%I/conf.d local/%J/%I/hosts.d local/%J/%I/dhcp.hosts.d local/%J/%I/dhcp.opts.d
+
+EnvironmentFile      = %t/local/ip/%I.env
+EnvironmentFile      = -%E/local/default/%I.%J.env
+Environment          = RUN=%t/local/%J/%I
+Environment          = PIDFILE=%t/local/%J/%I/pid
+Environment          = PORT=53
+Environment          = IFACE=%I
+Environment          = DOMAIN=%I.%H.home.arpa
+Environment          = UPSTREAM=127.0.0.53
+Environment          = NO_DHCP_IFACE=lo
+Environment          = TTL=120
+Environment          = HOSTNAME=%H
+ExecSearchPath       = %t/current-system/sw/bin
+
+ExecStartPre         = %E/local/%J/libexec/conf.sh ${RUN}/%J.conf
+ExecStart            = dnsmasq --keep-in-foreground --user=dnsmasq --group=dnsmasq --conf-file=${RUN}/%J.conf
+ExecReload           = kill -HUP ${MAINPID}
+ExecStopPost         = rm -v -f -- ${RUN}/%J.conf
