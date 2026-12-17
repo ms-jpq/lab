@@ -20,7 +20,7 @@ ROOT=/usr/local/opt/openvpn
 DAYS=6969
 
 SERVER_TLS_CRYPT=/var/lib/local/openvpn/tls-crypt-v2-server.key
-SERVER_SSL=/var/cache/local/self-signed/ovpn
+SERVER_SSL=/var/cache/local/local-certs/ovpn
 SERVER_CRT="$SERVER_SSL/ssl.crt"
 SERVER_KEY="$SERVER_SSL/ssl.key"
 
