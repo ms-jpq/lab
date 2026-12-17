@@ -1,3 +1,0 @@
-# NL
-
-add element inet user external_ports { tcp . m5_or([ENV_OVPN_TCP_PORT], [openvpn]), udp . m5_or([ENV_OVPN_UDP_PORT], [openvpn]) }

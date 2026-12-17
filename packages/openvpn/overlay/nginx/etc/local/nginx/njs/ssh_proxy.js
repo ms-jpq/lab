@@ -1,0 +1,23 @@
+const PREFIX = Buffer.from("SSH-")
+const EVENT = "upstream"
+
+export default {
+  /** @param {NginxStreamRequest} session */
+  detect: (session) => {
+    let acc = Buffer.alloc(0)
+
+    /** @param {Buffer} data @param {{ last: boolean }} flags */
+    const detect = (data, flags) => {
+      acc = Buffer.concat([acc, data])
+
+      if (flags.last || acc.length >= PREFIX.length) {
+        session.off(EVENT)
+
+        const isSsh = acc.subarray(0, PREFIX.length).equals(PREFIX)
+        session.variables["x_ssh_detect"] = isSsh ? "ssh" : "ovpn"
+        session.done()
+      }
+    }
+    session.on(EVENT, detect)
+  },
+}

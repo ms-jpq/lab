@@ -1,0 +1,26 @@
+[Unit]
+Description      = OpenVPN -- %I
+Requires         = 1-local-cert@ovpn.service 0-ovpn-gen-keys.service
+After            = 1-local-cert@ovpn.service 0-ovpn-gen-keys.service
+
+[Service]
+Type             = simple
+Restart          = on-failure
+ProtectSystem    = strict
+ProtectHome      = yes
+PrivateTmp       = yes
+UMask            = 0077
+RuntimeDirectory = local/ovpn/%I
+ExecSearchPath   = %t/current-system/sw/bin
+
+EnvironmentFile  = %t/local/ip/o-%I0.env
+Environment      = HOSTNAME=%H
+Environment      = RUN=%t/local/ovpn/%I
+Environment      = SSL=%C/local/local-certs/ovpn
+Environment      = TLS_CRYPT=%S/local/openvpn/tls-crypt-v2-server.key
+Environment      = IFACE=o-%I0
+Environment      = PROTOCOL=%I
+Environment      = MARK=0x0
+
+ExecStartPre     = %E/local/openvpn/libexec/config.sh
+ExecStart        = openvpn --config ${RUN}/server.ovpn
