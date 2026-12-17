@@ -1,0 +1,7 @@
+location = /novnc {
+  return 307 /novnc/$is_args$args;
+}
+
+location /novnc/ {
+  alias /run/current-system/sw/share/webapps/novnc/;
+}
