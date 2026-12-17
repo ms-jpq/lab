@@ -1,6 +1,0 @@
-[Unit]
-Description        = FS Veto Timer -- %f
-
-[Timer]
-OnCalendar         = weekly
-RandomizedDelaySec = 2days
