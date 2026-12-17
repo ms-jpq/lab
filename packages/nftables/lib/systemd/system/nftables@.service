@@ -1,0 +1,14 @@
+[Unit]
+Description         = nftables layer - %I
+DefaultDependencies = no
+RefuseManualStop    = yes
+Wants               = network-pre.target
+Before              = network-pre.target
+After               = local-fs.target
+
+[Service]
+X-ReloadIfChanged   = true
+Type                = oneshot
+RemainAfterExit     = yes
+ExecStart           = %t/current-system/sw/bin/nft --optimize -- 'include "%E/local/nftables/%I.d/*.nft";'
+ExecReload          = %t/current-system/sw/bin/nft --optimize -- 'include "%E/local/nftables/%I.d/*.nft";'
