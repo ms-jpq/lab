@@ -1,5 +1,5 @@
 {
-  imports = [ ./packages.nix ];
+  imports = [ ./libexec/packages.nix ];
 
   system.stateVersion = "26.11";
 
