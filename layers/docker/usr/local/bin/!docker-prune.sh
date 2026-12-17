@@ -1,1 +1,0 @@
-../../../../../packages/podman/bin/podman-prune.sh

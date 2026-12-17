@@ -5,7 +5,6 @@
 + btrfs
 + cloudflare-warp
 + ddns
-+ docker
 + gateway
 + gh-mirror
 + journal
