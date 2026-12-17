@@ -20,5 +20,5 @@ ProtectHome             = yes
 PrivateTmp              = yes
 ReadWritePaths          = %t
 
-Environment             = PATH=%t/current-system/sw/bin
+ExecSearchPath          = %t/current-system/sw/bin
 ExecStart               = %E/local/docker-compose/libexec/up.sh
