@@ -9,7 +9,6 @@ clobber.fs:
 
 CLOBBER.FS += /usr/local/*
 CLOBBER.FS += /etc/apt/sources.list.d/!(ubuntu.sources)
-CLOBBER.FS += /etc/avahi/services/*
 
 
 clobber.cache:
