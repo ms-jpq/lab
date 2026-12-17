@@ -2,8 +2,8 @@
 Description      = RubyDNS -- %I:3535
 StopWhenUnneeded = yes
 
-BindsTo          = dnsmasq@%i.service
-After            = dnsmasq@%i.service
+BindsTo          = 1-dnsmasq@%i.service
+After            = 1-dnsmasq@%i.service
 
 [Service]
 Restart          = on-failure
