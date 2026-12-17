@@ -1,0 +1,24 @@
+[Unit]
+Description             = Docker Compose
+
+BindsTo                 = docker.socket
+After                   = docker.socket
+
+PartOf                  = docker.service
+
+After                   = network-online.target
+ConditionPathExistsGlob = %E/local/docker-compose/stacks/*/docker-compose.yml
+
+[Service]
+Slice                   = docker.slice
+
+Type                    = oneshot
+RemainAfterExit         = yes
+
+ProtectSystem           = strict
+ProtectHome             = yes
+PrivateTmp              = yes
+ReadWritePaths          = %t
+
+Environment             = PATH=%t/current-system/sw/bin
+ExecStart               = %E/local/docker-compose/libexec/up.sh
