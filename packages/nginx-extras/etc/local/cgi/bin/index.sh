@@ -24,7 +24,7 @@ printf -- '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport
   for SOCK in /run/local/cgi/*.sock; do
     if [[ -S $SOCK ]] && [[ ${SOCK##*/} != index.sh.sock ]]; then
       NAME="${SOCK##*/}"
-      printf -- '%s/\n' "${NAME%.sock}"
+      printf -- 'cgi/%s\n' "${NAME%.sock}"
     fi
   done
 } | sort -u | while IFS= read -r LINK; do
