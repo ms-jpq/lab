@@ -11,16 +11,18 @@ let
       package = pkgs.runCommandLocal name { } "ln -sTnf -- '${src}' \"$out\"";
       bundle = [ package ] ++ packages;
       etc = src + "/etc";
-      units = src + "/lib/systemd/system";
+      units = etc + "/systemd/system";
+      files = lib.pipe etc [
+        lib.filesystem.listFilesRecursive
+        (map (file: lib.removePrefix "${toString etc}/" (toString file)))
+        (lib.filter (target: !lib.hasPrefix "systemd/system/" target))
+      ];
       services = lib.pipe (entries units) [
         lib.attrNames
         (map (lib.removeSuffix ".d"))
         (lib.filter (lib.hasSuffix ".service"))
         (map (lib.removeSuffix ".service"))
       ];
-      wants = lib.filterAttrs (dir: type: type == "directory" && lib.hasSuffix ".target.wants" dir) (
-        entries units
-      );
     in
     {
       systemd = {
@@ -29,30 +31,17 @@ let
           overrideStrategy = "asDropin";
           restartTriggers = bundle;
         });
-        targets = lib.mapAttrs' (
-          dir: _:
-          lib.nameValuePair (lib.removeSuffix ".target.wants" dir) {
-            wants = lib.attrNames (lib.filterAttrs (_: type: type == "symlink") (entries (units + "/${dir}")));
-          }
-        ) wants;
       };
 
       environment = {
         systemPackages = bundle;
         pathsToLink = map (item: "/share/${item}") (lib.attrNames (entries (src + "/share")));
         etc = lib.optionalAttrs (builtins.pathExists etc) (
-          lib.listToAttrs (
-            map (
-              file:
-              let
-                target = lib.removePrefix "${toString etc}/" (toString file);
-              in
-              lib.nameValuePair target { source = "${package}/etc/${target}"; }
-            ) (lib.filesystem.listFilesRecursive etc)
-          )
+          lib.genAttrs files (target: {
+            source = "${package}/etc/${target}";
+          })
         );
       };
-
     };
 in
 {
