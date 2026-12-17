@@ -1,10 +1,6 @@
 set global auto_save_on_exit=false
 
-m4_define([ETC_ISCSI], [m4_include([layers/nfs-client/etc/iscsi/initiatorname.m4.iscsi])])
-m4_define([ISCSI_FQDN], [m4_regexp(ETC_ISCSI, [^InitiatorName=\([A-z.0-9:-]+\)], [\1])])
-
-# [ETC_ISCSI]=ETC_ISCSI
-# [ISCSI_FQDN]=ISCSI_FQDN
+m4_define([ISCSI_FQDN], [iqn.1949-08.arpa.home.iscsi:]m5_assert([ENV_MACHINE]))
 
 m4_define([SHARING], [
 m4_pushdef([BLK_DEV], [m4_regexp([$1], [\(^[^:]+\)], [\1])])

@@ -3,7 +3,7 @@
 all: nfs samba iscsi
 
 CLOBBER.FS += /etc/exports.d/* /etc/nfs.conf.d/* /etc/default/samba /var/lib/local/samba/usershares
-CLOBBER.ISCSI := /etc/rtslib-fb-target /etc/iscsi/nodes /etc/iscsi/send_targets
+CLOBBER.ISCSI := /etc/target /etc/iscsi/nodes /etc/iscsi/send_targets
 CLOBBER.FS += $(CLOBBER.ISCSI)
 
 SMB_CONF := /usr/local/opt/samba/main/smb.conf
@@ -11,7 +11,7 @@ USER_SHARES := /var/lib/samba/usershares
 
 /usr/bin/resolvectl: pkg._
 nfs: /etc/exports.d/._touch
-/etc/exports.d/._touch: /etc/local/nfs/libexec/dnssd.sh $(shell shopt -u failglob && printf -- '%s ' /etc/local/nfs/services/* /etc/exports.d/*.exports) | /usr/bin/resolvectl
+/etc/exports.d/._touch: /usr/local/opt/nfs/libexec/dnssd.sh $(shell shopt -u failglob && printf -- '%s ' /usr/local/opt/nfs/services/* /etc/exports.d/*.exports) | /usr/bin/resolvectl
 	sudo -- '$<' /etc/exports.d/*.exports
 	sudo -- touch -- '$@'
 
@@ -35,12 +35,12 @@ $(USER_SHARES): /usr/local/opt/samba/libexec/share.sh $(SMB_CONF) /usr/local/etc
 	sudo -- chmod -- 1770 '$@'
 	sudo -- '$<' '$(SMB_CONF)' /usr/local/etc/default/shares.env
 
-iscsi: /etc/rtslib-fb-target
-/etc/rtslib-fb-target: | pkg._
-	sudo --preserve-env -- /usr/local/opt/iscsi/libexec/share.sh
+iscsi: /etc/target/saveconfig.json
+/etc/target/saveconfig.json: | pkg._
+	sudo --preserve-env -- /etc/local/iscsi/libexec/share.sh
 
 clobber.iscsi:
-	sudo --preserve-env -- /usr/local/opt/iscsi/libexec/unshare.sh
+	sudo --preserve-env -- /etc/local/iscsi/libexec/unshare.sh
 	sudo -- rm -v -fr -- $(CLOBBER.ISCSI)
 
 clobber.samba:
