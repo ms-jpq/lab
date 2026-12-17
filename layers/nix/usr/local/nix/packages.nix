@@ -1,20 +1,22 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   entries = dir: if builtins.pathExists dir then builtins.readDir dir else { };
-  packages = lib.filterAttrs (_: type: type == "directory") (entries ./packages);
+  namesOfType = type: dir: lib.attrNames (lib.filterAttrs (_: kind: kind == type) (entries dir));
+  directories = namesOfType "directory";
+  symlinks = namesOfType "symlink";
+
+  unitNames = suffix: names: map (lib.removeSuffix suffix) (lib.filter (lib.hasSuffix suffix) names);
 
   wantedUnits =
     units:
-    let
-      isTarget = dir: type: type == "directory" && lib.hasSuffix ".target.wants" dir;
-      isLink = _: type: type == "symlink";
-    in
-    lib.mapAttrs' (
-      dir: _:
-      lib.nameValuePair (lib.removeSuffix ".target.wants" dir) {
-        wants = lib.attrNames (lib.filterAttrs isLink (entries (units + "/${dir}")));
-      }
-    ) (lib.filterAttrs isTarget (entries units));
+    lib.genAttrs (unitNames ".target.wants" (directories units)) (target: {
+      wants = symlinks (units + "/${target}.target.wants");
+    });
 
   installPath =
     file:
@@ -24,7 +26,7 @@ let
       file;
 
   install =
-    name: _:
+    name:
     let
       src = ./packages + "/${name}";
       definition = import src { inherit pkgs; };
@@ -35,23 +37,23 @@ let
         lib.genAttrs' files (file: lib.nameValuePair (installPath file) "${src}/${file}")
       );
       bundle = [ tree ] ++ definition.packages;
+      hasTmpfiles = lib.any (file: builtins.match "lib/tmpfiles[.]d/[^/]+[.]conf" file != null) files;
       etcFiles = map (lib.removePrefix "etc/") (lib.filter (lib.hasPrefix "etc/") files);
-      units = src + "/lib/systemd";
-      systemdSystem = lib.pipe (entries (units + "/system")) [
-        lib.attrNames
-        (map (lib.removeSuffix ".d"))
-        (lib.filter (lib.hasSuffix ".service"))
-        (map (lib.removeSuffix ".service"))
-      ];
+      systemUnits = src + "/lib/systemd/system";
+      userUnits = src + "/lib/systemd/user";
+      serviceNames = unitNames ".service" (
+        map (lib.removeSuffix ".d") (lib.attrNames (entries systemUnits))
+      );
     in
-    lib.mkMerge [
+    [
       (definition.nixos or { })
       {
         systemd = {
           packages = bundle;
-          targets = wantedUnits (units + "/system");
-          user.targets = wantedUnits (units + "/user");
-          services = lib.genAttrs systemdSystem (_: {
+          tmpfiles.packages = lib.optional hasTmpfiles tree;
+          targets = wantedUnits systemUnits;
+          user.targets = wantedUnits userUnits;
+          services = lib.genAttrs serviceNames (_: {
             overrideStrategy = "asDropin";
             restartTriggers = bundle;
           });
@@ -67,5 +69,8 @@ let
     ];
 in
 {
-  config = lib.mkMerge (lib.mapAttrsToList install packages);
+  config = lib.mkMerge (
+    [ { systemd.generatorPath = [ config.system.path ]; } ]
+    ++ lib.concatMap install (directories ./packages)
+  );
 }
