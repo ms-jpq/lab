@@ -1,0 +1,9 @@
+[Unit]
+Description           = Run btrbk
+ConditionFileNotEmpty = %E/local/btrbk/main.conf
+
+[Service]
+Type                  = oneshot
+RuntimeDirectory      = local/%J
+ExecSearchPath        = %t/current-system/sw/bin
+ExecStart             = btrbk --config %E/local/btrbk/main.conf run

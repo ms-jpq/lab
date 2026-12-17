@@ -4,7 +4,7 @@ server {
   listen           [[::]]:25 ipv6only=off;
   auth_http_header X-Server-Port "25";
   # m4_define([SMTP_CONF], [
-  auth_http        http://unix:/run/local/nginx/console.sock:/sieve.sh/;
+  auth_http        http://unix:/run/local/nginx/console.sock:/cgi/sieve.sh;
   protocol         smtp;
   proxy_protocol   on;
   smtp_auth        none plain login cram-md5;
@@ -30,7 +30,7 @@ server {
   listen           [[::]]:143 ipv6only=off;
   auth_http_header X-Server-Port "143";
   # m4_define([IMAP_CONF], [
-  auth_http        http://unix:/run/local/nginx/console.sock:/sieve.sh/;
+  auth_http        http://unix:/run/local/nginx/console.sock:/cgi/sieve.sh;
   protocol         imap;
   proxy_protocol   on;
   imap_auth        plain login;

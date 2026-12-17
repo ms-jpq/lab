@@ -4,5 +4,7 @@ RequiresMountsFor = %f
 
 [Service]
 Type              = oneshot
+StateDirectory    = btrfs
+ExecSearchPath    = %t/current-system/sw/bin
 ExecStart         = btrfs scrub start -B -- %f
 ExecStop          = btrfs scrub cancel -- %f
