@@ -9,4 +9,4 @@ Restart       = on-failure
 ProtectSystem = strict
 ProtectHome   = yes
 
-ExecStart     = /run/current-system/systemd/lib/systemd/systemd-socket-proxyd -- 127.0.0.1:%I
+ExecStart     = %t/current-system/systemd/lib/systemd/systemd-socket-proxyd -- 127.0.0.1:%I
