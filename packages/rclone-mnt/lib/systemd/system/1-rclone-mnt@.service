@@ -14,7 +14,8 @@ IPAccounting    = yes
 Group           = 1000
 CacheDirectory  = local/rclone/%i
 
-EnvironmentFile = /usr/local/etc/default/%i.rmount.env
+EnvironmentFile = %E/local/default/%I.env
+ExecSearchPath  = %t/current-system/sw/bin
 
 Environment     = ENV_RCLONE_MNT_WHAT=
 Environment     = ENV_RCLONE_MNT_ARGV=
@@ -26,7 +27,7 @@ Environment     = VFS_CACHE_MODE=off
 Environment     = WEBDAV="--webdav-vendor nginx --webdav-pacer-min-sleep 0"
 Environment     = READONLY="--read-only --vfs-fast-fingerprint"
 
-ExecStop        = -!fusermount -u -- ${WHERE}
+ExecStop        = -!fusermount3 -u -- ${WHERE}
 ExecStartPre    = -!umount --force --lazy -- ${WHERE}
 ExecStartPre    = !mkdir -v -p -- /media/%I
 ExecStartPre    = !chown -v -- 1000:1000 /media/%I
@@ -46,5 +47,5 @@ ExecStart       = rclone mount \
                     $WEBDAV $READONLY \
                     $ENV_RCLONE_MNT_ARGV -- ${ENV_RCLONE_MNT_WHAT} ${WHERE}
 ExecReload      = kill -s HUP -- ${MAINPID}
-ExecStop        = -!fusermount -u -- ${WHERE}
+ExecStop        = -!fusermount3 -u -- ${WHERE}
 ExecStop        = -!umount --force --lazy -- ${WHERE}
