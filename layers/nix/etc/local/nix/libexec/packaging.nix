@@ -45,32 +45,30 @@ let
         map (lib.removeSuffix ".d") (lib.attrNames (entries systemUnits))
       );
     in
-    [
-      (definition.nixos or { })
-      {
-        systemd = {
-          packages = bundle;
-          tmpfiles.packages = lib.optional hasTmpfiles tree;
-          targets = wantedUnits systemUnits;
-          user.targets = wantedUnits userUnits;
-          services = lib.genAttrs serviceNames (_: {
-            overrideStrategy = "asDropin";
-            restartTriggers = bundle;
-          });
-        };
+    {
+      imports = [ (definition.nixos or { }) ];
 
-        environment = {
-          systemPackages = bundle;
-          etc = lib.genAttrs etcFiles (target: {
-            source = "${tree}/etc/${target}";
-          });
-        };
-      }
-    ];
+      systemd = {
+        packages = bundle;
+        tmpfiles.packages = lib.optional hasTmpfiles tree;
+        targets = wantedUnits systemUnits;
+        user.targets = wantedUnits userUnits;
+        services = lib.genAttrs serviceNames (_: {
+          overrideStrategy = "asDropin";
+          enableDefaultPath = false;
+          restartTriggers = bundle;
+        });
+      };
+
+      environment = {
+        systemPackages = bundle;
+        etc = lib.genAttrs etcFiles (target: {
+          source = "${tree}/etc/${target}";
+        });
+      };
+    };
 in
 {
-  config = lib.mkMerge (
-    [ { systemd.generatorPath = [ config.system.path ]; } ]
-    ++ lib.concatMap install (directories ../packages)
-  );
+  imports = map install (lib.reverseList (directories ../packages));
+  systemd.generatorPath = [ config.system.path ];
 }
