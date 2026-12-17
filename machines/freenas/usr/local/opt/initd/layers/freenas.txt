@@ -6,6 +6,7 @@
 + ssh-fwd
 + telemetry
 + telemetry-collector
++ ubuntu
 + vb
 + webdav
 + wireguard

@@ -1,1 +1,2 @@
 + prometheus-node-exporter-collectors
++ systemd-journal-remote

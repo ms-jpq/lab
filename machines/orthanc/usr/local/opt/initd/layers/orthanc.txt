@@ -4,5 +4,6 @@
 + qemu
 + s3-repo
 + telemetry
++ ubuntu
 + vb
 + zfs

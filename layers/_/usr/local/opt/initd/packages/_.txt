@@ -15,8 +15,6 @@
 + ipcalc-ng
 + iperf3
 + jq
-+ language-pack-en
-+ language-pack-zh-hans
 + m4
 + moreutils
 + mosh
@@ -31,15 +29,9 @@
 + run-one
 + socat
 + ssh-import-id
-+ systemd-journal-remote
 + systemd-oomd
 + systemd-resolved
 + tmux
 + tree
 + ttyd
-+ ubuntu-release-upgrader-core
-+ unattended-upgrades
 + unzip
-# m4_ifelse(ENV_NO_HWE, [true], [], [
-+ linux-generic-hwe-[]m5_assert([ENV_VERSION_ID])
-# ])

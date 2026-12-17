@@ -27,8 +27,10 @@
 + ssh-fwd
 + telemetry
 + tv
++ ubuntu
 + vb
 + webdav
 + wireguard
++ wsl
 + xfs
 + zfs

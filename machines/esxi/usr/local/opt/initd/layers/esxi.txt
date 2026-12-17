@@ -3,6 +3,7 @@
 + qemu
 + share
 + telemetry
++ ubuntu
 + vb
 + vfio
 + zfs
