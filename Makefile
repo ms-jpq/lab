@@ -44,6 +44,7 @@ ifeq ($(origin MACHINE), command line)
 include makelib/facts.mk
 include makelib/init.mk
 include makelib/compile.mk
+include makelib/refs.mk
 include makelib/local.mk
 else
 include layers/_/usr/local/opt/initd/lib/*.mk

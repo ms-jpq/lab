@@ -7,7 +7,7 @@ let
     name: _:
     let
       src = ./packages + "/${name}";
-      package = pkgs.runCommandLocal name { } "ln -sTnf -- ${src} $out";
+      package = pkgs.runCommandLocal name { } "ln -sTnf -- '${src}' \"$out\"";
       etc = src + "/etc";
       units = src + "/lib/systemd/system";
       services = lib.pipe (entries units) [
