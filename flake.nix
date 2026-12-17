@@ -23,7 +23,10 @@
       };
     in
     {
-      packages.${builtins.currentSystem}.default = nix;
+      packages.${builtins.currentSystem} = {
+        default = nix;
+        sh = stable.runCommandLocal "shell-rc" { } "ln -sTnf -- '${src}' \"$out\"";
+      };
       devShells.${builtins.currentSystem}.default = stable.mkShellNoCC {
         packages = [ nix ];
       };
