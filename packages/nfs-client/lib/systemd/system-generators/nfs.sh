@@ -7,7 +7,11 @@ shopt -u failglob
 RUN="$1"
 WANTS="$RUN/remote-fs.target.wants"
 
-NFS_MNTS="$(< /usr/local/etc/default/nfs.env)"
+if ! [[ -f /etc/local/default/nfs.env ]]; then
+  exit 0
+fi
+
+NFS_MNTS="$(< /etc/local/default/nfs.env)"
 readarray -t -- MOUNTS <<< "$NFS_MNTS"
 
 mkdir -v -p -- "$WANTS"
@@ -20,8 +24,8 @@ for MOUNT in "${MOUNTS[@]}"; do
   DIR="$(systemd-escape -- "${MOUNT#*':/'}")"
   MNT="$RUN/$DIR.mount"
   AUTO="$DIR.automount"
-  NFS_SERVER="$NFS_SERVER" envsubst < /usr/local/opt/mount/nfs@.mount > "$MNT"
-  cp -v -f -- /usr/local/opt/mount/@.automount "$RUN/$AUTO"
+  NFS_SERVER="$NFS_SERVER" envsubst < /etc/local/nfs-client/nfs.mount > "$MNT"
+  cp -v -f -- /etc/local/nfs-client/nfs.automount "$RUN/$AUTO"
   chmod g+r,o+r -- "$MNT" "$RUN/$AUTO"
   ln -v -sTnf -- "../$AUTO" "$WANTS/$AUTO"
 done

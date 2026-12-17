@@ -11,13 +11,19 @@ readarray -t -- EXPORTS <<< "$E"
 export -- EXPORT
 
 FILES=()
+mkdir -p -- /etc/systemd/dnssd /etc/avahi/services
 for EXPORT in "${EXPORTS[@]}"; do
+  if [[ -z $EXPORT ]]; then
+    continue
+  fi
   NAME="nfs$(systemd-escape -- "$EXPORT")"
-  DNSSD="/usr/local/lib/systemd/dnssd/$NAME.dnssd"
+  DNSSD="/etc/systemd/dnssd/$NAME.dnssd"
   FILES+=("$DNSSD")
 
   envsubst < "$SERVICES/nfs.dnssd" > "$DNSSD"
   envsubst < "$SERVICES/nfs.service.xml" > "/etc/avahi/services/$NAME.service"
 done
 
-chown -v -- systemd-resolve:systemd-resolve "${FILES[@]}"
+if ((${#FILES[@]})); then
+  chown -v -- systemd-resolve:systemd-resolve "${FILES[@]}"
+fi
