@@ -28,7 +28,7 @@ let
   install =
     name:
     let
-      src = ./packages + "/${name}";
+      src = ../packages + "/${name}";
       definition = import src { inherit pkgs; };
       files = map (file: lib.removePrefix "${toString src}/" (toString file)) (
         lib.filesystem.listFilesRecursive src
@@ -71,6 +71,6 @@ in
 {
   config = lib.mkMerge (
     [ { systemd.generatorPath = [ config.system.path ]; } ]
-    ++ lib.concatMap install (directories ./packages)
+    ++ lib.concatMap install (directories ../packages)
   );
 }

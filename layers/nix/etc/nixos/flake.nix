@@ -1,1 +1,1 @@
-../../usr/local/nix/flake.nix
+../local/nix/flake.nix
