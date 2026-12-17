@@ -2,7 +2,7 @@
 
 all: nfs samba iscsi
 
-CLOBBER.FS += /etc/exports.d/* /etc/nfs.conf.d/* /etc/default/samba /var/lib/local/samba/usershares
+CLOBBER.FS += /etc/exports.d/* /etc/nfs.conf.d/* /etc/local/samba/host.conf /var/lib/local/samba/usershares
 CLOBBER.ISCSI := /etc/target /etc/iscsi/nodes /etc/iscsi/send_targets
 CLOBBER.FS += $(CLOBBER.ISCSI)
 
@@ -15,25 +15,22 @@ nfs: /etc/exports.d/._touch
 	sudo -- '$<' /etc/exports.d/*.exports
 	sudo -- touch -- '$@'
 
-# pkg._: /etc/apt/sources.list.d/ppa_linux-schools_samba-latest.list
-# /etc/apt/sources.list.d/ppa_linux-schools_samba-latest.list:
-# 	sudo -- ./libexec/add-ppa.sh linux-schools/samba-latest
-
 samba: /usr/local/opt/samba/._touch
-/usr/local/opt/samba/smb.conf: /usr/local/opt/samba/libexec/conf.sh $(SMB_CONF) $(shell shopt -u failglob && printf -- '%s ' /usr/local/opt/samba/conf.d/*.conf) | /usr/bin/envsubst
+/etc/local/samba/host.conf: /usr/local/opt/samba/libexec/conf.sh $(SMB_CONF) $(shell shopt -u failglob && printf -- '%s ' /usr/local/opt/samba/conf.d/*.conf) | /usr/bin/envsubst
+	sudo -- mkdir -p -- '$(@D)'
 	sudo -- '$<' '$@' $^
 
-/usr/local/opt/samba/._touch: /usr/local/opt/samba/smb.conf
-	sudo -- /usr/local/bin/smbctl.sh smbd reload-config
+/usr/local/opt/samba/._touch: /etc/local/samba/host.conf
+	sudo -- /run/current-system/sw/bin/smbcontrol smbd reload-config
 	sudo -- touch -- '$@'
 
 /etc/samba/smb.conf: | pkg._
 samba: $(USER_SHARES)
-$(USER_SHARES): /usr/local/opt/samba/libexec/share.sh $(SMB_CONF) /usr/local/etc/default/shares.env | /etc/samba/smb.conf
+$(USER_SHARES): /usr/local/opt/samba/libexec/share.sh /etc/local/samba/host.conf /usr/local/etc/default/shares.env | /etc/samba/smb.conf
 	sudo -- mkdir -v -p -- '$@'
 	sudo -- chgrp -- 1000 '$@'
 	sudo -- chmod -- 1770 '$@'
-	sudo -- '$<' '$(SMB_CONF)' /usr/local/etc/default/shares.env
+	sudo -- '$<' /etc/samba/smb.conf /usr/local/etc/default/shares.env
 
 iscsi: /etc/target/saveconfig.json
 /etc/target/saveconfig.json: | pkg._

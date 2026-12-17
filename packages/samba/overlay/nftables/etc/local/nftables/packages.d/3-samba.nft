@@ -1,0 +1,1 @@
+add element inet user internal_ports { tcp . microsoft-ds }

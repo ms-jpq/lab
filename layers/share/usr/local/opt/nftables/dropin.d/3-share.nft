@@ -1,3 +1,0 @@
-# NL
-
-add element inet user internal_ports { tcp . netbios-ssn, tcp . microsoft-ds, udp . netbios-ns, udp . netbios-dgm }
