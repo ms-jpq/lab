@@ -1,0 +1,6 @@
+[Unit]
+Description    = AutoMount -- %f
+
+[Automount]
+TimeoutIdleSec = 1h
+Where          = %f
