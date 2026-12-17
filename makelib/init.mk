@@ -1,10 +1,12 @@
 .PHONY: init
 
+NIX := $(if $(filter linux%,$(shell printf -- '%s' "$$OSTYPE")),sudo -- )nix
+
 init: $(BIN)
 
 $(BIN): | $(VAR)/nix
 $(VAR)/nix: flake.nix | $(VAR)
-	nix build --extra-experimental-features 'nix-command flakes' --impure --no-write-lock-file --no-link --profile '$@' -- .
+	$(NIX) build --extra-experimental-features 'nix-command flakes' --impure --no-write-lock-file --no-link --profile '$@' -- .
 
 ./.venv/bin: pyproject.toml | $(BIN)
 	'$|/python3' -m venv -- './.venv'
