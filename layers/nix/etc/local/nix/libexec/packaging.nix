@@ -54,7 +54,6 @@ let
         targets = wantedUnits systemUnits;
         user.targets = wantedUnits userUnits;
         services = lib.genAttrs serviceNames (_: {
-          overrideStrategy = "asDropin";
           enableDefaultPath = false;
           restartTriggers = bundle;
         });

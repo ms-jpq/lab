@@ -1,0 +1,3 @@
+gzip        on;
+gzip_static on;
+gzip_types  *;
