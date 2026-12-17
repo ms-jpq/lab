@@ -1,0 +1,15 @@
+absolute_redirect         off;
+access_log                off;
+charset                   "UTF-8";
+client_body_temp_path     /var/tmp/client_body;
+client_max_body_size      0;
+fastcgi_temp_path         /var/tmp/fastcgi;
+http2                     on;
+log_not_found             off;
+proxy_temp_path           /var/tmp/proxy;
+root                      /run/local/nginx/www;
+scgi_temp_path            /var/tmp/scgi;
+sendfile                  on;
+ssl_prefer_server_ciphers on;
+tcp_nopush                on;
+uwsgi_temp_path           /var/tmp/uwsgi;

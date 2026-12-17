@@ -1,0 +1,3 @@
+proxy_half_close       on;
+proxy_socket_keepalive on;
+proxy_timeout          28d;

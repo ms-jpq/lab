@@ -1,6 +1,0 @@
-# ssl_conf_command SignatureAlgorithms "...";
-ssl_protocols       TLSv1.3;
-ssl_ecdh_curve      X25519MLKEM768;
-ssl_certificate     /var/cache/local/local-certs/nginx/ssl.crt;
-ssl_certificate_key /var/cache/local/local-certs/nginx/ssl.key;
-include             /run/local/nginx/conf/ssl/*.nginx;

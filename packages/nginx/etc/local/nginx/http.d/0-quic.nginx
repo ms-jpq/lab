@@ -1,0 +1,2 @@
+quic_gso   on;
+quic_retry on;

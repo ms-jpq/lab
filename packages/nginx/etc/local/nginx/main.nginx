@@ -1,0 +1,25 @@
+daemon                  off;
+pid                     nginx.pid;
+error_log               stderr;
+worker_processes        auto;
+worker_rlimit_nofile    65535;
+worker_shutdown_timeout 28d;
+quic_bpf                on;
+
+events {}
+
+include                 /etc/local/nginx/env.d/*.nginx;
+
+http {
+  include /etc/local/nginx/http.d/*.nginx;
+}
+
+stream {
+  include /etc/local/nginx/stream.d/*.nginx;
+}
+
+mail {
+  include /etc/local/nginx/mail.d/*.nginx;
+}
+
+include                 /etc/local/nginx/conf.d/*.nginx;

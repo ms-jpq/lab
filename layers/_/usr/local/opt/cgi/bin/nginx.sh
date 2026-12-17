@@ -3,7 +3,7 @@
 set -o pipefail
 shopt -s inherit_errexit
 
-if [[ ! -t 1 ]]; then
+if ! [[ -t 1 ]]; then
   exec <&3 >&3
 fi
 
@@ -24,4 +24,4 @@ done
 printf -- '\n\n'
 
 /usr/local/libexec/hr-run.sh curl --fail --location --unix /run/local/nginx/cgi.sock --no-progress-meter -- localhost/nginx
-/usr/local/libexec/hr-run.sh nginx -c /usr/local/opt/nginx/conf/main.nginx -T
+/usr/local/libexec/hr-run.sh nginx -p /run/local/nginx/ -c /etc/local/nginx/main.nginx -T
