@@ -1,4 +1,6 @@
 {
+  imports = [ ./packages.nix ];
+
   system.stateVersion = "26.11";
 
   nix.settings.experimental-features = [
