@@ -1,4 +1,6 @@
 .PHONY: avahi
+CLOBBER.FS += /etc/avahi/services/*
+
 all: avahi
 
 avahi: /etc/avahi/services/ssh.service
