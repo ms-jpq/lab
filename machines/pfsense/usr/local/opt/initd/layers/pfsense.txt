@@ -2,7 +2,6 @@
 + ddns
 + gateway
 + openvpn
-+ privoxy
 + router
 + telemetry
 + ubuntu
