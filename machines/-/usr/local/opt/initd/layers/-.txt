@@ -8,7 +8,6 @@
 + docker
 + gateway
 + gh-mirror
-+ intel-gvt
 + journal
 + k3s
 + mail
