@@ -16,4 +16,3 @@ table inet user {
     ip6 saddr @masq_v6 masquerade
   }
 }
-
