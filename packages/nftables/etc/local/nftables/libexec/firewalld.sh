@@ -3,8 +3,8 @@
 set -o pipefail
 shopt -s inherit_errexit
 
-nft --optimize "$@" -- 'include "/usr/local/opt/nftables/conf.d/*.nft";'
-nft --optimize "$@" -- 'include "/usr/local/opt/nftables/dropin.d/*.nft";'
+nft --optimize "$@" -- 'include "/etc/local/nftables/conf.d/*.nft";'
+nft --optimize "$@" -- 'include "/etc/local/nftables/dropin.d/*.nft";'
 
 mkdir -v -p -- '/run/local/nftables'
 nft --optimize "$@" -- 'include "/run/local/nftables/*.nft";'

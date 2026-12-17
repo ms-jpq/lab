@@ -1,0 +1,14 @@
+[Unit]
+Description         = nftables
+DefaultDependencies = no
+RefuseManualStop    = yes
+Wants               = network-pre.target
+Before              = network-pre.target
+After               = local-fs.target
+
+[Service]
+Type                = oneshot
+RemainAfterExit     = yes
+Environment         = PATH=%t/current-system/sw/bin
+ExecStart           = %E/local/nftables/libexec/firewalld.sh
+ExecReload          = %E/local/nftables/libexec/firewalld.sh
