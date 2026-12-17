@@ -20,8 +20,6 @@ jobs:
 
   ubuntu:
     runs-on: ubuntu-24.04
-    env:
-      NIX: sudo -- nix
 
     steps:
       - uses: actions/checkout@v4
