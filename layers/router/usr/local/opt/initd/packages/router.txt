@@ -1,7 +1,5 @@
 # + jool-dkms
 # + jool-tools
-+ chrony
 + dnsdist
 + microsocks
 + ndisc6
-+ unbound

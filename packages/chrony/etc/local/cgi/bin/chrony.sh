@@ -3,7 +3,7 @@
 set -o pipefail
 shopt -s inherit_errexit
 
-if [[ ! -t 1 ]]; then
+if ! [[ -t 1 ]]; then
   exec <&3 >&3
 fi
 
@@ -13,4 +13,6 @@ Content-Type: text/plain; charset=utf-8
 
 EOF
 
-exec -- unbound-control -c /usr/local/opt/unbound/unbound.conf stats_noreset
+/usr/local/libexec/hr-run.sh chronyc serverstats
+/usr/local/libexec/hr-run.sh chronyc tracking
+/usr/local/libexec/hr-run.sh chronyc sources
