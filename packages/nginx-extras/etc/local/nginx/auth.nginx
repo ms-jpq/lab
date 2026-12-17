@@ -1,0 +1,56 @@
+include          /etc/local/nginx/js_import.nginx;
+include          /etc/local/nginx/http.d/0-security-headers.nginx;
+add_header       Content-Security-Policy $x_content_security_policy always;
+auth_request     /-_-auth-_-;
+auth_request_set $htpasswd_verified_user $sent_http_x_forwarded_user;
+set              $htpasswd_request_uri $htpasswd_original_uri;
+
+location /-_-auth-_- {
+  internal;
+  auth_request off;
+  js_content   htpasswd.gate;
+}
+
+location /-_-auth-_-/-_- {
+  auth_request off;
+  js_content   htpasswd.login;
+}
+
+location = /-_-validate {
+  internal;
+  proxy_pass              http://unix:/run/local/nginx/htaccess.sock:/;
+  proxy_set_header        Authorization $htpasswd_authz;
+  proxy_set_header        Content-Length "";
+  proxy_set_header        X-Real-IP $htpasswd_ip;
+  proxy_pass_request_body off;
+}
+
+location /die/die/die {
+  add_header Set-Cookie "htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$host" always;
+  add_header Set-Cookie "htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$optimistic_host" always;
+  add_header Set-Cookie "htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$host; Secure" always;
+  add_header Set-Cookie "htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$optimistic_host; Secure" always;
+  add_header Set-Cookie "__Host-htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$host" always;
+  add_header Set-Cookie "__Host-htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$optimistic_host" always;
+  add_header Set-Cookie "__Host-htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$host; Secure" always;
+  add_header Set-Cookie "__Host-htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$optimistic_host; Secure" always;
+  add_header Set-Cookie "__Secure-htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$host" always;
+  add_header Set-Cookie "__Secure-htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$optimistic_host" always;
+  add_header Set-Cookie "__Secure-htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$host; Secure" always;
+  add_header Set-Cookie "__Secure-htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$optimistic_host; Secure" always;
+  return     307 /;
+}
+
+location @e401 {
+  internal;
+  auth_request off;
+  sub_filter   "@REDIRECT" $htpasswd_redirect;
+  sub_filter   "@USER" $htpasswd_user;
+  root         /etc/local/nginx/auth/;
+  try_files    /index.html =404;
+}
+
+location @e420 {
+  internal;
+  return 420;
+}

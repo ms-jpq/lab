@@ -16,6 +16,8 @@ for BIN in /usr/local/opt/cgi/bin/* /etc/local/cgi/bin/*; do
     SVC="$RUN/$NAME@.service"
     cp -v -f -- /usr/local/opt/cgi/6-cgi-@.service "$SVC"
     cp -v -f -- /usr/local/opt/cgi/6-cgi-.socket "$SOCK"
+    mkdir -p -- "$SVC.d"
+    printf -- '[Service]\nExecStart=\nExecStart="%s"\n' "$BIN" > "$SVC.d/0-command.conf"
     chmod g+r,o+r -- "$SVC" "$SOCK"
     ln -v -sTnf -- "$SOCK" "$WANTS/$NAME.socket"
   fi

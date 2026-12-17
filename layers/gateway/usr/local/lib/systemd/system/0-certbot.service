@@ -2,6 +2,8 @@
 Description       = Certbot renew -- %i
 
 RequiresMountsFor = %S/local/%J
+Requires          = 0-nginx.service
+After             = 0-nginx.service
 
 [Service]
 Type              = oneshot
@@ -10,10 +12,13 @@ ProtectHome       = yes
 PrivateTmp        = yes
 ReadWritePaths    = %t/local/nginx %T
 
-User              = www-data
+User              = nginx
+Group             = nginx
 StateDirectory    = local/%J
 CacheDirectory    = local/%J
 
 Environment       = HOSTNAME=%H.home.arpa
 
 ExecStart         = /usr/local/opt/certbot/libexec/certonly.sh
+ExecSearchPath    = %t/current-system/sw/bin
+ExecStartPost     = +systemctl try-reload-or-restart -- 0-nginx.service

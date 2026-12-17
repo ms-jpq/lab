@@ -14,7 +14,6 @@ in
 {
   packages = [
     nginx
-    pkgs.apacheHttpd
     pkgs.coreutils
   ];
 

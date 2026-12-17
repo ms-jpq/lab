@@ -1,4 +1,0 @@
-server {
-  listen  unix:/run/local/nginx/cgi.sock default_server;
-  include /etc/local/nginx/server.d/*.nginx;
-}

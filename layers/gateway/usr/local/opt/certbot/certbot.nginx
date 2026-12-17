@@ -1,3 +1,0 @@
-# CHECKSUM=${CHKSUM}
-ssl_certificate     /var/lib/local/certbot/live/${DOMAIN}/fullchain.pem;
-ssl_certificate_key /var/lib/local/certbot/live/${DOMAIN}/privkey.pem;

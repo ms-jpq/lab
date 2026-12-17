@@ -1,0 +1,274 @@
+/// <reference path="../../../../../../node_modules/njs-types/ngx_http_js_module.d.ts" />
+
+import { createHmac } from "crypto"
+import qs from "querystring"
+import allow from "./allow.js"
+
+const ALGORITHM = "sha256"
+const SUBREQ = "/-_-validate"
+const COOKIE_NAME = "htpasswd"
+const COOKIE_TTL = 60 * 60 * 24 * 7 * 2
+const DOMAIN_PARTS = 2
+const LOCAL_PATH_RE = /^\/(?![\/\\])/
+const TAB_OR_NEWLINE_RE = /[\t\n\r]/
+const INVALID_FORWARDED_USER_CHAR_RE = /[:\x00-\x1f\x7f]/
+const HMAC_SECRET =
+  process.env["HTPASSWD_SECRET"] ||
+  (() => {
+    throw new Error()
+  })()
+
+/** @param {string} glob */
+const allowPattern = (glob) => {
+  const slash = glob.indexOf("/")
+  const pattern = Array.from(glob, (char, index) => {
+    const wildcard = slash === -1 || index < slash ? "[^/?]" : "."
+    switch (char) {
+      case "*": return wildcard + "*"
+      case "?": return wildcard
+      default: return /[.+^${}()|[\]\\]/.test(char) ? "\\" + char : char
+    }
+  }).join("")
+  return new RegExp(`^${pattern}${slash === -1 ? "/.*" : ""}$`)
+}
+
+const ALLOW_REX = allow.map(allowPattern)
+
+/** @param {string} host_path */
+const matchAllow = (host_path) => ALLOW_REX.some((re) => re.test(host_path))
+
+/**
+ * @param {string} domain
+ * @param {Buffer} plain
+ */
+const digest = (domain, plain) =>
+  Buffer.from(
+    createHmac(ALGORITHM, HMAC_SECRET)
+      .update(`\x00${domain}\x00`)
+      .update(plain)
+      .digest(),
+  )
+
+/** @param {NginxHTTPRequest} r */
+const cookieDomain = (r) =>
+  (r.variables.host ?? "").split(".").slice(-DOMAIN_PARTS).join(".")
+
+/**
+ * @param {string} s
+ * @param {string} sep
+ * @param {boolean} [last]
+ * @returns {[string, string] | undefined}
+ */
+const partition = (s, sep, last) => {
+  const i = last ? s.lastIndexOf(sep) : s.indexOf(sep)
+  return i < 0 ? undefined : [s.slice(0, i), s.slice(i + sep.length)]
+}
+
+/** @param {string} s */
+const removeWs = (s) => s.replace(/\s+/g, "")
+
+/** @param {string | string[] | undefined} v */
+const stringOrEmpty = (v) => (typeof v === "string" ? v : "")
+
+/** @param {NginxHTTPRequest} r */
+const isSecure = (r) => (r.variables.scheme ?? "").toLowerCase() !== "http"
+
+/**
+ * @param {Buffer} a
+ * @param {Buffer} b
+ */
+const timingSafeEqual = (a, b) => {
+  if (a.length !== b.length) {
+    return false
+  }
+  let mismatch = 0
+  for (let i = 0; i < a.length; i++) {
+    mismatch |= (a[i] ?? 0) ^ (b[i] ?? 0)
+  }
+  return mismatch === 0
+}
+
+/** @param {boolean} secure */
+const cookieName = (secure) =>
+  secure ? `__Secure-${COOKIE_NAME}` : COOKIE_NAME
+
+/**
+ * @param {string} domain
+ * @param {string} data
+ */
+const encodeCookieValue = (domain, data) => {
+  const buf = Buffer.from(data)
+  const sig = digest(domain, buf).toString("base64")
+  const plain = buf.toString("base64")
+  return `${sig}.${plain}`
+}
+
+/**
+ * @param {string} domain
+ * @param {string} value
+ */
+const decodeCookieValue = (domain, value) => {
+  const sigPlain = partition(value, ".")
+  if (!sigPlain) {
+    return undefined
+  }
+  const [signature, payload] = sigPlain
+  const sig = Buffer.from(signature, "base64")
+  const plain = Buffer.from(payload, "base64")
+  return timingSafeEqual(sig, digest(domain, plain))
+    ? plain.toString()
+    : undefined
+}
+
+/** @param {string} user */
+const parseUser = (user) =>
+  user && user === user.trim() && !INVALID_FORWARDED_USER_CHAR_RE.test(user)
+    ? user
+    : undefined
+
+/** @param {NginxHTTPRequest} r */
+const cookieUser = (r) => {
+  const name = cookieName(isSecure(r))
+  const parts = (r.headersIn["Cookie"] ?? "").split(";")
+
+  return parts.reduce((user, part) => {
+    if (user) {
+      return user
+    }
+    const [candidate, value] = partition(part, "=") ?? []
+    if (candidate?.trim() !== name || value === undefined) {
+      return undefined
+    }
+    const plain = decodeCookieValue(cookieDomain(r), value.trim())
+    if (!plain) {
+      return undefined
+    }
+    const userExp = partition(plain, ":", true)
+    if (!userExp) {
+      return undefined
+    }
+    const [username, expiry] = userExp
+    const exp = Number(expiry)
+    return Number.isFinite(exp) && exp > Date.now()
+      ? parseUser(username)
+      : undefined
+  }, /** @type {string | undefined} */ (undefined))
+}
+
+/**
+ * @param {NginxHTTPRequest} r
+ * @param {string} user
+ */
+const buildCookie = (r, user) => {
+  const domain = cookieDomain(r)
+  const secure = isSecure(r)
+  const exp = Math.round(Date.now() + COOKIE_TTL * 1000)
+
+  const morsels = [
+    `${cookieName(secure)}=${encodeCookieValue(domain, `${user}:${exp}`)}`,
+    `Domain=${domain}`,
+    `Expires=${new Date(exp).toUTCString()}`,
+    `Max-Age=${COOKIE_TTL}`,
+    "Path=/",
+    "SameSite=Strict",
+    "HttpOnly",
+    ...(secure ? ["Secure"] : []),
+  ]
+
+  return morsels.join("; ")
+}
+
+/** @param {NginxHTTPRequest} r */
+const basicUser = async (r) => {
+  const header = r.headersIn["Authorization"]
+  if (!header) {
+    return undefined
+  }
+
+  const [scheme, credentials] = partition(header, " ") ?? []
+  if (scheme?.toLowerCase() !== "basic" || credentials === undefined) {
+    return undefined
+  }
+  const creds = credentials.trim()
+  if (!(await validate(r, creds))) {
+    return undefined
+  }
+
+  const decoded = Buffer.from(creds, "base64").toString()
+  const [username] = partition(decoded, ":") ?? []
+  return username === undefined ? undefined : parseUser(username)
+}
+
+/**
+ * @param {NginxHTTPRequest} r
+ * @param {string} creds
+ */
+const validate = async (r, creds) => {
+  const ip = r.remoteAddress ?? ""
+  r.variables["htpasswd_authz"] = `Basic ${creds}`
+  r.variables["htpasswd_ip"] = ip === "unix:" ? "::" : ip
+
+  const { status } = await r.subrequest(SUBREQ, { method: "GET" })
+  return status >= 200 && status < 300
+}
+
+export default {
+  /** @param {NginxHTTPRequest} r */
+  gate: async (r) => {
+    const uri =
+      (r.variables.host ?? "") +
+      (r.variables["htpasswd_request_uri"] ?? r.variables.uri ?? "/")
+
+    if (matchAllow(uri)) {
+      return r.return(204)
+    }
+
+    const user = cookieUser(r) ?? (await basicUser(r))
+    if (user !== undefined) {
+      r.headersOut["X-Forwarded-User"] = user
+      return r.return(204)
+    }
+
+    const accept = (r.headersIn["Accept"] ?? "").toLowerCase()
+    if (!accept.includes("html")) {
+      r.headersOut["WWW-Authenticate"] = 'Basic realm="-"'
+    }
+    return r.return(401)
+  },
+
+  /** @param {NginxHTTPRequest} r */
+  login: async (r) => {
+    const origin = `${r.variables.scheme}://${r.variables.host}`
+    const ref = r.headersIn["Referer"] ?? ""
+    const requestOrigin = r.headersIn["Origin"]
+    const sameOrigin = requestOrigin
+      ? requestOrigin === origin
+      : ref.startsWith(origin + "/")
+
+    if (!sameOrigin) {
+      return r.return(403)
+    }
+
+    const { username: rawUsername, password: rawPassword, redirect: rawRedirect } =
+      qs.parse(r.requestText ?? "")
+    const username = removeWs(stringOrEmpty(rawUsername))
+
+    const password = stringOrEmpty(rawPassword)
+    const creds = Buffer.from(`${username}:${password}`).toString("base64")
+    if (!(await validate(r, creds))) {
+      return r.return(401)
+    }
+
+    r.headersOut["Set-Cookie"] = [buildCookie(r, username)]
+
+    const requested = stringOrEmpty(rawRedirect)
+    const redirectPath = requested.startsWith(origin + "/")
+      ? requested.slice(origin.length)
+      : requested
+    const redirect =
+      LOCAL_PATH_RE.test(redirectPath) && !TAB_OR_NEWLINE_RE.test(redirectPath)
+        ? redirectPath
+        : "/"
+    return r.return(303, redirect)
+  },
+}

@@ -1,0 +1,19 @@
+# m5_for([MACH], [
+# m4_pushdef([MACH_NAME], [m4_regexp(MACH, [\(^[^.]+\)], [\1])])
+# m4_pushdef([AUTH], [m5_esyscmd(printf -- %s 'SALT=ENV_MAIL[]MACH_NAME' | b3sum | cut -d ' ' -f 1 | jq -e --raw-input --join-output '"8080:\(.)" | @base64')])
+server {
+  server_name MACH.*;
+  set         $x_machine MACH.home.arpa:8080;
+  listen      unix:/run/local/nginx/gateway-https.sock;
+
+  location / {
+    proxy_pass_header Content-Security-Policy;
+    proxy_set_header  Authorization "Basic AUTH";
+    include           /etc/local/nginx/http.d/0-proxy-headers.nginx;
+    proxy_pass        http://$x_machine;
+  }
+}
+# m4_popdef([AUTH])
+
+# ], m5_assert([ENV_MACHINES]))
+include /dev/null;

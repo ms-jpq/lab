@@ -1,0 +1,10 @@
+server {
+  listen unix:/run/local/nginx/gateway-https.sock default_server;
+
+  location / {
+    alias           /etc/local/nginx/index/;
+    sub_filter_once off;
+    sub_filter      "@SCHEME" $scheme;
+    sub_filter      "@HOST" $optimistic_host;
+  }
+}
