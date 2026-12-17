@@ -6,5 +6,5 @@
     pkgs.lsof
   ];
 
-  nixos.nixpkgs.config.allowUnfreePredicate = pkg: (pkg.pname or "") == "cloudflare-warp-headless";
+  nixos.nixpkgs.config.allowUnfreePackages = [ "cloudflare-warp-headless" ];
 }
