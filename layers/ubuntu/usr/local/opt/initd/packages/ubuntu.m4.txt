@@ -1,0 +1,7 @@
++ language-pack-en
++ language-pack-zh-hans
++ ubuntu-release-upgrader-core
++ unattended-upgrades
+# m4_ifelse(ENV_NO_HWE, [true], [], [
++ linux-generic-hwe-[]m5_assert([ENV_VERSION_ID])
+# ])

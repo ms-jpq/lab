@@ -25,8 +25,6 @@ clobber: clean
 CACHE := /var/cache/local
 TMP := /var/tmp/local/initd
 
-APT_INSTALL := DEBIAN_FRONTEND=noninteractive sudo --preserve-env -- apt-get install --yes
-
 include lib/*.mk
 include makelib/*.mk
 
