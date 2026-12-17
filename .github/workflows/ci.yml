@@ -21,7 +21,7 @@ jobs:
   ubuntu:
     runs-on: ubuntu-24.04
     env:
-      NIX_BUILD: sudo -- nix-build
+      NIX: sudo -- nix
 
     steps:
       - uses: actions/checkout@v4
