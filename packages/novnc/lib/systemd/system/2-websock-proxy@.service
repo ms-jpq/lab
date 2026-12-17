@@ -1,0 +1,17 @@
+[Unit]
+Description     = Websockify -- %i
+
+BindsTo         = %N.socket
+After           = %N.socket
+
+[Service]
+Restart         = on-failure
+ProtectSystem   = strict
+ProtectHome     = yes
+PrivateNetwork  = yes
+PrivateTmp      = yes
+StandardInput   = socket
+StandardOutput  = journal
+
+ExecSearchPath  = %t/current-system/sw/bin
+ExecStart       = websockify --inetd --unix-listen - --unix-target ${SOCK} --heartbeat 1
