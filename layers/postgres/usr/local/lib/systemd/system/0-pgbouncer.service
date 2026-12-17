@@ -1,8 +1,8 @@
 [Unit]
 Description      = PG Bouncer
 
-Requires         = 1-self-signed@%j.service
-After            = 1-self-signed@%j.service
+Requires         = 1-local-cert@%j.service
+After            = 1-local-cert@%j.service
 
 After            = network-online.target
 
@@ -13,7 +13,7 @@ ProtectHome      = yes
 PrivateTmp       = yes
 ReadWritePaths   = %t %T %V
 RuntimeDirectory = postgresql
-CacheDirectory   = local/self-signed/%J
+CacheDirectory   = local/local-certs/%J
 
 User             = postgres
 Group            = postgres
@@ -21,6 +21,6 @@ Group            = postgres
 KillSignal       = SIGINT
 TimeoutStopSec   = 1minute
 
-ExecStartPre     = !chown -v -R -- ${USER}:${USER} %C/local/self-signed/%J
+ExecStartPre     = !chown -v -R -- ${USER}:${USER} %C/local/local-certs/%J
 ExecStart        = pgbouncer -- /usr/local/opt/postgresql/pgbouncer.ini
 ExecReload       = kill -s HUP -- ${MAINPID}

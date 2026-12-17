@@ -1,0 +1,31 @@
+[Unit]
+Description         = Local certs for %H @ %C/local/local-certs/%I
+
+RequiresMountsFor   = %C/local/local-certs
+ConditionPathExists = !%C/local/local-certs/%I/fullchain.pem
+
+[Service]
+Type                = oneshot
+RemainAfterExit     = yes
+Restart             = on-failure
+
+ProtectSystem       = strict
+ProtectHome         = yes
+UMask               = 0077
+ExecSearchPath      = /run/current-system/sw/bin
+
+CacheDirectory      = local local/local-certs/%I
+
+Environment         = DIR=%C/local/local-certs/%I
+Environment         = PEM=%C/local/local-certs/%I/ssl.pem
+Environment         = CRT=%C/local/local-certs/%I/ssl.crt
+Environment         = KEY=%C/local/local-certs/%I/ssl.key
+
+Environment         = CERTBOT_KEY=%C/local/local-certs/%I/privkey.pem
+Environment         = CERTBOT_PEM=%C/local/local-certs/%I/fullchain.pem
+
+ExecStart           = openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -days 6969 -nodes -subj /CN=%H -out ${CRT} -keyout ${KEY}
+ExecStart           = dd oflag=append conv=notrunc if=${CRT} of=${PEM}
+ExecStart           = dd oflag=append conv=notrunc if=${KEY} of=${PEM}
+ExecStart           = ln -sTnfv -- ${KEY} ${CERTBOT_KEY}
+ExecStart           = ln -sTnfv -- ${PEM} ${CERTBOT_PEM}

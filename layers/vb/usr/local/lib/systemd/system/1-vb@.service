@@ -9,8 +9,8 @@ After                = 1-ip-alloc@%i.service
 BindsTo              = systemd-networkd.service
 After                = systemd-networkd.service
 
-Before               = 1-dnsmasq@%i.service
-Wants                = 1-dnsmasq@%i.service
+Before               = 2-dnsmasq@%i.service
+Wants                = 2-dnsmasq@%i.service
 
 Before               = 1-rubydns@%i.service
 Wants                = 1-rubydns@%i.service
