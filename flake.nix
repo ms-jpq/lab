@@ -11,7 +11,17 @@
         paths =
           (
             with toolchains;
-            conv ++ docker ++ javascript ++ m4 ++ python ++ s3 ++ sh ++ terraform ++ toml ++ unix
+            conv
+            ++ docker
+            ++ javascript
+            ++ m4
+            ++ toolchains.nix
+            ++ python
+            ++ s3
+            ++ sh
+            ++ terraform
+            ++ toml
+            ++ unix
           )
           ++ (with stable; [
             awscli2

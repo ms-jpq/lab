@@ -1,6 +1,6 @@
-.PHONY: fmt systemd-fmt shfmt black prettier nginx taplo terraform-fmt
+.PHONY: fmt systemd-fmt shfmt black prettier nginx taplo terraform-fmt nixfmt
 
-fmt: systemd-fmt shfmt black prettier nginx taplo terraform-fmt
+fmt: systemd-fmt shfmt black prettier nginx taplo terraform-fmt nixfmt
 
 systemd-fmt: $(VAR)/sh | $(BIN)
 	export -- SYSTEMD_FMT_IGNORE
@@ -26,3 +26,6 @@ taplo: $(BIN)
 
 terraform-fmt: $(BIN)
 	git ls-files --deduplicate -z -- '*.tf' | xargs -r -0 -- '$</tofu' fmt --write --
+
+nixfmt: $(BIN)
+	git ls-files --deduplicate -z -- '*.nix' | xargs -r -0 -- '$</nixfmt' --
