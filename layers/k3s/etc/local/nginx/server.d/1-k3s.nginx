@@ -1,0 +1,11 @@
+location /k3s {
+  return 307 /k3s/;
+}
+
+location /k3s/ {
+  set                       $k3s_tls /var/lib/rancher/k3s/server/tls;
+  proxy_ssl_verify          off;
+  proxy_pass                https://localhost:6443/;
+  proxy_ssl_certificate     $k3s_tls/client-admin.crt;
+  proxy_ssl_certificate_key $k3s_tls/client-admin.key;
+}

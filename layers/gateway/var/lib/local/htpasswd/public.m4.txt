@@ -1,3 +1,0 @@
-m5_for([SITE], [
-SITE
-], m5_or([ENV_PUBLIC_SITES], []))

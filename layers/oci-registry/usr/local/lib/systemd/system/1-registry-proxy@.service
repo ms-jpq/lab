@@ -9,6 +9,8 @@ PrivateTmp       = yes
 ReadWritePaths   = %T
 
 User             = www-data
+Group            = nginx
+UMask            = 0007
 RuntimeDirectory = local/oci-registry/proxy/%I
 CacheDirectory   = local/oci-registry/%I
 

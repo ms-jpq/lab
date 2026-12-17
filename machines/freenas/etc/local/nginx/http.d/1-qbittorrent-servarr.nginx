@@ -1,0 +1,23 @@
+map "$request_method:$uri" $qbittorrent_servarr_allowed {
+  default                        0;
+  GET:/api/v2/app/preferences    1;
+  GET:/api/v2/app/version        1;
+  GET:/api/v2/app/webapiVersion  1;
+  POST:/api/v2/auth/login        1;
+  ~^(GET|POST):/api/v2/torrents/ 1;
+}
+
+server {
+  listen unix:/run/local/nginx/qbittorrent-servarr.sock;
+
+  location / {
+    if ($qbittorrent_servarr_allowed = 0) {
+      return 403;
+    }
+
+    include          /etc/local/nginx/http.d/0-proxy-headers.nginx;
+    proxy_set_header Origin "";
+    proxy_set_header Referer "";
+    proxy_pass       http://unix:/run/local/ns-proxy/qbt-8080.sock:/;
+  }
+}

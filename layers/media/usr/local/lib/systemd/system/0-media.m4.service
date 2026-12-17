@@ -12,7 +12,7 @@ ReadWritePaths      = %t/local/media
 RuntimeDirectory    = local/media
 
 User                = 1000
-Group               = www-data
+Group               = nginx
 SupplementaryGroups = render
 UMask               = 0007
 

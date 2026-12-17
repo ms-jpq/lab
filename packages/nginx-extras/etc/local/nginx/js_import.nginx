@@ -1,0 +1,7 @@
+js_path   "/etc/local/nginx/njs";
+js_import htpasswd from http_proxy_auth.js;
+js_import login_page from login_page.js;
+js_set    $htpasswd_redirect login_page.redirect;
+js_set    $htpasswd_user login_page.user;
+js_var    $htpasswd_authz '';
+js_var    $htpasswd_ip '';

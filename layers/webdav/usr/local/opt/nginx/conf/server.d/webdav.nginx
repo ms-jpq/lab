@@ -1,7 +1,0 @@
-location /webdav {
-  return 307 /webdav/;
-}
-
-location /webdav/ {
-  proxy_pass http://unix:/run/local/webdav/index.sock:/;
-}
