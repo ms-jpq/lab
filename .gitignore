@@ -24,4 +24,5 @@ var/
 !.m4.env
 !layers/**/var/
 !machines/**/var/
+!packages/**/var/
 !qemu.env
