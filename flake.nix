@@ -1,0 +1,31 @@
+{
+  outputs =
+    _:
+    let
+      src = fetchTarball "https://github.com/ms-jpq/shell_rc/archive/refs/heads/wang.tar.gz";
+      inherit (import src { }) channels toolchains;
+      inherit (channels) stable;
+
+      nix = stable.buildEnv {
+        name = "lab-tools";
+        paths =
+          (
+            with toolchains;
+            conv ++ docker ++ javascript ++ m4 ++ python ++ s3 ++ sh ++ terraform ++ toml ++ unix
+          )
+          ++ (with stable; [
+            awscli2
+            kompose
+            kubectl
+            kubernetes-helm
+            kustomize
+          ]);
+      };
+    in
+    {
+      packages.${builtins.currentSystem}.default = nix;
+      devShells.${builtins.currentSystem}.default = stable.mkShellNoCC {
+        packages = [ nix ];
+      };
+    };
+}

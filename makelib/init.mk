@@ -3,8 +3,8 @@
 init: $(BIN)
 
 $(BIN): | $(VAR)/nix
-$(VAR)/nix: shell.nix | $(VAR)
-	$${NIX_BUILD:-nix-build} --attr nix --out-link '$@' -- '$<'
+$(VAR)/nix: flake.nix | $(VAR)
+	nix build --extra-experimental-features 'nix-command flakes' --impure --no-write-lock-file --no-link --profile '$@' -- .
 
 ./.venv/bin: pyproject.toml | $(BIN)
 	'$|/python3' -m venv -- './.venv'
