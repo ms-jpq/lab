@@ -11,7 +11,9 @@ PrivateTmp      = yes
 
 WatchdogSec     = 30s
 
-EnvironmentFile = /usr/local/etc/default/warp-mon.env
+EnvironmentFile = %E/local/warp/monitor.env
+Environment     = PATH=%t/current-system/sw/bin
 Environment     = PROXY_URL=socks5://127.0.0.1:40000
 Environment     = TEST_URI=
-ExecStart       = /usr/local/opt/warp/libexec/monitor.sh ${PROXY_URL} ${TEST_URI}
+
+ExecStart       = %E/local/warp/libexec/monitor.sh ${PROXY_URL} ${TEST_URI}
