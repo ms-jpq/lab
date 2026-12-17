@@ -35,7 +35,7 @@ const init_cursor = async () => {
   }
   while (true) {
     try {
-      const resp = await fetch(origin + "/journal-cursor.sh/")
+      const resp = await fetch(origin + "/cgi/journal-cursor.sh")
       return await resp.text()
     } catch (e) {
       await new Promise((resolve) => setTimeout(resolve, 188))
