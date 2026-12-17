@@ -30,7 +30,6 @@
 + socat
 + ssh-import-id
 + systemd-oomd
-+ systemd-resolved
 + tmux
 + tree
 + ttyd
