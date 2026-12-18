@@ -21,14 +21,12 @@
     m4
     moreutils
     ncurses
-    neovim
     netcat-openbsd
     openssh
     parallel
     perl
     rlwrap
     socat
-    systemd
     tree
     util-linux
     xz
