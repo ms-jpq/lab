@@ -3,5 +3,7 @@
   "ENV_MACVLAN_IFS": ["enp12s0"],
   "ENV_NFS_MNTS": [],
   "ENV_NVIDIA_VERSION": "615",
-  "ENV_ZFS_MEM": 30
+  "ENV_ZFS_MEM": 30,
+  "ENV_ZFS_SCRUB_WEEKLY": ["white"],
+  "ENV_ZFS_TRIM_WEEKLY": ["white"]
 }

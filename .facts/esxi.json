@@ -10,5 +10,7 @@
   ],
   "ENV_VFIO_PCI_IDS": ["10de:2504", "10de:228e"],
   "ENV_WEB_EXPORTS": "ENV_NFS_EXPORTS",
-  "ENV_ZFS_MEM": 30
+  "ENV_ZFS_MEM": 30,
+  "ENV_ZFS_SCRUB_WEEKLY": ["orange", "purple"],
+  "ENV_ZFS_TRIM_WEEKLY": ["purple"]
 }

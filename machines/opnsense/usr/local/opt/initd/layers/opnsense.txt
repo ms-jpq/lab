@@ -1,9 +1,0 @@
-+ avahi
-+ ddns
-+ gateway
-+ openvpn
-+ router
-+ telemetry
-+ ubuntu
-+ vb
-+ wireguard

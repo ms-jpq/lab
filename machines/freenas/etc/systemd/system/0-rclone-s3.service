@@ -3,7 +3,7 @@ Description               = Rclone S3
 After                     = network-online.target
 RequiresMountsFor         = /media %S/local/rclone
 
-ConditionFileIsExecutable = /usr/local/libexec/rclone
+ConditionFileIsExecutable = /run/current-system/sw/bin/rclone
 
 [Service]
 Type                      = notify
@@ -13,7 +13,7 @@ PrivateTmp                = yes
 ReadWritePaths            = %T %V
 
 User                      = 1000
-Group                     = www-data
+Group                     = nginx
 
 Environment               = SOCK=%t/local/s3.sock
 ExecStart                 = rclone serve s3 --config=/dev/null --dir-cache-time=0 --poll-interval=0 --addr=${SOCK} --baseurl=/s3 -- /media

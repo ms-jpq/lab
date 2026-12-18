@@ -27,5 +27,8 @@
   "ENV_WEB_EXPORTS": ["ENV_NFS_EXPORTS", "bt", "downloads", "media"],
   "ENV_WG_PEERS": [],
   "ENV_WG_SERVER_NAME": "SEC_DOMAIN",
-  "ENV_ZFS_MEM": 30
+  "ENV_ZFS_MEM": 30,
+  "ENV_ZFS_SCRUB_MONTHLY": ["gold", "green"],
+  "ENV_ZFS_SCRUB_WEEKLY": ["black", "red"],
+  "ENV_ZFS_TRIM_WEEKLY": ["black"]
 }

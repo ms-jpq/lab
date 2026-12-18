@@ -1,5 +1,9 @@
+{ lib, ... }:
 {
-  imports = [ ./libexec/packaging.nix ];
+  imports = [
+    ./libexec/packaging.nix
+  ]
+  ++ lib.optional (builtins.pathExists ./machine.nix) ./machine.nix;
 
   system.stateVersion = "26.11";
 
