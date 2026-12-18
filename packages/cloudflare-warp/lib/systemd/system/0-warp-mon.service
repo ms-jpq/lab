@@ -11,7 +11,7 @@ PrivateTmp      = yes
 
 WatchdogSec     = 30s
 
-EnvironmentFile = %E/local/warp/monitor.env
+EnvironmentFile = %E/local/default/warp-monitor.env
 ExecSearchPath  = %t/current-system/sw/bin
 Environment     = PROXY_URL=socks5://127.0.0.1:40000
 Environment     = TEST_URI=
