@@ -11,7 +11,7 @@ for CONF in "$ROOT"/*.{service,timer}; do
   if ! [[ -f $CONF ]]; then
     continue
   fi
-  NAME="${CONF#"$ROOT/"}"
+  NAME="${CONF#"$ROOT/"}.conf"
   UNIT="$(systemd-escape --path --template 3-live-reload@.service -- "$NAME")"
   mkdir -p -- "$OUT/multi-user.target.wants" "$OUT/$UNIT.d"
   ln -v -sTnfr -- /etc/systemd/system/3-live-reload@.service "$OUT/multi-user.target.wants/$UNIT"
