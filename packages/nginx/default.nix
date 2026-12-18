@@ -18,15 +18,12 @@ in
   ];
 
   nixos = {
-    environment.etc."local/nginx/http.d/0-mime.nginx".source = "${nginx}/conf/mime.types";
-    users = {
-      users.nginx = {
-        isSystemUser = true;
-        group = "nginx";
-      };
-      groups.nginx = { };
+    services.nginx = {
+      enable = true;
+      package = nginx;
     };
-    systemd.services."0-nginx" = {
+    environment.etc."local/nginx/http.d/0-mime.nginx".source = "${nginx}/conf/mime.types";
+    systemd.services.nginx = {
       restartTriggers = pkgs.lib.mkForce [ nginx ];
       reloadTriggers = [ ./etc/local/nginx ];
     };
