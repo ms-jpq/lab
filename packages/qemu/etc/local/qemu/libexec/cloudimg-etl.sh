@@ -2,6 +2,7 @@
 
 set -o pipefail
 shopt -s inherit_errexit
+shopt -u failglob
 
 SRC="$1"
 DST="$2"
@@ -14,11 +15,19 @@ SAFE=(
   "$LB"
   "$LIB"
 )
+
+FS="$(stat --file-system --format %T -- "$LIB")"
+
 if [[ -z ${UNDER:-} ]]; then
-  fs-dealloc.sh "$DST" "${SAFE[@]}"
+  TARGET="$DST"
+  if [[ $FS == btrfs ]]; then
+    TARGET="$DIR"
+  fi
+
+  fs-dealloc.sh "$TARGET" "${SAFE[@]}"
   rm -v -fr -- "$DIR"
   if ! UNDER=1 "$0" "$@"; then
-    fs-dealloc.sh "$DST" "${SAFE[@]}"
+    fs-dealloc.sh "$TARGET" "${SAFE[@]}"
     exit 1
   else
     exit 0
@@ -26,16 +35,17 @@ if [[ -z ${UNDER:-} ]]; then
 fi
 
 ZVOL=''
-FS="$(stat --file-system --format %T -- "$LIB")"
 case "$FS" in
 zfs)
   SOURCE="$(findmnt --noheadings --output source --target "$LIB")"
   NAME="${DIR##*/}"
   ZVOL="$SOURCE/$NAME"
+  DEVICE="/dev/zvol/$ZVOL"
+
   zfs create -s -V 10G -- "$ZVOL"
   mkdir -v -p -- "$DIR"
-  ln -v -sTnf -- "/dev/zvol/$ZVOL" "$DST"
-  udevadm trigger
+  ln -v -sTnf -- "$DEVICE" "$DST"
+  udevadm wait -- "$DEVICE"
   ;;
 btrfs)
   btrfs subvolume create -- "$DIR"

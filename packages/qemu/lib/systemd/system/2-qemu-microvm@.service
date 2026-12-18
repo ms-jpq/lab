@@ -46,8 +46,8 @@ Environment         = QMP=%t/local/qemu/%I/qmp.sock
 Environment         = MONITOR=%t/local/qemu/%I/mon.sock
 Environment         = CONSOLE=%t/local/qemu/%I/con.sock
 Environment         = BRIDGE=v-%I
-Environment         = KERNEL=%E/local/nixos-guest/kernel
-Environment         = INITRD=%E/local/nixos-guest/initrd
+Environment         = KERNEL=%t/current-system/sw/share/nixos-guest/kernel
+Environment         = INITRD=%t/current-system/sw/share/nixos-guest/initrd
 Environment         = PIDFILE=%t/local/qemu/%I/qemu.pid
 
 Environment         = MACVTAP_ARGV=
