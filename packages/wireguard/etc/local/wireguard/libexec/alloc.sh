@@ -79,10 +79,16 @@ for PEER in "${PEERS[@]}"; do
       DNSMASQ_HOSTS+=("${IPV4%%/*} $PEER.wg" "${IPV6%%/*} $PEER.wg")
 
       if [[ ! -f $CLIENT_PRIVATE_KEY ]]; then
-        wg genkey | sponge -- "$CLIENT_PRIVATE_KEY"
+        (
+          umask 077
+          wg genkey > "$CLIENT_PRIVATE_KEY"
+        )
       fi
       if [[ ! -f $CLIENT_SHARED_KEY ]]; then
-        wg genpsk | sponge -- "$CLIENT_SHARED_KEY"
+        (
+          umask 077
+          wg genpsk > "$CLIENT_SHARED_KEY"
+        )
       fi
 
       CLIENT_PRIVATE_KEY="$(< "$CLIENT_PRIVATE_KEY")"
@@ -114,4 +120,4 @@ sponge -- "$DNSMASQD" <<< "${DNSMASQ_HOSTS[*]}"
 IFS=','
 /usr/local/libexec/m4.sh -D"ENV_IFACE=$IFACE" -D"ENV_SERVER_KEY=$SERVER_PRIVATE_KEY" -D"ENV_PEER=${WG_LINES[*]}" "$SELF/@.netdev" | sponge -- "$NETDEV"
 /usr/local/libexec/m4.sh -D"ENV_TITLE=$IFACE" -D"ENV_PEER=${WG_IDS[*]}" "$SELF/index.html" | sponge -- "$CACHE/index.html"
-chmod -- g+r,o+r "$NETDEV"
+chmod -- 0640 "$NETDEV"
