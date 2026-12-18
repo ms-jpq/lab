@@ -1,1 +1,0 @@
-CLOBBER.FS += /etc/jool/*
