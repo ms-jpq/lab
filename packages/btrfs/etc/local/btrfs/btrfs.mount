@@ -2,6 +2,7 @@
 Description = Mount -- btrfs:%f
 
 [Mount]
+Type        = btrfs
 Options     = noatime,compress=zstd
 Where       = %f
 What        = LABEL=${LABEL}

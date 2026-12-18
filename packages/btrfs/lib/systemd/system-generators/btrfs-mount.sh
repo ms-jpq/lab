@@ -3,11 +3,16 @@
 set -o pipefail
 shopt -s inherit_errexit
 
-RUN="$1"
+RUN="${1:?}"
 WANTS="$RUN/local-fs.target.wants"
+SOURCE=/etc/local/btrfs/mounts.env
 
-# shellcheck disable=SC1091
-source -- /usr/local/etc/default/btrfs.env
+if ! [[ -f $SOURCE ]]; then
+  exit 0
+fi
+
+# shellcheck source=/dev/null
+source -- "$SOURCE"
 
 : "${BTRFS_MNTS?}"
 readarray -t -d ',' -- MOUNTS <<< "$BTRFS_MNTS"
@@ -15,12 +20,15 @@ readarray -t -d ',' -- MOUNTS <<< "$BTRFS_MNTS"
 mkdir -v -p -- "$WANTS"
 for MOUNT in "${MOUNTS[@]}"; do
   MOUNT="${MOUNT//[[:space:]]/''}"
+  if [[ -z $MOUNT ]]; then
+    continue
+  fi
   LABEL="${MOUNT%%':'*}"
-  DIR="$(systemd-escape -- "${MOUNT#*':/'}")"
+  DIR="$(systemd-escape --path -- "${MOUNT#*':'}")"
   MNT="$RUN/$DIR.mount"
   AUTO="$DIR.automount"
-  LABEL="$LABEL" envsubst < /usr/local/opt/mount/btrfs@.mount > "$MNT"
-  cp -v -f -- /usr/local/opt/mount/@.automount "$RUN/$AUTO"
+  LABEL="$LABEL" envsubst < /etc/local/btrfs/btrfs.mount > "$MNT"
+  cp -v -f -- /etc/local/btrfs/btrfs.automount "$RUN/$AUTO"
   chmod g+r,o+r -- "$MNT" "$RUN/$AUTO"
-  ln -v -sTnf -- "../$AUTO" "$WANTS/$AUTO"
+  ln -v -sTnfr -- "$RUN/$AUTO" "$WANTS/$AUTO"
 done

@@ -4,7 +4,9 @@
     bash
     coreutils
     findutils
+    gettext
     gnugrep
+    gnused
   ];
 
   nixos.boot.supportedFilesystems = [ "btrfs" ];
