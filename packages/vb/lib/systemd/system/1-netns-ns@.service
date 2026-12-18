@@ -1,0 +1,23 @@
+[Unit]
+Description         = netns ns -- %E/netns/%I
+StopWhenUnneeded    = yes
+CollectMode         = inactive
+
+ConditionPathExists = !%t/local/netns/%I
+
+After               = network.target
+
+[Service]
+Type                = oneshot
+RemainAfterExit     = yes
+
+RuntimeDirectory    = local/netns/%I
+Environment         = NETNS=%I
+ExecSearchPath      = %t/current-system/sw/bin
+
+ExecStart           = ip netns add ${NETNS}
+ExecStart           = ip --netns ${NETNS} link set dev lo up
+ExecStart           = cp -v -f -- %E/local/vb/netns/resolv.conf %t/local/netns/%I/resolv.conf
+ExecStop            = -ip netns del ${NETNS}
+ExecStopPost        = -ip netns del ${NETNS}
+ExecStopPost        = rm -v -fr -- %t/local/netns/%I

@@ -56,7 +56,7 @@ for PEER in "${PEERS[@]}"; do
     continue
   fi
 
-  IPV6="$IPV6_NETWORK:$(b3sum --no-names --length 8 <<< "$PEER" | perl -CASD -wpe 's/(.{4})(?=.)/$1:/g')/48"
+  IPV6="$IPV6_NETWORK:$(/etc/local/vb/libexec/ip64alloc.sh <<< "$PEER")/48"
 
   for ((I = 0; ; I++)); do
     ID="$I-$PEER"

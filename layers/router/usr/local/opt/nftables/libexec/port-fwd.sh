@@ -11,7 +11,7 @@ SCRIPT="$RUN/tr.sed"
 OLD="$RUN/old.nft"
 NEW="$RUN/new.nft"
 
-LS="$("$BASE"/resolv-ip.sh)"
+LS="$(/etc/local/vb/libexec/resolv-ip.sh)"
 readarray -t -- LINES <<< "$LS"
 SED=()
 declare -A -- SEEN=()
