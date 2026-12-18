@@ -103,7 +103,7 @@ JQ
     B="$TMP/${F##*/}"
     case "$F" in
     *.m4*)
-      ./libexec/m4.sh "$F" "${B//'.m4'/''}" "$DEFS" -D"ENV_RAND_HEX=$RAND_HEX"
+      ./libexec/m4.sh "$F" "${B//'.m4'/''}" "$DEFS" -D"SEC_RAND_HEX=$RAND_HEX"
       ;;
     *)
       cp -fR --dereference -- "$F" "$B"

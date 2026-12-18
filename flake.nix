@@ -30,6 +30,7 @@
             kubectl
             kubernetes-helm
             kustomize
+            libossp_uuid
           ]);
       };
     in
