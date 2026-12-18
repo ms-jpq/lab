@@ -1,4 +1,4 @@
-# m4_include([layers/xray/usr/local/opt/xray/vars.m4.yml])
+# m4_include([layers/xray/etc/local/xray/vars.m4.yml])
 [[Network]]
 
 # m5_for([PROTOCOL], [
