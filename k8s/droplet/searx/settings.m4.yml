@@ -6,7 +6,7 @@ valkey:
   url: valkey://redis:6379/0
 
 server:
-  base_url: https://ask.m5_assert([ENV_DOMAIN])
+  base_url: https://ask.m5_assert([SEC_DOMAIN])
   http_protocol_version: "1.1"
   limiter: true
   method: GET
@@ -84,10 +84,10 @@ engines:
 # https://kagi.com/stats?stat=leaderboard
 hostnames:
   replace:
-    # '^([[^.]]+\.)*youtube\.com$': &youtube youku.m5_assert([ENV_DOMAIN])
+    # '^([[^.]]+\.)*youtube\.com$': &youtube youku.m5_assert([SEC_DOMAIN])
     # '^([[^.]]+\.)*youtu\.be$': *youtube
     '^([[^.]]+\.)*(twitter|x)\.com$': xcancel.com
-    '^([[^.]]+\.)*redd\.it$': &reddit forum.m5_assert([ENV_DOMAIN])
+    '^([[^.]]+\.)*redd\.it$': &reddit forum.m5_assert([SEC_DOMAIN])
     '^([[^.]]+\.)*reddit\.com$': *reddit
     '^([[^.]]+\.)*redditmedia\.com$': *reddit
   high_priority:

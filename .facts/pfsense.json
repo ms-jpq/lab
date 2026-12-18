@@ -1,10 +1,10 @@
 {
   "ENV_CERTBOT_SITES": [
-    "otlp.ENV_TLD",
-    "m5_for([MACH], [MACH.ENV_TLD,], ENV_MACHINES)"
+    "otlp.SEC_TLD",
+    "m5_for([MACH], [MACH.SEC_TLD,], ENV_MACHINES)"
   ],
   "ENV_CNAMES": [
-    "m5_for([MACH], [MACH.ENV_TLD=ENV_MACHINE.w-0.ENV_MACHINE.home.arpa,], ENV_MACHINES)"
+    "m5_for([MACH], [MACH.SEC_TLD=ENV_MACHINE.w-0.ENV_MACHINE.home.arpa,], ENV_MACHINES)"
   ],
   "ENV_DDNS_TYPE": "nat",
   "ENV_HOST_ALLOW_LIST": ["freenas.enp1s0.pfsense.home.arpa@tcp*postgresql"],
@@ -20,5 +20,5 @@
   "ENV_PUBLIC_SITES": ["otlp.*"],
   "ENV_WAN_IF": "enp2s0",
   "ENV_WG_PEERS": ["opnsense"],
-  "ENV_WG_SERVER_NAME": "ENV_DOMAIN"
+  "ENV_WG_SERVER_NAME": "SEC_DOMAIN"
 }
