@@ -10,7 +10,7 @@ EXPORTS="$(awk -- 'NF && $1 !~ /^#/ { print $1 }' /etc/exports /etc/exports.d/*.
 
 export -- EXPORT
 
-rm -f -- /run/systemd/dnssd/nfs*.dnssd /run/avahi/services/nfs*.service
+rm -fr -- /run/systemd/dnssd/nfs*.dnssd
 while read -r EXPORT; do
   if [[ -z $EXPORT ]]; then
     continue

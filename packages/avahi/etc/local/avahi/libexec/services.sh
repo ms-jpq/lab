@@ -4,7 +4,23 @@ set -o pipefail
 shopt -s inherit_errexit
 shopt -u failglob dotglob
 
-rm -f -- /run/avahi/services/static-*.service
-for CONF in /etc/avahi/services/*.service; do
-  ln -v -sTnfr -- "$CONF" "/run/avahi/services/static-${CONF##*/}"
+declare -A SOURCES=()
+for CONF in /usr/lib/systemd/dnssd/*.dnssd /usr/local/lib/systemd/dnssd/*.dnssd /run/systemd/dnssd/*.dnssd /etc/systemd/dnssd/*.dnssd; do
+  SOURCES["${CONF##*/}"]="$CONF"
+done
+
+for NAME in "${!SOURCES[@]}"; do
+  CONF="${SOURCES[$NAME]}"
+  if [[ -s $CONF ]]; then
+    XML="$(awk -f "${0%/*}/dnssd.awk" "${0%/*}/../service.xml" "$CONF")"
+    sponge -- "/run/avahi/services/dnssd-${NAME%.dnssd}.service" <<< "$XML"
+  fi
+done
+
+for CONF in /run/avahi/services/dnssd-*.service; do
+  NAME="${CONF##*/dnssd-}"
+  NAME="${NAME%.service}.dnssd"
+  if [[ -z ${SOURCES[$NAME]:-} ]] || ! [[ -s ${SOURCES[$NAME]} ]]; then
+    rm -f -- "$CONF"
+  fi
 done

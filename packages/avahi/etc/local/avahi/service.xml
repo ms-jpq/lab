@@ -1,0 +1,8 @@
+<service-group>
+  <name replace-wildcards="yes">${Name}</name>
+  <service>
+    <type>${Type}</type>
+    <port>${Port}</port>
+    ${TxtText}
+  </service>
+</service-group>
