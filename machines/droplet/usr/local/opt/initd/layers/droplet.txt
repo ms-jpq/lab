@@ -1,8 +1,0 @@
-+ gateway
-+ k3s
-+ mail
-+ telemetry
-+ ubuntu
-+ vb
-+ wireguard
-+ xray
