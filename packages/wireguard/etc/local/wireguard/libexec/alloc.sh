@@ -78,13 +78,13 @@ for PEER in "${PEERS[@]}"; do
       WG_IDS+=("$ID")
       DNSMASQ_HOSTS+=("${IPV4%%/*} $PEER.wg" "${IPV6%%/*} $PEER.wg")
 
-      if [[ ! -f $CLIENT_PRIVATE_KEY ]]; then
+      if ! [[ -f $CLIENT_PRIVATE_KEY ]]; then
         (
           umask 077
           wg genkey > "$CLIENT_PRIVATE_KEY"
         )
       fi
-      if [[ ! -f $CLIENT_SHARED_KEY ]]; then
+      if ! [[ -f $CLIENT_SHARED_KEY ]]; then
         (
           umask 077
           wg genpsk > "$CLIENT_SHARED_KEY"
