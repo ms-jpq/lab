@@ -4,7 +4,7 @@ set -o pipefail
 shopt -s inherit_errexit
 shopt -u failglob
 
-if [[ ! -t 1 ]]; then
+if ! [[ -t 1 ]]; then
   exec <&3 >&3
 fi
 
@@ -48,4 +48,4 @@ for F in /var/lib/local/postgresql/*/init.user; do
   printf -- '\n'
 done
 
-/usr/local/libexec/hr-run.sh systemctl --no-pager status --lines 0 -- 'postgresql@*.service' || true
+/usr/local/libexec/hr-run.sh systemctl --no-pager status --lines 0 -- '1-postgresql@*.service' || true

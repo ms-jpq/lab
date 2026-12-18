@@ -3,21 +3,19 @@
 set -o pipefail
 shopt -s inherit_errexit
 
-INI="$1"
-shift -- 1
+SOURCE="${1:?}"
+OUTPUT="${2:?}"
 
 {
   tee -- <<- 'EOF'
 [databases]
 EOF
 
-  for CLUSTER in "$@"; do
+  sed -E -e '/^[[:space:]]*(#|$)/d' -- "$SOURCE" | while read -r CLUSTER || [[ -n $CLUSTER ]]; do
     DB="${CLUSTER#*'-'}"
     tee -- <<- EOF
 $DB = dbname=postgres host=/run/local/postgresql/$CLUSTER
 EOF
   done
 
-} > "$INI"
-
-/usr/local/libexec/try-reload.sh 0-pgbouncer.service
+} | sponge -- "$OUTPUT"

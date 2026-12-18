@@ -60,6 +60,6 @@ chown -v -- "$OWNER:$OWNER" "$PGDATA"
 "${RUN[@]}" mkdir -v -p -- "$PGDATA/conf.d"
 
 if systemd-notify --booted; then
-  systemctl start -- "postgresql@$CLUSTER"
+  systemctl start -- "1-postgresql@$CLUSTER"
   "$BASE/init-user.sh" "$CLUSTER"
 fi

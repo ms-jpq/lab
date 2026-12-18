@@ -12,5 +12,5 @@ fi
 
 mkdir -p -- "$RUN/multi-user.target.wants"
 sed -E -e '/^[[:space:]]*(#|$)/d' -- "$SOURCE" | while read -r CLUSTER || [[ -n $CLUSTER ]]; do
-  ln -v -sTnfr -- /etc/systemd/system/postgresql@.service "$RUN/multi-user.target.wants/postgresql@$CLUSTER.service"
+  ln -v -sTnfr -- /etc/systemd/system/1-postgresql@.service "$RUN/multi-user.target.wants/1-postgresql@$CLUSTER.service"
 done
