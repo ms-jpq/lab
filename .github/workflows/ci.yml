@@ -24,10 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - run: |-
-          sudo -- apt-get update
-          sudo -- apt-get install --no-install-recommends --yes -- nix-bin nix-setup-systemd
-          sudo -- apt purge --yes -- firefox
+      - uses: cachix/install-nix-action@v32
 
       - run: |-
           make init

@@ -25,6 +25,47 @@ let
     else
       file;
 
+  mappings = {
+    "lib/udev/rules.d" = { tree, ... }: {
+      services.udev.packages = [ tree ];
+    };
+
+    "lib/tmpfiles.d" = { dir, tree, ... }: {
+      systemd.tmpfiles.packages = lib.optional (lib.any (lib.hasSuffix ".conf") (lib.attrNames (entries dir))) tree;
+    };
+
+    "lib/systemd/user" = { dir, ... }: {
+      systemd.user.targets = wantedUnits dir;
+    };
+
+    "lib/systemd/system" =
+      { dir, bundle, ... }:
+      let
+        services = unitNames ".service" (map (lib.removeSuffix ".d") (lib.attrNames (entries dir)));
+      in
+      {
+        systemd = {
+          targets = wantedUnits dir;
+          services = lib.genAttrs services (service: {
+            enableDefaultPath = false;
+            overrideStrategy = lib.mkIf (builtins.match ".+@.+" service != null) "asDropin";
+            restartTriggers = bundle;
+          });
+        };
+      };
+
+    etc =
+      { files, tree, ... }:
+      let
+        targets = map (lib.removePrefix "etc/") (lib.filter (lib.hasPrefix "etc/") files);
+      in
+      {
+        environment.etc = lib.genAttrs targets (target: {
+          source = "${tree}/etc/${target}";
+        });
+      };
+  };
+
   install =
     name:
     let
@@ -37,36 +78,18 @@ let
         lib.genAttrs' files (file: lib.nameValuePair (installPath file) "${src}/${file}")
       );
       bundle = [ tree ] ++ definition.packages;
-      hasTmpfiles = lib.any (file: builtins.match "lib/tmpfiles[.]d/[^/]+[.]conf" file != null) files;
-      etcFiles = map (lib.removePrefix "etc/") (lib.filter (lib.hasPrefix "etc/") files);
-      systemUnits = src + "/lib/systemd/system";
-      userUnits = src + "/lib/systemd/user";
-      serviceNames = unitNames ".service" (
-        map (lib.removeSuffix ".d") (lib.attrNames (entries systemUnits))
-      );
+      present = lib.filterAttrs (path: _: builtins.pathExists (src + "/${path}")) mappings;
+      register =
+        path: apply:
+        apply {
+          dir = src + "/${path}";
+          inherit tree bundle files;
+        };
     in
     {
-      imports = [ (definition.nixos or { }) ];
-      services.udev.packages = lib.optional (builtins.pathExists (src + "/lib/udev/rules.d")) tree;
-
-      systemd = {
-        packages = bundle;
-        tmpfiles.packages = lib.optional hasTmpfiles tree;
-        targets = wantedUnits systemUnits;
-        user.targets = wantedUnits userUnits;
-        services = lib.genAttrs serviceNames (service: {
-          enableDefaultPath = false;
-          overrideStrategy = lib.mkIf (builtins.match ".+@.+" service != null) "asDropin";
-          restartTriggers = bundle;
-        });
-      };
-
-      environment = {
-        systemPackages = bundle;
-        etc = lib.genAttrs etcFiles (target: {
-          source = "${tree}/etc/${target}";
-        });
-      };
+      imports = lib.mapAttrsToList register present ++ [ (definition.nixos or { }) ];
+      systemd.packages = bundle;
+      environment.systemPackages = bundle;
     };
 in
 {
