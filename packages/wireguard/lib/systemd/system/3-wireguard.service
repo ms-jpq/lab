@@ -2,4 +2,6 @@
 After = systemd-networkd.service
 
 [Service]
+Type = oneshot
+ExecSearchPath = %t/current-system/sw/bin
 ExecStart = systemctl try-reload-or-restart -- 1-wg@*.service

@@ -1,0 +1,12 @@
+[Unit]
+After                    = samba-smbd.service
+ConditionPathExists      = %E/local/samba/main.conf
+
+[Service]
+Type                     = oneshot
+ExecSearchPath           = %t/current-system/sw/bin
+RuntimeDirectory         = local/samba
+RuntimeDirectoryPreserve = yes
+
+ExecStart                = %E/local/samba/libexec/conf.sh %E/local/samba %t/local/samba/host.conf
+ExecStartPost            = systemctl try-reload-or-restart -- samba-smbd.service
