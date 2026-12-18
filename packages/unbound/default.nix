@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 {
   packages = [ ];
 
@@ -6,12 +6,8 @@
     services.unbound = {
       enable = true;
       resolveLocalQueries = false;
-      localControlSocketPath = "/run/unbound/unbound.ctl";
-      settings = {
-        include = "/etc/local/unbound/unbound.conf";
-        server.interface = [ ];
-      };
     };
+    environment.etc."unbound/unbound.conf".source = pkgs.lib.mkForce ./etc/local/unbound/unbound.conf;
     systemd.services.unbound.restartTriggers = [ ./etc/local/unbound ];
   };
 }
