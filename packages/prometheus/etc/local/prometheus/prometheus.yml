@@ -5,4 +5,4 @@ global:
   evaluation_interval: 9s
 
 scrape_config_files:
-  - /usr/local/opt/prometheus/scrape.d/*.yml
+  - /etc/local/prometheus/scrape.d/*.yml
