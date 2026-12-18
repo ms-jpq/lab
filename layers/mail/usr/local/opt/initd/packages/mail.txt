@@ -1,7 +1,0 @@
-+ apache2
-+ chasquid
-+ dovecot-imapd
-+ dovecot-lmtpd
-+ php
-+ roundcube
-+ roundcube-sqlite3

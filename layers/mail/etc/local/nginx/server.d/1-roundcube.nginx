@@ -1,8 +1,0 @@
-location /roundcube {
-  add_header Set-Cookie 'roundcube_sessauth=; Max-Age=0' always;
-  return     307 /roundcube/?$args;
-}
-
-location /roundcube/ {
-  proxy_pass http://127.0.0.53:8025;
-}
