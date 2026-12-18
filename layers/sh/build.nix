@@ -1,6 +1,6 @@
 { pkgs, ... }:
 let
-  sh = import ../../libexec/shellrc.nix;
+  inherit (import ../../libexec/tools.nix) sh;
   posix = sh + "/layers/posix/home";
   ubuntu = sh + "/layers/ubuntu/root";
   copy =

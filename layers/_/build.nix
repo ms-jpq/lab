@@ -1,8 +1,6 @@
-args@{ pkgs, facts }:
 import ../../libexec/building.nix {
-  inherit pkgs facts;
   src = ./.;
-  layers = [ (import ../sh/build.nix args) ];
+  layers = [ ../sh ];
   packages = [
     ../../packages/avahi
     ../../packages/cgi

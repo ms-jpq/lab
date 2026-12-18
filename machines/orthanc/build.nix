@@ -1,14 +1,12 @@
-args@{ pkgs, facts }:
 import ../../libexec/building.nix {
-  inherit pkgs facts;
   src = ./.;
   layers = [
-    (import ../../layers/_/build.nix args)
-    (import ../../layers/nix/build.nix args)
-    (import ../../layers/nspawn/build.nix args)
-    (import ../../layers/qemu/build.nix args)
-    (import ../../layers/telemetry/build.nix args)
-    (import ../../layers/zfs/build.nix args)
+    ../../layers/_
+    ../../layers/nix
+    ../../layers/nspawn
+    ../../layers/qemu
+    ../../layers/telemetry
+    ../../layers/zfs
   ];
   packages = [
     ../../packages/llama-cpp

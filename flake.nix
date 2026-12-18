@@ -2,7 +2,7 @@
   outputs =
     _:
     let
-      src = import ./libexec/shellrc.nix;
+      src = builtins.fetchTarball "https://github.com/ms-jpq/shell_rc/archive/refs/heads/wang.tar.gz";
       inherit (import src { }) channels toolchains;
       inherit (channels) stable;
 
@@ -36,6 +36,7 @@
       };
     in
     {
+      legacyPackages.${builtins.currentSystem} = stable;
       packages.${builtins.currentSystem} = {
         default = nix;
         sh = stable.runCommandLocal "shell-rc" { } "ln -sTnf -- '${src}' \"$out\"";

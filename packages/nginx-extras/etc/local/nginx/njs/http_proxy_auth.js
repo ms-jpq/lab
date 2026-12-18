@@ -2,6 +2,7 @@
 
 import { createHmac } from "crypto"
 import qs from "querystring"
+// @ts-expect-error
 import allow from "/etc/local/default/allow.js"
 
 const ALGORITHM = "sha256"
@@ -35,6 +36,7 @@ const allowPattern = (glob) => {
   return new RegExp(`^${pattern}${slash === -1 ? "/.*" : ""}$`)
 }
 
+/** @type {RegExp[]} */
 const ALLOW_REX = allow.map(allowPattern)
 
 /** @param {string} host_path */

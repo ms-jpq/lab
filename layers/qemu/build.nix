@@ -1,8 +1,6 @@
-args@{ pkgs, facts }:
 import ../../libexec/building.nix {
-  inherit pkgs facts;
   src = ./.;
-  layers = [ (import ../nspawn/build.nix args) ];
+  layers = [ ../nspawn ];
   packages = [
     ../../packages/qemu
     ../../packages/novnc

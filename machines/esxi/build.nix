@@ -1,16 +1,14 @@
-args@{ pkgs, facts }:
 import ../../libexec/building.nix {
-  inherit pkgs facts;
   src = ./.;
   layers = [
-    (import ../../layers/_/build.nix args)
-    (import ../../layers/nix/build.nix args)
-    (import ../../layers/nspawn/build.nix args)
-    (import ../../layers/qemu/build.nix args)
-    (import ../../layers/share/build.nix args)
-    (import ../../layers/telemetry/build.nix args)
-    (import ../../layers/vfio/build.nix args)
-    (import ../../layers/zfs/build.nix args)
+    ../../layers/_
+    ../../layers/nix
+    ../../layers/nspawn
+    ../../layers/qemu
+    ../../layers/share
+    ../../layers/telemetry
+    ../../layers/vfio
+    ../../layers/zfs
   ];
   packages = [
     ../../packages/vb

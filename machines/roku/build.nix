@@ -1,12 +1,10 @@
-args@{ pkgs, facts }:
 import ../../libexec/building.nix {
-  inherit pkgs facts;
   src = ./.;
   layers = [
-    (import ../../layers/_/build.nix args)
-    (import ../../layers/nix/build.nix args)
-    (import ../../layers/share/build.nix args)
-    (import ../../layers/telemetry/build.nix args)
+    ../../layers/_
+    ../../layers/nix
+    ../../layers/share
+    ../../layers/telemetry
   ];
   packages = [
     ../../packages/rclone-mnt
