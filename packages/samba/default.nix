@@ -4,8 +4,7 @@
     bash
     coreutils
     gettext
-    gnused
-    util-linux
+    moreutils
   ];
 
   nixos = {
