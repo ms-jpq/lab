@@ -1,1 +1,0 @@
-../../../../../packages/nspawn/bin/nspawnctl.sh

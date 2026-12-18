@@ -1,0 +1,87 @@
+[Unit]
+Description         = Qemu -- %N
+
+ConditionPathExists = %S/local/qemu/%I/fs/raw
+
+BindsTo             = 1-vb@v\x2d%i.service
+After               = 1-vb@v\x2d%i.service
+
+BindsTo             = 2-dnsmasq@v\x2d%i.service
+
+Wants               = 2-pemu-%j@%i.service
+After               = 2-pemu-%j@%i.service
+
+PartOf              = machine.slice
+
+[Service]
+ExecSearchPath      = %t/current-system/sw/bin
+Slice               = machine.slice
+Type                = forking
+PIDFile             = %t/local/qemu/%I/qemu.pid
+Restart             = on-failure
+
+ProtectSystem       = strict
+ProtectHome         = tmpfs
+PrivateTmp          = yes
+RuntimeDirectory    = local/qemu/%I local/dnsmasq/v-%I/conf.d local/dnsmasq/v-%I/hosts.d
+StateDirectory      = local/qemu
+CacheDirectory      = local/qemu
+ReadWritePaths      = %t %T
+BindReadOnlyPaths   = -%h/.ssh:%h/.ssh
+BindReadOnlyPaths   = %E/local/qemu/etc:%E/qemu
+
+EnvironmentFile     = %t/local/ip/v-%I.env
+EnvironmentFile     = -%S/local/qemu/%I/qemu.env
+
+Environment         = MACHINE=%i
+Environment         = FS=%S/local/qemu
+Environment         = ROOT=%S/local/qemu/%I
+Environment         = DNSMASQ_CONF=%t/local/dnsmasq/v-%I/conf.d
+Environment         = HOSTS=%t/local/dnsmasq/v-%I/hosts.d
+Environment         = DOMAIN=v-%I.%H.home.arpa
+
+Environment         = CPU=
+Environment         = MEMORY=8G
+Environment         = QMP=%t/local/qemu/%I/qmp.sock
+Environment         = MONITOR=%t/local/qemu/%I/mon.sock
+Environment         = CONSOLE=%t/local/qemu/%I/con.sock
+Environment         = BRIDGE=v-%I
+Environment         = KERNEL=%E/local/nixos-guest/kernel
+Environment         = INITRD=%E/local/nixos-guest/initrd
+Environment         = PIDFILE=%t/local/qemu/%I/qemu.pid
+
+Environment         = MACVTAP_ARGV=
+
+Environment         = DRIVE=%S/local/qemu/%I/fs/raw
+Environment         = ROOT_DEV=/dev/disk/by-label/nixos
+Environment         = INIT=/nix/var/nix/profiles/system/init
+Environment         = CLOUD_INIT=%V/cloud-init.iso
+
+Environment         = RAW=%C/local/qemu/cloudimg.raw
+Environment         = HOSTNAME=%H
+
+ExecStartPre        = /usr/local/opt/qemu/libexec/cloud-init.sh ${MACHINE} ${CLOUD_INIT}
+ExecStartPost       = %E/local/qemu/libexec/nss.sh ${MACHINE} ${DNSMASQ_CONF} ${HOSTS} ${DOMAIN}
+
+ExecStartPre        = touch -- "${ROOT}/.#fs.lck"
+ExecStopPost        = rm -v -rf -- "${ROOT}/.#fs.lck"
+
+ExecStart           = %E/local/qemu/bin/%J.sh $MACVTAP_ARGV \
+                      --name ${MACHINE} \
+                      --cpu ${CPU} \
+                      --mem ${MEMORY} \
+                      --qmp ${QMP} \
+                      --monitor ${MONITOR} \
+                      --console ${CONSOLE} \
+                      --bridge ${BRIDGE} \
+                      --kernel ${KERNEL} \
+                      --initrd ${INITRD} \
+                      --drive ${DRIVE} \
+                      --root ${ROOT_DEV} \
+                      --drive ${CLOUD_INIT} \
+                      $ARGV
+
+ExecReload          = vmctl.sh monitor %I system_reset
+ExecStop            = %E/local/qemu/libexec/hospice.sh 55 vmctl.sh monitor %I system_powerdown
+
+SuccessExitStatus   = SIGTERM

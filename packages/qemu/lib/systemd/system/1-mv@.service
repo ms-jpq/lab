@@ -1,0 +1,26 @@
+[Unit]
+Description      = Macvtap -- %I
+StopWhenUnneeded = yes
+CollectMode      = inactive
+
+BindsTo          = systemd-networkd.service
+After            = systemd-networkd.service
+
+[Service]
+ExecSearchPath   = %t/current-system/sw/bin
+Type             = oneshot
+RemainAfterExit  = yes
+
+ProtectSystem    = strict
+ProtectHome      = yes
+PrivateTmp       = yes
+ReadWritePaths   = %t/systemd %T
+
+EnvironmentFile  = -%E/local/default/%I.%J.env
+
+Environment      = IFACE=%I
+
+ExecStartPre     = -ip link del dev ${IFACE}
+ExecStart        = ip link add link ${LINK} name ${IFACE} type macvtap mode bridge
+ExecStart        = ip link set ${IFACE} up
+ExecStop         = -ip link del dev ${IFACE}
