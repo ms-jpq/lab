@@ -10,7 +10,7 @@ dev: .codex/config.toml
 test: $(BIN)
 	'$</npm' run test
 
-build: ./docker/ubuntu.Dockerfile
+build: ./docker/nixos.Dockerfile
 	docker buildx build --output=type=cacheonly --progress=plain --tag 'lab' --file '$<' -- .
 
 push pull s3: | $(BIN)
