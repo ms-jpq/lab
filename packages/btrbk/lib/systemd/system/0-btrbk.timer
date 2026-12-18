@@ -1,7 +1,0 @@
-[Unit]
-Description        = Run btrbk every hour
-
-[Timer]
-Persistent         = yes
-OnCalendar         = hourly
-RandomizedDelaySec = 9minutes
