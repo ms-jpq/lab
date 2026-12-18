@@ -2,7 +2,7 @@
 server {
   server_name  llama.*;
   set          $x_orthanc orthanc.enp1s0.opnsense.home.arpa:8080;
-  listen       [[::]]:m5_or([ENV_HTTPS_PORT], 443) ssl;
+  listen       [[::]]:443 ssl;
   auth_request /-_-llama-auth;
 
   location = /-_-llama-auth {
