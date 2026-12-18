@@ -18,6 +18,6 @@ Environment      = CONF=%t/local/ddclient/%I.conf
 Environment      = CACHE=%C/local/ddclient
 ExecSearchPath   = %t/current-system/sw/bin
 
-ExecStartPre     = cp --force -- %E/local/ddclient/%I.conf ${CONF}
+ExecStartPre     = cp --force -- %E/local/default/%I.ddclient.conf ${CONF}
 ExecStartPre     = chmod -- 600 ${CONF}
 ExecStart        = ddclient -foreground -daemon 0 -noquiet -cache ${CACHE}/%I.cache -file ${CONF}
