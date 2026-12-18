@@ -5,6 +5,7 @@ import ../../libexec/building.nix {
   layers = [ (import ../btrfs/build.nix args) ];
   packages = [
     ../../packages/nspawn
+    ../../packages/nixos-guest
     ../../packages/vb
     ../../packages/dnsmasq
   ];

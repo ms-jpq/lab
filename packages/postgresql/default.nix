@@ -4,7 +4,6 @@
     postgresql_18
     (import ../local-certs { inherit pkgs; }).openssl
     (linkFarm "postgresql-versions" {
-      "bin/fs-alloc.sh" = ../btrfs/bin/fs-alloc.sh;
       "lib/postgresql/18" = "${postgresql_18}";
     })
   ];
