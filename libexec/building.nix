@@ -1,5 +1,10 @@
 let
   tools = import ./tools.nix;
+
+  # TODO: --executability https://github.com/RsyncProject/rsync/pull/1148
+  rsync =
+    src: dst:
+    ''rsync --mkpath --recursive --links --keep-dirlinks --perms --exclude=/build.nix --exclude=/libexec/ --exclude=.gitignore -- "${src}/" "$out/${dst}"'';
 in
 {
   src,
@@ -11,22 +16,16 @@ let
   trees = map (layer: import (layer + "/build.nix") args) layers;
   package = src: import (src + "/build.nix") { inherit pkgs src; };
 
-  # TODO: --executability https://github.com/RsyncProject/rsync/pull/1148
-  rsync =
-    src: dst:
-    ''rsync --mkpath --recursive --links --keep-dirlinks --perms --chmod=u+w --exclude=/build.nix --exclude=/libexec/ --exclude=.gitignore -- "${src}/" "$out/${dst}"'';
-
-  commands =
-    map (tree: rsync tree "") trees
-    ++ map (src: rsync (package src) "etc/local/nix/packages/${baseNameOf src}/") packages
+  lines =
+    map (src: rsync (package src) "etc/local/nix/packages/${baseNameOf src}/") packages
+    ++ map (tree: rsync tree "") trees
     ++ [
       (rsync src "")
       ''${./.}/render.sh m4 "$out" "${facts}"''
     ];
-
 in
 pkgs.runCommand "layer-${baseNameOf src}" {
   nativeBuildInputs = [ tools.default ];
   M4 = "${../packages/unix}/bin/m4.sh";
   SHELL_RC = tools.sh;
-} (pkgs.lib.concatLines commands)
+} (pkgs.lib.concatLines lines)
