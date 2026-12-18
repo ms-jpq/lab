@@ -8,7 +8,7 @@ RUN="$1"
 WANTS="$RUN/sockets.target.wants"
 
 mkdir -v -p -- "$WANTS"
-for BIN in /usr/local/opt/cgi/bin/* /etc/local/cgi/bin/*; do
+for BIN in /etc/local/cgi/bin/*; do
   if [[ -x $BIN ]]; then
     NAME="$(systemd-escape -- "${BIN##*/}")"
     NAME="6-cgi-$NAME"

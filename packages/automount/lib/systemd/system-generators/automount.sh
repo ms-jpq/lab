@@ -2,18 +2,24 @@
 
 set -o pipefail
 shopt -s inherit_errexit
-shopt -u failglob
+shopt -u failglob dotglob
 
 RUN="$1"
 LOCAL="$RUN/local-fs.target.wants"
 REMOTE="$RUN/remote-fs.target.wants"
 
 mkdir -v -p -- "$LOCAL" "$REMOTE"
-for MOUNT in /usr/local/lib/systemd/system/*.mount; do
+for MOUNT in /etc/systemd/system/*.mount; do
+  if ! [[ -f $MOUNT ]]; then
+    continue
+  fi
   NAME="${MOUNT##*/}"
   NAME="${NAME%.mount}"
   AUTO="$NAME.automount"
-  cp -v -f -- /usr/local/opt/mount/@.automount "$RUN/$AUTO"
+  if [[ -e /etc/systemd/system/$AUTO ]]; then
+    continue
+  fi
+  cp -v -f -- /etc/local/automount/mount.automount "$RUN/$AUTO"
   chmod g+r,o+r -- "$RUN/$AUTO"
 
   if grep -E -e '^Type\s*=\s*nfs' -e '_netdev' -- "$MOUNT"; then
@@ -22,5 +28,5 @@ for MOUNT in /usr/local/lib/systemd/system/*.mount; do
     WANTS="$LOCAL"
   fi
 
-  ln -v -sTnf -- "../$AUTO" "$WANTS/$AUTO"
+  ln -v -sTnfr -- "$RUN/$AUTO" "$WANTS/$AUTO"
 done

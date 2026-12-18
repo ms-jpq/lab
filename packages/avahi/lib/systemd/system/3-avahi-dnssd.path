@@ -1,5 +1,4 @@
 [Path]
 PathChanged = /usr/lib/systemd/dnssd
-PathChanged = /usr/local/lib/systemd/dnssd
 PathChanged = %t/systemd/dnssd
 PathChanged = %E/systemd/dnssd

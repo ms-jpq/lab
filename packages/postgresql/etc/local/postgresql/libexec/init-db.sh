@@ -52,7 +52,7 @@ done
 
 mkdir -p -- "${PGDATA%/*}"
 if ! [[ -d $PGDATA ]]; then
-  /usr/local/libexec/fs-alloc.sh "$PGDATA"
+  fs-alloc.sh "$PGDATA"
 fi
 chown -v -- "$OWNER:$OWNER" "$PGDATA"
 

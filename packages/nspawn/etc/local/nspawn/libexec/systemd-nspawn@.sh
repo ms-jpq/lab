@@ -14,7 +14,7 @@ DOMAIN="$4"
 
 BASE="${0%/*}/.."
 CONF="$BASE/conf.d"
-SYSTEMD_NETWORK="$ROOT/usr/local/lib/systemd/network"
+SYSTEMD_NETWORK="$ROOT/etc/systemd/network"
 HOST0="$SYSTEMD_NETWORK/10-container-host0.network"
 MVLAN="$SYSTEMD_NETWORK/10-macvlan.network"
 LO64="$(/etc/local/vb/libexec/ip64alloc.sh <<< "$MACHINE.$HOSTNAME")"
@@ -29,7 +29,7 @@ EOF
 cat -- /dev/null "$CONF"/*.nspawn "${ROOT%/*}"/*.nspawn | envsubst | sponge -- "/run/systemd/nspawn/$MACHINE.nspawn"
 
 WRITE_NETWORK=1
-for DIR in "$ROOT"{,/usr,/usr/local,/usr/local/lib,/usr/local/lib/systemd,/usr/local/lib/systemd/network}; do
+for DIR in "$ROOT"{,/etc,/etc/systemd,/etc/systemd/network}; do
   if [[ -L $DIR ]]; then
     WRITE_NETWORK=0
     break
