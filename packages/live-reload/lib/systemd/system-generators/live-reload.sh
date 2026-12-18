@@ -16,4 +16,15 @@ for CONF in "$ROOT"/*.{service,timer}; do
   mkdir -p -- "$OUT/multi-user.target.wants" "$OUT/$UNIT.d"
   ln -v -sTnfr -- /etc/systemd/system/3-live-reload@.service "$OUT/multi-user.target.wants/$UNIT"
   ln -v -sTnfr -- "$CONF" "$OUT/$UNIT.d/0-reload.conf"
+
+  WATCH="${UNIT%.service}.path"
+  {
+    printf -- '%s\n' '[Path]'
+    for INPUT in "$CONF.conf" "$CONF.conf"/**; do
+      INPUT="${INPUT//\\/\\\\}"
+      INPUT="${INPUT//$'\n'/\\n}"
+      printf -- '%s\n' "PathChanged=${INPUT//%/%%}"
+    done
+  } > "$OUT/$WATCH"
+  ln -v -sTnfr -- "$OUT/$WATCH" "$OUT/multi-user.target.wants/$WATCH"
 done

@@ -12,4 +12,4 @@ ExecStart        = %E/local/nfs/libexec/exports.sh ${SOURCE} ${EXPORTS}
 ExecStart        = ln -v -sTnfr -- ${EXPORTS} ${EXPORTS_LINK}
 
 ExecStartPost    = %E/local/nfs/libexec/dnssd.sh
-ExecStartPost    = systemctl try-reload-or-restart -- nfs-server.service systemd-resolved.service avahi-daemon.service
+ExecStartPost    = systemctl try-reload-or-restart -- nfs-server.service systemd-resolved.service
