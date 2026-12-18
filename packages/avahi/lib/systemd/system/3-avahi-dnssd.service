@@ -1,10 +1,8 @@
-[Unit]
-After = avahi-daemon.service
-ConditionPathIsDirectory = %t/avahi/services
-
 [Service]
-Type = oneshot
-ExecSearchPath = %t/current-system/sw/bin
-User                 = avahi
-Group                = avahi
-ExecStart            = %E/local/avahi/libexec/services.sh
+Type                     = oneshot
+ExecSearchPath           = %t/current-system/sw/bin
+User                     = avahi
+Group                    = avahi
+RuntimeDirectory         = avahi/services
+RuntimeDirectoryPreserve = yes
+ExecStart                = %E/local/avahi/libexec/services.sh
