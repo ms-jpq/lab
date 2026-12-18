@@ -5,7 +5,6 @@ shopt -s inherit_errexit
 
 CACHE='/var/cache/local/qemu/services'
 LIB='/var/lib/local/qemu'
-HR='/usr/local/libexec/hr-run.sh'
 
 ARGV=("$@")
 ACTION="${1:-}"
@@ -26,38 +25,36 @@ for NAME in "$@"; do
   SOCKS+=("2-websock-proxy@$MACH.socket")
 done
 
-sctl() {
-  "$HR" systemctl --no-pager --full --show-types --show-transaction "$@"
-}
+SCTL=(hr-run.sh systemctl --no-pager --full --show-types --show-transaction)
 
 case "$ACTION" in
 '')
   mkdir -v -p -- "$LIB" >&2
-  "$HR" tree --dirsfirst -F -a -L 3 -- "$LIB"
-  sctl status --lines 0 -- '2-qemu-q35@*.service'
+  hr-run.sh tree --dirsfirst -F -a -L 3 -- "$LIB"
+  "${SCTL[@]}" status --lines 0 -- '2-qemu-q35@*.service'
   ;;
 start | restart | stop | reload | kill)
-  sctl "$ACTION" -- "${SERVICES[@]}"
+  "${SCTL[@]}" "$ACTION" -- "${SERVICES[@]}"
   ;;
 enable | lazy)
   for MACH in "$@"; do
     ROOT="$LIB/$MACH"
     CM="$CACHE/$MACH"
-    "$HR" mkdir -v -p -- "$CM"
+    hr-run.sh mkdir -v -p -- "$CM"
     PINS=("$ROOT/$SOCK_PIN" "$CM/$SOCK_PIN")
     if [[ $ACTION == 'enable' ]]; then
       PINS+=("$ROOT/$SERVICE_PIN" "$CM/$SERVICE_PIN")
     fi
-    "$HR" touch -- "${PINS[@]}"
+    hr-run.sh touch -- "${PINS[@]}"
   done
   if ((${#SOCKS[@]})); then
-    sctl start -- "${SOCKS[@]}"
+    "${SCTL[@]}" start -- "${SOCKS[@]}"
   fi
   ;;
 disable)
   for MACH in "$@"; do
     ROOT="$LIB/$MACH"
-    "$HR" rm -v -fr -- "$ROOT/$SERVICE_PIN" "$ROOT/$SOCK_PIN" "$CACHE/$MACH"
+    hr-run.sh rm -v -fr -- "$ROOT/$SERVICE_PIN" "$ROOT/$SOCK_PIN" "$CACHE/$MACH"
   done
   ;;
 remove)
@@ -72,7 +69,7 @@ remove)
     /usr/local/libexec/fs-dealloc.sh "$ROOT" /var/lib/local /var/lib/local/qemu
   done
   if ((${#SOCKS[@]})); then
-    sctl stop -- "${SOCKS[@]}"
+    "${SCTL[@]}" stop -- "${SOCKS[@]}"
   fi
   ;;
 pin | unpin)

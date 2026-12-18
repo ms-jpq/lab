@@ -13,4 +13,4 @@ Content-Type: text/plain; charset=utf-8
 
 EOF
 
-exec -- /usr/local/libexec/hr-run.sh wg show
+exec -- hr-run.sh wg show

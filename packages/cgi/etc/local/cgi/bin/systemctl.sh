@@ -13,7 +13,7 @@ Content-Type: text/plain; charset=utf-8
 
 EOF
 
-/usr/local/libexec/hr-run.sh timedatectl status
+hr-run.sh timedatectl status
 
 AS=(
   --failed
@@ -24,7 +24,7 @@ AS=(
 )
 
 for A in "${AS[@]}"; do
-  /usr/local/libexec/hr-run.sh systemctl --no-pager --all --full --show-types --show-transaction "$A"
+  hr-run.sh systemctl --no-pager --all --full --show-types --show-transaction "$A"
 done
 
-/usr/local/libexec/hr-run.sh systemctl --no-pager --full --show-transaction list-dependencies
+hr-run.sh systemctl --no-pager --full --show-transaction list-dependencies

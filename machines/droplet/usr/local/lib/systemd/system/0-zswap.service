@@ -6,4 +6,5 @@ Type            = oneshot
 RemainAfterExit = yes
 PrivateTmp      = yes
 
-ExecStart       = /usr/local/libexec/sponge2.sh /sys/module/zswap/parameters/enabled printf -- %%s Y
+ExecSearchPath  = %t/current-system/sw/bin
+ExecStart       = sponge2.sh /sys/module/zswap/parameters/enabled printf -- %%s Y

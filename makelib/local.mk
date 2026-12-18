@@ -6,7 +6,7 @@ e :=
 s := ,
 sp := $(e) $(e)
 
-M4 := ./libexec/m4.sh $(shell printf -- '%s ' ./layers/_/usr/local/include/m4/*.m4)
+M4 := ./libexec/m4.sh ./packages/unix/bin/m4.sh $(shell printf -- '%s ' ./packages/unix/share/m4/*.m4)
 
 define LOCAL_CLEAN_TEMPLATE
 .PHONY: clean.$(notdir $1)

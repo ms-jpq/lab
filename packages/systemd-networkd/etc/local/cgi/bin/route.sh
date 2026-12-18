@@ -13,5 +13,5 @@ Content-Type: text/plain; charset=utf-8
 
 EOF
 
-/usr/local/libexec/hr-run.sh ip -6 route
-/usr/local/libexec/hr-run.sh ip -4 route
+hr-run.sh ip -6 route
+hr-run.sh ip -4 route

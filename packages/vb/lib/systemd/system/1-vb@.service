@@ -44,8 +44,8 @@ Environment      = NETWORK=%t/systemd/network/0-%I.network
 Environment      = NETDEV_TEMPLATE=%E/local/vb/@.netdev
 Environment      = NETWORK_TEMPLATE=%E/local/vb/@.network
 
-ExecStartPre     = /usr/local/libexec/envsubst2.sh ${NETDEV_TEMPLATE} ${NETDEV}
-ExecStartPre     = /usr/local/libexec/envsubst2.sh ${NETWORK_TEMPLATE} ${NETWORK}
+ExecStartPre     = envsubst2.sh ${NETDEV_TEMPLATE} ${NETDEV}
+ExecStartPre     = envsubst2.sh ${NETWORK_TEMPLATE} ${NETWORK}
 
 ExecStart        = networkctl reload
 ExecReload       = networkctl reconfigure -- ${IFACE}

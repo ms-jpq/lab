@@ -16,18 +16,18 @@ EOF
 FS="$(df --type btrfs --output=target | sed -E -e '1d')"
 readarray -t -- LINES <<< "$FS"
 
-/usr/local/libexec/hr-run.sh btrfs filesystem show --si
+hr-run.sh btrfs filesystem show --si
 
 for LINE in "${LINES[@]}"; do
   printf -- '\n'
-  /usr/local/libexec/hr.sh '@'
+  hr.sh '@'
   printf -- '\n'
-  /usr/local/libexec/hr-run.sh btrfs device stats -- "$LINE"
+  hr-run.sh btrfs device stats -- "$LINE"
   printf -- '\n'
-  /usr/local/libexec/hr-run.sh btrfs filesystem df --si -- "$LINE"
+  hr-run.sh btrfs filesystem df --si -- "$LINE"
   printf -- '\n'
-  /usr/local/libexec/hr-run.sh btrfs scrub status --si -- "$LINE"
+  hr-run.sh btrfs scrub status --si -- "$LINE"
   printf -- '\n'
-  /usr/local/libexec/hr-run.sh btrfs subvolume list -o --sort path -- "$LINE" | sed -E -e 's/^ID .+ path //'
+  hr-run.sh btrfs subvolume list -o --sort path -- "$LINE" | sed -E -e 's/^ID .+ path //'
   printf -- '\n'
 done

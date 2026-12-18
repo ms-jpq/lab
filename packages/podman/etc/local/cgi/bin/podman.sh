@@ -3,7 +3,7 @@
 set -o pipefail
 shopt -s inherit_errexit
 
-if [[ ! -t 1 ]]; then
+if ! [[ -t 1 ]]; then
   exec <&3 >&3
 fi
 
@@ -16,12 +16,12 @@ EOF
 NAME="${0##*/}"
 
 if [[ $NAME == "docker.sh" ]]; then
-  /usr/local/libexec/hr-run.sh systemctl --no-pager --full --lines 0 status -- docker.slice
+  hr-run.sh systemctl --no-pager --full --lines 0 status -- docker.slice
 fi
 
 NAME="${NAME%.sh}"
 
-/usr/local/libexec/hr-run.sh "$NAME" image ls --all
-/usr/local/libexec/hr-run.sh "$NAME" network ls
-/usr/local/libexec/hr-run.sh "$NAME" ps --all
-/usr/local/libexec/hr-run.sh "$NAME" volume ls
+hr-run.sh "$NAME" image ls --all
+hr-run.sh "$NAME" network ls
+hr-run.sh "$NAME" ps --all
+hr-run.sh "$NAME" volume ls

@@ -50,7 +50,7 @@ TR=(
 
 for KEY in "${!TR[@]}"; do
   VAL="${TR["$KEY"]}"
-  /usr/local/libexec/hr-run.sh tc -statistics qdisc show dev "$VAL" > "$TMP"
+  hr-run.sh tc -statistics qdisc show dev "$VAL" > "$TMP"
   readarray -t -- LINES < "$TMP"
 
   EMPTY=0
@@ -70,9 +70,9 @@ for KEY in "${!TR[@]}"; do
     fi
   done
 
-  /usr/local/libexec/hr.sh
+  hr.sh
   printf -- '%s\n' "$KEY"
-  /usr/local/libexec/hr.sh
+  hr.sh
 
   printf -- '%s\n' "${LINES[@]:0:M1}"
   printf -- '%s\n' "${LINES[@]:M1:M2-M1}" | awk "$AWK" | "${SED[@]}" | column -t | pr --omit-pagination --indent=2

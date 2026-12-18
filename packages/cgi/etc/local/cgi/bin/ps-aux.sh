@@ -13,4 +13,4 @@ Content-Type: text/plain; charset=utf-8
 
 EOF
 
-/usr/local/libexec/hr-run.sh systemd-cgls --full --all --no-pager
+hr-run.sh systemd-cgls --full --all --no-pager

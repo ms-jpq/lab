@@ -13,4 +13,4 @@ Content-Type: text/plain; charset=utf-8
 
 EOF
 
-/usr/local/libexec/hr-run.sh k3s kubectl get --all-namespaces all
+hr-run.sh k3s kubectl get --all-namespaces all
