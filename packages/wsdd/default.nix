@@ -1,4 +1,6 @@
-{ pkgs, ... }:
+{ ... }:
 {
-  packages = [ pkgs.wsdd ];
+  packages = [ ];
+
+  nixos.services.samba-wsdd.enable = true;
 }
