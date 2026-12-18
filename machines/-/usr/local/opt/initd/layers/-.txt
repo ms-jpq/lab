@@ -9,7 +9,7 @@
 + journal
 + k3s
 + mail
-+ media
++ media-player
 + nfs-client
 + nix
 + nspawn

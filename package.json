@@ -8,7 +8,7 @@
   },
   "scripts": {
     "test": "node --test --test-concurrency=$(nproc) '{layers,machines,packages}/**/*.test.ts'",
-    "test:firefox": "node packages/media/src/media/player/firefox.integration.ts"
+    "test:firefox": "node packages/media-player/libexec/media/player/firefox.integration.ts"
   },
   "type": "module"
 }
