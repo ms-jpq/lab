@@ -3,8 +3,6 @@ Description         = netns ns -- %E/netns/%I
 StopWhenUnneeded    = yes
 CollectMode         = inactive
 
-ConditionPathExists = !%t/local/netns/%I
-
 After               = network.target
 
 [Service]

@@ -1,6 +1,4 @@
-# + transmission-m5_assert([ENV_VERSION_ID])
 + intel-media-va-driver
-+ qbittorrent-nox
 + rclone
 + wireguard-tools
 + yt-dlp
