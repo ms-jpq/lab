@@ -14,4 +14,5 @@ StateDirectory    = local/%J
 SuccessExitStatus = 1 6
 
 Environment       = TIMEOUT=60
-ExecStart         = /usr/local/opt/journal/libexec/remote-journal.sh %I %S/local/%J/%I.journal ${TIMEOUT}
+ExecSearchPath    = %t/current-system/sw/bin
+ExecStart         = %E/local/journal-remote/libexec/remote-journal.sh %I %S/local/%J/%I.journal ${TIMEOUT}

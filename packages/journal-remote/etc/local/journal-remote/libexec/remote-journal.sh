@@ -44,13 +44,13 @@ CAT+=(-- "http://$REMOTE:8080/entries?follow")
 RTAIL=(
   chronic
   --
-  /usr/lib/systemd/systemd-journal-remote
+  /run/current-system/sw/lib/systemd/systemd-journal-remote
   --output "$JOURNAL"
   -- -
 )
 
 PASSWD="8080:$({
-  cat -- /usr/local/etc/default/nginx-8080.env
+  cat -- /etc/local/journal-remote/auth.env
   cut --delimiter '.' --field 1 <<< "$REMOTE"
 } | tr --delete -- '\n' | b3sum | cut -d ' ' -f 1)"
 timeout --preserve-status "$TIMEOUT" "${CAT[@]}" <<< "--user $PASSWD" | "${RTAIL[@]}"
