@@ -54,6 +54,7 @@ cp -v -- /etc/systemd/dnssd/{device-info,ssh,workstation}.dnssd "$USRD/"
 cp -v -- /etc/systemd/resolved.conf.d/* "$BASE/../resolved.conf.d/"/* "$USRR/"
 chmod -v -R -- o+r "$USRN" "$USRR" "$USRD"
 
+shopt -u failglob
 for SCRIPT in "${0%/*}/../overlay.d"/*; do
   if [[ -x $SCRIPT ]]; then
     "$SCRIPT" "$DST"

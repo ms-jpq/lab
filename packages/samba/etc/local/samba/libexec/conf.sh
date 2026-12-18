@@ -10,9 +10,6 @@ DST="${2:?}"
 USERNAME="$(id --name --user -- 1000)"
 mkdir -p -- "${DST%/*}"
 
-CONF="$(
-  USERNAME="$USERNAME" envsubst < "$SOURCE/main.conf"
-  cat -- /dev/null "$SOURCE/conf.d"/*.conf
-)"
+CONF="$(cat -- /dev/null "$SOURCE"/*.conf | USERNAME="$USERNAME" envsubst "\${USERNAME}")"
 testparm -s -- /dev/stdin <<< "$CONF" > /dev/null
 sponge -- "$DST" <<< "$CONF"
