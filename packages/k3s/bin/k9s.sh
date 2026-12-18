@@ -3,4 +3,4 @@
 set -o pipefail
 shopt -s inherit_errexit
 
-exec -- /usr/bin/k3s kubectl "$@"
+exec -- k9s --logoless --insecure-skip-tls-verify --kubeconfig /etc/rancher/k3s/k3s.yaml "$@"

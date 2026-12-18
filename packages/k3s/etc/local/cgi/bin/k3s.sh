@@ -3,7 +3,7 @@
 set -o pipefail
 shopt -s inherit_errexit
 
-if [[ ! -t 1 ]]; then
+if ! [[ -t 1 ]]; then
   exec <&3 >&3
 fi
 
@@ -31,5 +31,5 @@ Content-Type: text/plain; charset=utf-8
 EOF
 
 /usr/local/libexec/hr-run.sh cat -- /etc/rancher/k3s/k3s.yaml | sed -E -e '2a---' -e "s#https://\[::\]:6443#https://$HOST:6443#g"
-/usr/local/libexec/hr-run.sh systemctl --no-pager --full --lines 0 status -- 0-k3s.service
+/usr/local/libexec/hr-run.sh systemctl --no-pager --full --lines 0 status -- k3s.service
 /usr/local/libexec/hr-run.sh systemctl --no-pager --full --lines 0 status -- kubepods.slice
