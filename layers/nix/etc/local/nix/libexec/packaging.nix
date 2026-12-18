@@ -53,8 +53,9 @@ let
         tmpfiles.packages = lib.optional hasTmpfiles tree;
         targets = wantedUnits systemUnits;
         user.targets = wantedUnits userUnits;
-        services = lib.genAttrs serviceNames (_: {
+        services = lib.genAttrs serviceNames (service: {
           enableDefaultPath = false;
+          overrideStrategy = lib.mkIf (builtins.match ".+@.+" service != null) "asDropin";
           restartTriggers = bundle;
         });
       };

@@ -10,5 +10,8 @@ in
     gettext
     localCerts.openssl
     util-linux
+    (linkFarm "openvpn-vtun" {
+      "lib/systemd/system/1-vtun@.service" = "${../vb/lib/systemd/system}/1-vb@.service";
+    })
   ];
 }
