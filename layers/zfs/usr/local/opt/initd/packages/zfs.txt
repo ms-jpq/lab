@@ -1,2 +1,1 @@
-+ sanoid
 + zfsutils-linux
