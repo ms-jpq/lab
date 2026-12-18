@@ -1,3 +1,0 @@
-+ elasticsearch
-+ kibana
-+ py-elasticsearch

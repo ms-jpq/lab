@@ -1,7 +1,0 @@
-[Unit]
-Description        = Run ElasticSearch Crawler when stopped
-
-[Timer]
-Persistent         = yes
-OnCalendar         = hourly
-RandomizedDelaySec = 9minutes

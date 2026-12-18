@@ -1,2 +1,0 @@
-/usr/local/lib/systemd/system/multi-user.target.wants/elasticsearch.service /usr/lib/systemd/system/elasticsearch.service
-/usr/local/lib/systemd/system/multi-user.target.wants/kibana.service        /usr/lib/systemd/system/kibana.service
