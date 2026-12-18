@@ -1,0 +1,9 @@
+add element inet user external_ifs { m5_assert([ENV_WAN_IF]) }
+
+# m5_for([IF], [
+add element inet user internal_ifs { IF }
+# ], m5_or([ENV_LAN_IFS], []))
+
+# m5_for([IF], [
+add element inet user isolated_ifs { IF }
+# ], m5_or([ENV_IOT_IFS], []))

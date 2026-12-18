@@ -1,1 +1,0 @@
-/usr/local/etc/default/tc.sh.cgi.env                     cake.tc.env

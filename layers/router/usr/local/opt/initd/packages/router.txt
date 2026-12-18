@@ -1,5 +1,0 @@
-# + jool-dkms
-# + jool-tools
-+ dnsdist
-+ microsocks
-+ ndisc6

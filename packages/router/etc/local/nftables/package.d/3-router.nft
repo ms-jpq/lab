@@ -1,0 +1,10 @@
+add element inet user hijack { tcp . domain: domain, udp . domain: domain, udp . ntp: ntp }
+
+add element inet user internal_ports { tcp . socks }
+add element inet user external_ports { tcp . http }
+
+table inet user {
+  chain forward {
+    ct original proto-dst domain-s counter reject with icmpx admin-prohibited comment "Reject DO{T,Q}"
+  }
+}
