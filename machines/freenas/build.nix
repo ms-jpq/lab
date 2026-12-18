@@ -1,17 +1,15 @@
-args@{ pkgs, facts }:
 import ../../libexec/building.nix {
-  inherit pkgs facts;
   src = ./.;
   layers = [
-    (import ../../layers/_/build.nix args)
-    (import ../../layers/journal/build.nix args)
-    (import ../../layers/media-player/build.nix args)
-    (import ../../layers/nix/build.nix args)
-    (import ../../layers/postgres/build.nix args)
-    (import ../../layers/telemetry-collector/build.nix args)
-    (import ../../layers/telemetry/build.nix args)
-    (import ../../layers/wireguard/build.nix args)
-    (import ../../layers/zfs/build.nix args)
+    ../../layers/_
+    ../../layers/journal
+    ../../layers/media-player
+    ../../layers/nix
+    ../../layers/postgres
+    ../../layers/telemetry-collector
+    ../../layers/telemetry
+    ../../layers/wireguard
+    ../../layers/zfs
   ];
   packages = [
     ../../packages/gh-mirror

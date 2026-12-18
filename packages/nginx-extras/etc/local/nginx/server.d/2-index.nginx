@@ -3,6 +3,6 @@ location = / {
 }
 
 location ~ ^/(?:mail|vm)\.html$ {
-  root /etc/local/nginx/www;
+  root      /etc/local/nginx/www;
   try_files $uri =404;
 }

@@ -1,3 +1,5 @@
+/// <reference path="../../../../../../node_modules/njs-types/ngx_stream_js_module.d.ts" />
+
 const PREFIX = Buffer.from("SSH-")
 const EVENT = "upstream"
 

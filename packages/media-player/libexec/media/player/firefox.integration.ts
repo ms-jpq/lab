@@ -135,13 +135,7 @@ try {
       } else if (url.pathname.endsWith(".js")) {
         response.writeHead(200, { "Content-Type": "text/javascript" })
         response.end(
-          await readFile(
-            join(
-              temporary,
-              "build",
-              url.pathname.slice(1),
-            ),
-          ),
+          await readFile(join(temporary, "build", url.pathname.slice(1))),
         )
       } else {
         response.writeHead(200, { "Content-Type": "text/html" })

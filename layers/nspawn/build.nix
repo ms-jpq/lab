@@ -1,8 +1,6 @@
-args@{ pkgs, facts }:
 import ../../libexec/building.nix {
-  inherit pkgs facts;
   src = ./.;
-  layers = [ (import ../btrfs/build.nix args) ];
+  layers = [ ../btrfs ];
   packages = [
     ../../packages/nspawn
     ../../packages/nixos-guest

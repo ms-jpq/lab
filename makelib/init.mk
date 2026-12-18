@@ -5,7 +5,7 @@ NIX_BUILD = $(NIX) build --extra-experimental-features 'nix-command flakes' --im
 
 init: $(BIN) $(VAR)/sh
 
-$(VAR)/sh: flake.nix | $(VAR)
+$(VAR)/sh: flake.nix | $(VAR)/nix
 	$(NIX_BUILD) '.#sh'
 
 $(BIN): | $(VAR)/nix
