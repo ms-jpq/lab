@@ -1,11 +1,7 @@
 { pkgs, ... }:
 {
   packages = [
-    pkgs.coreutils
     pkgs.dnsmasq
-    pkgs.findutils
-    pkgs.gettext
-    pkgs.moreutils
   ];
 
   nixos = {

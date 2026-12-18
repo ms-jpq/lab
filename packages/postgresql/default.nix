@@ -1,14 +1,7 @@
 { pkgs, ... }:
 {
   packages = with pkgs; [
-    bash
-    coreutils
-    findutils
-    gnused
-    jq
-    moreutils
     postgresql_18
-    util-linux
     (import ../local-certs { inherit pkgs; }).openssl
     (linkFarm "postgresql-versions" {
       "lib/postgresql/18" = "${postgresql_18}";

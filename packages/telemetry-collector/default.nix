@@ -3,7 +3,6 @@
   packages = with pkgs; [
     opentelemetry-collector-contrib
     prometheus
-    systemd
   ];
 
   nixos = {

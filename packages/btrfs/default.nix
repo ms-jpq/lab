@@ -1,13 +1,6 @@
-{ pkgs, ... }:
+{ ... }:
 {
-  packages = with pkgs; [
-    bash
-    coreutils
-    findutils
-    gettext
-    gnugrep
-    gnused
-  ];
+  packages = [ ];
 
   nixos =
     { lib, ... }:

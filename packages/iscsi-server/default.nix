@@ -1,12 +1,6 @@
 { pkgs, ... }:
 {
   packages = with pkgs; [
-    bash
-    coreutils
-    gnused
-    gojq
-    m4
-    moreutils
     python3Packages.rtslib-fb
     targetcli-fb
   ];

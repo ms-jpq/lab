@@ -1,6 +1,6 @@
-{ pkgs, ... }:
+{ ... }:
 {
-  packages = [ pkgs.jq ];
+  packages = [ ];
 
   nixos = {
     virtualisation.docker = {

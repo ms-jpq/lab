@@ -1,9 +1,6 @@
 { pkgs, ... }:
 {
   packages = with pkgs; [
-    bash
-    coreutils
-    curl
     php
     (linkFarm "mail-webapps" { "share/webapps/roundcube" = roundcube; })
   ];

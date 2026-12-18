@@ -1,9 +1,6 @@
-{ pkgs, ... }:
+{ ... }:
 {
-  packages = with pkgs; [
-    bash
-    coreutils
-  ];
+  packages = [ ];
 
   nixos.systemd.services.nginx.reloadTriggers = [ ./etc/local/nginx ];
 }

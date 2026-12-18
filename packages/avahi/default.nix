@@ -1,11 +1,6 @@
-{ pkgs, ... }:
+{ ... }:
 {
-  packages = with pkgs; [
-    bash
-    coreutils
-    gawk
-    moreutils
-  ];
+  packages = [ ];
 
   nixos.services.avahi.enable = true;
 }
