@@ -55,7 +55,7 @@ Environment         = MACVTAP_ARGV=
 Environment         = DRIVE=%S/local/qemu/%I/fs/raw
 Environment         = ROOT_DEV=fstab
 Environment         = INIT=/nix/var/nix/profiles/system/init
-Environment         = CLOUD_INIT=%t/local/qemu/%I/cloud-init.raw
+Environment         = CLOUD_INIT=%t/local/qemu/%I/cloud-init.iso
 
 Environment         = RAW=%C/local/qemu/cloudimg.raw
 Environment         = HOSTNAME=%H
