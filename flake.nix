@@ -25,6 +25,7 @@
           )
           ++ (with stable; [
             awscli2
+            deploy-rs
             kompose
             kubectl
             kubernetes-helm
