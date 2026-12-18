@@ -27,7 +27,7 @@ jobs:
       - uses: cachix/install-nix-action@v32
 
       - run: |-
-          make init
+          make init NIX=nix
           printf -- '%s\n' "$PWD/var/nix/bin" >> "$GITHUB_PATH"
 
       - run: |-
