@@ -16,7 +16,7 @@ Slice               = machine.slice
 Type                = oneshot
 RemainAfterExit     = yes
 
-Environment         = SRC=%C/local/qemu/cloud.img/raw
+Environment         = SRC=%S/local/qemu/cloud.img/raw
 Environment         = DST=%S/local/qemu/%I/fs
 Environment         = SIZE=88G
 

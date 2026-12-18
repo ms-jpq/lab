@@ -3,8 +3,11 @@ Description         = systemd-pre-nspawn -- %I
 StopWhenUnneeded    = yes
 CollectMode         = inactive
 
-AssertPathExists    = %C/local/nspawn/cloud.img
+AssertPathExists    = %S/local/nspawn/cloud.img
 ConditionPathExists = !%S/local/nspawn/%I/fs
+
+Requires            = 1-cloudimg@nspawn.service
+After               = 1-cloudimg@nspawn.service
 
 Requires            = 2-fs-alloc-nspawn@%i.service
 After               = 2-fs-alloc-nspawn@%i.service
@@ -17,7 +20,7 @@ Slice               = machine.slice
 Type                = oneshot
 RemainAfterExit     = yes
 
-Environment         = SRC=%C/local/nspawn/cloud.img
+Environment         = SRC=%S/local/nspawn/cloud.img
 Environment         = DST=%S/local/nspawn/%I
 Environment         = HOSTNAME=%H
 
