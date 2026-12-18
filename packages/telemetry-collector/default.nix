@@ -1,0 +1,35 @@
+{ pkgs, ... }:
+{
+  packages = with pkgs; [
+    opentelemetry-collector-contrib
+    prometheus
+    systemd
+  ];
+
+  nixos = {
+    services = {
+      opentelemetry-collector = {
+        enable = true;
+        package = pkgs.opentelemetry-collector-contrib;
+        configFile = "/etc/local/otel-collector/config.yml";
+      };
+      prometheus = {
+        enable = true;
+        stateDir = "local/prometheus";
+      };
+      loki = {
+        enable = true;
+        configFile = "/etc/local/loki/conf.yml";
+      };
+      tempo = {
+        enable = true;
+        configFile = "/etc/local/tempo/conf.yml";
+      };
+      grafana = {
+        enable = true;
+        settings.security.secret_key = "";
+      };
+    };
+    environment.pathsToLink = [ "/share/grafana" ];
+  };
+}
