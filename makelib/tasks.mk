@@ -1,4 +1,4 @@
-.PHONY: dev test build s3 push pull iam cost cpu
+.PHONY: dev test test.host build s3 push pull iam cost cpu
 
 dev: .codex/config.toml
 .codex/config.toml: .codex/config.tpl.toml .facts/mcp.env
@@ -9,6 +9,9 @@ dev: .codex/config.toml
 
 test: $(BIN)
 	'$</npm' run test
+
+test.host:
+	nix-instantiate --extra-experimental-features flakes '$(TMP)/machines/-/fs/etc/local/nix'
 
 build: ./docker/nixos.Dockerfile
 	docker buildx build --output=type=cacheonly --progress=plain --tag 'lab' --file '$<' -- .

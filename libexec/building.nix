@@ -3,8 +3,8 @@ let
 
   # TODO: --executability https://github.com/RsyncProject/rsync/pull/1148
   rsync =
-    src: dst:
-    ''rsync --mkpath --recursive --links --keep-dirlinks --perms --exclude=/build.nix --exclude=/libexec/ --exclude=.gitignore -- "${src}/" "$out/${dst}"'';
+    { src, dst }:
+    ''rsync --mkpath --recursive --links --keep-dirlinks --perms --chmod=u+w --exclude=/build.nix --exclude=/libexec/ --exclude=.gitignore -- "${src}/" "$out/${dst}"'';
 in
 {
   src,
@@ -13,19 +13,29 @@ in
 }:
 args@{ pkgs, facts }:
 let
-  trees = map (layer: import (layer + "/build.nix") args) layers;
-  package = src: import (src + "/build.nix") { inherit pkgs src; };
+  package = src: {
+    src = import (src + "/build.nix") { inherit pkgs src; };
+    dst = "etc/local/nix/packages/${baseNameOf src}/";
+  };
+  layer = src: {
+    src = import (src + "/build.nix") args;
+    dst = "";
+  };
 
-  lines =
-    map (src: rsync (package src) "etc/local/nix/packages/${baseNameOf src}/") packages
-    ++ map (tree: rsync tree "") trees
+  trees =
+    map package packages
+    ++ map layer layers
     ++ [
-      (rsync src "")
-      ''${./.}/render.sh m4 "$out" "${facts}"''
+      {
+        inherit src;
+        dst = "";
+      }
     ];
+
+  lines = pkgs.lib.concatLines (map rsync trees ++ [ ''${./.}/render.sh m4 "$out" "${facts}"'' ]);
 in
 pkgs.runCommand "layer-${baseNameOf src}" {
   nativeBuildInputs = [ tools.default ];
   M4 = "${../packages/unix}/bin/m4.sh";
   SHELL_RC = tools.sh;
-} (pkgs.lib.concatLines lines)
+} lines

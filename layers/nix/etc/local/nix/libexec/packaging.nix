@@ -1,3 +1,20 @@
+let
+  entries = dir: if builtins.pathExists dir then builtins.readDir dir else { };
+
+  namesOfType =
+    type: dir:
+    let
+      files = entries dir;
+    in
+    builtins.filter (name: files.${name} == type) (builtins.attrNames files);
+
+  directories = namesOfType "directory";
+  symlinks = namesOfType "symlink";
+
+  unitNames =
+    lib: suffix: names:
+    map (lib.removeSuffix suffix) (lib.filter (lib.hasSuffix suffix) names);
+in
 {
   config,
   lib,
@@ -5,16 +22,9 @@
   ...
 }:
 let
-  entries = dir: if builtins.pathExists dir then builtins.readDir dir else { };
-  namesOfType = type: dir: lib.attrNames (lib.filterAttrs (_: kind: kind == type) (entries dir));
-  directories = namesOfType "directory";
-  symlinks = namesOfType "symlink";
-
-  unitNames = suffix: names: map (lib.removeSuffix suffix) (lib.filter (lib.hasSuffix suffix) names);
-
   wantedUnits =
     units:
-    lib.genAttrs (unitNames ".target.wants" (directories units)) (target: {
+    lib.genAttrs (unitNames lib ".target.wants" (directories units)) (target: {
       wants = symlinks (units + "/${target}.target.wants");
     });
 
@@ -30,8 +40,8 @@ let
       services.udev.packages = [ tree ];
     };
 
-    "lib/tmpfiles.d" = { dir, tree, ... }: {
-      systemd.tmpfiles.packages = lib.optional (lib.any (lib.hasSuffix ".conf") (lib.attrNames (entries dir))) tree;
+    "lib/tmpfiles.d" = { names, tree, ... }: {
+      systemd.tmpfiles.packages = lib.optional (lib.any (lib.hasSuffix ".conf") names) tree;
     };
 
     "lib/systemd/user" = { dir, ... }: {
@@ -39,9 +49,14 @@ let
     };
 
     "lib/systemd/system" =
-      { dir, bundle, ... }:
+      {
+        dir,
+        names,
+        bundle,
+        ...
+      }:
       let
-        services = unitNames ".service" (map (lib.removeSuffix ".d") (lib.attrNames (entries dir)));
+        services = unitNames lib ".service" (map (lib.removeSuffix ".d") names);
       in
       {
         systemd = {
@@ -54,16 +69,11 @@ let
         };
       };
 
-    etc =
-      { files, tree, ... }:
-      let
-        targets = map (lib.removePrefix "etc/") (lib.filter (lib.hasPrefix "etc/") files);
-      in
-      {
-        environment.etc = lib.genAttrs targets (target: {
-          source = "${tree}/etc/${target}";
-        });
-      };
+    etc = { files, tree, ... }: {
+      environment.etc = lib.genAttrs' (lib.filter (lib.hasPrefix "etc/") files) (
+        file: lib.nameValuePair (lib.removePrefix "etc/" file) { source = "${tree}/${file}"; }
+      );
+    };
   };
 
   install =
@@ -81,8 +91,9 @@ let
       present = lib.filterAttrs (path: _: builtins.pathExists (src + "/${path}")) mappings;
       register =
         path: apply:
-        apply {
+        apply rec {
           dir = src + "/${path}";
+          names = builtins.attrNames (builtins.readDir dir);
           inherit tree bundle files;
         };
     in
