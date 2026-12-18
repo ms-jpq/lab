@@ -1,0 +1,11 @@
+location /roundcube/ {
+  include /etc/local/roundcube/fastcgi_params;
+  fastcgi_param SCRIPT_FILENAME /run/current-system/sw/share/webapps/roundcube/public_html/index.php;
+  fastcgi_pass unix:/run/phpfpm/roundcube.sock;
+}
+
+location /roundcube/static.php/ {
+  include /etc/local/roundcube/fastcgi_params;
+  fastcgi_param SCRIPT_FILENAME /run/current-system/sw/share/webapps/roundcube/public_html/static.php;
+  fastcgi_pass unix:/run/phpfpm/roundcube.sock;
+}
