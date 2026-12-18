@@ -1,0 +1,7 @@
+[Unit]
+After = iscsi-target.service
+
+[Service]
+Type = oneshot
+ExecSearchPath = %t/current-system/sw/bin
+ExecStart = systemctl try-reload-or-restart -- iscsi-target.service
