@@ -1,9 +1,9 @@
 ---
-# m4_include([layers/xray/usr/local/opt/xray/vars.m4.yml])
+# m4_include([layers/xray/etc/local/xray/vars.m4.yml])
 _:
   a: &stub-addr 127.0.0.53
   l: &lo localhost
-  s: &s-PROTOCOL
+  s: &s-PROTOCOL {}
   x: &xhttp /xhttp
   w: &ws /ws
 

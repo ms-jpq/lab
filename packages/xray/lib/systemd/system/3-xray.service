@@ -1,0 +1,7 @@
+[Unit]
+After = xray.service
+
+[Service]
+Type           = oneshot
+ExecSearchPath = %t/current-system/sw/bin
+ExecStart      = systemctl try-restart -- xray.service
