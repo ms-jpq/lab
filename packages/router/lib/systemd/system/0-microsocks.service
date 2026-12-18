@@ -7,6 +7,5 @@ ProtectHome    = yes
 PrivateTmp     = yes
 ReadWritePaths = %T %V
 
-# TODO: ubuntu 26 use `-q` for no logging
-ExecStart      = microsocks -i 127.0.0.53 -p 40000
 ExecSearchPath = %t/current-system/sw/bin
+ExecStart      = microsocks -q -i 127.0.0.53 -p 40000

@@ -1,6 +1,7 @@
 { pkgs, ... }:
 {
   packages = with pkgs; [
+    dnsdist
     microsocks
     ndisc6
     wireguard-tools
@@ -9,5 +10,5 @@
     })
   ];
 
-  nixos.services.unbound.package = pkgs.unbound-with-systemd.override { withDoH = true; };
+  nixos.services.dnsdist.enable = true;
 }
