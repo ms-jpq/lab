@@ -17,7 +17,7 @@ resource "aws_lambda_function" "okta" {
   environment {
     variables = merge(
       local.lambda_envs,
-      { ENV_AUTH_USERS = var.basic_users }
+      { SEC_AUTH_USERS = var.basic_users }
     )
   }
 }

@@ -25,7 +25,7 @@ resource "aws_lambda_function" "cron" {
       local.lambda_envs,
       {
         ENV_MINIFLUX_ENDPOINT = var.miniflux_endpoint
-        ENV_MINIFLUX_KEY      = var.miniflux_key
+        SEC_MINIFLUX_KEY      = var.miniflux_key
       }
     )
   }

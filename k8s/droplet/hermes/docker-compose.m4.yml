@@ -36,7 +36,7 @@ x-k8s:
               requestHeaderModifier:
                 set:
                   - name: Authorization
-                    value: Bearer m5_assert([ENV_RAND_HEX])
+                    value: Bearer m5_assert([SEC_RAND_HEX])
           backendRefs:
             - name: *svc
               port: *port

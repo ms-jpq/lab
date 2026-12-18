@@ -1,4 +1,4 @@
-# m4_pushdef([AUTH], [m5_esyscmd(printf -- %s 'SALT=ENV_MAIL[]freenas' | b3sum --no-names | jq -e --raw-input --join-output '"8080:\(.)" | @base64')])
+# m4_pushdef([AUTH], [m5_esyscmd(printf -- %s 'SALT=SEC_MAIL[]freenas' | b3sum --no-names | jq -e --raw-input --join-output '"8080:\(.)" | @base64')])
 server {
   server_name otlp.*;
   listen      unix:/run/local/nginx/gateway-https.sock;

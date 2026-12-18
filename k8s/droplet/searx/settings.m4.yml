@@ -11,7 +11,7 @@ server:
   limiter: true
   method: GET
   public_instance: true
-  secret_key: m5_assert([ENV_RAND_HEX])
+  secret_key: m5_assert([SEC_RAND_HEX])
 
 outgoing:
   request_timeout: &timeout 4.0

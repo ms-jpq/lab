@@ -10,7 +10,7 @@ from urllib.parse import parse_qsl
 
 @cache
 def _auth_key() -> bytes:
-    return environ["ENV_TWILIO_TOKEN"].encode()
+    return environ["SEC_TWILIO_TOKEN"].encode()
 
 
 def parse_params(body: str | None) -> dict[str, str]:

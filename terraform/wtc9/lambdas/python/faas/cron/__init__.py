@@ -13,7 +13,7 @@ from ..telemetry import entry
 
 def _miniflux() -> None:
     url = environ["ENV_MINIFLUX_ENDPOINT"] + "feeds/refresh"
-    headers = {"X-Auth-Token": environ["ENV_MINIFLUX_KEY"]}
+    headers = {"X-Auth-Token": environ["SEC_MINIFLUX_KEY"]}
 
     with SESSION.put(url, headers=headers) as r:
         assert r.ok, (url, r.status_code, r.content)
