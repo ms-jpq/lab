@@ -2,5 +2,5 @@
 import ../../libexec/building.nix {
   inherit pkgs facts;
   src = ./.;
-  packages = [ ];
+  packages = [ ../../packages/_ ];
 }

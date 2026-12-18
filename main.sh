@@ -79,10 +79,10 @@ else
   if ((DIFF)); then
     DIR="./var/diff/machines/$MACHINE"
   fi
-  TREE="$(nix-build "machines/$MACHINE/build.nix" --arg pkgs '(import (import ./libexec/shellrc.nix) {}).channels.stable' --arg facts "$DIR/mach.env" --no-out-link)"
+  TREE="$(nix-build ./build.nix --argstr machine "$MACHINE" --arg facts "$DIR/mach.env" --no-out-link)"
   umask 077
   rsync --recursive --links --perms --chmod=u+w --delete -- "$TREE/" "$DIR/fs/"
-  LINK_ROOT="machines/$MACHINE" ./libexec/render.sh m8 "$DIR/fs" "$DIR/mach.sec"
+  ./libexec/render.sh m8 "$DIR/fs" "$DIR/mach.sec"
   if ((DIFF)); then
     exec -- git diff --no-index --no-prefix -- "./var/tmp/machines/$MACHINE/fs" "$DIR/fs"
   fi

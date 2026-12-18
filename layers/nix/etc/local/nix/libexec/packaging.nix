@@ -47,6 +47,7 @@ let
     in
     {
       imports = [ (definition.nixos or { }) ];
+      services.udev.packages = lib.optional (builtins.pathExists (src + "/lib/udev/rules.d")) tree;
 
       systemd = {
         packages = bundle;
