@@ -3,7 +3,7 @@
 set -o pipefail
 shopt -s inherit_errexit
 
-if [[ ! -t 1 ]]; then
+if ! [[ -t 1 ]]; then
   exec <&3 >&3
 fi
 
@@ -13,5 +13,5 @@ Content-Type: text/plain; charset=utf-8
 
 EOF
 
-/usr/local/libexec/hr-run.sh jool instance display
-/usr/local/libexec/hr-run.sh jool instance status
+hr-run.sh jool instance display
+hr-run.sh jool instance status

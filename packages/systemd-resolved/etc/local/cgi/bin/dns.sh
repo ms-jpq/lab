@@ -13,6 +13,6 @@ Content-Type: text/plain; charset=utf-8
 
 EOF
 
-/usr/local/libexec/hr-run.sh resolvectl statistics
-/usr/local/libexec/hr-run.sh resolvectl show-server-state
-/usr/local/libexec/hr-run.sh resolvectl status
+hr-run.sh resolvectl statistics
+hr-run.sh resolvectl show-server-state
+hr-run.sh resolvectl status

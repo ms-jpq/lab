@@ -13,6 +13,6 @@ Content-Type: text/plain; charset=utf-8
 
 EOF
 
-/usr/local/libexec/hr-run.sh zfs list -o name,mountpoint,volsize,available,usedbydataset,used
-/usr/local/libexec/hr-run.sh zpool status -v -s -t -i -T d
-/usr/local/libexec/hr-run.sh zfs list -t snapshot -o name,creation,used | awk '$NF != "0B" { print }'
+hr-run.sh zfs list -o name,mountpoint,volsize,available,usedbydataset,used
+hr-run.sh zpool status -v -s -t -i -T d
+hr-run.sh zfs list -t snapshot -o name,creation,used | awk '$NF != "0B" { print }'

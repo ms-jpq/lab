@@ -44,8 +44,8 @@ for F in /var/lib/local/postgresql/*/init.user; do
   PSQL1=(psql -- "postgres://$NAME:$PASS@$HOST/$NAME")
   PSQL2=(psql -- "postgres://$NAME:$PASS@$FQDN/$NAME")
   printf -- '%s\n' "postgres://$NAME:$PASSWD@$HOST/$NAME" "${PSQL1[*]@Q}" "${PSQL2[*]@Q}"
-  /usr/local/libexec/hr.sh
+  hr.sh
   printf -- '\n'
 done
 
-/usr/local/libexec/hr-run.sh systemctl --no-pager status --lines 0 -- '1-postgresql@*.service' || true
+hr-run.sh systemctl --no-pager status --lines 0 -- '1-postgresql@*.service' || true

@@ -25,4 +25,4 @@ for D in "${DEFS[@]}"; do
   fi
 done
 
-exec -- ./layers/_/usr/local/libexec/m4.sh "${ACC[@]}" "$@" -- "$SRC" > "$DST"
+exec -- ./packages/unix/bin/m4.sh "${ACC[@]}" "$@" -- "$SRC" > "$DST"

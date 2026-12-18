@@ -13,6 +13,6 @@ Content-Type: text/plain; charset=utf-8
 
 EOF
 
-/usr/local/libexec/hr-run.sh chronyc serverstats
-/usr/local/libexec/hr-run.sh chronyc tracking
-/usr/local/libexec/hr-run.sh chronyc sources
+hr-run.sh chronyc serverstats
+hr-run.sh chronyc tracking
+hr-run.sh chronyc sources

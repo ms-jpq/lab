@@ -3,8 +3,6 @@
 set -o pipefail
 shopt -s inherit_errexit
 
-HR='/usr/local/libexec/hr-run.sh'
-
 ARGV=("$@")
 ACTION="${1:-}"
 shift -- 1 || true
@@ -27,47 +25,45 @@ for MACH in "$@"; do
   SERVICES+=("$SERVICE_NAME@$(systemd-escape -- "$MACH").service")
 done
 
-sctl() {
-  "$HR" systemctl --no-pager --full --show-types --show-transaction "$@"
-}
+SCTL=(hr-run.sh systemctl --no-pager --full --show-types --show-transaction)
 
 case "$ACTION" in
 '')
   mkdir -v -p -- "$LIB" >&2
-  TREE=("$HR" tree --dirsfirst -F -a)
+  TREE=(hr-run.sh tree --dirsfirst -F -a)
   case "$0" in
   */nspawnctl.sh)
     "${TREE[@]}" -L 2 -- "$LIB"
-    "$HR" machinectl list --full --no-pager
+    hr-run.sh machinectl list --full --no-pager
     ;;
   *)
     "${TREE[@]}" -L 3 -- "$LIB"
-    sctl status --lines 0 -- '2-qemu-microvm@*.service'
+    "${SCTL[@]}" status --lines 0 -- '2-qemu-microvm@*.service'
     ;;
   esac
   ;;
 pin)
   for MACH in "${MACHINES[@]}"; do
-    "$HR" chmod -v +t -- "$LIB/$MACH"
+    hr-run.sh chmod -v +t -- "$LIB/$MACH"
   done
   ;;
 unpin)
   for MACH in "${MACHINES[@]}"; do
-    "$HR" chmod -v -t -- "$LIB/$MACH"
+    hr-run.sh chmod -v -t -- "$LIB/$MACH"
   done
   ;;
 start | restart | stop | kill)
-  sctl "$ACTION" -- "${SERVICES[@]}"
+  "${SCTL[@]}" "$ACTION" -- "${SERVICES[@]}"
   ;;
 enable)
   for MACH in "${MACHINES[@]}"; do
-    "$HR" mkdir -v -p -- "$CACHE/$MACH"
-    "$HR" touch -- "$LIB/$MACH/$SERVICE_PIN" "$CACHE/$MACH/$SERVICE_PIN"
+    hr-run.sh mkdir -v -p -- "$CACHE/$MACH"
+    hr-run.sh touch -- "$LIB/$MACH/$SERVICE_PIN" "$CACHE/$MACH/$SERVICE_PIN"
   done
   ;;
 disable)
   for MACH in "${MACHINES[@]}"; do
-    "$HR" rm -v -fr -- "$LIB/$MACH/$SERVICE_PIN" "$CACHE/$MACH"
+    hr-run.sh rm -v -fr -- "$LIB/$MACH/$SERVICE_PIN" "$CACHE/$MACH"
   done
   ;;
 remove)
@@ -91,7 +87,7 @@ remove)
     SVC="$SERVICE_NAME@$(systemd-escape -- "$MACH").service"
     /usr/local/libexec/fs-dealloc.sh "$ROOT" /var/lib/local /var/lib/local/{nspawn,qemu}
     if systemctl --failed --lines 0 status -- "$SVC" > /dev/null; then
-      sctl reset-failed -- "$SVC"
+      "${SCTL[@]}" reset-failed -- "$SVC"
     fi
   done
   ;;

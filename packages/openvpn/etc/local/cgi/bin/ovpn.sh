@@ -14,7 +14,7 @@ Content-Type: text/plain; charset=utf-8
 EOF
 
 for F in /run/local/ovpn/*/{status,leases}; do
-  /usr/local/libexec/hr.sh
+  hr.sh
   printf -- '%s\n' "$F"
   cat -- "$F"
 done

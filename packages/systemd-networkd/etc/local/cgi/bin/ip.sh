@@ -13,6 +13,6 @@ Content-Type: text/plain; charset=utf-8
 
 EOF
 
-/usr/local/libexec/hr-run.sh networkctl
-/usr/local/libexec/hr-run.sh ip addr
-/usr/local/libexec/hr-run.sh networkctl status --all
+hr-run.sh networkctl
+hr-run.sh ip addr
+hr-run.sh networkctl status --all

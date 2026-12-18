@@ -13,6 +13,6 @@ Content-Type: text/plain; charset=utf-8
 
 EOF
 
-/usr/local/libexec/hr.sh
+hr.sh
 /etc/local/vb/libexec/resolv-ip.sh
-/usr/local/libexec/hr.sh
+hr.sh

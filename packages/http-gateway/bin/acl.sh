@@ -8,7 +8,7 @@ PASSWD="$LIB/gateway.htpasswd"
 
 touch -- "$PASSWD"
 
-HR="$(/usr/local/libexec/hr.sh)"
+HR="$(hr.sh)"
 printf -- '%s\n%q\n%s\n' "$HR" "$PASSWD" "$HR"
 
 ARGV=(htpasswd -b -- "$PASSWD" "$@")

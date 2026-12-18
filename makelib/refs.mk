@@ -2,7 +2,6 @@ define REFS.layers/_
 layers/posix/home/.config/bat/config                                                           root/.config/bat/config
 layers/posix/home/.config/bottom/bottom.toml                                                   root/.config/bottom/bottom.toml
 layers/posix/home/.config/yazi/yazi.toml                                                       root/.config/yazi/yazi.toml
-layers/posix/home/.local/libexec/hr.sh                                                         usr/local/libexec/hr.sh
 layers/posix/home/.local/opt/initd/libexec/curl-unpack.sh                                      usr/local/opt/initd/libexec/curl-unpack.sh
 layers/posix/home/.local/opt/initd/libexec/pkg.sh                                              usr/local/opt/initd/libexec/pkg.sh
 layers/posix/home/.local/opt/qemu/cloud-init                                                   usr/local/opt/qemu/cloud-init
