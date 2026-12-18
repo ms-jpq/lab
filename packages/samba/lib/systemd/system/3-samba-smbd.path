@@ -1,0 +1,3 @@
+[Path]
+PathChanged = %E/local/samba/main.conf
+PathChanged = %E/local/samba/conf.d
