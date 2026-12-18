@@ -2,7 +2,6 @@
 
 set -o pipefail
 shopt -s inherit_errexit
-shopt -u failglob
 
 OPTS=''
 LONG_OPTS='up,down'
