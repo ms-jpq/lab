@@ -5,7 +5,6 @@ pkgs.lib.cleanSourceWith {
     path: _:
     !(builtins.elem (baseNameOf path) [
       "build.nix"
-      "default.nix"
       ".gitignore"
     ]);
 }

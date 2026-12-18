@@ -1,7 +1,7 @@
 [Unit]
 Description     = Rclone Mount -- %I
 After           = network-online.target
-After           = smb.service
+After           = samba-smbd.service
 
 [Service]
 Type            = notify
@@ -27,7 +27,6 @@ Environment     = VFS_CACHE_MODE=off
 Environment     = WEBDAV="--webdav-vendor nginx --webdav-pacer-min-sleep 0"
 Environment     = READONLY="--read-only --vfs-fast-fingerprint"
 
-ExecStop        = -!fusermount3 -u -- ${WHERE}
 ExecStartPre    = -!umount --force --lazy -- ${WHERE}
 ExecStartPre    = !mkdir -v -p -- /media/%I
 ExecStartPre    = !chown -v -- 1000:1000 /media/%I
