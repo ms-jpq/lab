@@ -9,7 +9,10 @@
   ];
 
   boot.loader = {
-    systemd-boot.enable = true;
+    systemd-boot = {
+      enable = true;
+      bootCounting.enable = true;
+    };
     efi.canTouchEfiVariables = true;
   };
 }
