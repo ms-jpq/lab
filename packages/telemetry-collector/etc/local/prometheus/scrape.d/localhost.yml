@@ -12,6 +12,4 @@ scrape_configs:
     metrics_path: /grafana/metrics
     static_configs:
       - targets:
-          - localhost
-        labels:
-          __unix_socket__: /run/grafana/http.sock
+          - 127.0.0.53:3000

@@ -21,8 +21,7 @@ in
     "etc/local/qemu/libexec/ip64alloc.sh" = posix + "/.local/opt/qemu/libexec/ip64alloc.sh";
     "etc/local/qemu/libexec/pprint.sh" = posix + "/.local/opt/qemu/libexec/pprint.sh";
 
-    "etc/ssh/sshd_config.d/0-accept-env.conf" = ubuntu + "/etc/ssh/sshd_config.d/0-accept-env.conf";
-    "etc/ssh/sshd_config.d/0-security.conf" = ubuntu + "/etc/ssh/sshd_config.d/0-security.conf";
+    "etc/ssh/sshd_config.d" = ubuntu + "/etc/ssh/sshd_config.d";
     "etc/sysctl.d/50-tcp-congestion.conf" = ubuntu + "/usr/local/lib/sysctl.d/50-tcp-congestion.conf";
     "etc/systemd/resolved.conf.d/0-override.conf" =
       ubuntu + "/usr/local/lib/systemd/resolved.conf.d/0-override.conf";
