@@ -57,7 +57,7 @@ for MACHINE in "${MACHINES[@]}"; do
     if [[ -d $F ]]; then
       mkdir -p -- "$REL"
     elif [[ $F == *.m4* ]]; then
-      ./libexec/m4.sh "$F" "${REL//'.m4'/''}" "$DEFS" -D"ENV_RAND_HEX=$RAND_HEX"
+      ./libexec/m4.sh "$F" "${REL//'.m4'/''}" "$DEFS" -D"SEC_RAND_HEX=$RAND_HEX"
     else
       cp -a -- "$F" "$REL"
     fi
