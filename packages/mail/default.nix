@@ -22,7 +22,10 @@
               printf -- '%s' SUPPORT_PROXY=yes >> Local/Makefile
             '';
           });
-          config = ".include /etc/local/exim/exim.conf";
+          config = ''
+            dmarc_tld_file = ${pkgs.publicsuffix-list}/share/publicsuffix/public_suffix_list.dat
+            .include /etc/local/exim/exim.conf
+          '';
         };
         dovecot2 = {
           enable = true;
