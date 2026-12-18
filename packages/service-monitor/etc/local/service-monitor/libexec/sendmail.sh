@@ -35,7 +35,7 @@ read -r -- LINES < "$TMP"
 TITLE="${LINES[*]}"
 
 SENDMAIL=(
-  /usr/local/libexec/sendmail.sh
+  sendmail.sh
   --rcpt "$REMOTE"
   --subject "$HOSTNAME - $TITLE"
   --body "$TMP"

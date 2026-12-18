@@ -6,6 +6,7 @@
     bind.dnsutils
     coreutils
     curl
+    file
     findutils
     gawk
     gettext
