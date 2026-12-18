@@ -19,5 +19,6 @@ RemainAfterExit     = yes
 
 Environment         = SRC=%C/local/nspawn/cloud.img
 Environment         = DST=%S/local/nspawn/%I
+Environment         = HOSTNAME=%H
 
 ExecStart           = %E/local/nspawn/libexec/systemd-pre-nspawn.sh ${SRC} ${DST}

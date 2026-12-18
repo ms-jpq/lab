@@ -3,17 +3,17 @@
 set -o pipefail
 shopt -s inherit_errexit
 
-SRC="$1"
-DST="$2"
-SIZE="${SIZE:-88G}"
-RAW='raw'
+SIZE="$1"
+SRC="$2"
+DST="$3"
 DIR="${DST%/*}"
+RAW='raw'
 ROOT="$DST/$RAW"
 
 FS="$(stat --file-system --format %T -- "$DIR")"
 case "$FS" in
 zfs)
-  DESTINATION="$(findmnt --noheadings --output source --target "$DIR")"
+  DESTINATION="$(findmnt --noheadings --output source --mountpoint "$DIR")"
   ZVOL="$DESTINATION/$RAW"
   mkdir -v -p -- "$DST"
   if [[ -n $SRC ]]; then

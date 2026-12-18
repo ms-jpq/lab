@@ -20,4 +20,4 @@ Environment         = SRC=%C/local/qemu/cloud.img/raw
 Environment         = DST=%S/local/qemu/%I/fs
 Environment         = SIZE=88G
 
-ExecStart           = %E/local/qemu/libexec/systemd-pre-vmspawn.sh ${SRC} ${DST}
+ExecStart           = %E/local/qemu/libexec/systemd-pre-vmspawn.sh ${SIZE} ${SRC} ${DST}
