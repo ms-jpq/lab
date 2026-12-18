@@ -2,7 +2,7 @@
 
 import { createHmac } from "crypto"
 import qs from "querystring"
-import allow from "/run/local/nginx/allow.js"
+import allow from "/etc/local/default/allow.js"
 
 const ALGORITHM = "sha256"
 const SUBREQ = "/-_-validate"
@@ -24,9 +24,12 @@ const allowPattern = (glob) => {
   const pattern = Array.from(glob, (char, index) => {
     const wildcard = slash === -1 || index < slash ? "[^/?]" : "."
     switch (char) {
-      case "*": return wildcard + "*"
-      case "?": return wildcard
-      default: return /[.+^${}()|[\]\\]/.test(char) ? "\\" + char : char
+      case "*":
+        return wildcard + "*"
+      case "?":
+        return wildcard
+      default:
+        return /[.+^${}()|[\]\\]/.test(char) ? "\\" + char : char
     }
   }).join("")
   return new RegExp(`^${pattern}${slash === -1 ? "/.*" : ""}$`)
@@ -249,8 +252,11 @@ export default {
       return r.return(403)
     }
 
-    const { username: rawUsername, password: rawPassword, redirect: rawRedirect } =
-      qs.parse(r.requestText ?? "")
+    const {
+      username: rawUsername,
+      password: rawPassword,
+      redirect: rawRedirect,
+    } = qs.parse(r.requestText ?? "")
     const username = removeWs(stringOrEmpty(rawUsername))
 
     const password = stringOrEmpty(rawPassword)

@@ -39,7 +39,7 @@ elif [[ -e $ROOT ]]; then
     hr-run.sh zfs destroy -v -r -- "$ZFS"
     ;;
   btrfs)
-    hr-run.sh btrfs subvolume delete -- "$ROOT"
+    hr-run.sh btrfs subvolume delete --recursive -- "$ROOT"
     ;;
   *) ;;
   esac

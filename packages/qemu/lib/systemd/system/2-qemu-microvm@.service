@@ -57,7 +57,7 @@ Environment         = ROOT_DEV=fstab
 Environment         = INIT=/nix/var/nix/profiles/system/init
 Environment         = CLOUD_INIT=%t/local/qemu/%I/cloud-init.iso
 
-Environment         = RAW=%C/local/qemu/cloudimg.raw
+Environment         = RAW=%C/local/qemu/cloud.img/raw
 Environment         = HOSTNAME=%H
 
 ExecStartPre        = %E/local/qemu/libexec/cloud-init.sh ${MACHINE} ${CLOUD_INIT}
@@ -66,6 +66,7 @@ ExecStartPost       = %E/local/qemu/libexec/nss.sh ${MACHINE} ${DNSMASQ_CONF} ${
 ExecStartPre        = touch -- "${ROOT}/.#fs.lck"
 ExecStopPost        = rm -v -rf -- "${ROOT}/.#fs.lck"
 
+# TODO: systemd-vmspawn does not support macvtap, https://github.com/systemd/systemd/issues/41781
 ExecStart           = %E/local/qemu/bin/%J.sh $MACVTAP_ARGV \
                       --name ${MACHINE} \
                       --cpu ${CPU} \

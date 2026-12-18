@@ -10,10 +10,7 @@
           hostName = "";
           useNetworkd = true;
         };
-        services = {
-          openssh.enable = true;
-          resolved.enable = true;
-        };
+        services.openssh.enable = true;
         system.stateVersion = config.system.nixos.release;
         users.users.root.openssh.authorizedKeys = config.users.users.root.openssh.authorizedKeys;
       };
@@ -21,10 +18,7 @@
         common
         {
           boot.isNspawnContainer = true;
-          networking = {
-            useDHCP = false;
-            useHostResolvConf = false;
-          };
+          networking.useHostResolvConf = false;
         }
       ];
       vm = pkgs.nixos [
@@ -36,13 +30,7 @@
           ];
           image.format = "raw";
           boot.initrd.kernelModules = [ "vmw_vsock_virtio_transport" ];
-          services = {
-            cloud-init = {
-              enable = true;
-              network.enable = true;
-            };
-            timesyncd.enable = true;
-          };
+          services.cloud-init.enable = true;
         })
       ];
       files = {
