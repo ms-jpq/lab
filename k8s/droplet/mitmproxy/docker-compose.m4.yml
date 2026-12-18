@@ -12,7 +12,7 @@ x-k8s:
         - name: traefik-gateway
           namespace: kube-system
       hostnames:
-        - mitm.m5_assert([ENV_DOMAIN])
+        - mitm.m5_assert([SEC_DOMAIN])
       rules:
         - filters:
             - type: RequestHeaderModifier

@@ -1,5 +1,5 @@
 {
-  "ENV_DOMAIN": "localhost",
+  "SEC_DOMAIN": "localhost",
   "ENV_HOST_ALLOW_LIST": [],
   "ENV_HOST_FORWARD_LIST": [],
   "ENV_LAN_IFS": ["enp1s0"],

@@ -12,7 +12,7 @@ x-k8s:
         - name: traefik-gateway
           namespace: kube-system
       hostnames:
-        - rdp.m5_assert([ENV_DOMAIN])
+        - rdp.m5_assert([SEC_DOMAIN])
       rules:
         - filters:
             - type: RequestHeaderModifier

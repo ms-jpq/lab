@@ -12,7 +12,7 @@ x-k8s:
         - name: traefik-gateway
           namespace: kube-system
       hostnames:
-        - litellm.m5_assert([ENV_DOMAIN])
+        - litellm.m5_assert([SEC_DOMAIN])
       rules:
         - matches:
             - path:

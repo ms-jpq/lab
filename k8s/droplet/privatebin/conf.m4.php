@@ -4,7 +4,7 @@
 [[main]]
 
 fileupload = true
-basepath = "https://pastebin.m5_assert([ENV_DOMAIN])/"
+basepath = "https://pastebin.m5_assert([SEC_DOMAIN])/"
 
 [[traffic]]
 

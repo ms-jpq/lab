@@ -4,7 +4,7 @@ version: 1.3.9
 
 mcpSettings:
   allowedDomains:
-    - "*.m5_assert([ENV_DOMAIN])"
+    - "*.m5_assert([SEC_DOMAIN])"
     - "*.svc.cluster.local"
 
 mcpServers:
