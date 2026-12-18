@@ -99,7 +99,7 @@ let
     name:
     let
       src = ../packages + "/${name}";
-      definition = import src { inherit pkgs; };
+      definition = import src { inherit config pkgs; };
       files = map (file: lib.removePrefix "${toString src}/" (toString file)) (
         lib.filesystem.listFilesRecursive src
       );
