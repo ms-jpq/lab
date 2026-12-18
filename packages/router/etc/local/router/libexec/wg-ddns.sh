@@ -6,9 +6,30 @@ shopt -s inherit_errexit
 NETDEV_FILE="$1"
 NETDEV="$(sed -E -n -e 's/^Name[[:space:]]*=[[:space:]]*(.*)$/\1/p' -- "$NETDEV_FILE")"
 
-if CONF="$(wg showconf "$NETDEV" | sed -E -e '/^ListenPort/d' -e '/^Endpoint/d')"; then
-  {
-    printf -- '%s\n' "$CONF"
-    sed -E -n -e '/^Endpoint/p' -- "$NETDEV_FILE"
-  } | wg syncconf "$NETDEV" /dev/fd/0
-fi
+read -r -d '' -- AWK <<- 'AWK' || true
+/^\[/ {
+  KEY = ENDPOINT = ""
+}
+
+/^PublicKey[[:space:]]*=/ {
+  KEY = $0
+  sub(/^[^=]*=[[:space:]]*/, "", KEY)
+}
+
+/^Endpoint[[:space:]]*=/ {
+  ENDPOINT = $0
+  sub(/^[^=]*=[[:space:]]*/, "", ENDPOINT)
+}
+
+KEY && ENDPOINT {
+  print KEY, ENDPOINT
+  KEY = ENDPOINT = ""
+}
+AWK
+
+PEERS="$(wg show "$NETDEV" peers)"
+awk -- "$AWK" "$NETDEV_FILE" | while read -r KEY ENDPOINT; do
+  if grep -Fxq -- "$KEY" <<< "$PEERS"; then
+    wg set "$NETDEV" peer "$KEY" endpoint "$ENDPOINT"
+  fi
+done

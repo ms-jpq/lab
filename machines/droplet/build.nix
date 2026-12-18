@@ -1,6 +1,8 @@
-import ../../libexec/building.nix {
-  src = ./.;
-  layers = [
+{ ... }:
+{
+  packages = [
+    ../../packages/vb
+    ../../packages/docker
     ../../layers/_
     ../../layers/nix
     ../../layers/btrfs
@@ -10,9 +12,5 @@ import ../../libexec/building.nix {
     ../../layers/telemetry
     ../../layers/wireguard
     ../../layers/xray
-  ];
-  packages = [
-    ../../packages/vb
-    ../../packages/docker
   ];
 }

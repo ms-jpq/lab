@@ -1,5 +1,5 @@
-import ../../libexec/building.nix {
-  src = ./.;
+{ ... }:
+{
   packages = [
     ../../packages/mail
     ../../packages/nginx

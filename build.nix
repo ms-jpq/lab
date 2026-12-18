@@ -1,5 +1,6 @@
 { machine, facts }:
-import (./machines + "/${machine}/build.nix") {
+import ./libexec/building.nix {
+  src = ./machines + "/${machine}";
   inherit (import ./libexec/tools.nix) pkgs;
   inherit facts;
 }

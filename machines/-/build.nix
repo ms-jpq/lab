@@ -1,6 +1,14 @@
-import ../../libexec/building.nix {
-  src = ./.;
-  layers = [
+{ ... }:
+{
+  packages = [
+    ../../packages/avahi
+    ../../packages/gh-mirror
+    ../../packages/cups
+    ../../packages/rclone-mnt
+    ../../packages/ssh-fwd
+    ../../packages/vb
+    ../../packages/tvheadend
+    ../../packages/xfs
     ../../layers/_
     ../../layers/nix
     ../../layers/btrfs
@@ -20,15 +28,5 @@ import ../../libexec/building.nix {
     ../../layers/telemetry
     ../../layers/wireguard
     ../../layers/zfs
-  ];
-  packages = [
-    ../../packages/avahi
-    ../../packages/gh-mirror
-    ../../packages/cups
-    ../../packages/rclone-mnt
-    ../../packages/ssh-fwd
-    ../../packages/vb
-    ../../packages/tvheadend
-    ../../packages/xfs
   ];
 }
