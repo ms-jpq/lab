@@ -22,4 +22,4 @@ for D in "${DEFS[@]}"; do
   fi
 done
 
-exec -- ./packages/unix/bin/m4.sh "${ACC[@]}" "$@" -- "$SRC" > "$DST"
+exec -- "${M4:-./packages/unix/bin/m4.sh}" "${ACC[@]}" "$@" -- "$SRC" > "$DST"
