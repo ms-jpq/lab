@@ -5,9 +5,9 @@ shopt -s inherit_errexit
 shopt -u failglob
 
 RUN="$1"
-WANTS="$RUN/timers.target.wants"
+UPHOLDS="$RUN/systemd-networkd.service.upholds"
 
-mkdir -p -- "$WANTS"
+mkdir -p -- "$UPHOLDS"
 declare -A -- SEEN=()
 for NETDEV in /{etc,run,usr/lib}/systemd/network/*.netdev; do
   NAME="${NETDEV##*/}"
@@ -17,6 +17,6 @@ for NETDEV in /{etc,run,usr/lib}/systemd/network/*.netdev; do
   SEEN["$NAME"]=1
   if grep --quiet --extended-regexp '^\[WireGuard\]$' -- "$NETDEV"; then
     UNIT="$(systemd-escape --path --template 1-wg-ddns@.timer -- "$NETDEV")"
-    ln -v -sTnfr -- /etc/systemd/system/1-wg-ddns@.timer "$WANTS/$UNIT"
+    ln -v -sTnfr -- /etc/systemd/system/1-wg-ddns@.timer "$UPHOLDS/$UNIT"
   fi
 done
