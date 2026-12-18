@@ -7,11 +7,11 @@ shopt -u failglob
 OUT="${1:?}"
 
 for CONF in /etc/local/sanoid/*/sanoid.conf; do
-  if ! [[ -s "$CONF" ]]; then
+  if ! [[ -s $CONF ]]; then
     continue
   fi
   DIR="${CONF%/sanoid.conf}"
-  UNIT="$(systemd-escape --template sanoid@.timer -- "${DIR##*/}")"
+  UNIT="$(systemd-escape --template 2-sanoid@.timer -- "${DIR##*/}")"
   mkdir -p -- "$OUT/timers.target.wants"
-  ln -v -sTnfr -- /run/current-system/sw/lib/systemd/system/sanoid@.timer "$OUT/timers.target.wants/$UNIT"
+  ln -v -sTnfr -- /run/current-system/sw/lib/systemd/system/2-sanoid@.timer "$OUT/timers.target.wants/$UNIT"
 done
