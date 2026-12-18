@@ -18,12 +18,6 @@ SAFE=(
   "$LB"
   "$LIB"
 )
-DIE=(
-  cloud-init
-  lxd-agent-loader
-  rsyslog
-  snapd
-)
 
 if [[ -z ${UNDER:-} ]]; then
   fs-dealloc.sh "$DST" "${SAFE[@]}"
@@ -55,7 +49,6 @@ esac
 tar --extract --directory "$DST" --file "$SRC"
 mkdir -v -p -- "$DST/root/.ssh" "$USRN" "$USRR" "$USRD"
 rm -v -rf -- "$DST/etc/hostname"
-chroot "$DST" dpkg --purge --force-all -- "${DIE[@]}"
 
 cp -v -- /etc/systemd/dnssd/{device-info,ssh,workstation}.dnssd "$USRD/"
 cp -v -- /etc/systemd/resolved.conf.d/* "$BASE/../resolved.conf.d/"/* "$USRR/"
