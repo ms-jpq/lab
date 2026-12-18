@@ -1,6 +1,6 @@
 # m5_for([MACH], [
 # m4_pushdef([MACH_NAME], [m4_regexp(MACH, [\(^[^.]+\)], [\1])])
-# m4_pushdef([AUTH], [m5_esyscmd(printf -- %s 'SALT=ENV_MAIL[]MACH_NAME' | b3sum | cut -d ' ' -f 1 | jq -e --raw-input --join-output '"8080:\(.)" | @base64')])
+# m4_pushdef([AUTH], [m5_esyscmd(printf -- %s 'SALT=ENV_MAIL[]MACH_NAME' | b3sum --no-names | jq -e --raw-input --join-output '"8080:\(.)" | @base64')])
 server {
   server_name MACH.*;
   set         $x_machine MACH.home.arpa:8080;
