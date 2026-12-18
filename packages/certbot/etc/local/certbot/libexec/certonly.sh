@@ -13,7 +13,7 @@ WANTED="$(sed -E -e '/^#/d' -e '/^$/d' -- /usr/local/etc/default/certbot*.env)"
 readarray -t -- SITES <<< "$WANTED"
 
 CERTBOT=(
-  /opt/python3/certbot/bin/certbot
+  certbot
   certonly
   --non-interactive --agree-tos
   --cert-name "$HOSTNAME"
@@ -33,4 +33,4 @@ for SITE in "${SITES[@]}"; do
   fi
 done
 
-PYTHONPATH=/opt/python3/certbot exec -- "${CERTBOT[@]}"
+exec -- "${CERTBOT[@]}"

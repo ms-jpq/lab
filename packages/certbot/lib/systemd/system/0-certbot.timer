@@ -1,5 +1,5 @@
 [Unit]
-Description        = Certbot timer -- %i
+Description        = Certbot timer
 
 [Timer]
 Persistent         = yes
