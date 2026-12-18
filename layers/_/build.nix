@@ -4,9 +4,9 @@ import ../../libexec/building.nix {
   src = ./.;
   layers = [ (import ../sh/build.nix args) ];
   packages = [
-    ../../packages/automount
     ../../packages/avahi
     ../../packages/cgi
+    ../../packages/fs
     ../../packages/interactive
     ../../packages/journald
     ../../packages/local-certs

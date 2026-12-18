@@ -5,7 +5,6 @@ import ../../libexec/building.nix {
   layers = [ (import ../nspawn/build.nix args) ];
   packages = [
     ../../packages/qemu
-    ../../packages/nixos-guest
     ../../packages/novnc
   ];
 }
