@@ -6,4 +6,8 @@ shopt -u failglob dotglob
 
 DOMAIN="${1:?}"
 
-sed --regexp-extended --separate -e '/^[[:space:]]*(#|$)/d' -e "\$a\\" -- /dev/null /etc/local/default/*."$DOMAIN".env
+sed --regexp-extended --quiet --file /dev/stdin -- /dev/null /etc/local/default/*."$DOMAIN".env <<- 'SED'
+	/^[[:space:]]*(#|$)/d
+	s/$/\n/
+	P
+SED
