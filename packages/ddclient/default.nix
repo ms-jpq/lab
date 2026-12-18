@@ -1,6 +1,6 @@
 { pkgs, ... }:
 {
-  packages = [
-    pkgs.ddclient
+  packages = with pkgs; [
+    ddclient
   ];
 }

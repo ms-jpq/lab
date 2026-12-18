@@ -4,6 +4,6 @@
 
   nixos.services.printing = {
     enable = true;
-    drivers = [ pkgs.brlaser ];
+    drivers = with pkgs; [ brlaser ];
   };
 }

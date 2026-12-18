@@ -1,7 +1,7 @@
 { pkgs, ... }:
 {
-  packages = [
-    (pkgs.llama-cpp.override { cudaSupport = true; })
+  packages = with pkgs; [
+    (llama-cpp.override { cudaSupport = true; })
   ];
 
   nixos = {

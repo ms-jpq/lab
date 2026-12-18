@@ -1,6 +1,6 @@
 { pkgs, ... }:
 {
-  packages = [ pkgs.nftables ];
+  packages = with pkgs; [ nftables ];
 
   nixos.networking.firewall.enable = false;
 }

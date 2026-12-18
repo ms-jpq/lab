@@ -4,6 +4,7 @@
     cdrkit
     qemu
     swtpm
+    OVMF.fd
     (linkFarm "qemu-shared" {
       "share/doc/qemu/examples/macvlan.env" = ../nspawn/share/doc/nspawn/examples/macvlan.env;
       "bin/microvmctl.sh" = ../nspawn/bin/nspawnctl.sh;
@@ -15,13 +16,10 @@
 
   nixos = {
     boot.kernelModules = [ "vhost_vsock" ];
-    environment = {
-      pathsToLink = [ "/libexec" ];
-      etc = {
-        "local/qemu/firmware/uefi.fd".source = pkgs.OVMF.fd.mergedFirmware;
-        "local/qemu/firmware/bios.bin".source = "${pkgs.qemu}/share/qemu/bios.bin";
-      };
-    };
+    environment.pathsToLink = [
+      "/libexec"
+      "/FV"
+    ];
     users = {
       users.swtpm = {
         isSystemUser = true;

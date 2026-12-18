@@ -187,5 +187,6 @@ done
 
 ARGV+=("$@")
 
-/usr/local/opt/qemu/libexec/pprint.sh "${ARGV[@]}"
+printf -- '%q ' "${ARGV[@]}"
+printf -- '\n'
 exec -- "${ARGV[@]}"

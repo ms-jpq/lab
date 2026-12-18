@@ -1,6 +1,6 @@
 { pkgs, ... }:
 {
-  packages = [ pkgs.ttyd ];
+  packages = with pkgs; [ ttyd ];
 
   nixos.services.ttyd = {
     enable = true;

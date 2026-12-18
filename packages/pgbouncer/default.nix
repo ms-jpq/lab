@@ -5,7 +5,7 @@ let
   };
 in
 {
-  packages = [
+  packages = with pkgs; [
     pgbouncer
   ];
 

@@ -1,4 +1,4 @@
 { pkgs, ... }:
 {
-  packages = [ pkgs.podman ];
+  packages = with pkgs; [ podman ];
 }

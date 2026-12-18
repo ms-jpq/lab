@@ -10,7 +10,7 @@ let
         || baseNameOf path == "__pycache__"
       );
   };
-  media = pkgs.runCommand "media" { nativeBuildInputs = [ pkgs.typescript ]; } ''
+  media = pkgs.runCommand "media" { nativeBuildInputs = with pkgs; [ typescript ]; } ''
     mkdir --verbose --parents -- "$out/libexec"
     cp --verbose --recursive -- "${source}" "$out/libexec/media"
     chmod --verbose --recursive -- u+w "$out/libexec/media"
@@ -18,10 +18,10 @@ let
   '';
 in
 {
-  packages = [
+  packages = with pkgs; [
     media
-    pkgs.python3
-    pkgs.ffmpeg
+    python3
+    ffmpeg
   ];
 
   nixos = {
