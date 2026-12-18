@@ -13,9 +13,6 @@ readarray -t -- DEFS < "$ENV"
 ACC=()
 for D in "${DEFS[@]}"; do
   if [[ -n $D ]]; then
-    # env.sh emits scalar facts via @Q (wrapped in single quotes); m4 -D
-    # wants the raw value. Strip one surrounding pair, leaving unquoted
-    # facts (which may carry spaces or '=') untouched.
     V="${D#*=}"
     if [[ $V == \'*\' ]]; then
       V="${V#\'}"

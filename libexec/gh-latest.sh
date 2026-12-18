@@ -1,1 +1,0 @@
-../layers/_/usr/local/libexec/gh-latest.sh
