@@ -1,6 +1,6 @@
 + gh-mirror
 + journal
-+ media
++ media-player
 + postgres
 + s3-repo
 + ssh-fwd
