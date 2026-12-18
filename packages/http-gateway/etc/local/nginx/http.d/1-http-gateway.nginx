@@ -1,12 +1,8 @@
 server {
-  # listen     [[::]]:m5_or([ENV_HTTPS_PORT], 443) default_server ipv6only=off
-  #   quic reuseport;
-  listen     [[::]]:m5_or([ENV_HTTPS_PORT], 443) default_server ipv6only=off ssl
-     reuseport;
+  listen     [::]:443 default_server ipv6only=off ssl reuseport;
   add_header Alt-Svc 'h3=":$server_port"';
   include    /etc/local/nginx/auth.nginx;
 
-  # access_log syslog:server=unix:/dev/log,nohostname;
   location / {
     include           /etc/local/nginx/auth2.nginx;
     include           /etc/local/nginx/http.d/0-proxy-headers.nginx;

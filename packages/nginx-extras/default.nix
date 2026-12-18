@@ -1,6 +1,6 @@
-{ pkgs, ... }:
+{ ... }:
 {
-  packages = [ pkgs.apacheHttpd ];
+  packages = [ ];
 
   nixos.systemd.services.nginx.reloadTriggers = [ ./etc/local/nginx ];
 }
