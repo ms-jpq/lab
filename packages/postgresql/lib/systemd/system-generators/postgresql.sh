@@ -4,13 +4,8 @@ set -o pipefail
 shopt -s inherit_errexit
 
 RUN="${1:?}"
-SOURCE=/etc/local/postgresql/clusters.conf
-
-if ! [[ -f $SOURCE ]]; then
-  exit 0
-fi
 
 mkdir -p -- "$RUN/multi-user.target.wants"
-sed -E -e '/^[[:space:]]*(#|$)/d' -- "$SOURCE" | while read -r CLUSTER || [[ -n $CLUSTER ]]; do
+/run/current-system/sw/bin/read-list.sh postgresql | while read -r CLUSTER; do
   ln -v -sTnfr -- /etc/systemd/system/1-postgresql@.service "$RUN/multi-user.target.wants/1-postgresql@$CLUSTER.service"
 done

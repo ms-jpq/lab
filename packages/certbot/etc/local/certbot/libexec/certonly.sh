@@ -9,7 +9,10 @@ ACME='/run/local/nginx/acme'
 
 mkdir -v -p -- "$LOG"
 
-WANTED="$(sed -E -e '/^#/d' -e '/^$/d' -- /usr/local/etc/default/certbot*.env)"
+WANTED="$(read-list.sh certbot)"
+if [[ -z $WANTED ]]; then
+  exit 0
+fi
 readarray -t -- SITES <<< "$WANTED"
 
 CERTBOT=(

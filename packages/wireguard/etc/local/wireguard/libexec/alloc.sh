@@ -11,7 +11,7 @@ DNSMASQD="$4"
 CACHE="$5"
 VAR="$6"
 SERVER_NAME="$7"
-WG_PEERS="$8"
+WG_PEERS="$(read-list.sh wg)"
 
 : "${IPV4_NETWORK?}"
 : "${IPV4_NETMASK?}"
@@ -48,8 +48,8 @@ DNSMASQ_HOSTS=()
 export -- DOMAIN IPV6 IPV4 SERVER_PUBLIC_KEY SERVER_NAME CLIENT_PRIVATE_KEY CLIENT_SHARED_KEY
 MACHINE_ULA="$IPV48_NET"
 
-P="$(sort --unique --field-separator ',' <<< "$WG_PEERS")"
-readarray -t -d ',' -- PEERS <<< "$P"
+P="$(sort --unique <<< "$WG_PEERS")"
+readarray -t -- PEERS <<< "$P"
 for PEER in "${PEERS[@]}"; do
   PEER="$(printf -- '%s' "${PEER//[[:space:]]/''}" | jq --slurp --raw-input --raw-output '@uri')"
   if [[ -z $PEER ]]; then

@@ -7,7 +7,7 @@ ExecSearchPath           = %t/current-system/sw/bin
 RuntimeDirectory         = local/nfs
 RuntimeDirectoryPreserve = yes
 
-Environment              = SOURCE=%E/local/nfs/exports.d
+Environment              = SOURCE=nfs-server
 Environment              = EXPORTS=%t/local/nfs/exports
 Environment              = EXPORTS_LINK=%E/exports.d/0-live-nfs.exports
 

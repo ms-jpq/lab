@@ -11,7 +11,7 @@ OUTPUT="${2:?}"
 [databases]
 EOF
 
-  sed -E -e '/^[[:space:]]*(#|$)/d' -- "$SOURCE" | while read -r CLUSTER || [[ -n $CLUSTER ]]; do
+  read-list.sh "$SOURCE" | while read -r CLUSTER; do
     DB="${CLUSTER#*'-'}"
     tee -- <<- EOF
 $DB = dbname=postgres host=/run/local/postgresql/$CLUSTER

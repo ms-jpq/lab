@@ -6,16 +6,16 @@ shopt -s inherit_errexit
 RUN="$1"
 WANTS="$RUN/multi-user.target.wants"
 
-# shellcheck disable=SC1091
-source -- /usr/local/etc/default/lan.env
-: "${LAN_IFS?}"
-LAN_IFS="$(sort <<< "${LAN_IFS//' '/$'\n'}")"
+LAN_IFS="$(/run/current-system/sw/bin/read-list.sh lan | sort --unique)"
 
 readarray -t -- INTERFACES <<< "$LAN_IFS"
 SEEN=()
 
 mkdir -v -p -- "$WANTS"
 for NAME in "${INTERFACES[@]}"; do
+  if [[ -z $NAME ]]; then
+    continue
+  fi
   NAME="$(systemd-escape -- "${NAME//[[:space:]]/''}")"
   ALLOCD="$RUN/1-ip-alloc@$NAME.service.d"
   mkdir -v -p -- "$ALLOCD"
@@ -24,8 +24,8 @@ for NAME in "${INTERFACES[@]}"; do
   PREV="ENV_IFS=${SEEN[*]}"
   unset -- IFS
   OVERRIDE="$ALLOCD/0-override.conf"
-  /usr/local/libexec/m4.sh -D"$PREV" -- /usr/local/opt/network/1-ip-alloc.m4@.service > "$OVERRIDE"
+  /usr/local/libexec/m4.sh -D"$PREV" -- /etc/local/router/1-ip-alloc.m4@.service > "$OVERRIDE"
   chmod g+r,o+r -- "$OVERRIDE"
-  ln -v -sTnf -- /usr/local/lib/systemd/system/1-lan@.service "$WANTS/1-lan@$NAME.service"
+  ln -v -sTnfr -- /etc/systemd/system/1-lan@.service "$WANTS/1-lan@$NAME.service"
   SEEN+=("$NAME")
 done

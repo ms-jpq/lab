@@ -1,7 +1,7 @@
 [Unit]
 Description         = Synchronize WG DDNS -- %I
 StopWhenUnneeded    = yes
-ConditionPathExists = /usr/local/lib/systemd/network/%I.netdev
+ConditionPathExists = %f
 
 After               = network-online.target
 
