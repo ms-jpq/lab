@@ -2,6 +2,7 @@
 
 set -o pipefail
 shopt -s inherit_errexit
+umask 077
 
 CLUSTER="$1"
 SHADOW="/var/lib/local/postgresql/$CLUSTER/init.user"
@@ -9,7 +10,9 @@ ROLE="${CLUSTER#*'-'}"
 shift -- 1
 
 PSQL=(
-  "${0%/*}/../bin/psql.sh" "$CLUSTER"
+  "${0%/*}/pg-path.sh" "$CLUSTER" psql
+  --host "/run/local/postgresql/$CLUSTER"
+  --username postgres
   --no-psqlrc
   --quiet
   --single-transaction
@@ -21,7 +24,7 @@ PSQL=(
 
 if [[ -n ${NUKE:-} ]]; then
   "${PSQL[@]}" --set=role="$ROLE" <<- 'SQL'
-DROP USER IF EXISTS :role;
+DROP USER IF EXISTS :"role";
 SQL
 fi
 
@@ -41,7 +44,7 @@ export -- PASSWORD
 
 "${PSQL[@]}" --set=role="$ROLE" <<- 'SQL'
 \getenv pass PASSWORD
-CREATE USER :role
+CREATE USER :"role"
 WITH
   CREATEDB PASSWORD :'pass';
 SQL

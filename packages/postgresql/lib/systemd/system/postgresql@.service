@@ -1,13 +1,11 @@
 [Unit]
-AssertPathExists    =
+Description         = PostgreSQL cluster %i
 RequiresMountsFor   = %S/local/%p/%i
-ConditionPathExists = %S/local/%p/%i
-
-Requires            = 0-pgbouncer.service
+ConditionPathExists = %S/local/%p/%i/PG_VERSION
 
 [Service]
 Restart             = always
-Type                = notify-reload
+Type                = notify
 PIDFile             = %t/local/%p/%i/%p.pid
 RuntimeDirectory    = local/%p/%i
 
@@ -23,12 +21,11 @@ Group               = postgres
 
 KillSignal          = SIGINT
 TimeoutStopSec      = 1minute
+TimeoutStartSec     = infinity
+ExecSearchPath      = %t/current-system/sw/bin
 
 Environment         = PGDATA=%S/local/%p/%i
 
-ExecStart           =
-ExecReload          =
-ExecStop            =
-
 ExecStartPre        = mkdir -v -p -- %T/pgstats
-ExecStart           = /usr/local/opt/postgresql/libexec/pg-path.sh %i postgres
+ExecStart           = %E/local/postgresql/libexec/pg-path.sh %i postgres
+ExecReload          = kill -HUP -- $MAINPID

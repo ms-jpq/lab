@@ -6,25 +6,25 @@ shopt -s inherit_errexit
 CLUSTER="$1"
 PGDATA="$2"
 BASE="${0%/*}"
-USER=postgres
+OWNER=postgres
 
-mkdir -v -p -- "$PGDATA"
-chown -v -- "$USER:$USER" "$PGDATA"
-if [[ -d $PGDATA ]] && find "$PGDATA" -type d -not -empty | grep -F -- "$PGDATA"; then
+if [[ -f $PGDATA/PG_VERSION ]]; then
+  test "$(< "$PGDATA/PG_VERSION")" = "${CLUSTER%%-*}"
   exit 0
 fi
 
 RUN=(
   runuser
-  --user "$USER"
+  --user "$OWNER"
   --
 )
 
 # https://www.postgresql.org/docs/current/app-initdb.html
 ARGV=(
-  env --ignore-environment
+  env
   --
   TZ=Etc/UTC
+  LOCALE_ARCHIVE=/run/current-system/sw/lib/locale/locale-archive
   "$BASE/pg-path.sh" "$CLUSTER"
   initdb
   --pgdata "$PGDATA"
@@ -50,8 +50,11 @@ for OPTION in "${OPTIONS[@]}"; do
   ARGV+=(--set "$OPTION")
 done
 
-/usr/local/libexec/fs-alloc.sh "$PGDATA"
-chown -v -- "$USER:$USER" "$PGDATA"
+mkdir -p -- "${PGDATA%/*}"
+if ! [[ -d $PGDATA ]]; then
+  /usr/local/libexec/fs-alloc.sh "$PGDATA"
+fi
+chown -v -- "$OWNER:$OWNER" "$PGDATA"
 
 "${RUN[@]}" "${ARGV[@]}"
 "${RUN[@]}" mkdir -v -p -- "$PGDATA/conf.d"
