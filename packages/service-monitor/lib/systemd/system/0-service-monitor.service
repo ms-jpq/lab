@@ -1,6 +1,6 @@
 [Unit]
 Description               = Polling for failed services
-ConditionFileIsExecutable = /usr/local/opt/systemd-monitor/libexec/cron.sh
+ConditionFileIsExecutable = %E/local/service-monitor/libexec/cron.sh
 
 [Service]
 Type                      = oneshot
@@ -8,7 +8,6 @@ LogLevelMax               = notice
 SyslogLevel               = notice
 ProtectSystem             = strict
 ProtectHome               = yes
-CacheDirectory            = local
 PrivateTmp                = yes
 
 CacheDirectory            = local/%J
@@ -18,6 +17,7 @@ Environment               = USER=%u
 Environment               = HOSTNAME=%H
 Environment               = REMOTE=
 
-EnvironmentFile           = /usr/local/etc/default/systemd-monitor.env
+EnvironmentFile           = %E/local/service-monitor/monitor.env
+ExecSearchPath            = %t/current-system/sw/bin
 
-ExecStart                 = /usr/local/opt/systemd-monitor/libexec/cron.sh ${RUN} ${REMOTE}
+ExecStart                 = %E/local/service-monitor/libexec/cron.sh ${RUN} ${REMOTE}

@@ -3,6 +3,6 @@ location /failed {
 }
 
 location /failed/ {
-  alias     /var/cache/local/systemd-monitor/;
+  alias     /var/cache/local/service-monitor/;
   autoindex on;
 }
