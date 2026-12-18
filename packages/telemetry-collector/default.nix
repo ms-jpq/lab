@@ -7,14 +7,11 @@
 
   nixos = {
     services = {
+      prometheus.enable = true;
       opentelemetry-collector = {
         enable = true;
         package = pkgs.opentelemetry-collector-contrib;
         configFile = "/etc/local/otel-collector/config.yml";
-      };
-      prometheus = {
-        enable = true;
-        stateDir = "local/prometheus";
       };
       loki = {
         enable = true;
