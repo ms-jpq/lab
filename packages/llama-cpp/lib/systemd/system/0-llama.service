@@ -11,7 +11,7 @@ PrivateTmp       = yes
 RuntimeDirectory = local/%J
 CacheDirectory   = local/%J
 
-Group            = www-data
+Group            = nginx
 UMask            = 0007
 
 Environment      = LLAMA_ARG_HOST=%t/local/%J/server.sock
