@@ -3,5 +3,5 @@ location /youtube-dl {
 }
 
 location /youtube-dl/ {
-  alias /usr/local/opt/yt-dl/;
+  alias /etc/local/yt-dl/;
 }

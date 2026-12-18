@@ -1,4 +1,0 @@
-+ intel-media-va-driver
-+ rclone
-+ wireguard-tools
-+ yt-dlp

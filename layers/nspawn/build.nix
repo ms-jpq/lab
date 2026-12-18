@@ -1,8 +1,8 @@
-{ pkgs, facts }:
+args@{ pkgs, facts }:
 import ../../libexec/building.nix {
   inherit pkgs facts;
   src = ./.;
-  layers = [ (import ../btrfs/build.nix { inherit pkgs facts; }) ];
+  layers = [ (import ../btrfs/build.nix args) ];
   packages = [
     ../../packages/nspawn
     ../../packages/vb

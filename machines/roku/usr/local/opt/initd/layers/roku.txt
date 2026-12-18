@@ -1,4 +1,0 @@
-+ rclone-mnt
-+ share
-+ telemetry
-+ ubuntu
