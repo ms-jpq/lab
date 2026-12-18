@@ -15,7 +15,7 @@ for F in "$@"; do
     continue
   fi
   case "$F" in
-  *.env)
+  *.env | *.sec)
     sed -E -e '/^[[:space:]]*#/d' -- "$F"
     shift -- 1
     ;;

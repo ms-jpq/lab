@@ -8,8 +8,13 @@ shift -- 2
 
 if [[ ${RECUR:-} == 1 ]]; then
   NAME="${FILE##*/}"
-  m4.sh "$@" -- - < "$FILE" | sponge -- "${FILE%/*}/${NAME/.$EXT./.}"
+  "${0%/*}/m4.sh" - /dev/stdout "$@" < "$FILE" | sponge -- "${FILE%/*}/${NAME/.$EXT./.}"
   rm -fr -- "$FILE"
 else
+  find "$FILE" -type l -name '!*' -xtype f -print0 | while IFS= read -r -d '' LINK; do
+    NAME="${LINK##*/}"
+    cp -L --remove-destination -- "$LINK" "${LINK%/*}/${NAME#!}"
+    rm -fr -- "$LINK"
+  done
   find "$FILE" -type f -name "*.$EXT.*" -print0 | RECUR=1 xargs --null --no-run-if-empty --max-procs=0 -I % -- "$0" "$EXT" % "$@"
 fi

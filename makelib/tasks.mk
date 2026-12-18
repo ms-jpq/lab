@@ -1,0 +1,20 @@
+.PHONY: dev test build s3 push pull iam cost cpu
+
+dev: .codex/config.toml
+.codex/config.toml: .codex/config.tpl.toml .facts/mcp.env
+	set -a
+	source -- .facts/mcp.env
+	set +a
+	envsubst < '$<' > '$@'
+
+test: $(BIN)
+	'$</npm' run test
+
+build: ./docker/ubuntu.Dockerfile
+	docker buildx build --output=type=cacheonly --progress=plain --tag 'lab' --file '$<' -- .
+
+push pull s3: | $(BIN)
+	./libexec/s3.sh '$@'
+
+iam cost cpu: | $(BIN)
+	./scripts/aws.sh '$@'

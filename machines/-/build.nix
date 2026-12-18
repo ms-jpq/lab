@@ -21,7 +21,6 @@ import ../../libexec/building.nix {
     (import ../../layers/share/build.nix args)
     (import ../../layers/telemetry/build.nix args)
     (import ../../layers/wireguard/build.nix args)
-    (import ../../layers/wsl/build.nix args)
     (import ../../layers/zfs/build.nix args)
   ];
   packages = [

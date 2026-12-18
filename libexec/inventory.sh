@@ -123,7 +123,7 @@ ls)
   ;;
 env)
   SCRIPT="$1"
-  shell "${BSH[@]}" <<< "$(< "$SCRIPT")"
+  shell "${BSH[@]}" < "$SCRIPT"
   ;;
 sync)
   SRC="$1"
