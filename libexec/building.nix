@@ -1,6 +1,6 @@
 let
   tools = import ./tools.nix;
-  rsy = "rsync --mkpath --recursive --links --keep-dirlinks --perms";
+  rsy = "rsync --mkpath --recursive --links --keep-dirlinks --perms --prune-empty-dirs";
   packageDir = "$out/etc/local/nix/packages";
   prefixes = {
     layers = "layer-";
@@ -18,13 +18,13 @@ in
 }:
 let
   inherit (pkgs) lib;
-  renderer = lib.fileset.toSource {
-    root = ./.;
-    fileset = lib.fileset.unions [
-      ./render.sh
-      ./m4.sh
-    ];
-  };
+  renderer = pkgs.runCommand "renderer" { } ''
+    install -D -- ${./render.sh} "$out/render.sh"
+    install -D -- ${./m4.sh} "$out/m4.sh"
+    install -D -- ${../packages/unix/bin/m4.sh} "$out/bin/m4.sh"
+    ln --symbolic -- ${../packages/unix/share} "$out/share"
+    patchShebangs --build "$out"
+  '';
 
   # TODO: --executability https://github.com/RsyncProject/rsync/pull/1148
   rsync =
@@ -32,20 +32,20 @@ let
     let
       sources = map (file: "${file}/") (lib.toList files);
     in
-    ''${rsy} --chmod=u+w --exclude=/build.nix --exclude=.gitignore -- ${lib.escapeShellArgs sources} "${dst}/"'';
+    ''${rsy} --chmod=u+w --exclude=/build.nix -- ${lib.escapeShellArgs sources} "${dst}/"'';
 
   render =
     dir: files:
     pkgs.runCommand (name dir)
       {
         nativeBuildInputs = [ tools.default ];
-        M4 = "${../packages/unix}/bin/m4.sh";
+        M4 = "${renderer}/bin/m4.sh";
         SHELL_RC = tools.sh;
       }
       ''
         ${rsync files "$out"}
         ${renderer}/render.sh m4 "${dirOf dir}/${baseNameOf dir}" "$out" "${facts}"
-        ${rsy} --prune-empty-dirs --exclude=/etc/local/nix --exclude=/etc/nixos/flake.nix --exclude='*.m8.*' --exclude='!*' -- "$out/" "${packagePath dir}/"
+        ${rsy} --exclude=/etc/local/nix --exclude=/etc/nixos/flake.nix --exclude='*.m8.*' --exclude='!*' -- "$out/" "${packagePath dir}/"
         cp -- ${./files.nix} "${packagePath dir}/default.nix"
       '';
 
