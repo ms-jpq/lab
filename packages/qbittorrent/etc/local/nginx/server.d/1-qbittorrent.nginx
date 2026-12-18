@@ -2,21 +2,9 @@ location /bt {
   return 307 /bt/;
 }
 
-location /webdav/bt {
-  return 307 /bt/;
-}
-
-location /webdav/bt/ {
-  return 307 /bt/;
-}
-
 location /bt/ {
   include          /etc/local/nginx/http.d/0-proxy-headers.nginx;
   proxy_set_header Origin "";
   proxy_set_header Referer "";
   proxy_pass       http://unix:/run/local/ns-proxy/qbt-8080.sock:/;
-}
-
-location /transmission {
-  proxy_pass http://unix:/run/local/ns-proxy/qbt-9091.sock:;
 }

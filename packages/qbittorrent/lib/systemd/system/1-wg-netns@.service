@@ -1,0 +1,30 @@
+[Unit]
+Description         = Wireguard netns -- %E/netns/%I
+StopWhenUnneeded    = yes
+CollectMode         = inactive
+After               = network-online.target
+
+BindsTo             = 1-netns@%i.service
+After               = 1-netns@%i.service
+PropagatesStopTo    = 1-netns@%i.service
+
+ConditionPathExists = %t/netns/%I
+
+[Service]
+Type                = oneshot
+RemainAfterExit     = yes
+PrivateTmp          = yes
+
+StateDirectory      = local/wg-netns/%I
+
+EnvironmentFile     = -%E/local/default/%I.wgns.env
+Environment         = NETNS=%I
+Environment         = FWMARK=0x0
+Environment         = CONF_DIR=%S/local/wg-netns/%I
+
+ExecSearchPath      = %t/current-system/sw/bin
+ExecStartPre        = %E/local/qbittorrent/libexec/netns.sh up     ${NETNS} ${CONF_DIR} ${FWMARK}
+ExecStart           = %E/local/qbittorrent/libexec/netns.sh reload ${NETNS} ${CONF_DIR} ${FWMARK}
+ExecReload          = %E/local/qbittorrent/libexec/netns.sh reload ${NETNS} ${CONF_DIR} ${FWMARK}
+ExecStop            = %E/local/qbittorrent/libexec/netns.sh down   ${NETNS} ${CONF_DIR} ${FWMARK}
+ExecStopPost        = -%E/local/qbittorrent/libexec/netns.sh down   ${NETNS} ${CONF_DIR} ${FWMARK}
