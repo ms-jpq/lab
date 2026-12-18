@@ -2,7 +2,6 @@
 
 set -o pipefail
 shopt -s inherit_errexit
-shopt -u failglob
 
 BASE="${0%/*}"
 RUN="$1"

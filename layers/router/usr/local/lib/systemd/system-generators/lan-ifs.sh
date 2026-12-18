@@ -2,7 +2,6 @@
 
 set -o pipefail
 shopt -s inherit_errexit
-shopt -u failglob
 
 RUN="$1"
 WANTS="$RUN/multi-user.target.wants"

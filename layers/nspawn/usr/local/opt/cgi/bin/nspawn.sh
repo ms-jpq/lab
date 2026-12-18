@@ -2,7 +2,6 @@
 
 set -o pipefail
 shopt -s inherit_errexit
-shopt -u failglob
 
 if [[ ! -t 1 ]]; then
   exec <&3 >&3
