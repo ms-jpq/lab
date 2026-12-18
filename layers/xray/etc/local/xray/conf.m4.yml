@@ -9,7 +9,7 @@ _:
 
   s-vmess: &s-vmess
     clients:
-      - id: &password m5_esyscmd(./libexec/uuidgen.py m5_assert([ENV_XRAY_SEED]))
+      - id: &password m5_esyscmd(uuid -v 5 ns:URL 'm5_assert([ENV_XRAY_SEED])' | tr -d '\n')
 
   s-vless: &s-vless
     decryption: none
