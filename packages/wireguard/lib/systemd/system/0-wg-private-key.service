@@ -13,10 +13,12 @@ ProtectHome         = yes
 PrivateTmp          = yes
 ReadWritePaths      = %T
 StateDirectory      = local/wireguard
+StateDirectoryMode  = 0700
+UMask               = 0077
+ExecSearchPath      = %t/current-system/sw/bin
 
 User                = systemd-network
 
 Environment         = KEY=%S/local/wireguard/self.key
 
-ExecStart           = /usr/local/libexec/sponge2.sh ${KEY} wg genkey
-ExecStart           = chmod 660 -- ${KEY}
+ExecStart           = bash -c 'wg genkey > "$$KEY"'
