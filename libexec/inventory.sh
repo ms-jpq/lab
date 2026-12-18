@@ -47,9 +47,10 @@ CONN=(
 )
 RSY=(
   rsync
+  --links
   --keep-dirlinks
   --recursive
-  --links
+  # TODO: --executability https://github.com/RsyncProject/rsync/pull/1148
   --perms
   --times
 )

@@ -1,9 +1,9 @@
 [Unit]
-Description         = systemd.prepawn -- %I
+Description         = systemd-pre-nspawn -- %I
 StopWhenUnneeded    = yes
 CollectMode         = inactive
 
-AssertPathExists    = %E/local/nixos-guest/container/init
+AssertPathExists    = %C/local/nspawn/cloud.img
 ConditionPathExists = !%S/local/nspawn/%I/fs
 
 Requires            = 2-fs-alloc-nspawn@%i.service
@@ -17,7 +17,7 @@ Slice               = machine.slice
 Type                = oneshot
 RemainAfterExit     = yes
 
-Environment         = SRC=%E/local/nixos-guest/container
+Environment         = SRC=%C/local/nspawn/cloud.img
 Environment         = DST=%S/local/nspawn/%I
 
-ExecStart           = %E/local/nspawn/libexec/systemd-prepawn@.sh ${SRC} ${DST}
+ExecStart           = %E/local/nspawn/libexec/systemd-pre-nspawn.sh ${SRC} ${DST}

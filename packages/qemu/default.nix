@@ -1,7 +1,7 @@
 { pkgs, ... }:
 {
   packages = with pkgs; [
-    cdrkit
+    mtools
     qemu
     swtpm
     OVMF.fd

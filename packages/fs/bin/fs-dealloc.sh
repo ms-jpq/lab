@@ -10,14 +10,6 @@ if ! (($#)); then
   exit 1
 fi
 
-REAL="$(realpath --canonicalize-missing -- "$ROOT")"
-for SAFE in / "$@"; do
-  SAFE="$(realpath --canonicalize-missing -- "$SAFE")"
-  if [[ "$SAFE/" == "${REAL%/}/"* ]]; then
-    exit 1
-  fi
-done
-
 if [[ -L $ROOT ]]; then
   TARGET="$(readlink -- "$ROOT")"
   case "$TARGET" in
@@ -36,10 +28,14 @@ elif [[ -e $ROOT ]]; then
     /*) ;;
     *) exit 1 ;;
     esac
-    MOUNT="$(realpath --canonicalize-missing -- "$MOUNT")"
-    if [[ $MOUNT != "$REAL" ]]; then
+    if [[ $MOUNT != "$ROOT" ]]; then
       exit 1
     fi
+    for SAFE in / "$@"; do
+      if [[ ${MOUNT%/} == "${SAFE%/}" ]]; then
+        exit 1
+      fi
+    done
     hr-run.sh zfs destroy -v -r -- "$ZFS"
     ;;
   btrfs)
