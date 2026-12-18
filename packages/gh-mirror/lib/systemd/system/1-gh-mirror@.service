@@ -13,5 +13,6 @@ Group           = 1000
 
 StateDirectory  = local/gh-mirror/%I
 Environment     = ENV_MIRROR_IGNORE=
-EnvironmentFile = -/usr/local/etc/default/%I.gh-mirror.env
-ExecStart       = /usr/local/opt/gh-mirror/libexec/mirror.sh %S/local/gh-mirror %I
+EnvironmentFile = %E/local/default/%I.gh-mirror.env
+ExecSearchPath  = %t/current-system/sw/bin
+ExecStart       = %E/local/gh-mirror/libexec/mirror.sh %S/local/gh-mirror %I
