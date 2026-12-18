@@ -2,132 +2,117 @@
 
 set -o pipefail
 shopt -s inherit_errexit
-shopt -u failglob
+shopt -u failglob dotglob
 
-ACTION="$1"
-NETNS="$2"
-WG_CONFS=("$3/"*.conf)
-FWMARK="$4"
-
-ETC="/etc/netns/$NETNS"
-RESOLV="$ETC/resolv.conf"
-WGC="$(mktemp)"
-
-b2() {
-  NAME="w-$(b3sum --no-names --length 8 <<< "$NETNS$*")"
-  printf -- '%s' "${NAME::15}"
-}
-
-up() {
-  for CONF in "${WG_CONFS[@]}"; do
-    WG="$(b2 "$CONF")"
-    ip link add dev "$WG" type wireguard
-    ip link set dev "$WG" netns "$NETNS"
-  done
-}
-
-down() {
-  for CONF in "${WG_CONFS[@]}"; do
-    WG="$(b2 "$CONF")"
-    ip --netns "$NETNS" link del dev "$WG" type wireguard || true
-    ip link del dev "$WG" type wireguard || true
-  done
-}
-
-reload() {
-  declare -A -- ACC
-  ADDED=0
-  DNS_SRV=()
-  for CONF in "${WG_CONFS[@]}"; do
-    WG="$(b2 "$CONF")"
-
-    DS="$(sed -E --quiet -e 's/DNS *=(.+)/\1/p' -- "$CONF")"
-    readarray -t -d ',' -- DNS_SERVERS <<< "$DS"
-
-    for DNS in "${DNS_SERVERS[@]}"; do
-      readarray -t -d ' ' -- DS <<< "$DNS"
-      for D in "${DS[@]}"; do
-        D="${D//[[:space:]]/''}"
-        if [[ -n $D ]]; then
-          DNS_SRV+=("$D")
-        fi
-      done
-    done
-
-    sed -E -e '/^(Address|DNS|MTU).*$/d' -- "$CONF" > "$WGC"
-    ip link set dev "$WG" up
-    wg syncconf "$WG" "$WGC"
-    wg set "$WG" fwmark "$FWMARK"
-
-    ADDRC="$(awk -- '/Address *=/ { print $NF }' "${CONF[@]}")"
-    CURRENT_ADDR="$(ip --json addr show dev "$WG" | jq --raw-output '.[].addr_info[].local')"
-
-    declare -A -- ACC=()
-    readarray -t -- ADDRESSES <<< "$ADDRC"
-    readarray -t -- CURRENT <<< "$CURRENT_ADDR"
-
-    for ADDRS in "${ADDRESSES[@]}"; do
-      readarray -t -d ',' -- ADDR <<< "$ADDRS"
-      for A in "${ADDR[@]}"; do
-        A="${A//[[:space:]]/''}"
-        if [[ -z $A ]]; then
-          continue
-        fi
-        ACC["$A"]=1
-      done
-    done
-
-    for ADDR in "${CURRENT[@]}"; do
-      if [[ -n $ADDR ]] && [[ -z ${ACC["$ADDR"]:-} ]]; then
-        ip addr del "$ADDR" dev "$WG"
-      fi
-    done
-
-    for ADDR in "${!ACC[@]}"; do
-      ip addr replace "$ADDR" dev "$WG"
-    done
-
-    for ADDR in "${!ACC[@]}"; do
-      ADDR="${ADDR//[[:space:]]/''}"
-      P=4
-      if [[ $ADDR =~ : ]]; then
-        P=6
-      fi
-
-      ip "-$P" route replace "$ADDR" dev "$WG"
-    done
-
-    if ! ((ADDED++)); then
-      PT=(4 6)
-      for P in "${PT[@]}"; do
-        ip "-$P" route replace default dev "$WG"
-      done
-    fi
-  done
-
-  if ((${#DNS_SRV[@]})); then
-    for D in "${DNS_SRV[@]}"; do
-      printf -- '%s\n' "nameserver $D"
-    done | sponge -- "$RESOLV"
-  fi
-}
+ACTION="${1:?}"
+NETNS="${2:?}"
+CONFS=("${3:?}/"*.conf)
+FWMARK="${4:?}"
 
 case "$ACTION" in
 up)
-  up
+  ((${#CONFS[@]}))
   ;;
-reload)
-  if [[ -n ${UNDER:-} ]]; then
-    reload
-  else
-    UNDER=1 ip netns exec "$NETNS" "$0" "$@"
-  fi
-  ;;
-down)
-  down
+reload | down)
   ;;
 *)
   set -x
-  exit 1
+  exit 2
   ;;
 esac
+
+INTERFACES=()
+declare -A -- WANTED=()
+for CONF in "${CONFS[@]}"; do
+  WG="w-$(b3sum --no-names --length 8 <<< "$NETNS$CONF")"
+  WG="${WG::15}"
+  INTERFACES+=("$WG")
+  WANTED["$WG"]=1
+done
+
+if [[ $ACTION != reload ]] || [[ ${RECUR:-} != 1 ]]; then
+  LINKS="$(ip --netns "$NETNS" --json link show type wireguard | jq --raw-output '.[].ifname')"
+  if [[ $ACTION != down ]]; then
+    for WG in "${INTERFACES[@]}"; do
+      if ! grep --fixed-strings --line-regexp --quiet -- "$WG" <<< "$LINKS"; then
+        ip link add dev "$WG" type wireguard
+        ip link set dev "$WG" netns "$NETNS"
+      fi
+    done
+  fi
+  while read -r WG; do
+    if [[ -z $WG ]]; then
+      continue
+    fi
+    if [[ $ACTION == down ]] || [[ -z ${WANTED["$WG"]:-} ]]; then
+      ip --netns "$NETNS" link del dev "$WG"
+    fi
+  done <<< "$LINKS"
+
+  if [[ $ACTION == down ]]; then
+    LINKS="$(ip --json link show type wireguard | jq --raw-output '.[].ifname')"
+    for WG in "${INTERFACES[@]}"; do
+      if grep --fixed-strings --line-regexp --quiet -- "$WG" <<< "$LINKS"; then
+        ip link del dev "$WG"
+      fi
+    done
+  elif [[ $ACTION == reload ]]; then
+    exec -- env RECUR=1 ip netns exec "$NETNS" "$0" "$@"
+  fi
+  exit 0
+fi
+
+DNS_SERVERS=()
+for INDEX in "${!CONFS[@]}"; do
+  CONF="${CONFS[$INDEX]}"
+  WG="${INTERFACES[$INDEX]}"
+  WGC="$(wg-quick strip "$CONF")"
+  ip link set dev "$WG" up
+  wg syncconf "$WG" /dev/stdin <<< "$WGC"
+  wg set "$WG" fwmark "$FWMARK"
+
+  SETTINGS="$(sed -E --quiet -e 's/[[:space:]]*#.*$//' -e '/^[[:space:]]*(Address|DNS)[[:space:]]*=/p' -- "$CONF")"
+  declare -A -- ADDRESSES=()
+  while IFS='=' read -r KEY VALUE; do
+    read -r -a VALUES <<< "${VALUE//,/ }"
+    case "${KEY//[[:space:]]/}" in
+    Address)
+      for ADDR in "${VALUES[@]}"; do
+        ADDRESSES["$ADDR"]=1
+      done
+      ;;
+    DNS)
+      DNS_SERVERS+=("${VALUES[@]}")
+      ;;
+    '') ;;
+    *)
+      set -x
+      exit 2
+      ;;
+    esac
+  done <<< "$SETTINGS"
+
+  CURRENT="$(ip --json addr show dev "$WG" | jq --raw-output '.[].addr_info[] | "\(.local)/\(.prefixlen)"')"
+  while read -r ADDR; do
+    if [[ -n $ADDR ]] && [[ -z ${ADDRESSES["$ADDR"]:-} ]]; then
+      ip addr del "$ADDR" dev "$WG"
+    fi
+  done <<< "$CURRENT"
+  for ADDR in "${!ADDRESSES[@]}"; do
+    ip addr replace "$ADDR" dev "$WG"
+  done
+
+  if ((INDEX == 0)); then
+    for FAMILY in 4 6; do
+      ip "-$FAMILY" route replace default dev "$WG"
+    done
+  fi
+done
+
+{
+  if ((${#DNS_SERVERS[@]})); then
+    printf -- 'nameserver %s\n' "${DNS_SERVERS[@]}"
+  else
+    cat -- /etc/local/vb/netns/resolv.conf
+  fi
+} > "/etc/netns/$NETNS/resolv.conf"
