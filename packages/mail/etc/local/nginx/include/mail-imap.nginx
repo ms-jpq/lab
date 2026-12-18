@@ -1,0 +1,4 @@
+auth_http      http://unix:/run/local/nginx/console.sock:/cgi/sieve.sh;
+protocol       imap;
+proxy_protocol on;
+imap_auth      plain login;

@@ -6,14 +6,13 @@ shopt -s inherit_errexit
 SRC="$1"
 DST="$2"
 BASE="${0%/*}"
-DEALLOC='/usr/local/libexec/fs-dealloc.sh'
 LB=/var/lib/local
 LIB="$LB/nspawn"
-USR_SYSTEMD="$DST/usr/local/lib/systemd"
+SYSTEMD="$DST/etc/systemd"
 
-USRN="$USR_SYSTEMD/network"
-USRR="$USR_SYSTEMD/resolved.conf.d"
-USRD="$USR_SYSTEMD/dnssd"
+USRN="$SYSTEMD/network"
+USRR="$SYSTEMD/resolved.conf.d"
+USRD="$SYSTEMD/dnssd"
 
 SAFE=(
   "$LB"
@@ -27,9 +26,9 @@ DIE=(
 )
 
 if [[ -z ${UNDER:-} ]]; then
-  "$DEALLOC" "$DST" "${SAFE[@]}"
+  fs-dealloc.sh "$DST" "${SAFE[@]}"
   if ! UNDER=1 "$0" "$@"; then
-    "$DEALLOC" "$DST" "${SAFE[@]}"
+    fs-dealloc.sh "$DST" "${SAFE[@]}"
     exit 1
   else
     exit 0

@@ -5,7 +5,7 @@ shopt -s inherit_errexit
 shopt -u failglob dotglob
 
 declare -A SOURCES=()
-for CONF in /usr/lib/systemd/dnssd/*.dnssd /usr/local/lib/systemd/dnssd/*.dnssd /run/systemd/dnssd/*.dnssd /etc/systemd/dnssd/*.dnssd; do
+for CONF in /usr/lib/systemd/dnssd/*.dnssd /run/systemd/dnssd/*.dnssd /etc/systemd/dnssd/*.dnssd; do
   SOURCES["${CONF##*/}"]="$CONF"
 done
 

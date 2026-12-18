@@ -66,7 +66,7 @@ remove)
     fi
     "$0" disable "$MACH"
     set +x
-    /usr/local/libexec/fs-dealloc.sh "$ROOT" /var/lib/local /var/lib/local/qemu
+    fs-dealloc.sh "$ROOT" /var/lib/local /var/lib/local/qemu
   done
   if ((${#SOCKS[@]})); then
     "${SCTL[@]}" stop -- "${SOCKS[@]}"

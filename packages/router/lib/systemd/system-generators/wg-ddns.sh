@@ -9,7 +9,7 @@ WANTS="$RUN/timers.target.wants"
 
 mkdir -p -- "$WANTS"
 declare -A -- SEEN=()
-for NETDEV in /{etc,run,usr/local/lib,usr/lib}/systemd/network/*.netdev; do
+for NETDEV in /{etc,run,usr/lib}/systemd/network/*.netdev; do
   NAME="${NETDEV##*/}"
   if [[ -n ${SEEN["$NAME"]:-} ]]; then
     continue

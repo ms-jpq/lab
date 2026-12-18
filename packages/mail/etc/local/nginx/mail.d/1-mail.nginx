@@ -1,0 +1,33 @@
+xclient off;
+
+server {
+  listen           [::]:25 ipv6only=off;
+  auth_http_header X-Server-Port "25";
+  include          /etc/local/nginx/include/mail-smtp.nginx;
+  starttls         on;
+}
+
+server {
+  listen           [::]:465 ipv6only=off ssl;
+  auth_http_header X-Server-Port "465";
+  include          /etc/local/nginx/include/mail-smtp.nginx;
+}
+
+server {
+  listen           [::]:587 ipv6only=off;
+  auth_http_header X-Server-Port "587";
+  starttls         only;
+  include          /etc/local/nginx/include/mail-smtp.nginx;
+}
+
+server {
+  listen           [::]:143 ipv6only=off;
+  auth_http_header X-Server-Port "143";
+  include          /etc/local/nginx/include/mail-imap.nginx;
+}
+
+server {
+  listen           [::]:993 ipv6only=off ssl;
+  auth_http_header X-Server-Port "993";
+  include          /etc/local/nginx/include/mail-imap.nginx;
+}

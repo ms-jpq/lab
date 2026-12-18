@@ -7,7 +7,6 @@ SRC="$1"
 DST="$2"
 DIR="${DST%/*}"
 BASE="${0%/*}"
-DEALLOC='/usr/local/libexec/fs-dealloc.sh'
 LB=/var/lib/local
 LIB="$LB/qemu"
 
@@ -16,10 +15,10 @@ SAFE=(
   "$LIB"
 )
 if [[ -z ${UNDER:-} ]]; then
-  "$DEALLOC" "$DST" "${SAFE[@]}"
+  fs-dealloc.sh "$DST" "${SAFE[@]}"
   rm -v -fr -- "$DIR"
   if ! UNDER=1 "$0" "$@"; then
-    "$DEALLOC" "$DST" "${SAFE[@]}"
+    fs-dealloc.sh "$DST" "${SAFE[@]}"
     exit 1
   else
     exit 0

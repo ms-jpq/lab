@@ -15,4 +15,4 @@ RemainAfterExit     = yes
 
 Environment         = ROOT=%S/local/%J/%I
 
-ExecStart           = /usr/local/libexec/fs-alloc.sh ${ROOT}
+ExecStart           = fs-alloc.sh ${ROOT}

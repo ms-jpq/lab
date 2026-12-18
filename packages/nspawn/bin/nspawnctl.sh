@@ -85,7 +85,7 @@ remove)
     fi
 
     SVC="$SERVICE_NAME@$(systemd-escape -- "$MACH").service"
-    /usr/local/libexec/fs-dealloc.sh "$ROOT" /var/lib/local /var/lib/local/{nspawn,qemu}
+    fs-dealloc.sh "$ROOT" /var/lib/local /var/lib/local/{nspawn,qemu}
     if systemctl --failed --lines 0 status -- "$SVC" > /dev/null; then
       "${SCTL[@]}" reset-failed -- "$SVC"
     fi

@@ -1,0 +1,4 @@
+auth_http      http://unix:/run/local/nginx/console.sock:/cgi/sieve.sh;
+protocol       smtp;
+proxy_protocol on;
+smtp_auth      none plain login cram-md5;
