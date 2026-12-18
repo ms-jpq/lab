@@ -4,13 +4,15 @@
     bash
     coreutils
     gnused
+    gojq
+    m4
+    moreutils
     python3Packages.rtslib-fb
     targetcli-fb
   ];
 
-  nixos.boot.kernelModules = [
-    "configfs"
-    "target_core_mod"
-    "iscsi_target_mod"
-  ];
+  nixos = {
+    services.target.enable = true;
+    environment.etc."target/saveconfig.json".enable = false;
+  };
 }

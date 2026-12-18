@@ -1,0 +1,58 @@
+---
+<<:
+  storage_objects: [[]]
+  targets: [[]]
+
+# m4_ifelse(m4_defn([ENV_BLK_EXPORTS]), [], [], [
+storage_objects:
+# m5_for([SHARE], [
+# m4_pushdef([DEVICE], m4_regexp(SHARE, [\(^[^:]+\)], [\1]))
+# m4_pushdef([NAME], m4_regexp(DEVICE, [\([^/]+\)$], [\1]))
+  - name: "NAME"
+    plugin: block
+    dev: "DEVICE"
+    wwn: "ENV_MACHINE-NAME"
+    attributes:
+      <<: {}
+      # m5_for([ATTRIBUTE], [
+      # m4_ifelse(m4_regexp(ATTRIBUTE, [^block\.]), [0], [
+      # m4_pushdef([KEY], m4_regexp(ATTRIBUTE, [^block\.\([^=]+\)=], [\1]))
+      # m4_pushdef([VALUE], m4_regexp(ATTRIBUTE, [=\(-?[0-9]+\)$], [\1]))
+      KEY: VALUE
+      # m4_popdef([VALUE])
+      # m4_popdef([KEY])
+      # ])
+      # ], m4_translit(SHARE, [:], [,]))
+# m4_popdef([NAME])
+# m4_popdef([DEVICE])
+# ], ENV_BLK_EXPORTS)
+targets:
+# m5_for([SHARE], [
+# m4_pushdef([DEVICE], m4_regexp(SHARE, [\(^[^:]+\)], [\1]))
+# m4_pushdef([NAME], m4_regexp(DEVICE, [\([^/]+\)$], [\1]))
+  - wwn: "iqn.1949-08.arpa.home.iscsi:ENV_MACHINE@NAME"
+    fabric: iscsi
+    tpgs:
+      - tag: 1
+        enable: true
+        attributes:
+          <<: {authentication: 0, demo_mode_write_protect: 0, generate_node_acls: 1}
+          # m5_for([ATTRIBUTE], [
+          # m4_ifelse(m4_regexp(ATTRIBUTE, [^tpg\.]), [0], [
+          # m4_pushdef([KEY], m4_regexp(ATTRIBUTE, [^tpg\.\([^=]+\)=], [\1]))
+          # m4_pushdef([VALUE], m4_regexp(ATTRIBUTE, [=\(-?[0-9]+\)$], [\1]))
+          KEY: VALUE
+          # m4_popdef([VALUE])
+          # m4_popdef([KEY])
+          # ])
+          # ], m4_translit(SHARE, [:], [,]))
+        portals:
+          - ip_address: "::0"
+            port: 3260
+        luns:
+          - index: 0
+            storage_object: "/backstores/block/NAME"
+# m4_popdef([NAME])
+# m4_popdef([DEVICE])
+# ], ENV_BLK_EXPORTS)
+# ])
