@@ -8,6 +8,7 @@ ConditionPathExists = !%S/local/%J/%I
 PartOf              = machine.slice
 
 [Service]
+ExecSearchPath      = %t/current-system/sw/bin
 Slice               = machine.slice
 Type                = oneshot
 RemainAfterExit     = yes

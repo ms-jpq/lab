@@ -7,7 +7,7 @@ shopt -u failglob
 RUN="$1"
 BASE="${0##*/}"
 BASE="${BASE%'.sh'}"
-WANTS="$RUN/0-$BASE.target.wants"
+WANTS="$RUN/machines.target.wants"
 SWANTS="$RUN/sockets.target.wants"
 
 mkdir -v -p -- "$WANTS" "$SWANTS"
@@ -26,5 +26,5 @@ for TAG in "/var/cache/local/$BASE/services"/*/.#*.{service,socket}; do
     DIR="$WANTS"
     ;;
   esac
-  ln -v -sTnf -- "/usr/local/lib/systemd/system/$SVC" "$DIR/${SVC//'@'/"@$MACH"}"
+  ln -v -sTnfr -- "/etc/systemd/system/$SVC" "$DIR/${SVC//'@'/"@$MACH"}"
 done

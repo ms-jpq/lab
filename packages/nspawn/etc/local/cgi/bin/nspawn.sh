@@ -13,4 +13,4 @@ Content-Type: text/plain; charset=utf-8
 
 EOF
 
-/usr/local/bin/nspawnctl.sh
+nspawnctl.sh

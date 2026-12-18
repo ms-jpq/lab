@@ -1,15 +1,8 @@
-.PHONY: nspawn nspawn.pull clobber.nspawn
+.PHONY: nspawn.pull clobber.nspawn
 
 NSPAWN_IMG := $(CACHE)/nspawn/cloud.img
 
-all: nspawn
 pull: nspawn.pull
-
-/usr/lib/systemd/system/systemd-nspawn@.service: | pkg._
-
-nspawn: /usr/local/lib/systemd/system/2-nspawnd@.service
-/usr/local/lib/systemd/system/2-nspawnd@.service: /usr/lib/systemd/system/systemd-nspawn@.service
-	sudo -- cp -v -f -- '$<' '$@'
 
 clobber.nspawn:
 	shopt -u failglob
@@ -24,4 +17,4 @@ $(CACHE)/nspawn/cloudimg.tar.xz:
 
 nspawn.pull: $(NSPAWN_IMG)
 $(NSPAWN_IMG): $(CACHE)/nspawn/cloudimg.tar.xz
-	sudo -- /usr/local/opt/nspawn/libexec/cloudimg-etl.sh '$<' '$@'
+	sudo -- /etc/local/nspawn/libexec/cloudimg-etl.sh '$<' '$@'
