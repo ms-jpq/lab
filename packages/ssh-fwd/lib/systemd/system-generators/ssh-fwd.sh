@@ -2,15 +2,15 @@
 
 set -o pipefail
 shopt -s inherit_errexit
-shopt -u failglob
+shopt -u failglob dotglob
 
-RUN="$1"
+RUN="${1:?}"
 WANTS="$RUN/multi-user.target.wants"
 
 mkdir -p -- "$WANTS"
-for ENV in /usr/local/etc/default/*.sshfwd.env; do
+for ENV in /etc/local/default/*.sshfwd.env; do
   BASE="${ENV##*/}"
   STEM="${BASE%".sshfwd.env"}"
   NAME=$(systemd-escape -- "$STEM")
-  ln -sTnf -- /usr/local/lib/systemd/system/1-ssh-forward@.service "$WANTS/1-ssh-forward@$NAME.service"
+  ln -v -sTnfr -- /etc/systemd/system/1-ssh-forward@.service "$WANTS/1-ssh-forward@$NAME.service"
 done
