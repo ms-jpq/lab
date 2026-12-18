@@ -1,5 +1,5 @@
 [Unit]
-Description     = CGI -- /usr/local/opt/cgi/bin/%J
+Description     = CGI -- %J
 CollectMode     = inactive-or-failed
 
 BindsTo         = %p.socket

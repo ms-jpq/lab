@@ -9,4 +9,4 @@ shift -- 2
 
 VERSION="${CLUSTER%%'-'*}"
 
-exec -- "/usr/lib/postgresql/$VERSION/bin/$BIN" "$@"
+exec -- "/run/current-system/sw/lib/postgresql/$VERSION/bin/$BIN" "$@"
