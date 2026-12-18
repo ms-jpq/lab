@@ -3,6 +3,7 @@
   packages = with pkgs; [
     bash
     coreutils
+    moreutils
     gawk
     gettext
     gnused

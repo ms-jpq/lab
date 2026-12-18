@@ -1,0 +1,15 @@
+[Unit]
+After            = nfs-server.service
+
+[Service]
+RuntimeDirectory = local/nfs
+Environment      = SOURCE=%E/local/live-reload/%I
+Environment      = EXPORTS=%t/local/nfs/exports
+Environment      = EXPORTS_LINK=%E/exports.d/0-live-nfs.exports
+
+ExecStart        = install -d -- %E/exports.d
+ExecStart        = %E/local/nfs/libexec/exports.sh ${SOURCE} ${EXPORTS}
+ExecStart        = ln -v -sTnfr -- ${EXPORTS} ${EXPORTS_LINK}
+
+ExecStartPost    = %E/local/nfs/libexec/dnssd.sh
+ExecStartPost    = systemctl try-reload-or-restart -- nfs-server.service systemd-resolved.service avahi-daemon.service
