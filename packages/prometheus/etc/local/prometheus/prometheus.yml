@@ -1,0 +1,8 @@
+# https://prometheus.io/docs/prometheus/latest/configuration/configuration/
+---
+global:
+  scrape_interval: 9s
+  evaluation_interval: 9s
+
+scrape_config_files:
+  - /usr/local/opt/prometheus/scrape.d/*.yml
