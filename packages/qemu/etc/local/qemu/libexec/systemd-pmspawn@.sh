@@ -9,6 +9,12 @@ DIR="${DST%/*}"
 RAW='raw'
 ROOT="$DST/$RAW"
 SIZE='88G'
+SEED=''
+
+if [[ -n $SRC ]] && ! [[ -e $SRC ]]; then
+  SRC=''
+  SEED="${IMAGE:?}"
+fi
 
 FS="$(stat --file-system --format %T -- "$DIR")"
 case "$FS" in
@@ -47,3 +53,10 @@ btrfs)
   fi
   ;;
 esac
+
+if [[ -n $SEED ]]; then
+  if [[ $FS == zfs ]]; then
+    udevadm wait -- "/dev/zvol/$ZVOL"
+  fi
+  qemu-img convert -n -f raw -O raw -- "$SEED" "$ROOT"
+fi

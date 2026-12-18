@@ -13,17 +13,12 @@ let
         || baseNameOf path == "__pycache__"
       );
   };
-  compiled = pkgs.runCommand "media-player-js" { nativeBuildInputs = with pkgs; [ typescript ]; } ''
-    tsc --project ${source}/libexec/media/player --outDir "$out/libexec/media/player"
-  '';
+  files = import ../../libexec/files.nix {
+    inherit pkgs;
+    src = source;
+  };
 in
-pkgs.symlinkJoin {
-  name = "media-player";
-  paths = [
-    (import ../../libexec/files.nix {
-      inherit pkgs;
-      src = source;
-    })
-    compiled
-  ];
-}
+pkgs.runCommand "media-player" { nativeBuildInputs = with pkgs; [ typescript ]; } ''
+  tsc --project ${files}/libexec/media/player --outDir "$out/libexec/media/player"
+  cp -R -- ${files}/. "$out/"
+''

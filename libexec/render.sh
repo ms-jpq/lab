@@ -11,9 +11,13 @@ if [[ ${RECUR:-} == 1 ]]; then
   "${0%/*}/m4.sh" - /dev/stdout "$@" < "$FILE" | sponge -- "${FILE%/*}/${NAME/.$EXT./.}"
   rm -fr -- "$FILE"
 else
-  find "$FILE" -type l -name '!*' -xtype f -print0 | while IFS= read -r -d '' LINK; do
+  find "$FILE" -type l -name '!*' -print0 | while IFS= read -r -d '' LINK; do
+    SRC="${LINK_ROOT:-$FILE}/${LINK#"$FILE"/}"
+    if ! [[ -f $SRC ]]; then
+      continue
+    fi
     NAME="${LINK##*/}"
-    cp -L --remove-destination -- "$LINK" "${LINK%/*}/${NAME#!}"
+    cp -L --remove-destination -- "$SRC" "${LINK%/*}/${NAME#!}"
     rm -fr -- "$LINK"
   done
   find "$FILE" -type f -name "*.$EXT.*" -print0 | RECUR=1 xargs --null --no-run-if-empty --max-procs=0 -I % -- "$0" "$EXT" % "$@"
