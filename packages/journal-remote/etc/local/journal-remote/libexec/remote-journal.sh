@@ -52,5 +52,5 @@ RTAIL=(
 PASSWD="8080:$({
   cat -- /etc/local/journal-remote/auth.env
   cut --delimiter '.' --field 1 <<< "$REMOTE"
-} | tr --delete -- '\n' | b3sum | cut -d ' ' -f 1)"
+} | tr --delete -- '\n' | b3sum --no-names)"
 timeout --preserve-status "$TIMEOUT" "${CAT[@]}" <<< "--user $PASSWD" | "${RTAIL[@]}"

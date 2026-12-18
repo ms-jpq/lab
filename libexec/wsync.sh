@@ -51,7 +51,7 @@ for MACHINE in "${MACHINES[@]}"; do
   find "$FS" -mindepth 1 -delete
   ./libexec/facts.sh "$MACHINE" ".facts/$MACHINE".{json,env} > "$DEFS"
 
-  RAND_HEX="$(find "$SRC" "${FD_INNER[@]}" -print0 | xargs -0 --no-run-if-empty -- cat -- "$DEFS" | b3sum --length 64 -- | cut -d ' ' -f 1)"
+  RAND_HEX="$(find "$SRC" "${FD_INNER[@]}" -print0 | xargs -0 --no-run-if-empty -- cat -- "$DEFS" | b3sum --no-names --length 64 --)"
   for F in "$SRC"/**/*; do
     REL="$FS/${F#"$SRC"/}"
     if [[ -d $F ]]; then

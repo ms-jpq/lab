@@ -98,7 +98,7 @@ JQ
 
   FD_INNER=('(' -type f -or -type l ')')
   mkdir -p -- "$TMP"
-  RAND_HEX="$(find "$DIR" "${FD_INNER[@]}" -print0 | xargs -0 --no-run-if-empty -- cat -- "./.facts/$SRC.k8s.env" | b3sum --length 64 -- | cut -d ' ' -f 1)"
+  RAND_HEX="$(find "$DIR" "${FD_INNER[@]}" -print0 | xargs -0 --no-run-if-empty -- cat -- "./.facts/$SRC.k8s.env" | b3sum --no-names --length 64 --)"
   for F in "$DIR"/*; do
     B="$TMP/${F##*/}"
     case "$F" in
@@ -112,7 +112,7 @@ JQ
   done
 
   printf -- '%s\n' "@ $NAMESPACE" >&2
-  HASHED="$(find "$TMP" "${FD_INNER[@]}" -exec cat -- '{}' + | b3sum --length 32 -- | cut -d ' ' -f 1)"
+  HASHED="$(find "$TMP" "${FD_INNER[@]}" -exec cat -- '{}' + | b3sum --no-names --length 32 --)"
   FILE_IN="$TMP/docker-compose.yml"
   YQ=(gojq --yaml-input --yaml-output)
   CONV=(
