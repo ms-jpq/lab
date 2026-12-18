@@ -69,11 +69,22 @@ let
         };
       };
 
-    etc = { files, tree, ... }: {
-      environment.etc = lib.genAttrs' (lib.filter (lib.hasPrefix "etc/") files) (
-        file: lib.nameValuePair (lib.removePrefix "etc/" file) { source = "${tree}/${file}"; }
-      );
-    };
+    etc =
+      { files, tree, ... }:
+      let
+        priority =
+          if lib.hasPrefix "machine-" tree.name then
+            lib.mkForce
+          else if lib.hasPrefix "layer-" tree.name then
+            lib.id
+          else
+            lib.mkDefault;
+      in
+      {
+        environment.etc = lib.genAttrs' (lib.filter (lib.hasPrefix "etc/") files) (
+          file: lib.nameValuePair (lib.removePrefix "etc/" file) { source = priority "${tree}/${file}"; }
+        );
+      };
   };
 
   install =

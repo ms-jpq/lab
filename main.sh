@@ -82,7 +82,7 @@ else
   TREE="$(nix-build ./build.nix --argstr machine "$MACHINE" --arg facts "$DIR/mach.env" --no-out-link)"
   umask 077
   rsync --recursive --links --perms --chmod=u+w --delete -- "$TREE/" "$DIR/fs/"
-  ./libexec/render.sh m8 "$DIR/fs" "$DIR/mach.sec"
+  ./libexec/render.sh "machines/$MACHINE" m8 "$DIR/fs" "$DIR/mach.sec"
   if ((DIFF)); then
     exec -- git diff --no-index --no-prefix -- "./var/tmp/machines/$MACHINE/fs" "$DIR/fs"
   fi

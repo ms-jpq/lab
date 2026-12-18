@@ -1,6 +1,10 @@
-import ../../libexec/building.nix {
-  src = ./.;
-  layers = [
+{ ... }:
+{
+  packages = [
+    ../../packages/gh-mirror
+    ../../packages/ssh-fwd
+    ../../packages/vb
+    ../../packages/qbittorrent
     ../../layers/_
     ../../layers/journal
     ../../layers/media-player
@@ -10,11 +14,5 @@ import ../../libexec/building.nix {
     ../../layers/telemetry
     ../../layers/wireguard
     ../../layers/zfs
-  ];
-  packages = [
-    ../../packages/gh-mirror
-    ../../packages/ssh-fwd
-    ../../packages/vb
-    ../../packages/qbittorrent
   ];
 }

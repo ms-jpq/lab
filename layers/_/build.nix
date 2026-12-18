@@ -1,6 +1,5 @@
-import ../../libexec/building.nix {
-  src = ./.;
-  layers = [ ../sh ];
+{ ... }:
+{
   packages = [
     ../../packages/avahi
     ../../packages/cgi
@@ -17,5 +16,6 @@ import ../../libexec/building.nix {
     ../../packages/systemd-timesyncd
     ../../packages/ttyd
     ../../packages/unix
+    ../sh
   ];
 }

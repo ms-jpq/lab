@@ -1,6 +1,7 @@
-import ../../libexec/building.nix {
-  src = ./.;
-  layers = [
+{ ... }:
+{
+  packages = [
+    ../../packages/vb
     ../../layers/_
     ../../layers/nix
     ../../layers/nspawn
@@ -9,8 +10,5 @@ import ../../libexec/building.nix {
     ../../layers/telemetry
     ../../layers/vfio
     ../../layers/zfs
-  ];
-  packages = [
-    ../../packages/vb
   ];
 }

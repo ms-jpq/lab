@@ -1,6 +1,8 @@
-import ../../libexec/building.nix {
-  src = ./.;
-  layers = [
+{ ... }:
+{
+  packages = [
+    ../../packages/avahi
+    ../../packages/vb
     ../../layers/_
     ../../layers/nix
     ../../layers/ddns
@@ -9,9 +11,5 @@ import ../../libexec/building.nix {
     ../../layers/router
     ../../layers/telemetry
     ../../layers/wireguard
-  ];
-  packages = [
-    ../../packages/avahi
-    ../../packages/vb
   ];
 }
