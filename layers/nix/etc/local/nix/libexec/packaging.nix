@@ -73,11 +73,13 @@ let
 
     "etc/systemd/user" = mappings."lib/systemd/user";
 
+    "etc/udev/rules.d" = mappings."lib/udev/rules.d";
+
     etc =
       { files, tree, ... }:
       let
-        isConfig =
-          file: lib.hasPrefix "etc/" file && builtins.match "etc/systemd/(system|user)/.*" file == null;
+        mapped = lib.filter (lib.hasPrefix "etc/") (lib.attrNames mappings);
+        isConfig = file: lib.hasPrefix "etc/" file && !lib.any (dir: lib.hasPrefix "${dir}/" file) mapped;
         priority =
           if lib.hasPrefix "machine-" tree.name then
             lib.mkForce

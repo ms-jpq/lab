@@ -9,4 +9,5 @@ RUN mkdir -p -- var && \
   make init example NIX=nix && \
   if [ ! -f /etc/os-release ]; then { echo ID=nix; sed -E -e 's/^ENV_//' packages/unix/share/doc/unix/examples/os-release.env; } > /etc/os-release; fi && \
   ./main.sh -m - && \
+  touch -- /.dockerenv && \
   make test.host
