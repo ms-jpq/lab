@@ -29,6 +29,6 @@ if ! [[ -d $COPY ]]; then
 else
   pushd -- "$COPY"
   git fetch --jobs="$NPROC" --all --prune
-  git reset --hard
+  git reset --hard '@{upstream}'
   popd
 fi
