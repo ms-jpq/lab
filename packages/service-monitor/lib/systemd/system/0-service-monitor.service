@@ -17,7 +17,7 @@ Environment               = USER=%u
 Environment               = HOSTNAME=%H
 Environment               = REMOTE=
 
-EnvironmentFile           = %E/local/service-monitor/monitor.env
+EnvironmentFile           = %E/local/default/service-monitor.env
 ExecSearchPath            = %t/current-system/sw/bin
 
 ExecStart                 = %E/local/service-monitor/libexec/cron.sh ${RUN} ${REMOTE}

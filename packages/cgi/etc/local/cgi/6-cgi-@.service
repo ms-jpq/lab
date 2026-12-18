@@ -14,6 +14,6 @@ PrivateTmp      = yes
 ReadWritePaths  = %t %T %V
 TimeoutStartSec = 1m
 
-EnvironmentFile = -/usr/local/etc/default/%J.cgi.env
+EnvironmentFile = -%E/local/default/%J.cgi.env
 ExecSearchPath  = %t/current-system/sw/bin
 ExecStart       = /usr/local/opt/cgi/bin/%J

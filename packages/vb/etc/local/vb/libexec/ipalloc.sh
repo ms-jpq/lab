@@ -5,7 +5,7 @@ shopt -s inherit_errexit
 shopt -u failglob
 
 RUN="$1"
-LIB="$2"
+DEFAULTS="$2"
 IFACE="$3"
 IPV4_PREFIX="$4"
 IGNORE_EXTERNAL="$5"
@@ -18,8 +18,8 @@ fi
 
 rm -v -fr -- "$RECORD" >&2
 
-IPV4_A="$(sed --regexp-extended --quiet -- 's/^IPV4_IF=(.+)$/\1/p' "$RUN"/*.env "$LIB"/*.env)"
-IPV6_A="$(sed --regexp-extended --quiet -- 's/^IPV6_NETWORK=(.+)$/\1/p' "$RUN"/*.env "$LIB"/*.env)"
+IPV4_A="$(sed --regexp-extended --quiet -- 's/^IPV4_IF=(.+)$/\1/p' /dev/null "$RUN"/*.env "$DEFAULTS"/*.ip-reserve.env)"
+IPV6_A="$(sed --regexp-extended --quiet -- 's/^IPV6_NETWORK=(.+)$/\1/p' /dev/null "$RUN"/*.env "$DEFAULTS"/*.ip-reserve.env)"
 readarray -t -- IPV4_ALLOC < <(printf -- '%s' "$IPV4_A")
 readarray -t -- IPV6_ALLOC < <(printf -- '%s' "$IPV6_A")
 

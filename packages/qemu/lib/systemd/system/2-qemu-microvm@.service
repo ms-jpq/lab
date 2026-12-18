@@ -31,7 +31,7 @@ BindReadOnlyPaths   = -%h/.ssh:%h/.ssh
 BindReadOnlyPaths   = %E/local/qemu/etc:%E/qemu
 
 EnvironmentFile     = %t/local/ip/v-%I.env
-EnvironmentFile     = -%S/local/qemu/%I/qemu.env
+EnvironmentFile     = -%E/local/default/%I.qemu.env
 
 Environment         = MACHINE=%i
 Environment         = FS=%S/local/qemu

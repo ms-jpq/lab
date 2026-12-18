@@ -25,5 +25,5 @@ Environment              = IGNORE_EXTERNAL=0
 
 EnvironmentFile          = -%E/local/default/%I.ip.env
 
-ExecStart                = %E/local/vb/libexec/ipalloc.sh ${LOCK} %E/local/vb/ip ${IFACE} ${IPV4_PREFIX} ${IGNORE_EXTERNAL}
+ExecStart                = %E/local/vb/libexec/ipalloc.sh ${LOCK} %E/local/default ${IFACE} ${IPV4_PREFIX} ${IGNORE_EXTERNAL}
 ExecStopPost             = flock -- ${LOCK} rm -v -fr -- ${LOCK}/${IFACE}.env

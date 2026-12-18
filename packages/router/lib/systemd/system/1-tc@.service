@@ -10,7 +10,7 @@ RemainAfterExit = yes
 ProtectSystem   = strict
 ProtectHome     = yes
 
-EnvironmentFile = %E/local/router/%I.tc.env
+EnvironmentFile = %E/local/default/%I.tc.env
 
 Environment     = WAN_IF=
 Environment     = IFB=%I-rx
