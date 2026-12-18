@@ -14,7 +14,8 @@ PrivateTmp        = yes
 RuntimeDirectory  = local/dns
 ReadWritePaths    = %t/local/dns %T
 ExecSearchPath    = %t/current-system/sw/bin
+Environment       = SOCKTYPE=1
 
-ExecStart         = socat -T 9 unix-listen:%t/local/dns/%I.sock,fork,unlink-early %I4-connect:127.0.0.53:53
+ExecStart         = socat -b 65535 -T 9 unix-listen:%t/local/dns/%I.sock,fork,unlink-early,socktype=${SOCKTYPE} %I4-connect:127.0.0.53:53
 ExecReload        = kill -s SIGUSR1 -- ${MAINPID}
 SuccessExitStatus = 143

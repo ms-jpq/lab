@@ -20,7 +20,8 @@ ReadWritePaths       = %t/local/dns %T
 NetworkNamespacePath = %t/netns/%I
 ExecSearchPath       = %t/current-system/sw/bin
 Environment          = LISTEN=listen
+Environment          = SOCKTYPE=1
 
-ExecStart            = socat -T 9 %j4-${LISTEN}:53,bind=127.0.0.53,fork,reuseaddr unix-connect:%t/local/dns/%J.sock
+ExecStart            = socat -b 65535 -T 9 %j4-${LISTEN}:53,bind=127.0.0.53,fork,reuseaddr unix-connect:%t/local/dns/%J.sock,socktype=${SOCKTYPE}
 ExecReload           = kill -s SIGUSR1 -- ${MAINPID}
 SuccessExitStatus    = 143
