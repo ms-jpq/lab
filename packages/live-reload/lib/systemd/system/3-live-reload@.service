@@ -1,0 +1,15 @@
+[Unit]
+Description              = Reload configuration for %I
+ConditionPathExists      = %E/local/live-reload/%I
+StopWhenUnneeded         = yes
+
+[Service]
+Type                     = oneshot
+RemainAfterExit          = yes
+ExecSearchPath           = %t/current-system/sw/bin
+RuntimeDirectory         = local/live-reload/%i
+RuntimeDirectoryMode     = 0700
+RuntimeDirectoryPreserve = yes
+
+ExecCondition            = %E/local/live-reload/libexec/hash.sh %E/local/live-reload/%I ${RUNTIME_DIRECTORY}
+ExecStopPost             = rm -f -- ${RUNTIME_DIRECTORY}/pending ${RUNTIME_DIRECTORY}/applied
