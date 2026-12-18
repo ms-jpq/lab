@@ -1,9 +1,13 @@
 { pkgs, ... }:
 {
   packages = with pkgs; [
+    bat
+    bottom
     fd
     fzf
+    gdu
     iotop
+    mosh
     neovim
     ripgrep
     tmux

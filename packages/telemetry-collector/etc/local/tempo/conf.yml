@@ -2,7 +2,6 @@
 ---
 stream_over_http_enabled: true
 server:
-  http_listen_port: 3200
   grpc_listen_port: 9096
   log_level: warn
 
