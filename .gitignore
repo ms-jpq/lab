@@ -5,6 +5,8 @@
 .codex/config.toml
 .facts/*.env
 .facts/*.env.*
+.facts/*.sec.json
+.facts/*.sec.env
 .facts/-.json
 .git/
 .terraform.lock.hcl
