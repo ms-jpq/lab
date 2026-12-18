@@ -18,6 +18,7 @@
     tree
     util-linux
     (linkFarm "qemu-shared" {
+      "share/doc/qemu/examples/macvlan.env" = ../nspawn/share/doc/nspawn/examples/macvlan.env;
       "bin/microvmctl.sh" = ../nspawn/bin/nspawnctl.sh;
       "lib/systemd/system-generators/qemu.sh" = ../nspawn/lib/systemd/system-generators/nspawn.sh;
       "lib/systemd/system/2-fs-alloc-qemu@.service" =
