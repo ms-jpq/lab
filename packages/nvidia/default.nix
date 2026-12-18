@@ -1,9 +1,6 @@
 { pkgs, ... }:
 {
   packages = with pkgs; [
-    cudaPackages.cuda_cudart
-    cudaPackages.libcublas
-    kmod
     nvitop
     pciutils
   ];
@@ -22,13 +19,6 @@
       };
     };
     nixpkgs.config.allowUnfreePackages = [
-      "cccl"
-      "cuda_crt"
-      "cuda_cudart"
-      "cuda_nvcc"
-      "cuda_nvrtc"
-      "libcublas"
-      "libnvvm"
       "nvidia-persistenced"
       "nvidia-x11"
     ];
