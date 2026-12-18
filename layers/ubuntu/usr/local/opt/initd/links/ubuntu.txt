@@ -1,3 +1,0 @@
-/usr/local/lib/systemd/system/motd-news.timer            /dev/null
-/usr/local/lib/systemd/system/ufw.service                /dev/null
-/usr/local/lib/systemd/system/update-notifier-motd.timer /dev/null
