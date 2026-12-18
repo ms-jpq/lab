@@ -1,5 +1,5 @@
 [Unit]
-Description       = Certbot renew -- %i
+Description       = Certbot renew
 
 RequiresMountsFor = %S/local/%J
 Requires          = 0-nginx.service
@@ -19,6 +19,6 @@ CacheDirectory    = local/%J
 
 Environment       = HOSTNAME=%H.home.arpa
 
-ExecStart         = /usr/local/opt/certbot/libexec/certonly.sh
+ExecStart         = %E/local/certbot/libexec/certonly.sh
 ExecSearchPath    = %t/current-system/sw/bin
-ExecStartPost     = +systemctl try-reload-or-restart -- 0-nginx.service
+ExecStartPost     = +systemctl reload -- 0-nginx.service
