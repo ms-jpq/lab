@@ -9,10 +9,9 @@ SHELL := bash
 .ONESHELL:
 .SHELLFLAGS := --norc --noprofile -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar -c
 
-.DEFAULT_GOAL := local
+.DEFAULT_GOAL := init
 
-# TODO: gnumake 4.4 .WAIT
-.PHONY: clean clobber .WAIT
+.PHONY: clean clobber
 
 clean:
 	shopt -u failglob
@@ -40,13 +39,4 @@ $(TMP): | $(VAR)
 	mkdir -v -p -- '$@'
 
 
-ifeq ($(origin MACHINE), command line)
-include makelib/facts.mk
-include makelib/init.mk
-include makelib/compile.mk
-include makelib/refs.mk
-include makelib/local.mk
-else
-include layers/_/usr/local/opt/initd/lib/*.mk
 include makelib/*.mk
-endif

@@ -1,43 +1,33 @@
 .PHONY: facts
 
-ALL_MACHINES = $(patsubst %/,%,$(shell printf -- '%s ' machines/*/))
-
-ifeq ($(origin MACHINE), command line)
-ifeq ($(MACHINE),*)
-MACHINES := $(ALL_MACHINES)
-else
-MACHINES := $(addprefix machines/,$(MACHINE))
-endif
-else
-MACHINES :=
-endif
+MACHINE ?=
 
 INVENTORY := ./inventory.json
-SH_ENV := $(VAR)/sh/libexec/env.sh
+SH_ENV    := $(VAR)/sh/libexec/env.sh
 
-$(VAR)/sh/libexec/lsync.sh $(SH_ENV): | $(VAR)/sh
+$(SH_ENV): | $(VAR)/sh
 
 FACT_MACHINES := $(shell ./libexec/inventory.sh --action ls --inventory '$(INVENTORY)')
-FACTS := $(shell shopt -u failglob && printf -- '%s ' ./.facts/example*.env)
 
 facts: $(INVENTORY)
 $(INVENTORY): | ./libexec/inventory.sh
 	'$|' --action gen --inventory '$(INVENTORY)'
 
+$(TMP)/machines/%:
+	mkdir -p -- '$@'
+	chmod go-rwx -- '$@'
 
 define FACT_TEMPLATE
 facts: $(TMP)/machines/$1/mach.env
-$(TMP)/machines/$1/mach.env: ./libexec/inventory.sh $(SH_ENV) $(INVENTORY) | $(TMP)/machines/$1
-	'$$<' --action env --inventory '$(INVENTORY)' --machine '$1' -- '$(SH_ENV)' >'$$@'
+$(TMP)/machines/$1/mach.sec: ./libexec/inventory.sh ./libexec/facts.sh $(wildcard .facts/$1.json .facts/$1.env .facts/$1.sec.json .facts/$1.sec) $(SH_ENV) $(INVENTORY) | $(TMP)/machines/$1
+	umask 077
+	{
+	  ./libexec/facts.sh '$1' '.facts/$1.json' '.facts/$1.env' '.facts/$1.sec.json' '.facts/$1.sec'
+	  $(if $(filter $1,$(FACT_MACHINES)),'$$<' --action env --inventory '$(INVENTORY)' --machine '$1' -- '$(SH_ENV)')
+	} >'$$@'
+
+$(TMP)/machines/$1/mach.env: $(TMP)/machines/$1/mach.sec
+	sed -E --quiet -e '/^ENV_/p' -- '$$<' >'$$@'
 endef
 
-
-define NOFACT_TEMPLATE
-facts: $(TMP)/machines/$1/mach.env
-$(TMP)/machines/$1/mach.env: $(INVENTORY) | $(TMP)/machines/$1
-	touch -- '$$@'
-endef
-
-
-$(foreach machine,$(FACT_MACHINES),$(eval $(call FACT_TEMPLATE,$(machine))))
-$(foreach machine,$(filter-out $(FACT_MACHINES),$(addprefix machines/,$(MACHINES))),$(eval $(call NOFACT_TEMPLATE,$(machine))))
+$(foreach machine,$(MACHINE),$(eval $(call FACT_TEMPLATE,$(machine))))
