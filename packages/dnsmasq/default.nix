@@ -1,7 +1,7 @@
 { pkgs, ... }:
 {
-  packages = [
-    pkgs.dnsmasq
+  packages = with pkgs; [
+    dnsmasq
   ];
 
   nixos = {

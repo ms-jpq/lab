@@ -47,10 +47,10 @@ while (($#)); do
   --boot)
     case "${2,,}" in
     uefi)
-      BIOS='/etc/local/qemu/firmware/uefi.fd'
+      BIOS='/run/current-system/sw/FV/OVMF.fd'
       ;;
     bios)
-      BIOS='/etc/local/qemu/firmware/bios.bin'
+      BIOS=''
       ;;
     '' | /*)
       BIOS="$2"
@@ -273,5 +273,6 @@ done
 
 ARGV+=("$@")
 
-/usr/local/opt/qemu/libexec/pprint.sh "${ARGV[@]}"
+printf -- '%q ' "${ARGV[@]}"
+printf -- '\n'
 exec -- "${ARGV[@]}"

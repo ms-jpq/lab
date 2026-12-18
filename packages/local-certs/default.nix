@@ -2,7 +2,7 @@
 rec {
   openssl = pkgs.openssl_oqs;
 
-  packages = [
+  packages = with pkgs; [
     openssl
   ];
 }

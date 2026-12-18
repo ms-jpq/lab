@@ -5,12 +5,11 @@ shopt -s inherit_errexit
 
 RUN="$1"
 
-CONF=/usr/local/opt/syslog/-.service
-for I in {0..9}; do
+CONF=/etc/local/journald/overrides.conf
+for I in {0..9} z{0..9}; do
   DROPIN="$RUN/$I-.service.d"
   mkdir -v -p -- "$DROPIN"
-  NAME="$DROPIN/-.conf"
+  NAME="$DROPIN/0-overrides.conf"
   cp -v -f -- "$CONF" "$NAME"
   chmod g+r,o+r -- "$NAME"
-  CONF="$NAME"
 done
