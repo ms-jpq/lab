@@ -48,10 +48,10 @@ resource "aws_lambda_function" "ppv" {
     variables = merge(
       local.lambda_envs,
       {
-        ENV_DOMAIN           = var.vps_domain
         ENV_TBL_NAME         = aws_dynamodb_table.mango.name
         ENV_TWILIO_REDIRECTS = jsonencode(var.twilio_redirects)
-        ENV_TWILIO_TOKEN     = var.twilio_token
+        SEC_DOMAIN           = var.vps_domain
+        SEC_TWILIO_TOKEN     = var.twilio_token
       }
     )
   }

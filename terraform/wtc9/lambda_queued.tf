@@ -91,7 +91,7 @@ resource "aws_lambda_function" "skyhook" {
       local.lambda_envs,
       {
         ENV_CHAN_NAME    = aws_sns_topic.siphon.arn
-        ENV_TWILIO_TOKEN = var.twilio_token
+        SEC_TWILIO_TOKEN = var.twilio_token
       },
       {
         MAIL_FROM = var.mail_from

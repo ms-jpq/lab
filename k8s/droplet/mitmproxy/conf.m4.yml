@@ -2,6 +2,6 @@
 ---
 mode:
   - upstream:http://proxy.komposed-hostproxy.svc.cluster.local:1080
-proxyauth: m5_assert([ENV_MINIFLUX_USERNAME]):m5_assert([ENV_MINIFLUX_PASSWORD])
+proxyauth: m5_assert([ENV_MINIFLUX_USERNAME]):m5_assert([SEC_MINIFLUX_PASSWORD])
 web_host: "*"
 web_password: komposed-mitmproxy

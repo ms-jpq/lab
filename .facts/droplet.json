@@ -8,7 +8,7 @@
   "ENV_INDEX": [],
   "ENV_K3S_DATASTORE_ENDPOINT": "",
   "ENV_MACHINES": [],
-  "ENV_MAIL": "me@SEC_DOMAIN",
+  "SEC_MAIL": "me@SEC_DOMAIN",
   "ENV_OVPN_SERVER_NAME": "ENV_WG_SERVER_NAME",
   "ENV_PRIVATE_SITES": [
     "bazarr.servarr",

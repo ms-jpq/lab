@@ -1,4 +1,4 @@
-# m4_pushdef([LLAMA_AUTH], [m5_esyscmd(printf -- %s 'SALT=ENV_MAIL[]orthanc' | b3sum --no-names | jq -e --raw-input --join-output '"8080:\(.)" | @base64')])
+# m4_pushdef([LLAMA_AUTH], [m5_esyscmd(printf -- %s 'SALT=SEC_MAIL[]orthanc' | b3sum --no-names | jq -e --raw-input --join-output '"8080:\(.)" | @base64')])
 server {
   server_name  llama.*;
   set          $x_orthanc orthanc.enp1s0.opnsense.home.arpa:8080;

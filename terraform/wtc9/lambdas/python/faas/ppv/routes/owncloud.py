@@ -17,7 +17,7 @@ with nullcontext():
 
 @cache
 def _mappings() -> Mapping[str, str]:
-    if (domain := environ.get("ENV_DOMAIN")) is None:
+    if (domain := environ.get("SEC_DOMAIN")) is None:
         return {}
 
     mappings: MutableMapping[str, str] = {

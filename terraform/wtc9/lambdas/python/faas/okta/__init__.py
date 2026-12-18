@@ -35,7 +35,7 @@ def _hmac(msg: str) -> str:
 @cache
 def _authorized_users() -> Mapping[str, str]:
     def cont() -> Iterator[tuple[str, str]]:
-        for users in environ["ENV_AUTH_USERS"].split(","):
+        for users in environ["SEC_AUTH_USERS"].split(","):
             lhs, sep, rhs = users.partition(":")
             assert sep == ":"
             yield lhs, _hmac(rhs)
