@@ -1,11 +1,3 @@
-location /journald {
-  return 307 /journald/;
-}
-
-location /journald/ {
-  alias /etc/local/nginx/journald/;
-}
-
 location /entries {
   proxy_pass http://unix:/run/local/systemd-journal-gatewayd.sock:;
 }
