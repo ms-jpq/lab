@@ -1,0 +1,15 @@
+#!/usr/bin/env -S -- nft --file
+
+table ip6 mangle {}
+table ip  mangle {}
+table ip6 nat {}
+table ip  nat {}
+table ip6 filter {}
+table ip  filter {}
+
+flush table ip6 mangle
+flush table ip  mangle
+flush table ip6 nat
+flush table ip  nat
+flush table ip6 filter
+flush table ip  filter
