@@ -37,17 +37,16 @@ while (($#)); do
   esac
 done
 
-SH="./var/sh"
+export PATH="$PWD/var/nix/bin:$PATH"
 INVENTORY='./inventory.json'
 
-if [[ ${MACHINES[*]} != '*' ]]; then
-  for MACHINE in "${MACHINES[@]}"; do
-    if ! [[ -d "machines/$MACHINE" ]]; then
-      set -x
-      exit 1
-    fi
-  done
-fi
+: "${MACHINES[0]:?specify -m MACHINE}"
+for MACHINE in "${MACHINES[@]}"; do
+  if ! [[ -f machines/$MACHINE/build.nix ]]; then
+    set -x
+    exit 2
+  fi
+done
 
 if [[ -z ${UNDER:-} ]]; then
   if ! ((EX)); then
@@ -55,7 +54,7 @@ if [[ -z ${UNDER:-} ]]; then
     if ((DIFF)); then
       MAKE_ARGS+=(DIFF=1)
     fi
-    make MACHINE="${MACHINES[*]}" local "${MAKE_ARGS[@]}" >&2
+    LOCAL=1 make MACHINE="${MACHINES[*]}" facts "${MAKE_ARGS[@]}" >&2
   fi
 
   TEE=(tee)
@@ -73,23 +72,19 @@ if [[ -z ${UNDER:-} ]]; then
   exit
 else
   MACHINE="${MACHINES[*]}"
-  if ((DIFF)); then
-    exec -- git diff --no-index --no-prefix -- "./var/tmp/machines/$MACHINE/fs" "./var/diff/machines/$MACHINE/fs"
-  fi
-
-  EXEC=(
-    ./libexec/inventory.sh
-    --inventory "$INVENTORY"
-    --machine "$MACHINE"
-    --action
-  )
   if ((EX)); then
-    ESC="${*@Q}"
-  else
-    SRC="./var/tmp/machines/$MACHINE/fs"
-    "${EXEC[@]}" exec <<< "$(< "$SH/libexec/essentials.sh")"
-    "${EXEC[@]}" sync -- "$SRC/"
-    printf -v ESC -- '%q ' make --directory /usr/local/opt/initd "$@"
+    exec -- ./libexec/inventory.sh --inventory "$INVENTORY" --machine "$MACHINE" --action exec -- -c "${*@Q}"
   fi
-  "${EXEC[@]}" exec -- -c "$ESC"
+  DIR="./var/tmp/machines/$MACHINE"
+  if ((DIFF)); then
+    DIR="./var/diff/machines/$MACHINE"
+  fi
+  TREE="$(nix-build "machines/$MACHINE/build.nix" --arg pkgs '(import (import ./libexec/shellrc.nix) {}).channels.stable' --arg facts "$DIR/mach.env" --no-out-link)"
+  umask 077
+  rsync --recursive --links --perms --chmod=u+w --delete -- "$TREE/" "$DIR/fs/"
+  ./libexec/render.sh m8 "$DIR/fs" "$DIR/mach.sec"
+  if ((DIFF)); then
+    exec -- git diff --no-index --no-prefix -- "./var/tmp/machines/$MACHINE/fs" "$DIR/fs"
+  fi
+  printf -- '%s\n' "$DIR/fs"
 fi
