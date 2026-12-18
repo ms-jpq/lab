@@ -33,12 +33,15 @@
           services.cloud-init.enable = true;
         })
       ];
+      qemu = builtins.pathExists ../qemu;
       files = {
         "share/nixos-guest/container" = container.config.system.build.toplevel;
       }
-      // pkgs.lib.optionalAttrs (builtins.pathExists ../qemu) {
+      // pkgs.lib.optionalAttrs qemu {
         "share/nixos-guest/initrd" = "${vm.initialRamdisk}/initrd";
         "share/nixos-guest/kernel" = "${vm.kernel}/${vm.config.system.boot.loader.kernelFile}";
+      }
+      // pkgs.lib.optionalAttrs (qemu && !builtins.pathExists /.dockerenv) {
         "share/nixos-guest/vm.raw" = "${vm.image}/${vm.config.image.fileName}";
       };
     in

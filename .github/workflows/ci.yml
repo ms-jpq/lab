@@ -31,9 +31,6 @@ jobs:
           printf -- '%s\n' "$PWD/var/nix/bin" >> "$GITHUB_PATH"
 
       - run: |-
-          sudo -- touch -- /.dockerenv
-
-      - run: |-
           make lint test
 
       - run: |-
