@@ -104,6 +104,6 @@ let
     };
 in
 {
-  imports = map install (lib.reverseList (directories ../packages));
+  imports = map install (directories ../packages);
   systemd.generatorPath = [ config.system.path ];
 }
