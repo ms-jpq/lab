@@ -1,0 +1,17 @@
+---
+scrape_configs:
+  - job_name: loki.localhost
+    static_configs:
+      - targets:
+          - 127.0.0.53:3100
+  - job_name: tempo.localhost
+    static_configs:
+      - targets:
+          - 127.0.0.53:3200
+  - job_name: grafana.localhost
+    metrics_path: /grafana/metrics
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          __unix_socket__: /run/grafana/http.sock
