@@ -25,7 +25,6 @@ ProtectHome         = tmpfs
 PrivateTmp          = yes
 RuntimeDirectory    = local/qemu/%I local/dnsmasq/v-%I/conf.d local/dnsmasq/v-%I/hosts.d
 StateDirectory      = local/qemu
-CacheDirectory      = local/qemu
 ReadWritePaths      = %t %T
 BindReadOnlyPaths   = -%h/.ssh:%h/.ssh
 BindReadOnlyPaths   = %E/local/qemu/etc:%E/qemu
@@ -57,7 +56,7 @@ Environment         = ROOT_DEV=fstab
 Environment         = INIT=/nix/var/nix/profiles/system/init
 Environment         = CLOUD_INIT=%t/local/qemu/%I/cloud-init.iso
 
-Environment         = RAW=%C/local/qemu/cloud.img/raw
+Environment         = RAW=%S/local/qemu/cloud.img/raw
 Environment         = HOSTNAME=%H
 
 ExecStartPre        = %E/local/qemu/libexec/cloud-init.sh ${MACHINE} ${CLOUD_INIT}

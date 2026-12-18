@@ -3,5 +3,5 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-OUTPUT="${1:?}"
+OUTPUT="$1"
 gojq --yaml-input '.' /etc/local/default/shares.iscsi.yml | sponge -- "$OUTPUT"
