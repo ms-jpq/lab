@@ -1,0 +1,16 @@
+[Unit]
+After                    = pgbouncer.service
+ConditionPathExists      = %E/local/postgresql/clusters.conf
+
+[Service]
+Type                     = oneshot
+User                     = pgbouncer
+Group                    = pgbouncer
+ExecSearchPath           = %t/current-system/sw/bin
+RuntimeDirectory         = local/pgbouncer
+RuntimeDirectoryPreserve = yes
+
+Environment              = SOURCE=%E/local/postgresql/clusters.conf
+Environment              = OUTPUT=%t/local/pgbouncer/databases.ini
+ExecStart                = %E/local/pgbouncer/libexec/conf.sh ${SOURCE} ${OUTPUT}
+ExecStartPost            = +systemctl try-reload-or-restart -- pgbouncer.service

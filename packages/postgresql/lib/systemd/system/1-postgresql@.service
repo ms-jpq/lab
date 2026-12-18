@@ -1,20 +1,20 @@
 [Unit]
 Description         = PostgreSQL cluster %i
-RequiresMountsFor   = %S/local/%p/%i
-ConditionPathExists = %S/local/%p/%i/PG_VERSION
+RequiresMountsFor   = %S/local/%j/%i
+ConditionPathExists = %S/local/%j/%i/PG_VERSION
 
 [Service]
 Restart             = always
 Type                = notify
-PIDFile             = %t/local/%p/%i/%p.pid
-RuntimeDirectory    = local/%p/%i
+PIDFile             = %t/local/%j/%i/%j.pid
+RuntimeDirectory    = local/%j/%i
 
 ProtectSystem       = strict
 ProtectHome         = yes
 PrivateTmp          = yes
-StateDirectory      = local/%p/%i
+StateDirectory      = local/%j/%i
 StateDirectoryMode  = 0750
-ReadWritePaths      = %t/local/%p/%i %T %V %S/local/%p/%i
+ReadWritePaths      = %t/local/%j/%i %T %V %S/local/%j/%i
 
 User                = postgres
 Group               = postgres
@@ -24,7 +24,7 @@ TimeoutStopSec      = 1minute
 TimeoutStartSec     = infinity
 ExecSearchPath      = %t/current-system/sw/bin
 
-Environment         = PGDATA=%S/local/%p/%i
+Environment         = PGDATA=%S/local/%j/%i
 
 ExecStartPre        = mkdir -v -p -- %T/pgstats
 ExecStart           = %E/local/postgresql/libexec/pg-path.sh %i postgres

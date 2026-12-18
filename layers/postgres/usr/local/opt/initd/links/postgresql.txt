@@ -1,2 +1,0 @@
-/usr/local/lib/systemd/system-generators/postgresql-generator /dev/null
-/usr/local/lib/systemd/system/pgbouncer.service               /dev/null
