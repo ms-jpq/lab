@@ -5,7 +5,7 @@
   ];
 
   nixos = {
-    users.groups.www-data = { };
+    users.groups.nginx = { };
     nixpkgs.config.allowUnfreePackages = [
       "cccl"
       "cuda_crt"
