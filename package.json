@@ -7,8 +7,8 @@
     "prettier-plugin-nginx": "*"
   },
   "scripts": {
-    "test": "node --test --test-concurrency=$(nproc) '{layers,machines}/**/*.test.ts'",
-    "test:firefox": "node layers/media/usr/local/opt/media/player/firefox.integration.ts"
+    "test": "node --test --test-concurrency=$(nproc) '{layers,machines,packages}/**/*.test.ts'",
+    "test:firefox": "node packages/media/src/media/player/firefox.integration.ts"
   },
   "type": "module"
 }

@@ -1,7 +1,7 @@
-[[Unit]]
+[Unit]
 Description         = Media Browser
 
-[[Service]]
+[Service]
 Restart             = on-failure
 ProtectSystem       = strict
 ProtectHome         = yes
@@ -17,10 +17,7 @@ SupplementaryGroups = render
 UMask               = 0007
 
 Environment         = MEDIA_ROOT=%t/local/media/root
+ExecSearchPath      = %t/current-system/sw/bin
 
-ExecStartPre        = mkdir -p -- ${RUNTIME_DIRECTORY}/root
-ExecStart           = /usr/local/opt/media/main.sh --root ${MEDIA_ROOT} --socket %t/local/media/media.sock
-
-# m5_for([EXPORT], [
-BindReadOnlyPaths   = /media/EXPORT:%t/local/media/root/EXPORT
-# ], m5_assert([ENV_MEDIA_EXPORTS]))
+ExecStartPre        = mkdir --parents -- ${RUNTIME_DIRECTORY}/root
+ExecStart           = %t/current-system/sw/libexec/media/main.sh --root ${MEDIA_ROOT} --socket %t/local/media/media.sock
