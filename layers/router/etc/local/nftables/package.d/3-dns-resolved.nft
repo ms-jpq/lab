@@ -1,0 +1,18 @@
+table inet user {
+  set dns_resolved_v4 {
+    type    ipv4_addr
+    flags   timeout
+    timeout 2h
+  }
+
+  set dns_resolved_v6 {
+    type    ipv6_addr
+    flags   timeout
+    timeout 2h
+  }
+
+  chain forward {
+    ct direction original oifname @external_ifs ip  daddr != @dns_resolved_v4 counter reject with icmpx type admin-prohibited
+    ct direction original oifname @external_ifs ip6 daddr != @dns_resolved_v6 counter reject with icmpx type admin-prohibited
+  }
+}
