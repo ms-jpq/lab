@@ -3,7 +3,7 @@ After            = nfs-server.service
 
 [Service]
 RuntimeDirectory = local/nfs
-Environment      = SOURCE=%E/local/live-reload/%I
+Environment      = SOURCE=%E/local/nfs/exports.d
 Environment      = EXPORTS=%t/local/nfs/exports
 Environment      = EXPORTS_LINK=%E/exports.d/0-live-nfs.exports
 
