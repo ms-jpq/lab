@@ -3,22 +3,37 @@
 set -o pipefail
 shopt -s inherit_errexit
 
-EXT="${1:?}"
-FILE="${2:?}"
-shift -- 2
+MODE="$1"
+LINK_BASE="$2"
+FILE="$3"
+shift -- 3
 
-if [[ ${RECUR:-} == 1 ]]; then
-  NAME="${FILE##*/}"
-  "${0%/*}/m4.sh" - /dev/stdout "$@" < "$FILE" | sponge -- "${FILE%/*}/${NAME/.$EXT./.}"
-  rm -fr -- "$FILE"
-else
-  find "$FILE" -type l -name '!*' -print0 | while IFS= read -r -d '' LINK; do
-    if ! [[ -f $LINK ]]; then
-      continue
+FIND=(find "$FILE" '(' -path "$FILE/etc/local/nix/packages" -prune ')' -o)
+
+case "$MODE" in
+deref)
+  if [[ ${RECUR:-} == 1 ]]; then
+    if [[ -f $LINK_BASE ]]; then
+      NAME="${FILE##*/}"
+      cp --dereference --remove-destination -- "$LINK_BASE" "${FILE%/*}/${NAME#!}"
+      rm -fr -- "$FILE"
     fi
-    NAME="${LINK##*/}"
-    cp -L --remove-destination -- "$LINK" "${LINK%/*}/${NAME#!}"
-    rm -fr -- "$LINK"
-  done
-  find "$FILE" -type f -name "*.$EXT.*" -print0 | RECUR=1 xargs --null --no-run-if-empty --max-procs=0 -I % -- "$0" "$EXT" % "$@"
-fi
+  else
+    "${FIND[@]}" -type l -name '!*' -printf '%P\0' | RECUR=1 xargs --null --no-run-if-empty --max-procs=0 -I % -- "$0" deref "$LINK_BASE/%" "$FILE/%"
+  fi
+  ;;
+m4 | m8)
+  if [[ ${RECUR:-} == 1 ]]; then
+    NAME="${FILE##*/}"
+    "${0%/*}/m4.sh" - /dev/stdout "$@" < "$FILE" | sponge -- "${FILE%/*}/${NAME/.$MODE./.}"
+    rm -fr -- "$FILE"
+  else
+    "$0" deref "$LINK_BASE" "$FILE"
+    "${FIND[@]}" -type f -name "*.$MODE.*" -print0 | RECUR=1 xargs --null --no-run-if-empty --max-procs=0 -I % -- "$0" "$MODE" "$LINK_BASE" % "$@"
+  fi
+  ;;
+*)
+  set -x
+  exit 2
+  ;;
+esac

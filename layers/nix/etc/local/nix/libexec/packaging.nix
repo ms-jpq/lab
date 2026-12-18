@@ -69,9 +69,15 @@ let
         };
       };
 
+    "etc/systemd/system" = mappings."lib/systemd/system";
+
+    "etc/systemd/user" = mappings."lib/systemd/user";
+
     etc =
       { files, tree, ... }:
       let
+        isConfig =
+          file: lib.hasPrefix "etc/" file && builtins.match "etc/systemd/(system|user)/.*" file == null;
         priority =
           if lib.hasPrefix "machine-" tree.name then
             lib.mkForce
@@ -81,7 +87,7 @@ let
             lib.mkDefault;
       in
       {
-        environment.etc = lib.genAttrs' (lib.filter (lib.hasPrefix "etc/") files) (
+        environment.etc = lib.genAttrs' (lib.filter isConfig files) (
           file: lib.nameValuePair (lib.removePrefix "etc/" file) { source = priority "${tree}/${file}"; }
         );
       };
