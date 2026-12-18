@@ -1,7 +1,7 @@
 #!/usr/bin/env -S -- bash -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar
 
-set -o pipefail
-shopt -s inherit_errexit
+set -Eeuo pipefail
+shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
 SRC="$1"
 DST="$2"
@@ -22,4 +22,4 @@ for D in "${DEFS[@]}"; do
   fi
 done
 
-exec -- "${M4:-./packages/unix/bin/m4.sh}" "${ACC[@]}" "$@" -- "$SRC" > "$DST"
+exec -- bash "${M4:-./packages/unix/bin/m4.sh}" "${ACC[@]}" "$@" -- "$SRC" > "$DST"
