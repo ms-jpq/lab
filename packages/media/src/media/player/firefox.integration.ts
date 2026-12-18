@@ -12,7 +12,7 @@ import { firefox } from "playwright"
 
 const run = promisify(execFile)
 const directory = dirname(fileURLToPath(import.meta.url))
-const root = resolve(directory, "../../../../../../..")
+const root = resolve(directory, "../../../../..")
 const temporary = await mkdtemp(join(tmpdir(), "media-firefox-"))
 const ffmpeg = env["FFMPEG"] ?? "ffmpeg"
 const fixture = join(temporary, "dogs.mkv")
@@ -138,7 +138,7 @@ try {
           await readFile(
             join(
               temporary,
-              "build/layers/media/usr/local/opt/media/player",
+              "build",
               url.pathname.slice(1),
             ),
           ),
