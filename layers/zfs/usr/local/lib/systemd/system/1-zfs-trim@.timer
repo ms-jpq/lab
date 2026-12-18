@@ -1,6 +1,0 @@
-[Unit]
-Description        = ZFS trim timer -- %i
-
-[Timer]
-OnCalendar         = daily
-RandomizedDelaySec = 12hours
