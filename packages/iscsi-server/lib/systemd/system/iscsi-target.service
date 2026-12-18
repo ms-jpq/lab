@@ -9,4 +9,5 @@ Type                = oneshot
 RemainAfterExit     = yes
 ExecSearchPath      = %t/current-system/sw/bin
 ExecStart           = targetctl restore
+ExecReload          = targetctl restore
 ExecStop            = targetctl clear

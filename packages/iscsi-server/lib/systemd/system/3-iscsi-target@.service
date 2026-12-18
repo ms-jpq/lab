@@ -1,0 +1,10 @@
+[Unit]
+Description = Apply iSCSI configuration %i
+After       = iscsi-target.service
+
+[Service]
+Type            = oneshot
+RemainAfterExit = yes
+ExecSearchPath  = %t/current-system/sw/bin
+ExecStart       = systemctl try-reload-or-restart -- iscsi-target.service
+ExecReload      = systemctl try-reload-or-restart -- iscsi-target.service
