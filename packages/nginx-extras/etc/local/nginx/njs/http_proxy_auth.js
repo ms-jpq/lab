@@ -2,7 +2,7 @@
 
 import { createHmac } from "crypto"
 import qs from "querystring"
-import allow from "./allow.js"
+import allow from "/run/local/nginx/allow.js"
 
 const ALGORITHM = "sha256"
 const SUBREQ = "/-_-validate"

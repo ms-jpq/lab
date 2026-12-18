@@ -1,8 +1,7 @@
 .PHONY: psql
 all: psql
 
-PSQL_CLUSTERS := /etc/local/postgresql/clusters.conf
-PSQL_DATABASES := $(shell sed -E '/^[[:space:]]*(\#|$$)/d' -- $(PSQL_CLUSTERS))
+PSQL_DATABASES := $(shell read-list.sh postgresql)
 
 define PSQL_TEMPLATE
 psql: /var/lib/local/postgresql/$1/PG_VERSION

@@ -6,11 +6,7 @@ shopt -s inherit_errexit
 RUN="$1"
 WANTS="$RUN/remote-fs.target.wants"
 
-if ! [[ -f /etc/local/default/nfs.env ]]; then
-  exit 0
-fi
-
-NFS_MNTS="$(< /etc/local/default/nfs.env)"
+NFS_MNTS="$(/run/current-system/sw/bin/read-list.sh nfs-client)"
 readarray -t -- MOUNTS <<< "$NFS_MNTS"
 
 mkdir -v -p -- "$WANTS"

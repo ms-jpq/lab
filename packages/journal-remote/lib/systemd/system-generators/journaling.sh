@@ -5,17 +5,8 @@ shopt -s inherit_errexit
 
 RUN="${1:?}"
 WANTS="$RUN/timers.target.wants"
-SOURCE=/etc/local/journal-remote/hosts.env
-
-if ! [[ -f $SOURCE ]]; then
-  exit 0
-fi
-
-# shellcheck source=/dev/null
-source -- "$SOURCE"
-
-: "${JOURNAL_HOSTS?}"
-readarray -t -d ',' -- HOSTS <<< "$JOURNAL_HOSTS"
+JOURNAL_HOSTS="$(/run/current-system/sw/bin/read-list.sh journal-remote)"
+readarray -t -- HOSTS <<< "$JOURNAL_HOSTS"
 
 mkdir -v -p -- "$WANTS"
 for NAME in "${HOSTS[@]}"; do

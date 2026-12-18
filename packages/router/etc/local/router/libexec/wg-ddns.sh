@@ -3,8 +3,8 @@
 set -o pipefail
 shopt -s inherit_errexit
 
-NETDEV="$1"
-NETDEV_FILE="$2"
+NETDEV_FILE="$1"
+NETDEV="$(sed -E -n -e 's/^Name[[:space:]]*=[[:space:]]*(.*)$/\1/p' -- "$NETDEV_FILE")"
 
 if CONF="$(wg showconf "$NETDEV" | sed -E -e '/^ListenPort/d' -e '/^Endpoint/d')"; then
   {

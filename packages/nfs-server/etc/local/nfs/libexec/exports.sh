@@ -2,9 +2,8 @@
 
 set -o pipefail
 shopt -s inherit_errexit
-shopt -u failglob dotglob
 
 SOURCE="${1:?}"
 OUTPUT="${2:?}"
 
-cat -- /dev/null "$SOURCE"/*.exports | sponge -- "$OUTPUT"
+read-list.sh "$SOURCE" | sponge -- "$OUTPUT"

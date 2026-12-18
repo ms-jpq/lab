@@ -6,17 +6,8 @@ shopt -s inherit_errexit
 RUN="${1:?}"
 WANTS="$RUN/local-fs.target.wants"
 TIMERS="$RUN/timers.target.wants"
-SOURCE=/etc/local/btrfs/mounts.env
-
-if ! [[ -f $SOURCE ]]; then
-  exit 0
-fi
-
-# shellcheck source=/dev/null
-source -- "$SOURCE"
-
-: "${BTRFS_MNTS?}"
-readarray -t -d ',' -- MOUNTS <<< "$BTRFS_MNTS"
+BTRFS_MNTS="$(/run/current-system/sw/bin/read-list.sh btrfs)"
+readarray -t -- MOUNTS <<< "$BTRFS_MNTS"
 
 mkdir -v -p -- "$WANTS" "$TIMERS"
 for MOUNT in "${MOUNTS[@]}"; do

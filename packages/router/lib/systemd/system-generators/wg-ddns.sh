@@ -7,14 +7,16 @@ shopt -u failglob
 RUN="$1"
 WANTS="$RUN/timers.target.wants"
 
-NETDEVS='/usr/local/lib/systemd/network'
-SEARCH=(sed -E -n -e '/^\[WireGuard\]$/F' -- "$NETDEVS"/*.netdev)
-SELECT=(xargs -r -I % -- sed -E -n -e 's/^Name[[:space:]]*=[[:space:]]*(.*)$/\1/p' -- %)
-ROWS=$("${SEARCH[@]}" | "${SELECT[@]}")
-readarray -t -- NETDEVS <<< "$ROWS"
-
 mkdir -p -- "$WANTS"
-for NETDEV in "${NETDEVS[@]}"; do
-  NAME=$(systemd-escape -- "$NETDEV")
-  ln -sTnf -- /usr/local/lib/systemd/system/1-wg-ddns@.timer "$WANTS/1-wg-ddns@$NAME.timer"
+declare -A -- SEEN=()
+for NETDEV in /{etc,run,usr/local/lib,usr/lib}/systemd/network/*.netdev; do
+  NAME="${NETDEV##*/}"
+  if [[ -n ${SEEN["$NAME"]:-} ]]; then
+    continue
+  fi
+  SEEN["$NAME"]=1
+  if grep --quiet --extended-regexp '^\[WireGuard\]$' -- "$NETDEV"; then
+    UNIT="$(systemd-escape --path --template 1-wg-ddns@.timer -- "$NETDEV")"
+    ln -v -sTnfr -- /etc/systemd/system/1-wg-ddns@.timer "$WANTS/$UNIT"
+  fi
 done

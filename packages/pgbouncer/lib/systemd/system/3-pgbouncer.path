@@ -1,4 +1,4 @@
 [Path]
-PathChanged = %E/local/postgresql/clusters.conf
+PathChanged = %E/local/default
 PathChanged = %E/local/pgbouncer/main.ini
 PathChanged = %E/local/pgbouncer/pg_hba.conf
