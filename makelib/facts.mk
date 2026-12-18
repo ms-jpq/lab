@@ -1,4 +1,7 @@
-.PHONY: facts
+.PHONY: facts example
+
+example:
+	sed -E -n -e '/^(ENV|SEC)_/p' -- packages/**/examples/*.env machines/**/examples/*.env > .facts/-.env
 
 MACHINE ?=
 
