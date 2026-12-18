@@ -18,13 +18,16 @@ in
 }:
 let
   inherit (pkgs) lib;
-  renderer = pkgs.runCommand "renderer" { } ''
-    install -D -- ${./render.sh} "$out/render.sh"
-    install -D -- ${./m4.sh} "$out/m4.sh"
-    install -D -- ${../packages/unix/bin/m4.sh} "$out/bin/m4.sh"
-    ln --symbolic -- ${../packages/unix/share} "$out/share"
-    patchShebangs --build "$out"
-  '';
+
+  renderer = lib.fileset.toSource {
+    root = ../.;
+    fileset = lib.fileset.unions [
+      ../packages/unix/bin/m4.sh
+      ../packages/unix/share/m4
+      ./m4.sh
+      ./render.sh
+    ];
+  };
 
   # TODO: --executability https://github.com/RsyncProject/rsync/pull/1148
   rsync =
@@ -39,12 +42,11 @@ let
     pkgs.runCommand (name dir)
       {
         nativeBuildInputs = [ tools.default ];
-        M4 = "${renderer}/bin/m4.sh";
         SHELL_RC = tools.sh;
       }
       ''
         ${rsync files "$out"}
-        ${renderer}/render.sh m4 "${dirOf dir}/${baseNameOf dir}" "$out" "${facts}"
+        bash ${renderer}/libexec/render.sh m4 "${dirOf dir}/${baseNameOf dir}" "$out" "${facts}"
         ${rsy} --exclude=/etc/local/nix --exclude=/etc/nixos/flake.nix --exclude='*.m8.*' --exclude='!*' -- "$out/" "${packagePath dir}/"
         cp -- ${./files.nix} "${packagePath dir}/default.nix"
       '';
@@ -65,5 +67,5 @@ pkgs.runCommand "${name src}-fs"
   }
   ''
     ${lib.concatLines (lib.unique (collect src))}
-    ${renderer}/render.sh deref "${packageDir}" "${packageDir}"
+    bash ${./render.sh} deref "${packageDir}" "${packageDir}"
   ''
