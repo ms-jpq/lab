@@ -2,5 +2,5 @@
 {
   packages = [ ];
 
-  nixos.systemd.network.enable = true;
+  nixos.networking.useNetworkd = true;
 }
