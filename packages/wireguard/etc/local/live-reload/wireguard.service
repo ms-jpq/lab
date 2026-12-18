@@ -1,0 +1,5 @@
+[Unit]
+After = systemd-networkd.service
+
+[Service]
+ExecStart = systemctl try-reload-or-restart -- 1-wg@*.service
