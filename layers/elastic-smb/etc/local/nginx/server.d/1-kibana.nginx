@@ -1,8 +1,0 @@
-location /kibana {
-  return 307 /kibana/;
-}
-
-location /kibana/ {
-  proxy_pass_header Content-Security-Policy;
-  proxy_pass        http://127.0.0.53:5601;
-}

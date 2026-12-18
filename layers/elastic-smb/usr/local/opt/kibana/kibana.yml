@@ -1,6 +1,0 @@
----
-path.data: /var/lib/local/kibana
-
-server.basePath: /kibana
-server.host: 127.0.0.53
-server.rewriteBasePath: true
