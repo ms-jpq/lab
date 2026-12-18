@@ -1,11 +1,6 @@
 { pkgs, ... }:
 {
-  packages = with pkgs; [
-    bash
-    coreutils
-    gettext
-    moreutils
-  ];
+  packages = [ ];
 
   nixos = {
     services.samba = {

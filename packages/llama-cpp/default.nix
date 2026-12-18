@@ -2,7 +2,6 @@
 {
   packages = [
     (pkgs.llama-cpp.override { cudaSupport = true; })
-    pkgs.coreutils
   ];
 
   nixos = {

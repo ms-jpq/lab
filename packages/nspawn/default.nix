@@ -1,15 +1,7 @@
 { pkgs, ... }:
 {
   packages = with pkgs; [
-    bash
-    coreutils
-    gettext
-    gnutar
-    moreutils
     nftables
-    tree
-    util-linux
-    xz
   ];
 
   nixos = {

@@ -1,0 +1,34 @@
+{ pkgs, ... }:
+{
+  packages = with pkgs; [
+    b3sum
+    bash
+    bind.dnsutils
+    coreutils
+    curl
+    findutils
+    gawk
+    gettext
+    gnugrep
+    gnused
+    gnutar
+    gojq
+    ipcalc
+    iproute2
+    jq
+    lsof
+    m4
+    moreutils
+    neovim
+    netcat-openbsd
+    openssh
+    parallel
+    perl
+    rlwrap
+    socat
+    systemd
+    tree
+    util-linux
+    xz
+  ];
+}

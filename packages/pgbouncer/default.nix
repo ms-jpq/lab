@@ -6,10 +6,6 @@ let
 in
 {
   packages = [
-    pkgs.bash
-    pkgs.coreutils
-    pkgs.gnused
-    pkgs.moreutils
     pgbouncer
   ];
 

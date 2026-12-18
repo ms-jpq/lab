@@ -1,13 +1,6 @@
-{ pkgs, ... }:
+{ ... }:
 {
-  packages = with pkgs; [
-    bash
-    coreutils
-    gawk
-    gnugrep
-    gnused
-    parallel
-  ];
+  packages = [ ];
 
   nixos.boot.supportedFilesystems = [ "zfs" ];
 }
