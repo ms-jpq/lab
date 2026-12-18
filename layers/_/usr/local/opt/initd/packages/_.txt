@@ -32,5 +32,4 @@
 + systemd-oomd
 + tmux
 + tree
-+ ttyd
 + unzip
