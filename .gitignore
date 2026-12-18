@@ -10,6 +10,9 @@
 .facts/*.sec
 .facts/-.json
 .git/
+.exp/
+.notes/
+.worktrees/
 .terraform.lock.hcl
 .terraform.tfstate.lock.info
 .terraform/
