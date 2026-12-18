@@ -8,8 +8,8 @@ After               = 1-vb@v\x2d%i.service
 
 BindsTo             = 2-dnsmasq@v\x2d%i.service
 
-Wants               = 2-pemu-%j@%i.service
-After               = 2-pemu-%j@%i.service
+Wants               = 2-pre-vmspawn-%j@%i.service
+After               = 2-pre-vmspawn-%j@%i.service
 
 PartOf              = machine.slice
 
@@ -53,9 +53,9 @@ Environment         = PIDFILE=%t/local/qemu/%I/qemu.pid
 Environment         = MACVTAP_ARGV=
 
 Environment         = DRIVE=%S/local/qemu/%I/fs/raw
-Environment         = ROOT_DEV=/dev/disk/by-label/nixos
+Environment         = ROOT_DEV=fstab
 Environment         = INIT=/nix/var/nix/profiles/system/init
-Environment         = CLOUD_INIT=%V/cloud-init.iso
+Environment         = CLOUD_INIT=%t/local/qemu/%I/cloud-init.raw
 
 Environment         = RAW=%C/local/qemu/cloudimg.raw
 Environment         = HOSTNAME=%H

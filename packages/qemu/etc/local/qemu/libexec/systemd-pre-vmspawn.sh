@@ -5,16 +5,10 @@ shopt -s inherit_errexit
 
 SRC="$1"
 DST="$2"
-DIR="${DST%/*}"
+SIZE="${SIZE:-88G}"
 RAW='raw'
+DIR="${DST%/*}"
 ROOT="$DST/$RAW"
-SIZE='88G'
-SEED=''
-
-if [[ -n $SRC ]] && ! [[ -e $SRC ]]; then
-  SRC=''
-  SEED="${IMAGE:?}"
-fi
 
 FS="$(stat --file-system --format %T -- "$DIR")"
 case "$FS" in
@@ -25,14 +19,14 @@ zfs)
   if [[ -n $SRC ]]; then
     SOURCE="$(readlink -- "$SRC")"
     SOURCE="${SOURCE#/dev/zvol/}"
-    LATEST="$(zfs list -t snapshot -H -o name -- "$SOURCE" | tail --lines 1)"
+    LATEST="$(zfs list -t snapshot -H -o name -s createtxg -- "$SOURCE" | tail --lines 1)"
     zfs clone -- "$LATEST" "$ZVOL"
     zfs set volsize="$SIZE" "$ZVOL"
   else
     zfs create -s -V "$SIZE" -- "$ZVOL"
   fi
   ln -v -sTnf -- "/dev/zvol/$ZVOL" "$ROOT"
-  udevadm trigger
+  udevadm wait -- "/dev/zvol/$ZVOL"
   ;;
 btrfs)
   if [[ -n $SRC ]]; then
@@ -53,10 +47,3 @@ btrfs)
   fi
   ;;
 esac
-
-if [[ -n $SEED ]]; then
-  if [[ $FS == zfs ]]; then
-    udevadm wait -- "/dev/zvol/$ZVOL"
-  fi
-  qemu-img convert -n -f raw -O raw -- "$SEED" "$ROOT"
-fi

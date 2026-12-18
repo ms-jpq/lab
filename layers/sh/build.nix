@@ -16,7 +16,6 @@ copy {
   "root/.local/bin/c.sh" = sh + "/zsh/iso/bin/c.sh";
 
   "etc/local/qemu/cloud-init" = posix + "/.local/opt/qemu/cloud-init";
-  "etc/local/qemu/libexec/cloud-init.sh" = posix + "/.local/opt/qemu/libexec/cloud-init.sh";
   "etc/local/qemu/libexec/ip64alloc.sh" = posix + "/.local/opt/qemu/libexec/ip64alloc.sh";
   "etc/local/qemu/libexec/pprint.sh" = posix + "/.local/opt/qemu/libexec/pprint.sh";
 
