@@ -1,0 +1,9 @@
+[Unit]
+After                = samba-smbd.service
+
+[Service]
+RuntimeDirectory     = local/samba
+RuntimeDirectoryMode = 0755
+
+ExecStart            = %E/local/samba/libexec/conf.sh %E/local/live-reload/%I %t/local/samba/host.conf
+ExecStartPost        = systemctl try-reload-or-restart -- samba-smbd.service
