@@ -2,7 +2,7 @@
   outputs =
     _:
     let
-      src = fetchTarball "https://github.com/ms-jpq/shell_rc/archive/refs/heads/wang.tar.gz";
+      src = import ./libexec/shellrc.nix;
       inherit (import src { }) channels toolchains;
       inherit (channels) stable;
 
@@ -31,6 +31,7 @@
             kubernetes-helm
             kustomize
             libossp_uuid
+            rsync
           ]);
       };
     in

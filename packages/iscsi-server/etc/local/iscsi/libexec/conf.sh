@@ -3,9 +3,5 @@
 set -o pipefail
 shopt -s inherit_errexit
 
-SOURCE="${1:?}"
-OUTPUT="${2:?}"
-MACHINE="${3:?}"
-EXPORTS="$(read-list.sh "$SOURCE" | paste --serial --delimiters=, -- -)"
-CONFIG="$(m4.sh -D"ENV_MACHINE=$MACHINE" -D"ENV_BLK_EXPORTS=$EXPORTS" "${0%/*}/../main.m4.yml" | gojq --yaml-input '.')"
-sponge -- "$OUTPUT" <<< "$CONFIG"
+OUTPUT="${1:?}"
+gojq --yaml-input '.' "${0%/*}/../main.yml" | sponge -- "$OUTPUT"
