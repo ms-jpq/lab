@@ -13,7 +13,7 @@ HOSTS="$3"
 DOMAIN="$4"
 
 BASE="${0%/*}/.."
-CONF='/usr/local/opt/nspawn/conf.d'
+CONF="$BASE/conf.d"
 SYSTEMD_NETWORK="$ROOT/usr/local/lib/systemd/network"
 HOST0="$SYSTEMD_NETWORK/10-container-host0.network"
 MVLAN="$SYSTEMD_NETWORK/10-macvlan.network"

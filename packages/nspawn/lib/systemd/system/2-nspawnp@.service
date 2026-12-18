@@ -12,6 +12,7 @@ After               = 2-fs-alloc-nspawn@%i.service
 PartOf              = 2-nspawnd@%i.service
 
 [Service]
+ExecSearchPath      = %t/current-system/sw/bin
 Slice               = machine.slice
 Type                = oneshot
 RemainAfterExit     = yes
@@ -20,4 +21,4 @@ Environment         = SRC=%C/local/nspawn/cloud.img
 Environment         = DST=%S/local/nspawn/%I
 Environment         = HOSTNAME=%H
 
-ExecStart           = /usr/local/opt/nspawn/libexec/systemd-prepawn@.sh ${SRC} ${DST}
+ExecStart           = %E/local/nspawn/libexec/systemd-prepawn@.sh ${SRC} ${DST}

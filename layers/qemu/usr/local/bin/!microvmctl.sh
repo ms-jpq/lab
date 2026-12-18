@@ -1,1 +1,1 @@
-../../../../nspawn/usr/local/bin/nspawnctl.sh
+../../../../../packages/nspawn/bin/nspawnctl.sh
