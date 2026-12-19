@@ -1,0 +1,21 @@
+table inet user {
+  chain preraw_overlay      { type filter hook prerouting  priority raw + 1; }
+  chain premangle_overlay   { type filter hook prerouting  priority mangle + 1; }
+  chain prerouting_overlay  { type nat    hook prerouting  priority dstnat + 1; }
+  chain input_overlay       { type filter hook input       priority filter + 1; }
+  chain forward_overlay     { type filter hook forward     priority filter + 1; }
+  chain output_overlay      { type filter hook output      priority filter + 1; }
+  chain outmangle_overlay   { type route  hook output      priority mangle + 1; }
+  chain postmangle_overlay  { type filter hook postrouting priority mangle + 1; }
+  chain postrouting_overlay { type nat    hook postrouting priority srcnat + 1; }
+}
+
+flush chain inet user preraw_overlay
+flush chain inet user premangle_overlay
+flush chain inet user prerouting_overlay
+flush chain inet user input_overlay
+flush chain inet user forward_overlay
+flush chain inet user output_overlay
+flush chain inet user outmangle_overlay
+flush chain inet user postmangle_overlay
+flush chain inet user postrouting_overlay

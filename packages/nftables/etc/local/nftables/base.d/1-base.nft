@@ -21,7 +21,7 @@ table inet user {
     flags interval
   }
 
-  chain preraw {
+  chain preraw_base {
     type filter hook prerouting priority raw
     mark set mark & (0xffffffff ^ $MARK_ACCEPT) comment "Wash inherited authorization"
 
@@ -31,7 +31,7 @@ table inet user {
     iifname != "lo" ip6 daddr ::1         counter drop comment "IPv6 loopback destination"
   }
 
-  chain premangle {
+  chain premangle_base {
     type filter hook prerouting priority mangle
 
     ct state invalid icmpv6 type echo-reply return comment "Multicast ping replies can appear invalid"
@@ -41,57 +41,57 @@ table inet user {
     ct direction   != original return comment "Unidirectional routing"
   }
 
-  chain prerouting {
+  chain prerouting_base {
     type nat hook prerouting priority dstnat
 
     ct direction != original return comment "Unidirectional routing"
   }
 
-  chain input {
+  chain input_base {
     type filter hook input priority filter
 
-    ct state     { established, related }                           mark set mark | $MARK_ACCEPT comment "Allow established traffic"
+    ct state { established, related }                               mark set mark | $MARK_ACCEPT comment "Allow established traffic"
     ct status & dnat == dnat ct mark & $MARK_ACCEPT == $MARK_ACCEPT mark set mark | $MARK_ACCEPT comment "Allow configured DNAT traffic"
     meta l4proto { icmp, icmpv6 }                                   mark set mark | $MARK_ACCEPT comment "Allow ICMP, ICMPv6"
   }
 
-  chain noinput {
-    type filter hook input priority filter + 1
+  chain input_final {
+    type filter hook input priority filter + 3
     policy drop
 
     mark & $MARK_ACCEPT == $MARK_ACCEPT accept
     counter reject with icmpx type admin-prohibited
   }
 
-  chain forward {
+  chain forward_base {
     type filter hook forward priority filter
 
-    ct state     { established, related }                           mark set mark | $MARK_ACCEPT comment "Allow established traffic"
+    ct state { established, related }                               mark set mark | $MARK_ACCEPT comment "Allow established traffic"
     ct status & dnat == dnat ct mark & $MARK_ACCEPT == $MARK_ACCEPT mark set mark | $MARK_ACCEPT comment "Allow configured DNAT traffic"
     meta l4proto { icmp, icmpv6 }                                   mark set mark | $MARK_ACCEPT comment "Allow ICMP, ICMPv6"
   }
 
-  chain noforward {
-    type filter hook forward priority filter + 1
+  chain forward_final {
+    type filter hook forward priority filter + 3
     policy drop
 
     mark & $MARK_ACCEPT == $MARK_ACCEPT accept
     counter reject with icmpx type admin-prohibited
   }
 
-  chain output {
+  chain output_base {
     type filter hook output priority filter
   }
 
-  chain outmangle {
+  chain outmangle_base {
     type route hook output priority mangle
   }
 
-  chain postmangle {
+  chain postmangle_base {
     type filter hook postrouting priority mangle
   }
 
-  chain postrouting {
+  chain postrouting_base {
     type nat hook postrouting priority srcnat
   }
 }

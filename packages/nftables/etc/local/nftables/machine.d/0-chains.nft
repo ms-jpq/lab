@@ -1,0 +1,21 @@
+table inet user {
+  chain preraw_machine      { type filter hook prerouting  priority raw + 2; }
+  chain premangle_machine   { type filter hook prerouting  priority mangle + 2; }
+  chain prerouting_machine  { type nat    hook prerouting  priority dstnat + 2; }
+  chain input_machine       { type filter hook input       priority filter + 2; }
+  chain forward_machine     { type filter hook forward     priority filter + 2; }
+  chain output_machine      { type filter hook output      priority filter + 2; }
+  chain outmangle_machine   { type route  hook output      priority mangle + 2; }
+  chain postmangle_machine  { type filter hook postrouting priority mangle + 2; }
+  chain postrouting_machine { type nat    hook postrouting priority srcnat + 2; }
+}
+
+flush chain inet user preraw_machine
+flush chain inet user premangle_machine
+flush chain inet user prerouting_machine
+flush chain inet user input_machine
+flush chain inet user forward_machine
+flush chain inet user output_machine
+flush chain inet user outmangle_machine
+flush chain inet user postmangle_machine
+flush chain inet user postrouting_machine

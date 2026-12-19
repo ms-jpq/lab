@@ -11,7 +11,7 @@ table inet user {
     timeout 2h
   }
 
-  chain forward {
+  chain forward_overlay {
     ct direction original oifname @external_ifs ip  daddr != @dns_resolved_v4 counter reject with icmpx type admin-prohibited
     ct direction original oifname @external_ifs ip6 daddr != @dns_resolved_v6 counter reject with icmpx type admin-prohibited
   }

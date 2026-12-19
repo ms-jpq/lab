@@ -5,11 +5,11 @@ table inet user {
     type ifname
   }
 
-  chain forward {
+  chain forward_base {
     iifname @masq_ifs fib saddr . iif oif missing counter drop comment "Spoofed VB sources"
   }
 
-  chain postrouting {
+  chain postrouting_base {
     iifname @masq_ifs meta nfproto ipv4     masquerade
     iifname @masq_ifs ip6  saddr   fc00::/7 masquerade
   }

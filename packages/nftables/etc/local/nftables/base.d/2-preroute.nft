@@ -23,7 +23,7 @@ table inet user {
     flags interval, timeout
   }
 
-  chain prerouting {
+  chain prerouting_base {
     iifname @internal_ifs meta l4proto { tcp, udp } ct original protocol . th dport @hijack ct mark set ct mark | $MARK_ACCEPT redirect to ct original protocol . th dport map @hijack comment "Hijack"
     iifname @trusted_ifs  meta l4proto { tcp, udp } ct original protocol . th dport @hijack ct mark set ct mark | $MARK_ACCEPT redirect to ct original protocol . th dport map @hijack comment "Hijack"
 
@@ -31,7 +31,7 @@ table inet user {
     iifname @external_ifs meta nfproto ipv6 meta l4proto { tcp, udp } ct original protocol . th dport @fw_v6 ct mark set ct mark | $MARK_ACCEPT dnat to ct original protocol . th dport map @fw_v6 comment "Forward IPv6"
   }
 
-  chain premangle {
+  chain premangle_base {
     iifname @internal_ifs fib daddr oifname @external_ifs meta l4proto { tcp, udp } tproxy to :meta l4proto . th dport map @tproxy_ports mark set mark | $MARK_TPROXY comment "Transparent proxy"
     iifname @trusted_ifs  fib daddr oifname @external_ifs meta l4proto { tcp, udp } tproxy to :meta l4proto . th dport map @tproxy_ports mark set mark | $MARK_TPROXY comment "Transparent proxy"
   }
