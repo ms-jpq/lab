@@ -1,8 +1,6 @@
 { pkgs, tracks, ... }:
 let
-  localCerts = import ../local-certs { inherit pkgs; };
   nginx = pkgs.nginx.override {
-    openssl = localCerts.openssl;
     withMail = true;
     modules = with pkgs.nginxModules; [
       moreheaders

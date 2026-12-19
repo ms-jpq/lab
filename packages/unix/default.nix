@@ -1,11 +1,11 @@
 { pkgs, tracks, ... }:
 {
   packages = with pkgs; [
-    (curl.override { openssl = openssl_oqs; })
     b3sum
     bash
     bind.dnsutils
     coreutils
+    curl
     file
     findutils
     gawk

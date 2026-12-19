@@ -32,7 +32,7 @@ CLIENT_REQ="$WORK/client.csr"
 CLIENT_CRT_SIGNED="$WORK/signed.crt"
 CLIENT_TLS_CRYPT="$WORK/tls-crypt.key"
 
-openssl req -new -newkey p521_mldsa87 -nodes -subj "$SUBJ" -keyout "$CLIENT_KEY" -out "$CLIENT_REQ"
+openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc -subj "$SUBJ" -keyout "$CLIENT_KEY" -out "$CLIENT_REQ"
 openssl x509 -req -days "$DAYS" -CA "$SERVER_CRT" -CAkey "$SERVER_KEY" -in "$CLIENT_REQ" -out "$CLIENT_CRT_SIGNED"
 openvpn --tls-crypt-v2 "$SERVER_TLS_CRYPT" --genkey tls-crypt-v2-client "$CLIENT_TLS_CRYPT"
 

@@ -1,8 +1,8 @@
 { pkgs, ... }:
 {
   packages = with pkgs; [
+    openssl
     postgresql_18
-    (import ../local-certs { inherit pkgs; }).openssl
     (linkFarm "postgresql-versions" {
       "lib/postgresql/18" = "${postgresql_18}";
     })

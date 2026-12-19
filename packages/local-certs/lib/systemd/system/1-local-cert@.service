@@ -24,8 +24,8 @@ Environment         = KEY=%C/local/local-certs/%I/ssl.key
 Environment         = CERTBOT_KEY=%C/local/local-certs/%I/privkey.pem
 Environment         = CERTBOT_PEM=%C/local/local-certs/%I/fullchain.pem
 
-Environment         = NEWKEY=p521_mldsa87
-ExecStart           = openssl req -x509 -newkey ${NEWKEY} -days 6969 -nodes -subj /CN=%H -out ${CRT} -keyout ${KEY}
+# TODO: Revisit hybrid certificate signatures when Prometheus and stock curl has support
+ExecStart           = openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -days 6969 -noenc -subj /CN=%H -out ${CRT} -keyout ${KEY}
 ExecStart           = dd oflag=append conv=notrunc if=${CRT} of=${PEM}
 ExecStart           = dd oflag=append conv=notrunc if=${KEY} of=${PEM}
 ExecStart           = ln -sTnfv -- ${KEY} ${CERTBOT_KEY}
