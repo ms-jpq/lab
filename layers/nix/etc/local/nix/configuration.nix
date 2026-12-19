@@ -15,7 +15,10 @@
   boot.loader = {
     systemd-boot = {
       enable = true;
-      bootCounting.enable = true;
+      bootCounting = {
+        enable = true;
+        tries = 2;
+      };
     };
     efi.canTouchEfiVariables = true;
   };
