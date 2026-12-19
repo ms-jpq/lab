@@ -89,7 +89,7 @@ else
     SRC="./var/tmp/machines/$MACHINE/fs"
     "${EXEC[@]}" exec <<< "$(< "$SH/libexec/essentials.sh")"
     "${EXEC[@]}" sync -- "$SRC/"
-    printf -v ESC -- '%q ' gmake --directory /usr/local/opt/initd "$@"
+    printf -v ESC -- '%q ' nix build --extra-experimental-features 'nix-command flakes' --impure --no-link --no-write-lock-file "path:/etc/local/nix#deploy.nodes.$MACHINE.profiles.system.path" "$@"
   fi
   "${EXEC[@]}" exec -- -c "$ESC"
 fi
