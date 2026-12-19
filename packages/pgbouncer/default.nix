@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, watch, ... }:
 let
   pgbouncer = pkgs.pgbouncer.override {
     openssl = (import ../local-certs { inherit pkgs; }).openssl;
@@ -9,8 +9,11 @@ in
     pgbouncer
   ];
 
-  nixos.services.pgbouncer = {
-    enable = true;
-    package = pgbouncer;
+  nixos = {
+    services.pgbouncer = {
+      enable = true;
+      package = pgbouncer;
+    };
+    systemd.services.pgbouncer.reloadTriggers = watch "local/default/.*[.]postgresql[.]env";
   };
 }
