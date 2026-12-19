@@ -2,7 +2,7 @@
   outputs =
     _:
     let
-      src = builtins.fetchTarball "https://github.com/ms-jpq/shell_rc/archive/refs/heads/wang.tar.gz";
+      src = fetchTarball "https://github.com/ms-jpq/shell_rc/archive/refs/heads/wang.tar.gz";
       inherit (import src { }) channels toolchains;
       inherit (channels) stable;
 
