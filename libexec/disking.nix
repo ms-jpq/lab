@@ -40,6 +40,12 @@ let
 in
 {
   bootstrap = device: {
+    system.stateVersion = "26.11";
+    boot.loader = {
+      systemd-boot.enable = true;
+      efi.canTouchEfiVariables = true;
+    };
+
     networking.firewall = {
       enable = true;
     };
