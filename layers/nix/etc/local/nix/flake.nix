@@ -1,10 +1,6 @@
 {
   inputs = {
     nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
-    deploy-rs = {
-      url = "github:serokell/deploy-rs";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     hardware = {
       url = "path:/etc/nixos/hardware-configuration.nix";
       flake = false;
@@ -14,7 +10,6 @@
   outputs =
     {
       nixpkgs,
-      deploy-rs,
       hardware,
       ...
     }:
@@ -37,18 +32,10 @@
         confirmTimeout = 60;
         profiles.system.path =
           let
-            deployPkgs = import nixpkgs {
-              inherit (host.pkgs.stdenv.hostPlatform) system;
-              overlays = [
-                deploy-rs.overlays.default
-                (_: prev: {
-                  deploy-rs = {
-                    inherit (host.pkgs) deploy-rs;
-                    inherit (prev.deploy-rs) lib;
-                  };
-                })
-              ];
-            };
+            inherit (host) pkgs;
+            src = pkgs.deploy-rs.src;
+            deploy-rs = builtins.getFlake "tarball+${builtins.head src.urls}?narHash=${src.outputHash}";
+            deployPkgs = deploy-rs.overlays.default (pkgs // { deploy-rs.deploy-rs = pkgs.deploy-rs; }) pkgs;
           in
           deployPkgs.deploy-rs.lib.activate.nixos host;
       };
