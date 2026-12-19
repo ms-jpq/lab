@@ -5,6 +5,7 @@
 .codex/config.toml
 .facts/*.env
 .facts/*.env.*
+.facts/installer/
 .facts/*.nix
 .facts/*.sec
 .facts/*.sec.env
