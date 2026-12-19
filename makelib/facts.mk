@@ -23,7 +23,6 @@ $(TMP)/machines/%:
 	chmod go-rwx -- '$@'
 
 define FACT_TEMPLATE
-facts: $(TMP)/machines/$1/mach.env
 $(TMP)/machines/$1/mach.sec: ./libexec/inventory.sh ./libexec/facts.sh $(wildcard .facts/$1.json .facts/$1.env .facts/$1.sec.json .facts/$1.sec) $(SH_ENV) $(INVENTORY) | $(TMP)/machines/$1
 	umask 077
 	{
@@ -33,6 +32,12 @@ $(TMP)/machines/$1/mach.sec: ./libexec/inventory.sh ./libexec/facts.sh $(wildcar
 
 $(TMP)/machines/$1/mach.env: $(TMP)/machines/$1/mach.sec
 	sed -E --quiet -e '/^ENV_/p' -- '$$<' >'$$@'
+
+facts: $(TMP)/machines/$1/mach.nix
+$(TMP)/machines/$1/mach.nix: $(TMP)/machines/$1/mach.env
+	ASSIGNMENT="$$$$(sed -E -n -e '/^ENV_HARDWARE_NIX=/p' -- '$$<')"
+	source -- /dev/stdin <<< "$$$$ASSIGNMENT"
+	printf -- '%s\n' "$$$${ENV_HARDWARE_NIX:-}" >'$$@'
 endef
 
 $(foreach machine,$(MACHINE),$(eval $(call FACT_TEMPLATE,$(machine))))
