@@ -17,7 +17,7 @@ table inet user {
     flags interval
   }
 
-  chain input {
+  chain input_base {
     meta nfproto ipv6 udp dport dhcpv6-client mark set mark | $MARK_ACCEPT comment "Allow DHCPv6 client"
 
     iifname "lo" mark set mark | $MARK_ACCEPT comment "Allow local traffic"
