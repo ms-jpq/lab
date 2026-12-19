@@ -130,7 +130,10 @@ sync)
   SRC="$1"
   DST="/"
   if [[ -n ${LOCAL:-} ]]; then
-    sudo -- "${RSY[@]}" "$SRC" "$DST"
+    if ((EUID)); then
+      RSY=(sudo -- "${RSY[@]}")
+    fi
+    "${RSY[@]}" "$SRC" "$DST"
   else
     conn
     "${RSY[@]}" "$SRC" "$HOST:$DST"
