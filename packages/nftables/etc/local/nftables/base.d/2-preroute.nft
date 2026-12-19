@@ -1,13 +1,10 @@
 # NL
 
-table inet user {
-  map tproxy_v4 {
-    type  inet_proto . inet_service : ipv4_addr . inet_service
-    flags interval
-  }
+define MARK_TPROXY = 0xb00b0069
 
-  map tproxy_v6 {
-    type  inet_proto . inet_service : ipv6_addr . inet_service
+table inet user {
+  map tproxy_ports {
+    type  inet_proto . inet_service : inet_service
     flags interval
   }
 
@@ -33,9 +30,7 @@ table inet user {
     iifname @external_ifs meta nfproto ipv6 meta l4proto { tcp, udp } ct original protocol . th dport @fw_v6 ct mark set ct mark | $MARK_ACCEPT dnat to ct original protocol . th dport map @fw_v6 comment "Forward IPv6"
   }
 
-  chain prerouting {
-    # TODO: not possible with current tproxy syntax
-    # iifname @internal_ifs ip  daddr != @internal_v4 meta l4proto { tcp, udp } tproxy ip  to meta l4proto . th dport map @tproxy_v4 comment "Tproxy hijack IPv4"
-    # iifname @internal_ifs ip6 daddr != @internal_v6 meta l4proto { tcp, udp } tproxy ip6 to meta l4proto . th dport map @tproxy_v6 comment "Tproxy hijack IPv6"
+  chain premangle {
+    iifname @internal_ifs fib daddr oifname @external_ifs meta l4proto { tcp, udp } tproxy to :meta l4proto . th dport map @tproxy_ports mark set mark | $MARK_TPROXY comment "Transparent proxy"
   }
 }
