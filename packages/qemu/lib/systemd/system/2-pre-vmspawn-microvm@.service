@@ -3,7 +3,8 @@ Description         = systemd-pre-vmspawn -- %I
 StopWhenUnneeded    = yes
 CollectMode         = inactive
 
-ConditionPathExists = !%S/local/qemu/%I/fs/raw
+ConditionPathExists = |!%S/local/qemu/%I/fs/raw
+ConditionPathExists = |!%S/local/qemu/%I/fs/cloud-init.iso
 
 Requires            = 2-fs-alloc-qemu@%i.service
 After               = 2-fs-alloc-qemu@%i.service
@@ -15,9 +16,14 @@ ExecSearchPath      = %t/current-system/sw/bin
 Slice               = machine.slice
 Type                = oneshot
 RemainAfterExit     = yes
+PrivateTmp          = yes
 
 Environment         = SRC=%S/local/qemu/cloud.img/raw
 Environment         = DST=%S/local/qemu/%I/fs
 Environment         = SIZE=88G
+Environment         = HOSTNAME=%H
+Environment         = CLOUD_INIT=%S/local/qemu/%I/fs/cloud-init.iso
 
 ExecStart           = %E/local/qemu/libexec/systemd-pre-vmspawn.sh ${SIZE} ${SRC} ${DST}
+ExecStart           = %E/local/qemu/libexec/cloud-init.sh %i ${CLOUD_INIT}.tmp
+ExecStart           = mv -Tf -- ${CLOUD_INIT}.tmp ${CLOUD_INIT}

@@ -10,6 +10,10 @@ DIR="${DST%/*}"
 RAW='raw'
 ROOT="$DST/$RAW"
 
+if [[ -e $ROOT ]]; then
+  exit 0
+fi
+
 FS="$(stat --file-system --format %T -- "$DIR")"
 case "$FS" in
 zfs)

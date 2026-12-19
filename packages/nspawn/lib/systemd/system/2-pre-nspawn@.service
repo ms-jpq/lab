@@ -19,6 +19,7 @@ ExecSearchPath      = %t/current-system/sw/bin
 Slice               = machine.slice
 Type                = oneshot
 RemainAfterExit     = yes
+PrivateTmp          = yes
 
 Environment         = SRC=%S/local/nspawn/cloud.img
 Environment         = DST=%S/local/nspawn/%I
