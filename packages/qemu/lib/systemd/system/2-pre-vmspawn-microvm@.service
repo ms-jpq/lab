@@ -16,6 +16,7 @@ ExecSearchPath      = %t/current-system/sw/bin
 Slice               = machine.slice
 Type                = oneshot
 RemainAfterExit     = yes
+ProtectHome         = yes
 PrivateTmp          = yes
 
 Environment         = SRC=%S/local/qemu/cloud.img/raw

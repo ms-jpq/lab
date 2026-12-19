@@ -24,7 +24,10 @@ let
         "${modulesPath}/virtualisation/disk-image.nix"
       ];
       image.format = "raw";
-      boot.initrd.kernelModules = [ "vmw_vsock_virtio_transport" ];
+      boot.initrd.kernelModules = [
+        "qemu_fw_cfg"
+        "vmw_vsock_virtio_transport"
+      ];
       services.cloud-init.enable = true;
     })
   ];

@@ -3,7 +3,6 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-# TODO: smbios
 LONG_OPTS='name:,cpu:,mem:,qmp:,monitor:,console:,bridge:,kernel:,initrd:,drive:,root:,macvtap:'
 GO="$(getopt --options='' --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
 eval -- set -- "$GO"
@@ -80,6 +79,10 @@ ARGV=(
   qemu-system-x86_64
   -name "$NAME,debug-threads=on"
 )
+
+if [[ -n ${CREDENTIALS_DIRECTORY:-} ]]; then
+  ARGV+=(-fw_cfg "name=opt/io.systemd.credentials/ssh.authorized_keys.root,file=$CREDENTIALS_DIRECTORY/authorized_keys")
+fi
 
 if [[ -n ${PIDFILE:-} ]]; then
   ARGV+=(

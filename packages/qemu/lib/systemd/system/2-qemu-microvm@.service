@@ -22,6 +22,7 @@ Restart             = on-failure
 
 ProtectSystem       = strict
 ProtectHome         = yes
+LoadCredential      = authorized_keys:%h/.ssh/authorized_keys
 PrivateTmp          = yes
 RuntimeDirectory    = local/qemu/%I local/dnsmasq/v-%I/conf.d local/dnsmasq/v-%I/hosts.d
 StateDirectory      = local/qemu
