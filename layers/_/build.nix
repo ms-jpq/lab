@@ -1,7 +1,7 @@
 { ... }:
 {
   packages = [
-    ../../packages/cgi
+    ../../packages/console
     ../../packages/fs
     ../../packages/interactive
     ../../packages/journald
@@ -14,7 +14,6 @@
     ../../packages/systemd-networkd
     ../../packages/systemd-resolved
     ../../packages/systemd-timesyncd
-    ../../packages/ttyd
     ../../packages/unix
     ../sh
   ];

@@ -12,6 +12,7 @@
           (
             with toolchains;
             conv
+            ++ crypto
             ++ docker
             ++ javascript
             ++ m4

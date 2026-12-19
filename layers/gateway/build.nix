@@ -6,6 +6,6 @@
     ../../packages/nginx
     ../../packages/nginx-extras
     ../../packages/local-certs
-    ../../packages/cgi
+    ../../packages/console
   ];
 }
