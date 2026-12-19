@@ -9,7 +9,6 @@ const ALGORITHM = "sha256"
 const SUBREQ = "/-_-validate"
 const COOKIE_NAME = "htpasswd"
 const COOKIE_TTL = 60 * 60 * 24 * 7 * 2
-const DOMAIN_PARTS = 2
 const LOCAL_PATH_RE = /^\/(?![\/\\])/
 const TAB_OR_NEWLINE_RE = /[\t\n\r]/
 const INVALID_FORWARDED_USER_CHAR_RE = /[:\x00-\x1f\x7f]/
@@ -54,10 +53,6 @@ const digest = (domain, plain) =>
       .digest(),
   )
 
-/** @param {NginxHTTPRequest} r */
-const cookieDomain = (r) =>
-  (r.variables.host ?? "").split(".").slice(-DOMAIN_PARTS).join(".")
-
 /**
  * @param {string} s
  * @param {string} sep
@@ -97,6 +92,8 @@ const timingSafeEqual = (a, b) => {
 const cookieName = (secure) =>
   secure ? `__Secure-${COOKIE_NAME}` : COOKIE_NAME
 
+const sessionCookies = new Set([cookieName(true), cookieName(false)])
+
 /**
  * @param {string} domain
  * @param {string} data
@@ -132,7 +129,11 @@ const parseUser = (user) =>
     : undefined
 
 /** @param {NginxHTTPRequest} r */
+const cookieDomain = (r) => r.variables["optimistic_host"] ?? ""
+
+/** @param {NginxHTTPRequest} r */
 const cookieUser = (r) => {
+  const domain = cookieDomain(r)
   const name = cookieName(isSecure(r))
   const parts = (r.headersIn["Cookie"] ?? "").split(";")
 
@@ -144,7 +145,7 @@ const cookieUser = (r) => {
     if (candidate?.trim() !== name || value === undefined) {
       return undefined
     }
-    const plain = decodeCookieValue(cookieDomain(r), value.trim())
+    const plain = decodeCookieValue(domain, value.trim())
     if (!plain) {
       return undefined
     }
@@ -218,6 +219,17 @@ const validate = async (r, creds) => {
 }
 
 export default {
+  /** @param {NginxHTTPRequest} r */
+  upstreamCookie: (r) =>
+    (r.headersIn["Cookie"] ?? "")
+      .split(";")
+      .map((part) => part.trim())
+      .filter((part) => {
+        const [name] = partition(part, "=") ?? []
+        return name && !sessionCookies.has(name.trim())
+      })
+      .join("; "),
+
   /** @param {NginxHTTPRequest} r */
   gate: async (r) => {
     const uri =

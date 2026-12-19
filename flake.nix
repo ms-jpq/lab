@@ -16,12 +16,12 @@
             ++ docker
             ++ javascript
             ++ m4
-            ++ toolchains.nix
             ++ python
             ++ s3
             ++ sh
             ++ terraform
             ++ toml
+            ++ toolchains.nix
             ++ unix
           )
           ++ (with stable; [
