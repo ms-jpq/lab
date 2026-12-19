@@ -1,15 +1,15 @@
 server {
-  listen     [::]:443 default_server ipv6only=off ssl reuseport;
-  listen     [::]:443 default_server ipv6only=off quic reuseport;
-  add_header Alt-Svc 'h3=":$server_port"';
-  include    /etc/local/nginx/auth.nginx;
+  listen            [::]:443 default_server ipv6only=off ssl reuseport;
+  listen            [::]:443 default_server ipv6only=off quic reuseport;
+  add_header        Alt-Svc 'h3=":$server_port"';
+  include           /etc/local/nginx/auth.nginx;
 
-  location / {
-    include           /etc/local/nginx/auth2.nginx;
-    include           /etc/local/nginx/http.d/0-proxy-headers.nginx;
-    proxy_set_header  Authorization $upstream_authorization;
-    proxy_set_header  X-Forwarded-User $htpasswd_verified_user;
-    proxy_pass_header Content-Security-Policy;
-    proxy_pass        http://unix:/run/local/nginx/gateway-https.sock:/;
-  }
+  include           /etc/local/nginx/http.d/0-proxy-headers.nginx;
+  proxy_set_header  Authorization $upstream_authorization;
+  proxy_set_header  X-Forwarded-User $htpasswd_verified_user;
+  proxy_pass_header Content-Security-Policy;
+
+  set               $nginx_backend
+    http://unix:/run/local/nginx/gateway-https.sock;
+  include           /etc/local/nginx/include/proxy-nginx.nginx;
 }

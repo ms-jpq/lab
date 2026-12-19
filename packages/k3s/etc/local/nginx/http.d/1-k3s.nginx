@@ -1,8 +1,7 @@
 server {
   listen [::]:8088 ipv6only=off reuseport;
 
-  location / {
-    proxy_pass_header Content-Security-Policy;
-    proxy_pass        http://127.0.0.1:8008/;
-  }
+  set               $nginx_backend http://127.0.0.1:8008;
+  proxy_pass_header Content-Security-Policy;
+  include           /etc/local/nginx/include/proxy-nginx.nginx;
 }

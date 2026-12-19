@@ -15,10 +15,10 @@ server {
   }
 
   location / {
-    proxy_set_header  Authorization "Basic LLAMA_AUTH";
-    include           /etc/local/nginx/http.d/0-proxy-headers.nginx;
-    proxy_hide_header Alt-Svc;
-    proxy_pass        https://$x_orthanc/llama$request_uri;
+    proxy_set_header   Authorization "Basic LLAMA_AUTH";
+    include            /etc/local/nginx/http.d/0-proxy-headers.nginx;
+    proxy_hide_header  Alt-Svc;
+    proxy_pass         https://$x_orthanc/llama$request_uri;
   }
 }
 

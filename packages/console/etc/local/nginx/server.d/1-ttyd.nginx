@@ -1,3 +1,4 @@
 location /ttyd {
-  proxy_pass http://unix:/run/local/ttyd/ttyd.sock;
+  proxy_http_version 1.1;
+  proxy_pass         http://unix:/run/local/ttyd/ttyd.sock;
 }
