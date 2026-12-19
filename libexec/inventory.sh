@@ -75,6 +75,16 @@ conn() {
   RSY+=(--rsh "${CONN[*]@Q}" --)
 }
 
+shell() {
+  if [[ -n ${LOCAL:-} ]]; then
+    "$@"
+  else
+    conn
+    # shellcheck disable=SC2029
+    "${SSH[@]}" "${*@Q}"
+  fi
+}
+
 case "$ACTION" in
 gen)
   if [[ -f $INVENTORY ]]; then
@@ -114,22 +124,20 @@ ls)
   ;;
 env)
   SCRIPT="$1"
-  if [[ $MACHINE == - ]]; then
-    "${BSH[@]}" < "$SCRIPT"
-  else
-    conn
-    "${SSH[@]}" "${BSH[*]}" < "$SCRIPT"
-  fi
+  shell "${BSH[@]}" < "$SCRIPT"
   ;;
 sync)
   SRC="$1"
-  conn
-  "${RSY[@]}" "$SRC" "$HOST:/"
+  DST="/"
+  if [[ -n ${LOCAL:-} ]]; then
+    sudo -- "${RSY[@]}" "$SRC" "$DST"
+  else
+    conn
+    "${RSY[@]}" "$SRC" "$HOST:$DST"
+  fi
   ;;
 exec)
-  conn
-  # shellcheck disable=SC2029
-  "${SSH[@]}" "${BSH[*]}" "${*@Q}"
+  shell "${BSH[@]}" "$@"
   ;;
 *)
   set -x
