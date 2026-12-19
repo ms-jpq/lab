@@ -46,9 +46,8 @@ btrfs)
   ;;
 esac
 
-tar --extract --directory "$DST" --file "$SRC"
-mkdir -v -p -- "$USRN" "$USRR" "$USRD"
-rm -v -rf -- "$DST/etc/hostname"
+mkdir -v -p -- "$DST"/{etc/ssh,usr/lib} "$USRN" "$USRR" "$USRD"
+cp -- "$SRC/etc/os-release" "$DST/usr/lib/os-release"
 
 cp -v -- /etc/systemd/dnssd/{device-info,ssh,workstation}.dnssd "$USRD/"
 cp -v -- /etc/systemd/resolved.conf.d/* "$BASE/../resolved.conf.d/"/* "$USRR/"
