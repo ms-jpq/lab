@@ -1,0 +1,14 @@
+error_page 420 = @upgrade;
+
+location / {
+  if ($http_upgrade) {
+    return 420;
+  }
+
+  proxy_pass $nginx_backend;
+}
+
+location @upgrade {
+  proxy_http_version 1.1;
+  proxy_pass         $nginx_backend;
+}

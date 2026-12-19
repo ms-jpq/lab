@@ -4,6 +4,7 @@ location /k3s {
 
 location /k3s/ {
   set                       $k3s_tls /var/lib/rancher/k3s/server/tls;
+  proxy_http_version        1.1;
   proxy_ssl_verify          off;
   proxy_pass                https://localhost:6443/;
   proxy_ssl_certificate     $k3s_tls/client-admin.crt;

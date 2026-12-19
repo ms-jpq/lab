@@ -5,8 +5,6 @@ server {
   auth_basic           "console";
   auth_basic_user_file /var/lib/local/nginx/console.htpasswd;
 
-  location / {
-    include    /etc/local/nginx/http.d/0-proxy-headers.nginx;
-    proxy_pass http://unix:/run/local/nginx/console.sock:/;
-  }
+  set                  $nginx_backend http://unix:/run/local/nginx/console.sock;
+  include              /etc/local/nginx/include/proxy-nginx.nginx;
 }
