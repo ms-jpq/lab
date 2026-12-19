@@ -1,18 +1,18 @@
 { ... }:
 {
   packages = [
-    ../../packages/gh-mirror
-    ../../packages/ssh-fwd
-    ../../packages/vb
-    ../../packages/qbittorrent
     ../../layers/_
     ../../layers/journal
     ../../layers/media-player
     ../../layers/nix
     ../../layers/postgres
-    ../../layers/telemetry-collector
     ../../layers/telemetry
+    ../../layers/telemetry-collector
     ../../layers/wireguard
     ../../layers/zfs
+    ../../packages/gh-mirror
+    ../../packages/qbittorrent
+    ../../packages/ssh-fwd
+    ../../packages/vb
   ];
 }
