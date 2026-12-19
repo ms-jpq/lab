@@ -1,6 +1,7 @@
 /// <reference path="../../../../../../node_modules/njs-types/ngx_http_js_module.d.ts" />
 
 import { createHmac } from "crypto"
+import { readFileSync } from "fs"
 import qs from "querystring"
 // @ts-expect-error
 import allow from "/etc/local/default/allow.js"
@@ -12,8 +13,9 @@ const COOKIE_TTL = 60 * 60 * 24 * 7 * 2
 const LOCAL_PATH_RE = /^\/(?![\/\\])/
 const TAB_OR_NEWLINE_RE = /[\t\n\r]/
 const INVALID_FORWARDED_USER_CHAR_RE = /[:\x00-\x1f\x7f]/
+const secretFile = process.env["HTPASSWD_SECRET_FILE"]
 const HMAC_SECRET =
-  process.env["HTPASSWD_SECRET"] ||
+  (secretFile && readFileSync(secretFile, "utf8")) ||
   (() => {
     throw new Error()
   })()

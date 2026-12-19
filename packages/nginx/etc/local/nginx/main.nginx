@@ -12,6 +12,7 @@ include                 /etc/local/nginx/env.d/*.nginx;
 
 http {
   include /etc/local/nginx/http.d/*.nginx;
+  include /run/credentials/nginx.service/*.nginx;
 }
 
 stream {
