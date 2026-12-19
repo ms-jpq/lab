@@ -14,11 +14,6 @@
         pattern = "etc/local/default/.*[.]wg[.]env";
         reload = true;
       }
-      {
-        unit = "1-wg@";
-        pattern = "etc/local/default/.*[.]wg-server[.]env";
-        reload = true;
-      }
     ];
   };
 }
