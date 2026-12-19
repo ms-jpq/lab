@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, watch, ... }:
 {
   packages = [ ];
 
@@ -9,6 +9,6 @@
       winbindd.enable = false;
     };
     environment.etc."samba/smb.conf".source = pkgs.lib.mkForce ./etc/samba/smb.conf;
-    systemd.services.samba-smbd.restartTriggers = [ ./etc/samba ];
+    systemd.services.samba-smbd.reloadTriggers = watch "local/(samba/conf[.]d/.*|default/shares[.]smb[.]conf)";
   };
 }

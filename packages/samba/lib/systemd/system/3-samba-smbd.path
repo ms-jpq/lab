@@ -1,3 +1,0 @@
-[Path]
-PathChanged = %E/local/default/shares.smb.conf
-PathChanged = %E/local/samba/conf.d

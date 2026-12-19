@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, watch, ... }:
 {
   packages = with pkgs; [
     python3Packages.rtslib-fb
@@ -7,6 +7,7 @@
 
   nixos = {
     services.target.enable = true;
+    systemd.services.iscsi-target.reloadTriggers = watch "local/default/shares[.]iscsi[.]yml";
     environment.etc."target/saveconfig.json".enable = false;
   };
 }
