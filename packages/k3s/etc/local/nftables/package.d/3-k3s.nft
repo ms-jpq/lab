@@ -4,7 +4,7 @@ define K3S_POD_IPV4 = 10.42.0.0/16
 define K3S_POD_IPV6 = fd00:42::/56
 
 add element inet user external_ports { tcp . 6443 }
-add element inet user internal_ports { tcp . 10250 }
+add element inet user trusted_ports { tcp . 10250 }
 
 table inet user {
   set k3s_ifs {
@@ -36,6 +36,7 @@ table inet user {
 
   chain forward {
     iifname @k3s_ifs fib saddr . iif oif exists mark set mark | 0xb00b0000 comment "Allow k3s traffic"
-    iifname @internal_ifs iifname != @isolated_ifs ct original protocol . ct original proto-dst @k3s_nodeports mark set mark | 0xb00b0000 comment "Allow k3s nodeport traffic"
+
+    iifname @trusted_ifs ct original protocol . ct original proto-dst @k3s_nodeports mark set mark | 0xb00b0000 comment "Allow k3s nodeport traffic"
   }
 }

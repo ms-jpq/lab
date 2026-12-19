@@ -1,10 +1,10 @@
 {
-  "SEC_DOMAIN": "localhost",
   "ENV_HOST_ALLOW_LIST": [],
   "ENV_HOST_FORWARD_LIST": [],
-  "ENV_LAN_IFS": ["enp1s0"],
-  "ENV_XRAY_CLIENT": 1,
+  "ENV_TRUSTED_IFS": ["enp1s0"],
   "ENV_WAN_IF": "enp2s0",
   "ENV_WG_PEERS": [],
-  "ENV_WG_SERVER_NAME": []
+  "ENV_WG_SERVER_NAME": [],
+  "ENV_XRAY_CLIENT": 1,
+  "SEC_DOMAIN": "localhost"
 }

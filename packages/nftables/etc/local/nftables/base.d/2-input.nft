@@ -12,7 +12,7 @@ table inet user {
     flags interval
   }
 
-  set infra_ports {
+  set trusted_ports {
     type  inet_proto . inet_service
     flags interval
   }
@@ -22,8 +22,9 @@ table inet user {
 
     iifname "lo" mark set mark | $MARK_ACCEPT comment "Allow local traffic"
 
-                                                   ct original protocol . th dport @external_ports mark set mark | $MARK_ACCEPT comment "Allow whitelisted external ports"
-    iifname @internal_ifs                          ct original protocol . th dport @infra_ports    mark set mark | $MARK_ACCEPT comment "Allow whitelisted infrastructure ports"
-    iifname @internal_ifs iifname != @isolated_ifs ct original protocol . th dport @internal_ports mark set mark | $MARK_ACCEPT comment "Allow whitelisted internal ports"
+                          ct original protocol . th dport @external_ports mark set mark | $MARK_ACCEPT comment "Allow whitelisted external ports"
+    iifname @internal_ifs ct original protocol . th dport @internal_ports mark set mark | $MARK_ACCEPT comment "Allow whitelisted internal ports"
+    iifname @trusted_ifs  ct original protocol . th dport @internal_ports mark set mark | $MARK_ACCEPT comment "Allow whitelisted internal ports"
+    iifname @trusted_ifs  ct original protocol . th dport @trusted_ports  mark set mark | $MARK_ACCEPT comment "Allow whitelisted trusted ports"
   }
 }

@@ -1,5 +1,5 @@
 #
 
-add element inet user internal_ports {
+add element inet user trusted_ports {
   tcp . postgresql
 }

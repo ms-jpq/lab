@@ -1,7 +1,6 @@
 { ... }:
 {
   packages = [
-    ../../packages/avahi
     ../../packages/vb
     ../../layers/_
     ../../layers/nix

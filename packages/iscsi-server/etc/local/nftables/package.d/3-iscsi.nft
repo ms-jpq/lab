@@ -1,1 +1,1 @@
-add element inet user internal_ports { tcp . iscsi-target }
+add element inet user trusted_ports { tcp . iscsi-target }
