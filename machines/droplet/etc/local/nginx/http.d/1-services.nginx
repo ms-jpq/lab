@@ -1,6 +1,6 @@
 server {
-  server_name ~^.*$;
-  listen      unix:/run/local/nginx/gateway-https.sock;
+  server_name       ~^.*$;
+  listen            unix:/run/local/nginx/gateway-https.sock;
 
   set               $nginx_backend http://127.0.0.1:8008;
   proxy_set_header  Accept-Encoding "";
