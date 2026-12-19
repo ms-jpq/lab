@@ -116,7 +116,7 @@ JQ
   FILE_IN="$TMP/docker-compose.yml"
   YQ=(gojq --yaml-input --yaml-output)
   CONV=(
-    ./var/sh/zsh/dev/bin/denv.py
+    ./var/nix/share/sh/zsh/dev/bin/denv.py
     -- "$TMP/.env"
     ./var/nix/bin/kompose convert
     --stdout

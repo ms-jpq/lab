@@ -8,9 +8,9 @@ example: .facts/-.env .WAIT facts
 MACHINE ?=
 
 INVENTORY := ./inventory.json
-SH_ENV    := $(VAR)/sh/libexec/env.sh
+SH_ENV    := $(VAR)/nix/share/sh/libexec/env.sh
 
-$(SH_ENV): | $(VAR)/sh
+$(SH_ENV): | $(VAR)/nix
 
 FACT_MACHINES := $(shell ./libexec/inventory.sh --action ls --inventory '$(INVENTORY)')
 
