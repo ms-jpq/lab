@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, tracks, ... }:
 {
   packages = with pkgs; [
     php
@@ -39,6 +39,17 @@
           settings.include = "/etc/local/roundcube/php-fpm.conf";
         };
       };
+      systemd.services = tracks (
+        map
+          (unit: {
+            inherit unit;
+            pattern = "etc/local/credentials/mail[.]domain[.]enc";
+          })
+          [
+            "dovecot"
+            "exim"
+          ]
+      );
       users = {
         users = {
           vmail = {

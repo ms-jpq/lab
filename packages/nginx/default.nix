@@ -23,6 +23,10 @@ in
       { nginx.restartTriggers = pkgs.lib.mkForce [ nginx ]; }
       (tracks [
         {
+          pattern = "etc/local/credentials/(mtls[.]pem|allow[.]js|htpasswd[.]secret|1-xray[.]nginx|.*[.]htpasswd)[.]enc";
+          priority = pkgs.lib.mkForce;
+        }
+        {
           pattern = "etc/local/nginx/.*[.](nginx|js)";
           reload = true;
         }

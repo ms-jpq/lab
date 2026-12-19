@@ -11,6 +11,10 @@
     systemd.services = tracks [
       {
         unit = "1-wg@";
+        pattern = "etc/local/credentials/([^/]+)[.]wg-server[.]enc";
+      }
+      {
+        unit = "1-wg@";
         pattern = "etc/local/default/.*[.]wg[.]env";
         reload = true;
       }

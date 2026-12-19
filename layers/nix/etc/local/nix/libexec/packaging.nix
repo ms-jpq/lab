@@ -160,13 +160,14 @@ let
           pattern,
           unit ? packageName,
           reload ? false,
+          priority ? lib.id,
         }:
         let
           trigger = if reload then "reloadTriggers" else "restartTriggers";
           settings =
             name: files:
             if name == unit then
-              { ${trigger} = triggers files; }
+              { ${trigger} = priority (triggers files); }
             else
               {
                 overrideStrategy = "asDropin";
