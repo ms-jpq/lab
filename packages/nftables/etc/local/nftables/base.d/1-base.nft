@@ -59,7 +59,7 @@ table inet user {
     type filter hook input priority filter + 1
     policy drop
 
-    mark & $MARK_ACCEPT vmap { $MARK_ACCEPT : accept }
+    mark & $MARK_ACCEPT == $MARK_ACCEPT accept
     counter reject with icmpx type admin-prohibited
   }
 
@@ -75,7 +75,7 @@ table inet user {
     type filter hook forward priority filter + 1
     policy drop
 
-    mark & $MARK_ACCEPT vmap { $MARK_ACCEPT : accept }
+    mark & $MARK_ACCEPT == $MARK_ACCEPT accept
     counter reject with icmpx type admin-prohibited
   }
 
