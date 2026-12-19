@@ -37,7 +37,7 @@ while (($#)); do
   esac
 done
 
-export PATH="$PWD/var/nix/bin:$PATH"
+export -- PATH="$PWD/var/nix/bin:$PATH"
 INVENTORY='./inventory.json'
 
 : "${MACHINES[0]:?specify -m MACHINE}"
