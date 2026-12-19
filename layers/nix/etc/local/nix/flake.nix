@@ -25,7 +25,6 @@
     in
     {
       nixosConfigurations.${hostName} = host;
-      # https://github.com/serokell/deploy-rs/pull/207
       deploy.nodes.${hostName} = {
         hostname = hostName;
         remoteBuild = true;
