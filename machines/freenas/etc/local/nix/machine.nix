@@ -1,6 +1,11 @@
 { pkgs, ... }:
 {
-  boot.kernelParams = [ "intel_iommu=on" ];
+  boot = {
+    kernelParams = [ "intel_iommu=on" ];
+    zfs = {
+      requestEncryptionCredentials = false;
+    };
+  };
   environment.systemPackages = with pkgs; [
     figlet
     intel-media-driver

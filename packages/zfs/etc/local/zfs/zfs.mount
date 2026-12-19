@@ -1,0 +1,10 @@
+[Unit]
+Description = Mount -- zfs:${DATASET}
+Requires    = ${UNLOCK}
+After       = ${UNLOCK}
+
+[Mount]
+Type        = zfs
+Options     = nofail
+Where       = %f
+What        = ${DATASET}

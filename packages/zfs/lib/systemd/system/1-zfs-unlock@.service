@@ -1,0 +1,16 @@
+[Unit]
+Description             = Unlock ZFS dataset -- %I
+
+Wants                   = zfs-import.target
+After                   = zfs-import.target
+
+Requires                = sockets.target
+After                   = sockets.target
+
+[Service]
+Type                    = oneshot
+RemainAfterExit         = yes
+
+ExecSearchPath          = %t/current-system/sw/bin
+LoadCredentialEncrypted = zfs.key:%t/local/credentials.sock
+ExecStart               = zfs load-key -L file://%d/zfs.key %I

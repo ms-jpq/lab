@@ -1,6 +1,6 @@
 # ZFS
 
-https://openzfs.github.io/openzfs-docs
+[https://openzfs.github.io/openzfs-docs](https://openzfs.github.io/openzfs-docs)
 
 ## Upgrade
 
