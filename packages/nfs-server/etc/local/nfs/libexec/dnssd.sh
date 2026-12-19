@@ -21,3 +21,5 @@ while read -r EXPORT; do
     envsubst < "$DNSSD_TEMPLATES/nfs.dnssd" | install -m 0644 -o systemd-resolve -g systemd-resolve -- /dev/stdin "/run/systemd/dnssd/$NAME.dnssd"
   fi
 done <<< "$EXPORTS"
+
+systemctl --no-block try-reload-or-restart -- systemd-resolved.service
