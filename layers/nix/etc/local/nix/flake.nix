@@ -34,7 +34,7 @@
           let
             inherit (host) pkgs;
             src = pkgs.deploy-rs.src;
-            deploy-rs = builtins.getFlake "tarball+${builtins.head src.urls}?narHash=${src.outputHash}";
+            deploy-rs = builtins.getFlake "tarball+${src.url}?narHash=${src.outputHash}";
             deployPkgs = deploy-rs.overlays.default (pkgs // { deploy-rs.deploy-rs = pkgs.deploy-rs; }) pkgs;
           in
           deployPkgs.deploy-rs.lib.activate.nixos host;
