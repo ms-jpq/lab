@@ -33,14 +33,12 @@
             kustomize
             rsync
           ]);
+        postBuild = ''ln --symbolic -- ${src} "$out/share/sh"'';
       };
     in
     {
       legacyPackages.${builtins.currentSystem} = stable;
-      packages.${builtins.currentSystem} = {
-        default = nix;
-        sh = stable.runCommandLocal "shell-rc" { } "ln -sTnf -- '${src}' \"$out\"";
-      };
+      packages.${builtins.currentSystem}.default = nix;
       devShells.${builtins.currentSystem}.default = stable.mkShellNoCC {
         packages = [ nix ];
       };

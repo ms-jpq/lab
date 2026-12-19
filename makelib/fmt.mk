@@ -2,7 +2,7 @@
 
 fmt: systemd-fmt shfmt black prettier nginx taplo terraform-fmt nixfmt
 
-systemd-fmt: $(VAR)/sh | $(BIN)
+systemd-fmt: $(VAR)/nix/share/sh
 	export -- SYSTEMD_FMT_IGNORE
 	SYSTEMD_FMT_IGNORE="$$(git ls-files -- '*/services/*.service')"
 	'$</layers/posix/home/.local/bin/systemd-fmt.sh' layers machines

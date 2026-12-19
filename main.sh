@@ -37,7 +37,7 @@ while (($#)); do
   esac
 done
 
-SH="./var/sh"
+SH="./var/nix/share/sh"
 INVENTORY='./inventory.json'
 
 if [[ ${MACHINES[*]} != '*' ]]; then
