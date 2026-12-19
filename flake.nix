@@ -31,7 +31,6 @@
             kubectl
             kubernetes-helm
             kustomize
-            libossp_uuid
             rsync
           ]);
       };
