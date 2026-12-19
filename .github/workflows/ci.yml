@@ -34,16 +34,16 @@ jobs:
           make lint test
 
       - run: |-
-          LOCAL=1 make example k8s
+          make example k8s MACHINE=-
 
       - run: |-
-          LOCAL=1 make --debug
+          make --debug
 
       - run: |-
-          LOCAL=1 ./main.sh --machine -
+          make local MACHINE=-
 
       - run: |-
-          LOCAL=1 ./main.sh --machine - -- --debug
+          make local --debug MACHINE=-
 
       - run: |-
           make test.host
