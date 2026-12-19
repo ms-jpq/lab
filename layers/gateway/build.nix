@@ -4,7 +4,7 @@
     ../../packages/certbot
     ../../packages/console
     ../../packages/http-gateway
-    ../../packages/local-certs
+    ../../packages/mtls
     ../../packages/nginx
     ../../packages/nginx-extras
   ];

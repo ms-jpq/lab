@@ -1,0 +1,10 @@
+---
+scrape_configs:
+  # m5_for([MACH], [
+  - job_name: MACH
+    static_configs:
+      - targets:
+          - MACH:8443
+        labels:
+          __unix_socket__: /run/local/nginx/metrics/MACH.sock
+  # ], m5_assert([ENV_PROMETHEUS_HOSTS]))

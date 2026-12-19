@@ -1,0 +1,1 @@
+../packages/local-certs/bin/local-cert.sh

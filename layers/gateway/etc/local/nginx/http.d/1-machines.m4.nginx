@@ -1,0 +1,14 @@
+# m5_for([MACH], [
+server {
+  server_name MACH.*;
+  listen      unix:/run/local/nginx/gateway-https.sock;
+
+  location / {
+    include           /etc/local/nginx/include/proxy-mtls.nginx;
+    proxy_pass_header Content-Security-Policy;
+    proxy_pass        http://unix:/run/local/nginx/mtls/MACH.sock;
+  }
+}
+
+# ], m5_assert([ENV_MACHINES]))
+include /dev/null;

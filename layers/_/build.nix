@@ -6,7 +6,7 @@
     ../../packages/fs
     ../../packages/interactive
     ../../packages/journald
-    ../../packages/local-certs
+    ../../packages/mtls
     ../../packages/nftables
     ../../packages/nginx
     ../../packages/nginx-extras

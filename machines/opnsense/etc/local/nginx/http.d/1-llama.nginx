@@ -1,0 +1,18 @@
+server {
+  server_name llama.*;
+  listen      [::]:443 ssl;
+
+  location = /-_-llama-auth {
+    internal;
+    proxy_pass              http://unix:/run/local/nginx/htaccess.sock:/llama;
+    proxy_set_header        Authorization $modified_auth;
+    proxy_set_header        Content-Length "";
+    proxy_pass_request_body off;
+  }
+
+  location / {
+    auth_request /-_-llama-auth;
+    include      /etc/local/nginx/include/proxy-mtls.nginx;
+    proxy_pass   http://unix:/run/local/nginx/mtls/orthanc.enp1s0.opnsense.sock:/llama$request_uri;
+  }
+}

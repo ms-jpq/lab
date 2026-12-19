@@ -17,19 +17,17 @@ if [[ -z ${UNDER:-} ]]; then
   done
 fi
 
-REMOTE="$1"
+SOCKET="$1"
 JOURNAL="$2"
 TIMEOUT="$3"
 
 CAT=(
   curl
   --fail
-  --location
-  --insecure
+  --unix-socket "$SOCKET"
   --no-buffer
   --no-progress-meter
   --header 'Accept: application/vnd.fdo.journal'
-  --config -
 )
 
 if [[ -f $JOURNAL ]]; then
@@ -40,7 +38,7 @@ if [[ -f $JOURNAL ]]; then
     CAT+=(--header "Range: entries=$CURSOR:1:")
   fi
 fi
-CAT+=(-- "https://$REMOTE:8443/entries?follow")
+CAT+=(-- "http://localhost/entries?follow")
 
 RTAIL=(
   chronic
@@ -50,8 +48,4 @@ RTAIL=(
   -- -
 )
 
-PASSWD="8080:$({
-  cat -- "${CREDENTIALS_DIRECTORY:?}/journal-auth.env"
-  cut --delimiter '.' --field 1 <<< "$REMOTE"
-} | tr --delete -- '\n' | b3sum --no-names)"
-timeout --preserve-status "$TIMEOUT" "${CAT[@]}" <<< "--user $PASSWD" | "${RTAIL[@]}"
+timeout --preserve-status "$TIMEOUT" "${CAT[@]}" | "${RTAIL[@]}"

@@ -1,10 +1,9 @@
 server {
-  listen               [::]:8443 ipv6only=off ssl reuseport;
-  listen               [::]:8443 ipv6only=off quic reuseport;
-  add_header           Alt-Svc 'h3=":8443"' always;
-  auth_basic           "console";
-  auth_basic_user_file /var/lib/local/nginx/console.htpasswd;
+  listen     [::]:8443 ipv6only=off ssl reuseport;
+  listen     [::]:8443 ipv6only=off quic reuseport;
+  add_header Alt-Svc 'h3=":8443"' always;
+  include    /etc/local/nginx/include/mtls-server.nginx;
 
-  set                  $nginx_backend http://unix:/run/local/nginx/console.sock;
-  include              /etc/local/nginx/include/proxy-nginx.nginx;
+  set        $nginx_backend http://unix:/run/local/nginx/console.sock;
+  include    /etc/local/nginx/include/proxy-nginx.nginx;
 }
