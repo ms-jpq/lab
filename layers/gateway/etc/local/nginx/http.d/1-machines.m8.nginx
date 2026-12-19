@@ -3,14 +3,15 @@
 # m4_pushdef([AUTH], [m5_esyscmd(printf -- %s 'SALT=SEC_MAIL[]MACH_NAME' | b3sum --no-names | jq -e --raw-input --join-output '"8080:\(.)" | @base64')])
 server {
   server_name MACH.*;
-  set         $x_machine MACH.home.arpa:8080;
+  set         $x_machine MACH.home.arpa:8443;
   listen      unix:/run/local/nginx/gateway-https.sock;
 
   location / {
     proxy_pass_header Content-Security-Policy;
     proxy_set_header  Authorization "Basic AUTH";
     include           /etc/local/nginx/http.d/0-proxy-headers.nginx;
-    proxy_pass        http://$x_machine;
+    proxy_hide_header Alt-Svc;
+    proxy_pass        https://$x_machine;
   }
 }
 # m4_popdef([AUTH])

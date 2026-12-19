@@ -9,7 +9,8 @@ server {
     auth_basic_user_file /var/lib/local/nginx/otlp.htpasswd;
     proxy_set_header     Authorization "Basic AUTH";
     include              /etc/local/nginx/http.d/0-proxy-headers.nginx;
-    proxy_pass           http://$x_freenas:8080/otlp$request_uri;
+    proxy_hide_header    Alt-Svc;
+    proxy_pass           https://$x_freenas:8443/otlp$request_uri;
   }
 }
 # m4_popdef([AUTH])

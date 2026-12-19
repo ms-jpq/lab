@@ -2,8 +2,7 @@
   <name>freenas</name>
   <service>
     <host-name>freenas.eno1.pfsense.home.arpa</host-name>
-    <type>_webdav._tcp</type>
-    <port>8080</port>
-    <txt-record>path=/webdav</txt-record>
+    <type>_https._tcp</type>
+    <port>8443</port>
   </service>
 </service-group>
