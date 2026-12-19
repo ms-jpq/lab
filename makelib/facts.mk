@@ -1,7 +1,9 @@
 .PHONY: facts example
 
-example:
-	sed -E -n -e '/^(ENV|SEC)_/p' -- packages/**/examples/*.env machines/**/examples/*.env > .facts/-.env
+example: .facts/-.env .WAIT facts
+
+.facts/-.env: $(shell shopt -u failglob; printf -- '%s ' {packages,layers,machines}/**/examples/*.env)
+	sed -E -n -e '/^(ENV|SEC)_/p' -- $^ > '$@'
 
 MACHINE ?=
 

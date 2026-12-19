@@ -37,16 +37,17 @@ while (($#)); do
   esac
 done
 
-export -- PATH="$PWD/var/nix/bin:$PATH"
+SH="./var/sh"
 INVENTORY='./inventory.json'
 
-: "${MACHINES[0]:?specify -m MACHINE}"
-for MACHINE in "${MACHINES[@]}"; do
-  if ! [[ -f machines/$MACHINE/build.nix ]]; then
-    set -x
-    exit 2
-  fi
-done
+if [[ ${MACHINES[*]} != '*' ]]; then
+  for MACHINE in "${MACHINES[@]}"; do
+    if ! [[ -d "machines/$MACHINE" ]]; then
+      set -x
+      exit 1
+    fi
+  done
+fi
 
 if [[ -z ${UNDER:-} ]]; then
   if ! ((EX)); then
@@ -54,7 +55,7 @@ if [[ -z ${UNDER:-} ]]; then
     if ((DIFF)); then
       MAKE_ARGS+=(DIFF=1)
     fi
-    LOCAL=1 make MACHINE="${MACHINES[*]}" facts "${MAKE_ARGS[@]}" >&2
+    make local "${MAKE_ARGS[@]}" MACHINE="${MACHINES[*]}" >&2
   fi
 
   TEE=(tee)
@@ -72,19 +73,23 @@ if [[ -z ${UNDER:-} ]]; then
   exit
 else
   MACHINE="${MACHINES[*]}"
+  if ((DIFF)); then
+    exec -- git diff --no-index --no-prefix -- "./var/tmp/machines/$MACHINE/fs" "./var/diff/machines/$MACHINE/fs"
+  fi
+
+  EXEC=(
+    ./libexec/inventory.sh
+    --inventory "$INVENTORY"
+    --machine "$MACHINE"
+    --action
+  )
   if ((EX)); then
-    exec -- ./libexec/inventory.sh --inventory "$INVENTORY" --machine "$MACHINE" --action exec -- -c "${*@Q}"
+    ESC="${*@Q}"
+  else
+    SRC="./var/tmp/machines/$MACHINE/fs"
+    "${EXEC[@]}" exec <<< "$(< "$SH/libexec/essentials.sh")"
+    "${EXEC[@]}" sync -- "$SRC/"
+    printf -v ESC -- '%q ' gmake --directory /usr/local/opt/initd "$@"
   fi
-  DIR="./var/tmp/machines/$MACHINE"
-  if ((DIFF)); then
-    DIR="./var/diff/machines/$MACHINE"
-  fi
-  TREE="$(nix-build ./build.nix --argstr machine "$MACHINE" --arg facts "$DIR/mach.env" --no-out-link)"
-  umask 077
-  rsync --recursive --links --perms --chmod=u+w --delete -- "$TREE/" "$DIR/fs/"
-  ./libexec/render.sh m8 "machines/$MACHINE" "$DIR/fs" "$DIR/mach.sec"
-  if ((DIFF)); then
-    exec -- git diff --no-index --no-prefix -- "./var/tmp/machines/$MACHINE/fs" "$DIR/fs"
-  fi
-  printf -- '%s\n' "$DIR/fs"
+  "${EXEC[@]}" exec -- -c "$ESC"
 fi
