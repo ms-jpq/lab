@@ -1,0 +1,8 @@
+[Unit]
+Description  = Decrypt age credentials
+
+[Socket]
+ListenStream = %t/local/credentials.sock
+SocketMode   = 0600
+Accept       = yes
+RemoveOnStop = yes

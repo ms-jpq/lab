@@ -1,0 +1,18 @@
+[Unit]
+Description    = Decrypt age credential
+CollectMode    = inactive-or-failed
+
+Wants          = sshd-keygen.service
+After          = sshd-keygen.service
+
+[Service]
+Type           = oneshot
+StandardInput  = socket
+StandardOutput = socket
+StandardError  = journal
+ProtectSystem  = strict
+ProtectHome    = yes
+PrivateTmp     = yes
+
+ExecSearchPath = %t/current-system/sw/bin
+ExecStart      = %E/local/age/libexec/decrypt.sh
