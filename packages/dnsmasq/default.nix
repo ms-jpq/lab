@@ -1,4 +1,4 @@
-{ pkgs, watch, ... }:
+{ pkgs, trackEtc, ... }:
 {
   packages = with pkgs; [
     dnsmasq
@@ -11,7 +11,7 @@
     };
     systemd.services = {
       dnsmasq.enable = false;
-      "2-dnsmasq@".restartTriggers = watch "local/dnsmasq/.*";
+      "2-dnsmasq@".restartTriggers = trackEtc { pattern = "local/dnsmasq/.*"; };
     };
   };
 }

@@ -1,4 +1,4 @@
-{ pkgs, watch, ... }:
+{ pkgs, trackEtc, ... }:
 {
   packages = with pkgs; [
     opentelemetry-collector-contrib
@@ -27,6 +27,8 @@
       };
     };
     environment.pathsToLink = [ "/share/grafana" ];
-    systemd.services.prometheus.restartTriggers = watch "local/prometheus/scrape[.]d/.*[.]yml";
+    systemd.services.prometheus.restartTriggers = trackEtc {
+      pattern = "local/prometheus/scrape[.]d/.*[.]yml";
+    };
   };
 }

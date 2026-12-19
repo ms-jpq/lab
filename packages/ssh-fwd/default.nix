@@ -1,9 +1,9 @@
-{ watch, ... }:
+{ trackEtc, ... }:
 {
   packages = [ ];
 
   nixos = {
-    systemd.services = watch {
+    systemd.services = trackEtc {
       template = "1-ssh-forward@";
       pattern = "local/default/([^/]+)[.]sshfwd[.]env";
     };

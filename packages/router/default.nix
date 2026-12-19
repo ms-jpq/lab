@@ -1,4 +1,4 @@
-{ pkgs, watch, ... }:
+{ pkgs, trackEtc, ... }:
 {
   packages = with pkgs; [
     dnsdist
@@ -9,7 +9,7 @@
 
   nixos = {
     services.dnsdist.enable = true;
-    systemd.services = watch {
+    systemd.services = trackEtc {
       template = "1-tc@";
       pattern = "local/default/([^/]+)[.]tc[.]env";
     };
