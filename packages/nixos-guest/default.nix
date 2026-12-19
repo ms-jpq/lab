@@ -13,6 +13,7 @@ let
     common
     {
       boot.isNspawnContainer = true;
+      nix.daemon.enable = false;
       networking.useHostResolvConf = false;
     }
   ];
