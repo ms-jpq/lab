@@ -27,10 +27,12 @@
           ++ (with stable; [
             awscli2
             deploy-rs
+            disko
             kompose
             kubectl
             kubernetes-helm
             kustomize
+            nixos-anywhere
             rsync
           ]);
         postBuild = ''ln --symbolic -- ${src} "$out/share/sh"'';
