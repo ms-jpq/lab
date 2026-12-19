@@ -9,4 +9,6 @@ $(LOCAL_TARGETS): $(TMP)/machines/%/fs: .force | $(BIN) $(VAR)/tmp/machines/%/ma
 
 	rm -fr -- '$@'
 	rsync --mkpath --recursive --links --perms --chmod=Du+w -- "$$TREE/" '$@/'
+	ENV_SSH_PUBKEY="$$(sed -n -E "s/^ENV_SSH_PUBKEY='?([^']*)'?$$/\1/p" -- '$(VAR)/tmp/machines/$*/mach.env' | tail -n 1)"
+	export -- ENV_SSH_PUBKEY
 	./libexec/render.sh m8 'machines/$*' '$@' '$(VAR)/tmp/machines/$*/mach.sec'

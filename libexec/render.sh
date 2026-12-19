@@ -25,7 +25,13 @@ deref)
 m4 | m8)
   if [[ ${RECUR:-} == 1 ]]; then
     NAME="${FILE##*/}"
-    bash "${0%/*}/m4.sh" - /dev/stdout "$@" < "$FILE" | sponge -- "${FILE%/*}/${NAME/.$MODE./.}"
+
+    PIPE=(tee)
+    if [[ $MODE == m8 ]]; then
+      : "${ENV_SSH_PUBKEY:?}"
+      PIPE=(age --encrypt --recipient "$ENV_SSH_PUBKEY")
+    fi
+    bash "${0%/*}/m4.sh" - /dev/stdout "$@" < "$FILE" | "${PIPE[@]}" > "${FILE%/*}/${NAME/.$MODE./.}"
     rm -fr -- "$FILE"
   else
     bash "$0" deref "$LINK_BASE" "$FILE"
