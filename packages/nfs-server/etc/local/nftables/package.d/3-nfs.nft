@@ -1,1 +1,1 @@
-add element inet user internal_ports { tcp . nfs }
+add element inet user trusted_ports { tcp . nfs }

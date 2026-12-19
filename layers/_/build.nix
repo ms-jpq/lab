@@ -1,7 +1,6 @@
 { ... }:
 {
   packages = [
-    ../../packages/avahi
     ../../packages/cgi
     ../../packages/fs
     ../../packages/interactive

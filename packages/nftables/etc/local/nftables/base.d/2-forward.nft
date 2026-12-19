@@ -1,7 +1,7 @@
 # NL
 
 table inet user {
-  set isolated_ports {
+  set forward_ports {
     type  inet_proto . inet_service
     flags interval
     elements = { tcp . ssh }
@@ -18,10 +18,10 @@ table inet user {
   }
 
   chain forward {
-    iifname "lo"                                                                       mark set mark | $MARK_ACCEPT comment "Allow local traffic"
-    iifname @internal_ifs iifname != @isolated_ifs                                     mark set mark | $MARK_ACCEPT comment "Allow internal iface traffic"
-    iifname @isolated_ifs oifname    @external_ifs                                     mark set mark | $MARK_ACCEPT comment "Allow isolated iface to external iface traffic"
-    iifname @isolated_ifs ct original protocol . ct original proto-dst @isolated_ports mark set mark | $MARK_ACCEPT comment "Allow whitelisted isolated ports"
+    iifname "lo"                                                                      mark set mark | $MARK_ACCEPT comment "Allow local traffic"
+    iifname @trusted_ifs                                                              mark set mark | $MARK_ACCEPT comment "Allow trusted forwarding"
+    iifname @internal_ifs oifname @external_ifs                                       mark set mark | $MARK_ACCEPT comment "Allow internal traffic to WAN"
+    iifname @internal_ifs ct original protocol . ct original proto-dst @forward_ports mark set mark | $MARK_ACCEPT comment "Allow internal forwarding on selected ports"
 
     ct original protocol . ct original proto-dst . ct original ip  daddr @pass_v4 mark set mark | $MARK_ACCEPT comment "Pass IPv4"
     ct original protocol . ct original proto-dst . ct original ip6 daddr @pass_v6 mark set mark | $MARK_ACCEPT comment "Pass IPv6"

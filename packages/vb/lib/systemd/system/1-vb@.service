@@ -36,6 +36,7 @@ EnvironmentFile  = -%E/local/default/%I.%J.env
 
 Environment      = NETWORKD_DHCP=no
 Environment      = IFACE=%I
+Environment      = NFT_SET=trusted_ifs
 Environment      = VLAN=
 Environment      = DOMAIN=%I.%H.home.arpa
 Environment      = NETDEV=%t/systemd/network/0-%I.netdev
@@ -50,9 +51,11 @@ ExecStartPre     = envsubst2.sh ${NETWORK_TEMPLATE} ${NETWORK}
 ExecStart        = flock -- %t/systemd/network networkctl reload
 ExecReload       = networkctl reconfigure -- ${IFACE}
 
-ExecStart        = !nft -- 'add element inet user internal_ifs    { ${IFACE} }; add element inet user masq_ifs    { ${IFACE} }'
-ExecReload       = !nft -- 'add element inet user internal_ifs    { ${IFACE} }; add element inet user masq_ifs    { ${IFACE} }'
-ExecStop         = !-nft -- 'delete element inet user internal_ifs { ${IFACE} }; delete element inet user masq_ifs { ${IFACE} }'
+ExecStart        = !nft -- 'add element inet user ${NFT_SET} { ${IFACE} }; add element inet user masq_ifs { ${IFACE} }'
+ExecReload       = !nft -- 'add element inet user ${NFT_SET} { ${IFACE} }; add element inet user masq_ifs { ${IFACE} }'
+ExecStop         = !-nft -- 'delete element inet user masq_ifs { ${IFACE} }'
+ExecStop         = !-nft -- 'delete element inet user internal_ifs { ${IFACE} }'
+ExecStop         = !-nft -- 'delete element inet user trusted_ifs { ${IFACE} }'
 
 ExecStop         = !-networkctl delete -- ${IFACE}
 ExecStopPost     = rm -v --recursive --force -- ${NETDEV} ${NETWORK}

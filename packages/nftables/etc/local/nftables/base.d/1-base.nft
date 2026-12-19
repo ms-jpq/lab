@@ -16,7 +16,7 @@ table inet user {
     flags interval
   }
 
-  set isolated_ifs {
+  set trusted_ifs {
     type  ifname
     flags interval
   }
