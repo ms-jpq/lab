@@ -34,7 +34,7 @@ jobs:
           make lint test
 
       - run: |-
-          make example k8s LOCAL=1
+          make example k8s MACHINE=- LOCAL=1
 
       - run: |-
           make --debug
