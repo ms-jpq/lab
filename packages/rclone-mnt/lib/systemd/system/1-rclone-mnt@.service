@@ -14,7 +14,7 @@ IPAccounting    = yes
 Group           = 1000
 CacheDirectory  = local/rclone/%i
 
-EnvironmentFile = %E/local/default/%I.env
+EnvironmentFile = %E/local/default/%I.rclone-mnt.env
 ExecSearchPath  = %t/current-system/sw/bin
 
 Environment     = ENV_RCLONE_MNT_WHAT=

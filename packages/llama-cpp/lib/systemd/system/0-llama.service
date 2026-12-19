@@ -17,10 +17,9 @@ UMask            = 0007
 Environment      = LLAMA_ARG_HOST=%t/local/%J/server.sock
 Environment      = LLAMA_CACHE=%C/local/%J/cache
 Environment      = LLAMA_ARG_MODELS_DIR=%C/local/%J/models
-Environment      = LLAMA_ARG_MODELS_PRESET=%C/local/%J/models.ini
+Environment      = LLAMA_ARG_MODELS_PRESET=%E/local/default/model.%J.ini
 EnvironmentFile  = -%E/local/default/%J.env
 ExecSearchPath   = %t/current-system/sw/bin
 
 ExecStartPre     = mkdir -p -- ${LLAMA_ARG_MODELS_DIR}
-ExecStartPre     = touch -- ${LLAMA_ARG_MODELS_PRESET}
 ExecStart        = llama-server $ARGS

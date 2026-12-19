@@ -12,6 +12,14 @@ let
     directories = namesOfType "directory";
     symlinks = namesOfType "symlink";
 
+    profileDirs =
+      src:
+      lib.filter (dir: builtins.pathExists (src + "/${dir}")) [
+        "bin"
+        "libexec"
+        "share"
+      ];
+
     priority =
       name:
       if lib.hasPrefix "machine-" name then
@@ -37,8 +45,9 @@ let
 
     fileLink = src: file: lib.nameValuePair (zpadOverrides file) "${src}/${file}";
 
-    etcFile = src: tree: file: {
-      name = lib.removePrefix "etc/" file;
+    packageFile = src: tree: file: {
+      path = file;
+      etcName = lib.removePrefix "etc/" file;
       source = "${tree}/${file}";
       hash = builtins.hashFile "sha256" (src + "/${file}");
     };
@@ -72,23 +81,24 @@ let
   fn = helpers lib;
   packages = map install (fn.directories ../packages);
   mappedEtcDirs = lib.filter (lib.hasPrefix "etc/") (lib.attrNames mappings);
-  allEtcFiles = lib.concatMap (package: package.etcFiles) packages;
+  allFiles = lib.concatMap (package: package.files) packages;
+  isEtcFile = file: fn.isEtcFile mappedEtcDirs file.path;
 
   triggers =
     files:
     let
-      selected = file: config.environment.etc.${file.name}.source == file.source;
+      selected = file: !isEtcFile file || config.environment.etc.${file.etcName}.source == file.source;
     in
-    map (file: "${file.name}=${file.hash}") (lib.filter selected files);
+    map (file: "${file.path}=${file.hash}") (lib.filter selected files);
 
-  trackEtc =
+  track =
     {
       pattern,
       template ? null,
     }:
     let
-      match = file: builtins.match pattern file.name;
-      files = lib.filter (file: match file != null) allEtcFiles;
+      match = file: builtins.match pattern file.path;
+      files = lib.filter (file: match file != null) allFiles;
       instance = file: template + utils.escapeSystemdPath (builtins.head (match file));
       dropIn = _: group: {
         overrideStrategy = "asDropin";
@@ -99,8 +109,8 @@ let
     if template == null then triggers files else lib.mapAttrs dropIn (lib.groupBy instance files);
 
   mappings = {
-    "lib/udev/rules.d" = { tree, ... }: {
-      services.udev.packages = [ tree ];
+    "lib/udev/rules.d" = { dir, ... }: {
+      services.udev.packages = [ (pkgs.linkFarm "udev-rules" { "lib/udev/rules.d" = dir; }) ];
     };
 
     "lib/tmpfiles.d" = { names, tree, ... }: {
@@ -132,7 +142,7 @@ let
         };
       };
 
-    "etc/systemd/system" = mappings."lib/systemd/system";
+    "etc/systemd/system" = args: mappings."lib/systemd/system" (args // { bundle = [ ]; });
 
     "etc/systemd/user" = mappings."lib/systemd/user";
 
@@ -145,7 +155,7 @@ let
       in
       {
         environment.etc = builtins.listToAttrs (
-          map (file: lib.nameValuePair file.name { source = applyPriority file.source; }) etcFiles
+          map (file: lib.nameValuePair file.etcName { source = applyPriority file.source; }) etcFiles
         );
       };
   };
@@ -154,15 +164,18 @@ let
     name:
     let
       src = ../packages + "/${name}";
-      definition = import src { inherit config pkgs trackEtc; };
+      definition = import src { inherit config pkgs track; };
 
-      files = fn.listRelativeFiles src;
-      links = lib.genAttrs' files (fn.fileLink src);
+      paths = fn.listRelativeFiles src;
+      links = lib.genAttrs' paths (fn.fileLink src);
       tree = pkgs.linkFarm name links;
       bundle = [ tree ] ++ definition.packages;
 
-      etcPaths = lib.filter (fn.isEtcFile mappedEtcDirs) files;
-      etcFiles = map (fn.etcFile src tree) etcPaths;
+      profileDirs = fn.profileDirs src;
+      profile = pkgs.linkFarm name (lib.genAttrs profileDirs (dir: src + "/${dir}"));
+
+      files = map (fn.packageFile src tree) paths;
+      etcFiles = lib.filter isEtcFile files;
 
       activeMappings = lib.filterAttrs (path: _: builtins.pathExists (src + "/${path}")) mappings;
       register =
@@ -174,11 +187,11 @@ let
         };
     in
     {
-      inherit etcFiles;
+      inherit files;
       module = {
         imports = lib.mapAttrsToList register activeMappings ++ [ (definition.nixos or { }) ];
         systemd.packages = bundle;
-        environment.systemPackages = bundle;
+        environment.systemPackages = lib.optional (profileDirs != [ ]) profile ++ definition.packages;
       };
     };
 in
