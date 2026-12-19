@@ -5,9 +5,10 @@
 .codex/config.toml
 .facts/*.env
 .facts/*.env.*
-.facts/*.sec.json
-.facts/*.sec.env
+.facts/*.nix
 .facts/*.sec
+.facts/*.sec.env
+.facts/*.sec.json
 .facts/-.json
 .git/
 .exp/
