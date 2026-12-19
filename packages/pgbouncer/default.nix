@@ -1,4 +1,4 @@
-{ pkgs, watch, ... }:
+{ pkgs, trackEtc, ... }:
 let
   pgbouncer = pkgs.pgbouncer.override {
     openssl = (import ../local-certs { inherit pkgs; }).openssl;
@@ -14,6 +14,8 @@ in
       enable = true;
       package = pgbouncer;
     };
-    systemd.services.pgbouncer.reloadTriggers = watch "local/default/.*[.]postgresql[.]env";
+    systemd.services.pgbouncer.reloadTriggers = trackEtc {
+      pattern = "local/default/.*[.]postgresql[.]env";
+    };
   };
 }
