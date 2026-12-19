@@ -4,6 +4,11 @@ add element inet user internal_ports { tcp . socks }
 add element inet user external_ports { tcp . http }
 
 table inet user {
+  chain preraw {
+    iifname @external_ifs meta nfproto ipv4 fib saddr oifname @internal_ifs counter reject with icmpx type admin-prohibited comment "Reject spoofed LAN sources"
+    iifname @external_ifs ip6 saddr fc00::/7                                counter reject with icmpx type admin-prohibited comment "Reject WAN ULA sources"
+  }
+
   chain forward {
     ct original proto-dst domain-s counter reject with icmpx admin-prohibited comment "Reject DO{T,Q}"
   }
