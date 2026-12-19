@@ -12,7 +12,7 @@ shfmt: $(BIN)
 
 black: $(BIN)
 	'$</ssort' -- .
-	'$</isort' --profile=black --gitignore -- .
+	git ls-files --deduplicate -z -- '*.py' '*.pyi' | xargs -r -0 -- '$</isort' --profile=black --
 	'$</black' --extend-exclude pack -- .
 
 prettier: $(BIN)

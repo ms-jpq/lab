@@ -9,4 +9,4 @@ RUN mkdir -p -- var && \
   make init NIX=nix && \
   if [ ! -f /etc/os-release ]; then { echo ID=nix; sed -E -e 's/^ENV_//' packages/unix/share/doc/unix/examples/os-release.env; } > /etc/os-release; fi && \
   make example NIX=nix MACHINE=- LOCAL=1 && \
-  LOCAL=1 ./main.sh -m -
+  LOCAL=1 ./main.sh -m - -- --impure

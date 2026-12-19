@@ -139,6 +139,31 @@ sync)
 exec)
   shell "${BSH[@]}" "$@"
   ;;
+deploy)
+  if [[ -n ${LOCAL:-} ]]; then
+    CMD=(
+      nix build
+      --extra-experimental-features 'nix-command flakes'
+      --no-link --no-write-lock-file
+      "path:/etc/local/nix#deploy.nodes.$MACHINE.profiles.system.path"
+      "$@"
+    )
+  else
+    conn
+    DIR="$PWD/var/tmp/machines/$MACHINE"
+
+    CMD=(
+      ./var/nix/bin/deploy
+      --hostname "$HOST"
+      --ssh-user "$USER"
+      --ssh-opts "-o ControlPath=none ${CONN[*]:1}"
+      "path:$DIR/fs/etc/local/nix#$MACHINE.system"
+      "$@" --
+      --override-input hardware "path:$DIR/mach.nix"
+    )
+  fi
+  exec -- "${CMD[@]}"
+  ;;
 *)
   set -x
   exit 2
