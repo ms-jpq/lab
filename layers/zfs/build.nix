@@ -1,8 +1,8 @@
 { ... }:
 {
   packages = [
-    ../../packages/zfs
+    ../../packages/btrfs
     ../../packages/sanoid
-    ../btrfs
+    ../../packages/zfs
   ];
 }

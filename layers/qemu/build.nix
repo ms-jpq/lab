@@ -1,8 +1,11 @@
 { ... }:
 {
   packages = [
-    ../../packages/qemu
+    ../../packages/dnsmasq
+    ../../packages/nixos-guest
     ../../packages/novnc
-    ../nspawn
+    ../../packages/nspawn
+    ../../packages/qemu
+    ../../packages/vb
   ];
 }

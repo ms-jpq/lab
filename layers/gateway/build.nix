@@ -1,11 +1,11 @@
 { ... }:
 {
   packages = [
-    ../../packages/http-gateway
     ../../packages/certbot
+    ../../packages/console
+    ../../packages/http-gateway
+    ../../packages/local-certs
     ../../packages/nginx
     ../../packages/nginx-extras
-    ../../packages/local-certs
-    ../../packages/console
   ];
 }

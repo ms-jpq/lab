@@ -1,8 +1,8 @@
 { ... }:
 {
   packages = [
-    ../../packages/wireguard
-    ../../packages/vb
     ../../packages/dnsmasq
+    ../../packages/vb
+    ../../packages/wireguard
   ];
 }

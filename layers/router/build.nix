@@ -2,9 +2,9 @@
 {
   packages = [
     ../../packages/chrony
-    ../../packages/router
-    ../../packages/vb
     ../../packages/dnsmasq
+    ../../packages/router
     ../../packages/unbound
+    ../../packages/vb
   ];
 }

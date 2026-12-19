@@ -1,6 +1,7 @@
 { ... }:
 {
   packages = [
+    ../../packages/age
     ../../packages/console
     ../../packages/fs
     ../../packages/interactive

@@ -1,10 +1,10 @@
 { ... }:
 {
   packages = [
-    ../../packages/nspawn
-    ../../packages/nixos-guest
-    ../../packages/vb
+    ../../packages/btrfs
     ../../packages/dnsmasq
-    ../btrfs
+    ../../packages/nixos-guest
+    ../../packages/nspawn
+    ../../packages/vb
   ];
 }
