@@ -1,4 +1,4 @@
-{ pkgs, track, ... }:
+{ pkgs, tracks, ... }:
 {
   packages = with pkgs; [
     k9s
@@ -7,6 +7,10 @@
 
   nixos = {
     services.k3s.enable = true;
-    systemd.services.k3s.restartTriggers = track { pattern = "etc/local/default/k3s[.]env"; };
+    systemd.services = tracks [
+      {
+        pattern = "etc/local/default/k3s[.]env";
+      }
+    ];
   };
 }

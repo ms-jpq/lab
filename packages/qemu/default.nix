@@ -1,14 +1,21 @@
-{ pkgs, track, ... }:
+{ pkgs, tracks, ... }:
 let
   guests =
-    template:
-    {
-      ${template}.restartTriggers = track { pattern = "etc/local/qemu/(cloud-init|libexec)/.*"; };
-    }
-    // track {
-      inherit template;
-      pattern = "etc/local/default/([^/]+)[.]qemu[.]env";
-    };
+    unit:
+    tracks [
+      {
+        inherit unit;
+        pattern = "etc/local/qemu/cloud-init/.*";
+      }
+      {
+        inherit unit;
+        pattern = "etc/local/qemu/libexec/.*";
+      }
+      {
+        inherit unit;
+        pattern = "etc/local/default/([^/]+)[.]qemu[.]env";
+      }
+    ];
 in
 {
   packages = with pkgs; [

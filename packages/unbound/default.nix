@@ -1,4 +1,4 @@
-{ pkgs, track, ... }:
+{ pkgs, tracks, ... }:
 {
   packages = [ ];
 
@@ -8,6 +8,11 @@
       resolveLocalQueries = false;
     };
     environment.etc."unbound/unbound.conf".source = pkgs.lib.mkForce ./etc/local/unbound/unbound.conf;
-    systemd.services.unbound.reloadTriggers = track { pattern = "etc/local/unbound/.*"; };
+    systemd.services = tracks [
+      {
+        pattern = "etc/local/unbound/.*";
+        reload = true;
+      }
+    ];
   };
 }

@@ -1,12 +1,17 @@
-{ track, ... }:
+{ tracks, ... }:
 {
   packages = [ ];
 
   nixos = {
     networking.useNetworkd = true;
-    systemd.services.systemd-networkd = {
-      reloadTriggers = track { pattern = "etc/systemd/network/.*"; };
-      restartTriggers = track { pattern = "etc/systemd/networkd[.]conf[.]d/.*"; };
-    };
+    systemd.services = tracks [
+      {
+        pattern = "etc/systemd/network/.*";
+        reload = true;
+      }
+      {
+        pattern = "etc/systemd/networkd[.]conf[.]d/.*";
+      }
+    ];
   };
 }

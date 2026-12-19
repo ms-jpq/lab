@@ -81,32 +81,7 @@ let
   fn = helpers lib;
   packages = map install (fn.directories ../packages);
   mappedEtcDirs = lib.filter (lib.hasPrefix "etc/") (lib.attrNames mappings);
-  allFiles = lib.concatMap (package: package.files) packages;
   isEtcFile = file: fn.isEtcFile mappedEtcDirs file.path;
-
-  triggers =
-    files:
-    let
-      selected = file: !isEtcFile file || config.environment.etc.${file.etcName}.source == file.source;
-    in
-    map (file: "${file.path}=${file.hash}") (lib.filter selected files);
-
-  track =
-    {
-      pattern,
-      template ? null,
-    }:
-    let
-      match = file: builtins.match pattern file.path;
-      files = lib.filter (file: match file != null) allFiles;
-      instance = file: template + utils.escapeSystemdPath (builtins.head (match file));
-      dropIn = _: group: {
-        overrideStrategy = "asDropin";
-        enableDefaultPath = false;
-        restartTriggers = config.systemd.services.${template}.restartTriggers ++ triggers group;
-      };
-    in
-    if template == null then triggers files else lib.mapAttrs dropIn (lib.groupBy instance files);
 
   mappings = {
     "lib/udev/rules.d" = { dir, ... }: {
@@ -160,11 +135,57 @@ let
       };
   };
 
+  tracks =
+    packageName: specs:
+    let
+      allFiles = lib.concatMap (package: package.files) packages;
+      selected = file: !isEtcFile file || config.environment.etc.${file.etcName}.source == file.source;
+      triggers = files: map (file: "${file.path}=${file.hash}") (lib.filter selected files);
+
+      match =
+        unit: pattern: file:
+        let
+          captures = builtins.match pattern file.path;
+          instance = unit + utils.escapeSystemdPath (builtins.head captures);
+        in
+        if captures == null then
+          { }
+        else if lib.hasSuffix "@" unit && captures != [ ] then
+          { ${instance} = file; }
+        else
+          { ${unit} = file; };
+
+      track =
+        {
+          pattern,
+          unit ? packageName,
+          reload ? false,
+        }:
+        let
+          trigger = if reload then "reloadTriggers" else "restartTriggers";
+          settings =
+            name: files:
+            if name == unit then
+              { ${trigger} = triggers files; }
+            else
+              {
+                overrideStrategy = "asDropin";
+                enableDefaultPath = false;
+                ${trigger} = config.systemd.services.${unit}.${trigger} ++ triggers files;
+              };
+        in
+        lib.zipAttrsWith settings (map (match unit pattern) allFiles);
+    in
+    lib.zipAttrsWith (_: lib.mkMerge) (map track specs);
+
   install =
     name:
     let
       src = ../packages + "/${name}";
-      definition = import src { inherit config pkgs track; };
+      definition = import src {
+        inherit config pkgs;
+        tracks = tracks name;
+      };
 
       paths = fn.listRelativeFiles src;
       links = lib.genAttrs' paths (fn.fileLink src);
