@@ -37,18 +37,6 @@ location /die/die/die {
     "htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$optimistic_host; Secure"
     always;
   add_header Set-Cookie
-    "__Host-htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$host"
-    always;
-  add_header Set-Cookie
-    "__Host-htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$optimistic_host"
-    always;
-  add_header Set-Cookie
-    "__Host-htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$host; Secure"
-    always;
-  add_header Set-Cookie
-    "__Host-htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$optimistic_host; Secure"
-    always;
-  add_header Set-Cookie
     "__Secure-htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$host"
     always;
   add_header Set-Cookie

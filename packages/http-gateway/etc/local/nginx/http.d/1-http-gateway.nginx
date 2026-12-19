@@ -5,6 +5,8 @@ server {
   include           /etc/local/nginx/auth.nginx;
 
   include           /etc/local/nginx/http.d/0-proxy-headers.nginx;
+  js_set            $upstream_cookie htpasswd.upstreamCookie;
+  proxy_set_header  Cookie $upstream_cookie;
   proxy_set_header  Authorization $upstream_authorization;
   proxy_set_header  X-Forwarded-User $htpasswd_verified_user;
   proxy_pass_header Content-Security-Policy;
