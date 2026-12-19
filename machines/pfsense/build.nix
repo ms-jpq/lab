@@ -2,7 +2,7 @@
 {
   packages = [
     ../../layers/_
-    ../../layers/ddns
+    ../../layers/ddclient
     ../../layers/gateway
     ../../layers/nix
     ../../layers/openvpn
