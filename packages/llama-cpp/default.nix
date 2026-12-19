@@ -1,4 +1,4 @@
-{ pkgs, track, ... }:
+{ pkgs, tracks, ... }:
 {
   packages = with pkgs; [
     (llama-cpp.override { vulkanSupport = true; })
@@ -6,8 +6,15 @@
 
   nixos = {
     users.groups.nginx = { };
-    systemd.services."0-llama".restartTriggers = track {
-      pattern = "etc/local/default/(llama[.]env|model[.]llama[.]ini)";
-    };
+    systemd.services = tracks [
+      {
+        unit = "0-llama";
+        pattern = "etc/local/default/llama[.]env";
+      }
+      {
+        unit = "0-llama";
+        pattern = "etc/local/default/model[.]llama[.]ini";
+      }
+    ];
   };
 }

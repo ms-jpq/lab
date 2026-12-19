@@ -1,4 +1,4 @@
-{ pkgs, track, ... }:
+{ pkgs, tracks, ... }:
 {
   packages = with pkgs; [
     qrencode
@@ -8,8 +8,17 @@
   nixos = {
     boot.kernelModules = [ "wireguard" ];
     systemd.network.enable = true;
-    systemd.services."1-wg@".reloadTriggers = track {
-      pattern = "etc/local/default/.*[.]wg(-server)?[.]env";
-    };
+    systemd.services = tracks [
+      {
+        unit = "1-wg@";
+        pattern = "etc/local/default/.*[.]wg[.]env";
+        reload = true;
+      }
+      {
+        unit = "1-wg@";
+        pattern = "etc/local/default/.*[.]wg-server[.]env";
+        reload = true;
+      }
+    ];
   };
 }

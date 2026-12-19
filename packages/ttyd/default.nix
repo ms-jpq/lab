@@ -1,4 +1,4 @@
-{ pkgs, track, ... }:
+{ pkgs, tracks, ... }:
 {
   packages = with pkgs; [ ttyd ];
 
@@ -7,6 +7,10 @@
       enable = true;
       writeable = true;
     };
-    systemd.services.ttyd.restartTriggers = track { pattern = "etc/local/default/ttyd[.]env"; };
+    systemd.services = tracks [
+      {
+        pattern = "etc/local/default/ttyd[.]env";
+      }
+    ];
   };
 }
