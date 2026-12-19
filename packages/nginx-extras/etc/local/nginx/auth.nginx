@@ -1,6 +1,4 @@
 include          /etc/local/nginx/js_import.nginx;
-include          /etc/local/nginx/http.d/0-security-headers.nginx;
-add_header       Content-Security-Policy $x_content_security_policy always;
 auth_request     /-_-auth-_-;
 auth_request_set $htpasswd_verified_user $sent_http_x_forwarded_user;
 set              $htpasswd_request_uri $htpasswd_original_uri;
