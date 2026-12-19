@@ -1,0 +1,22 @@
+[Match]
+Name                = lo
+
+[Network]
+LinkLocalAddressing = no
+IPv6AcceptRA        = no
+
+[RoutingPolicyRule]
+Family              = both
+FirewallMark        = 0xb00b0069/0xb00b0069
+Priority            = 100
+Table               = 420
+
+[Route]
+Destination         = 0.0.0.0/0
+Type                = local
+Table               = 420
+
+[Route]
+Destination         = ::/0
+Type                = local
+Table               = 420

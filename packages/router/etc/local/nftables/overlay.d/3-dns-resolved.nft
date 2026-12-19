@@ -11,6 +11,11 @@ table inet user {
     timeout 2h
   }
 
+  chain input_overlay {
+    mark & 0xb00b0069 == 0xb00b0069 tcp dport http ip  daddr != @dns_resolved_v4 counter reject with icmpx type admin-prohibited
+    mark & 0xb00b0069 == 0xb00b0069 tcp dport http ip6 daddr != @dns_resolved_v6 counter reject with icmpx type admin-prohibited
+  }
+
   chain forward_overlay {
     ct direction original oifname @external_ifs ip  daddr != @dns_resolved_v4 counter reject with icmpx type admin-prohibited
     ct direction original oifname @external_ifs ip6 daddr != @dns_resolved_v6 counter reject with icmpx type admin-prohibited
