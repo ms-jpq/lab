@@ -19,7 +19,10 @@
         modules = [
           (import hardware)
           ./configuration.nix
-          { networking.hostName = hostName; }
+          {
+            networking.hostName = hostName;
+            system.stateVersion = "26.11";
+          }
         ];
       };
     in

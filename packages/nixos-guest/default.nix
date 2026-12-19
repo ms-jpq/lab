@@ -6,7 +6,7 @@ let
       useNetworkd = true;
     };
     services.openssh.enable = true;
-    system.stateVersion = config.system.nixos.release;
+    system.stateVersion = config.system.stateVersion;
     users.users.root.openssh.authorizedKeys = config.users.users.root.openssh.authorizedKeys;
   };
   container = pkgs.nixos [

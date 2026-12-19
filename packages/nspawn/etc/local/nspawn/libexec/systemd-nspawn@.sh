@@ -51,7 +51,6 @@ ARGV=(
   --load-credential=ssh.authorized_keys.root:authorized_keys
   --notify-ready yes
   -U
-  # --private-users pick
   --network-veth
   --link-journal try-host
   --private-users-ownership map

@@ -1,6 +1,5 @@
 [Exec]
-# TODO: when zfs supports idmap
-# PrivateUsers          = pick
+PrivateUsers          = pick
 
 [Network]
 Bridge                = v-${MACHINE}
