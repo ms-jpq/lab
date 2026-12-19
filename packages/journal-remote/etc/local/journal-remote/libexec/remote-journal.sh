@@ -51,7 +51,7 @@ RTAIL=(
 )
 
 PASSWD="8080:$({
-  cat -- /etc/local/default/journal-auth.env
+  cat -- "${CREDENTIALS_DIRECTORY:?}/journal-auth.env"
   cut --delimiter '.' --field 1 <<< "$REMOTE"
 } | tr --delete -- '\n' | b3sum --no-names)"
 timeout --preserve-status "$TIMEOUT" "${CAT[@]}" <<< "--user $PASSWD" | "${RTAIL[@]}"

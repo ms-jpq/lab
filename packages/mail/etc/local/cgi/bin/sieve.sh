@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-if [[ ! -t 1 ]]; then
+if ! [[ -t 1 ]]; then
   exec <&3 >&3
 fi
 
@@ -45,7 +45,7 @@ Auth-Port: 2525
 EOF
   ;;
 imap)
-  : "${DOMAIN_NAME?}"
+  DOMAIN_NAME="$(< "${CREDENTIALS_DIRECTORY:?}/mail.domain")"
   case "$AUTH_USER" in
   *@)
     USERNAME="$AUTH_USER$DOMAIN_NAME"

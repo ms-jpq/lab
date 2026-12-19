@@ -4,6 +4,6 @@
 
   nixos.services.xray = {
     enable = true;
-    settingsFile = "/etc/local/default/xray.yml";
+    settings = { };
   };
 }

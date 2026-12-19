@@ -5,7 +5,7 @@ shopt -s inherit_errexit
 shopt -u failglob
 
 RUN="$1"
-REMOTE="$2"
+REMOTE="$(< "$2")"
 
 if [[ -z $REMOTE ]]; then
   exit

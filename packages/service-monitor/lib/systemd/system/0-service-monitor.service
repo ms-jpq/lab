@@ -1,7 +1,6 @@
 [Unit]
 Description               = Polling for failed services
 ConditionFileIsExecutable = %E/local/service-monitor/libexec/cron.sh
-ConditionPathExists       = %E/local/default/service-monitor.env
 
 [Service]
 Type                      = oneshot
@@ -16,9 +15,7 @@ CacheDirectory            = local/%J
 Environment               = RUN=%C/local/%J
 Environment               = USER=%u
 Environment               = HOSTNAME=%H
-Environment               = REMOTE=
-
-EnvironmentFile           = %E/local/default/service-monitor.env
+LoadCredentialEncrypted   = service-monitor.remote:%t/local/credentials.sock
 ExecSearchPath            = %t/current-system/sw/bin
 
-ExecStart                 = %E/local/service-monitor/libexec/cron.sh ${RUN} ${REMOTE}
+ExecStart                 = %E/local/service-monitor/libexec/cron.sh ${RUN} %d/service-monitor.remote

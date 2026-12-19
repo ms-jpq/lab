@@ -14,4 +14,4 @@ Content-Type: text/plain; charset=utf-8
 EOF
 
 hr-run.sh xray api statsquery -server 127.0.0.53:29999
-hr-run.sh gojq --yaml-input --exit-status '.client' /etc/local/default/xray.yml
+hr-run.sh gojq --yaml-input --exit-status '.client' "${CREDENTIALS_DIRECTORY:?}/xray.yml"

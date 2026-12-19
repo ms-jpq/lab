@@ -1,23 +1,21 @@
 [Unit]
-Description      = DDNS Service - %I
-After            = network-online.target
+Description             = DDNS Service - %I
+After                   = network-online.target
 
 [Service]
-Type             = oneshot
-Restart          = on-failure
+Type                    = oneshot
+Restart                 = on-failure
 
-ProtectSystem    = strict
-ProtectHome      = yes
-PrivateTmp       = yes
-RuntimeDirectory = local/ddclient/%I
-ReadWritePaths   = %t %T %V %C
+ProtectSystem           = strict
+ProtectHome             = yes
+PrivateTmp              = yes
+RuntimeDirectory        = local/ddclient/%I
+ReadWritePaths          = %t %T %V %C
 
-CacheDirectory   = local/ddclient
+CacheDirectory          = local/ddclient
 
-Environment      = CONF=%t/local/ddclient/%I.conf
-Environment      = CACHE=%C/local/ddclient
-ExecSearchPath   = %t/current-system/sw/bin
+LoadCredentialEncrypted = %i.ddclient.conf:%t/local/credentials.sock
+Environment             = CACHE=%C/local/ddclient
+ExecSearchPath          = %t/current-system/sw/bin
 
-ExecStartPre     = cp --force -- %E/local/default/%I.ddclient.conf ${CONF}
-ExecStartPre     = chmod -- 600 ${CONF}
-ExecStart        = ddclient -foreground -daemon 0 -noquiet -cache ${CACHE}/%I.cache -file ${CONF}
+ExecStart               = ddclient -foreground -daemon 0 -noquiet -cache ${CACHE}/%I.cache -file %d/%i.ddclient.conf

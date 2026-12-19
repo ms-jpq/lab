@@ -6,3 +6,5 @@ ListenStream = %t/local/credentials.sock
 SocketMode   = 0600
 Accept       = yes
 RemoveOnStop = yes
+
+ExecStartPre = %t/current-system/sw/bin/systemd-creds setup
