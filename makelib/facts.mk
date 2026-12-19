@@ -22,7 +22,17 @@ $(TMP)/machines/%:
 	mkdir -p -- '$@'
 	chmod go-rwx -- '$@'
 
+.facts/mtls.ca.crt .facts/mtls.ca.key &: | $(BIN)
+	export -- PATH="$(abspath $(BIN)):$$PATH"
+	./libexec/local-cert.sh --mode ca --name lab --cert .facts/mtls.ca.crt --key .facts/mtls.ca.key
+
 define FACT_TEMPLATE
+.facts/$1.pem: .facts/mtls.ca.crt .facts/mtls.ca.key | $(BIN)
+	export -- PATH="$(abspath $(BIN)):$$$$PATH"
+	WORK="$$$$(mktemp -d)"
+	trap 'rm -fr -- "$$$$WORK"' EXIT
+	./libexec/local-cert.sh --mode peer --name '$1.home.arpa' --ca-cert .facts/mtls.ca.crt --ca-key .facts/mtls.ca.key --cert "$$$$WORK/peer.crt" --key "$$$$WORK/peer.key" --pem '$$@'
+
 $(TMP)/machines/$1/mach.sec: ./libexec/inventory.sh ./libexec/facts.sh $(wildcard .facts/$1.json .facts/$1.env .facts/$1.sec.json .facts/$1.sec) $(SH_ENV) $(INVENTORY) | $(TMP)/machines/$1
 	umask 077
 	{
@@ -35,8 +45,8 @@ $(TMP)/machines/$1/mach.env: $(TMP)/machines/$1/mach.sec
 
 facts: $(TMP)/machines/$1/mach.nix
 $(TMP)/machines/$1/mach.nix: $(TMP)/machines/$1/mach.env
-	ASSIGNMENT="$$$$(sed -E -n -e '/^ENV_HARDWARE_NIX=/p' -- '$$<')"
-	source -- /dev/stdin <<< "$$$$ASSIGNMENT"
+	LINE="$$$$(sed -E -n -e '/^ENV_HARDWARE_NIX=/p' -- '$$<')"
+	source -- /dev/stdin <<< "$$$$LINE"
 	printf -- '%s\n' "$$$${ENV_HARDWARE_NIX:-}" >'$$@'
 endef
 

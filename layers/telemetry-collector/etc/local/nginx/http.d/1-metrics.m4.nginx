@@ -1,0 +1,14 @@
+# m5_for([HOST], [
+server {
+  listen unix:/run/local/nginx/metrics/HOST.sock;
+
+  location = /metrics {
+    include    /etc/local/nginx/include/proxy-mtls.nginx;
+    proxy_pass http://unix:/run/local/nginx/mtls/metrics-HOST.sock;
+  }
+
+  location / {
+    return 404;
+  }
+}
+# ], m5_assert([ENV_PROMETHEUS_HOSTS]))

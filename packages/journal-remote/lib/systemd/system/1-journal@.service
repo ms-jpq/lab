@@ -1,6 +1,6 @@
 [Unit]
 Description             = Tail Remote Journal -- %I
-After                   = network-online.target
+After                   = network-online.target nginx.service
 
 [Service]
 ProtectSystem           = strict
@@ -14,6 +14,5 @@ StateDirectory          = local/%J
 SuccessExitStatus       = 1 6
 
 Environment             = TIMEOUT=60
-LoadCredentialEncrypted = journal-auth.env:%t/local/credentials.sock
 ExecSearchPath          = %t/current-system/sw/bin
-ExecStart               = %E/local/journal-remote/libexec/remote-journal.sh %I %S/local/%J/%I.journal ${TIMEOUT}
+ExecStart               = %E/local/journal-remote/libexec/remote-journal.sh %t/local/nginx/mtls/%I.sock %S/local/%J/%I.journal ${TIMEOUT}

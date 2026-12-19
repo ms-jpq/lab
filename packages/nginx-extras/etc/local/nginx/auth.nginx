@@ -1,4 +1,5 @@
 include          /etc/local/nginx/js_import.nginx;
+include          /etc/local/nginx/include/validate.nginx;
 auth_request     /-_-auth-_-;
 auth_request_set $htpasswd_verified_user $sent_http_x_forwarded_user;
 set              $htpasswd_request_uri $htpasswd_original_uri;
@@ -12,15 +13,6 @@ location /-_-auth-_- {
 location /-_-auth-_-/-_- {
   auth_request off;
   js_content   htpasswd.login;
-}
-
-location = /-_-validate {
-  internal;
-  proxy_pass              http://unix:/run/local/nginx/htaccess.sock:/;
-  proxy_set_header        Authorization $htpasswd_authz;
-  proxy_set_header        Content-Length "";
-  proxy_set_header        X-Real-IP $htpasswd_ip;
-  proxy_pass_request_body off;
 }
 
 location = /die/die/die {

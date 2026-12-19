@@ -18,30 +18,28 @@ map $upstream_http_x_original_url $x_request_uri {
 }
 
 server {
-  listen               unix:/run/local/nginx/htaccess.sock;
-  auth_basic           "-";
-  auth_basic_user_file /var/lib/local/nginx/gateway.htpasswd;
+  listen unix:/run/local/nginx/htaccess.sock;
 
-  location / {
-    try_files /dev/null =204;
+  location = / {
+    auth_basic           "-";
+    auth_basic_user_file /var/lib/local/nginx/gateway.htpasswd;
+    try_files            /dev/null =204;
+  }
+
+  location ~ ^/(?<realm>[a-z0-9_-]+)$ {
+    auth_basic           $realm;
+    auth_basic_user_file /run/credentials/nginx.service/$realm.htpasswd;
+    try_files            /dev/null =204;
   }
 }
 
 server {
   include /etc/local/nginx/js_import.nginx;
+  include /etc/local/nginx/include/validate.nginx;
   listen  unix:/run/local/nginx/direct_auth.sock;
   set     $htpasswd_request_uri $htpasswd_original_uri;
 
   location = / {
     js_content htpasswd.gate;
-  }
-
-  location = /-_-validate {
-    internal;
-    proxy_pass              http://unix:/run/local/nginx/htaccess.sock:/;
-    proxy_set_header        Authorization $htpasswd_authz;
-    proxy_set_header        Content-Length "";
-    proxy_set_header        X-Real-IP $htpasswd_ip;
-    proxy_pass_request_body off;
   }
 }

@@ -1,0 +1,4 @@
+ssl_certificate        /run/credentials/nginx.service/mtls.pem;
+ssl_certificate_key    /run/credentials/nginx.service/mtls.pem;
+ssl_client_certificate /etc/local/mtls/ca.crt;
+ssl_verify_client      on;

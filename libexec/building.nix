@@ -42,11 +42,10 @@ let
     pkgs.runCommand (name dir)
       {
         nativeBuildInputs = [ tools.default ];
-        SHELL_RC = tools.sh;
       }
       ''
         ${rsync files "$out"}
-        bash ${renderer}/libexec/render.sh m4 "${dirOf dir}/${baseNameOf dir}" "$out" "${facts}"
+        bash ${renderer}/libexec/render.sh m4 "${dirOf dir}/${baseNameOf dir}" "$out" "${facts}" -DSHELL_RC=${tools.sh} -DMTLS_CA=${../.facts/mtls.ca.crt}
         ${rsy} --exclude=/etc/local/nix --exclude=/etc/nixos/flake.nix --exclude='*.m8.*' --exclude='!*' -- "$out/" "${packagePath dir}/"
         cp -- ${./files.nix} "${packagePath dir}/default.nix"
       '';

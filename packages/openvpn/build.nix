@@ -1,1 +1,4 @@
-../../libexec/files.nix
+{ ... }:
+{
+  packages = [ ../local-certs ];
+}

@@ -1,0 +1,17 @@
+server {
+  server_name otlp.*;
+  listen      unix:/run/local/nginx/gateway-https.sock;
+
+  location = /-_-otlp-auth {
+    internal;
+    proxy_pass              http://unix:/run/local/nginx/htaccess.sock:/otlp;
+    proxy_set_header        Content-Length "";
+    proxy_pass_request_body off;
+  }
+
+  location / {
+    auth_request /-_-otlp-auth;
+    include      /etc/local/nginx/include/proxy-mtls.nginx;
+    proxy_pass   http://unix:/run/local/nginx/mtls/freenas.enp1s0.pfsense.sock:/otlp$request_uri;
+  }
+}

@@ -3,7 +3,7 @@
 LOCAL_TARGETS := $(patsubst %,$(TMP)/machines/%/fs,$(MACHINE))
 local: $(LOCAL_TARGETS)
 
-$(LOCAL_TARGETS): $(TMP)/machines/%/fs: .force | $(BIN) $(VAR)/tmp/machines/%/mach.env $(VAR)/tmp/machines/%/mach.sec $(VAR)/tmp/machines/%/mach.nix
+$(LOCAL_TARGETS): $(TMP)/machines/%/fs: .force | $(BIN) $(VAR)/tmp/machines/%/mach.env $(VAR)/tmp/machines/%/mach.sec $(VAR)/tmp/machines/%/mach.nix .facts/%.pem
 	export -- PATH="$(abspath $(BIN)):$$PATH"
 	TREE="$$(nix-build --no-out-link --argstr machine '$*' --arg facts '$(VAR)/tmp/machines/$*/mach.env' -- ./build.nix)"
 

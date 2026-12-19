@@ -1,7 +1,4 @@
 { pkgs, ... }:
 {
-  packages = with pkgs; [
-    openssl
-    openvpn
-  ];
+  packages = [ pkgs.openvpn ];
 }
