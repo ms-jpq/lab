@@ -34,7 +34,7 @@ jobs:
           make lint test
 
       - run: |-
-          make example k8s MACHINE=-
+          make example k8s
 
       - run: |-
           make --debug
@@ -46,7 +46,7 @@ jobs:
           make local --debug MACHINE=-
 
       - run: |-
-          make test.host
+          LOCAL=1 ./main.sh -m -
 
       - run: |-
           make fmt
