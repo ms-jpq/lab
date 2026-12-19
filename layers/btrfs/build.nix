@@ -1,7 +1,7 @@
 { ... }:
 {
   packages = [
-    ../../packages/btrfs
     ../../packages/btrbk
+    ../../packages/btrfs
   ];
 }

@@ -1,9 +1,9 @@
 { ... }:
 {
   packages = [
-    ../../packages/openvpn
-    ../../packages/vb
     ../../packages/dnsmasq
     ../../packages/local-certs
+    ../../packages/openvpn
+    ../../packages/vb
   ];
 }

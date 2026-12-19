@@ -1,9 +1,9 @@
 { ... }:
 {
   packages = [
-    ../../packages/postgresql
-    ../../packages/pgbouncer
+    ../../packages/btrfs
     ../../packages/local-certs
-    ../btrfs
+    ../../packages/pgbouncer
+    ../../packages/postgresql
   ];
 }

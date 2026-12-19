@@ -1,10 +1,10 @@
 { ... }:
 {
   packages = [
+    ../../packages/avahi
+    ../../packages/iscsi-server
     ../../packages/nfs-server
     ../../packages/samba
-    ../../packages/iscsi-server
-    ../../packages/avahi
     ../../packages/wsdd
   ];
 }
