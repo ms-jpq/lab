@@ -1,4 +1,4 @@
-{ pkgs, trackEtc, ... }:
+{ pkgs, track, ... }:
 {
   packages = [ ];
 
@@ -9,8 +9,8 @@
       winbindd.enable = false;
     };
     environment.etc."samba/smb.conf".source = pkgs.lib.mkForce ./etc/samba/smb.conf;
-    systemd.services.samba-smbd.reloadTriggers = trackEtc {
-      pattern = "local/(samba/conf[.]d/.*|default/shares[.]smb[.]conf)";
+    systemd.services.samba-smbd.reloadTriggers = track {
+      pattern = "etc/local/(samba/conf[.]d/.*|default/shares[.]smb[.]conf)";
     };
   };
 }

@@ -1,4 +1,4 @@
-{ pkgs, trackEtc, ... }:
+{ pkgs, track, ... }:
 {
   packages = with pkgs; [
     b3sum
@@ -32,7 +32,7 @@
     xz
   ];
 
-  nixos.systemd.services.systemd-sysctl.restartTriggers = trackEtc {
-    pattern = "sysctl[.]d/.*[.]conf";
+  nixos.systemd.services.systemd-sysctl.restartTriggers = track {
+    pattern = "etc/sysctl[.]d/.*[.]conf";
   };
 }

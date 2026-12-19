@@ -8,9 +8,9 @@ RUN="$1"
 WANTS="$RUN/remote-fs.target.wants"
 
 mkdir -p -- "$WANTS"
-for ENV in /etc/local/default/*.rmount.env; do
+for ENV in /etc/local/default/*.rclone-mnt.env; do
   BASE="${ENV##*/}"
-  STEM="${BASE%".env"}"
+  STEM="${BASE%.rclone-mnt.env}"
   NAME=$(systemd-escape -- "$STEM")
   ln -sTnf -- /etc/systemd/system/1-rclone-mnt@.service "$WANTS/1-rclone-mnt@$NAME.service"
 done

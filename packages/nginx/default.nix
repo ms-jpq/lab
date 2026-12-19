@@ -1,4 +1,4 @@
-{ pkgs, trackEtc, ... }:
+{ pkgs, track, ... }:
 let
   localCerts = import ../local-certs { inherit pkgs; };
   nginx = pkgs.nginx.override {
@@ -24,7 +24,7 @@ in
     environment.etc."local/nginx/http.d/0-mime.nginx".source = "${nginx}/conf/mime.types";
     systemd.services.nginx = {
       restartTriggers = pkgs.lib.mkForce [ nginx ];
-      reloadTriggers = trackEtc { pattern = "local/(nginx/.*[.](nginx|js)|default/allow[.]js)"; };
+      reloadTriggers = track { pattern = "etc/local/(nginx/.*[.](nginx|js)|default/allow[.]js)"; };
     };
   };
 }

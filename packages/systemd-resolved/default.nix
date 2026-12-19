@@ -1,11 +1,11 @@
-{ trackEtc, ... }:
+{ track, ... }:
 {
   packages = [ ];
 
   nixos = {
     services.resolved.enable = true;
-    systemd.services.systemd-resolved.reloadTriggers = trackEtc {
-      pattern = "systemd/(resolved[.]conf[.]d|dns-delegate[.]d|dnssd)/.*";
+    systemd.services.systemd-resolved.reloadTriggers = track {
+      pattern = "etc/systemd/(resolved[.]conf[.]d|dns-delegate[.]d|dnssd)/.*";
     };
   };
 }

@@ -4,6 +4,16 @@ set -Eeuo pipefail
 shopt -s inherit_errexit
 shopt -u failglob dotglob
 
+for CONF in /etc/avahi/services/*.service; do
+  cp --dereference --remove-destination -- "$CONF" "/run/avahi/services/static-${CONF##*/}"
+done
+
+for CONF in /run/avahi/services/static-*.service; do
+  if ! [[ -f /etc/avahi/services/${CONF##*/static-} ]]; then
+    rm -f -- "$CONF"
+  fi
+done
+
 declare -A SOURCES=()
 for CONF in /usr/lib/systemd/dnssd/*.dnssd /run/systemd/dnssd/*.dnssd /etc/systemd/dnssd/*.dnssd; do
   SOURCES["${CONF##*/}"]="$CONF"

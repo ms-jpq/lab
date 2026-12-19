@@ -1,4 +1,4 @@
-{ pkgs, trackEtc, ... }:
+{ pkgs, track, ... }:
 {
   packages = with pkgs; [
     rclone
@@ -6,9 +6,9 @@
 
   nixos = {
     programs.fuse.enable = true;
-    systemd.services = trackEtc {
+    systemd.services = track {
       template = "1-rclone-mnt@";
-      pattern = "local/default/([^/]+[.]rmount)[.]env";
+      pattern = "etc/local/default/([^/]+)[.]rclone-mnt[.]env";
     };
   };
 }
