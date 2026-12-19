@@ -1,4 +1,15 @@
-{ pkgs, ... }:
+{ pkgs, watch, ... }:
+let
+  guests =
+    template:
+    {
+      ${template}.restartTriggers = watch "local/qemu/(cloud-init|libexec)/.*";
+    }
+    // watch {
+      inherit template;
+      pattern = "local/default/([^/]+)[.]qemu[.]env";
+    };
+in
 {
   packages = with pkgs; [
     cdrkit
@@ -20,6 +31,6 @@
       };
       groups.swtpm = { };
     };
-    systemd.services.nginx.reloadTriggers = [ ./etc/local/nginx ];
+    systemd.services = guests "2-qemu-microvm@" // guests "2-qemu-q35@";
   };
 }

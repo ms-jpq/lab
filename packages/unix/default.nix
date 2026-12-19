@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, watch, ... }:
 {
   packages = with pkgs; [
     b3sum
@@ -31,4 +31,6 @@
     util-linux
     xz
   ];
+
+  nixos.systemd.services.systemd-sysctl.restartTriggers = watch "sysctl[.]d/.*[.]conf";
 }

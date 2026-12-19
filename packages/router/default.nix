@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, watch, ... }:
 {
   packages = with pkgs; [
     dnsdist
@@ -7,5 +7,11 @@
     wireguard-tools
   ];
 
-  nixos.services.dnsdist.enable = true;
+  nixos = {
+    services.dnsdist.enable = true;
+    systemd.services = watch {
+      template = "1-tc@";
+      pattern = "local/default/([^/]+)[.]tc[.]env";
+    };
+  };
 }

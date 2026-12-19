@@ -1,12 +1,18 @@
-{ ... }:
+{ watch, ... }:
 {
   packages = [ ];
 
-  nixos.users = {
-    users.ssh-fwd = {
-      isSystemUser = true;
-      group = "ssh-fwd";
+  nixos = {
+    systemd.services = watch {
+      template = "1-ssh-forward@";
+      pattern = "local/default/([^/]+)[.]sshfwd[.]env";
     };
-    groups.ssh-fwd = { };
+    users = {
+      users.ssh-fwd = {
+        isSystemUser = true;
+        group = "ssh-fwd";
+      };
+      groups.ssh-fwd = { };
+    };
   };
 }
