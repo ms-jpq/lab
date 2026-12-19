@@ -1,8 +1,0 @@
-<service-group>
-  <name>freenas</name>
-  <service>
-    <host-name>freenas.eno1.pfsense.home.arpa</host-name>
-    <type>_http._tcp</type>
-    <port>8080</port>
-  </service>
-</service-group>

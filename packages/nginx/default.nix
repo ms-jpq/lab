@@ -7,7 +7,6 @@ let
     modules = with pkgs.nginxModules; [
       moreheaders
       njs
-      dav
     ];
   };
 in

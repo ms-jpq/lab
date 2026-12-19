@@ -2,8 +2,8 @@ server {
   listen               [::]:8443 ipv6only=off ssl reuseport;
   listen               [::]:8443 ipv6only=off quic reuseport;
   add_header           Alt-Svc 'h3=":8443"' always;
-  auth_basic           "8080";
-  auth_basic_user_file /var/lib/local/nginx/8080.htpasswd;
+  auth_basic           "console";
+  auth_basic_user_file /var/lib/local/nginx/console.htpasswd;
 
   location / {
     include    /etc/local/nginx/http.d/0-proxy-headers.nginx;

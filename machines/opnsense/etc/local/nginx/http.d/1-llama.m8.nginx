@@ -1,7 +1,7 @@
 # m4_pushdef([LLAMA_AUTH], [m5_esyscmd(printf -- %s 'SALT=SEC_MAIL[]orthanc' | b3sum --no-names | jq -e --raw-input --join-output '"8080:\(.)" | @base64')])
 server {
   server_name  llama.*;
-  set          $x_orthanc orthanc.enp1s0.opnsense.home.arpa:8080;
+  set          $x_orthanc orthanc.enp1s0.opnsense.home.arpa:8443;
   listen       [[::]]:443 ssl;
   auth_request /-_-llama-auth;
 
@@ -15,9 +15,10 @@ server {
   }
 
   location / {
-    proxy_set_header Authorization "Basic LLAMA_AUTH";
-    include          /etc/local/nginx/http.d/0-proxy-headers.nginx;
-    proxy_pass       http://$x_orthanc/llama$request_uri;
+    proxy_set_header  Authorization "Basic LLAMA_AUTH";
+    include           /etc/local/nginx/http.d/0-proxy-headers.nginx;
+    proxy_hide_header Alt-Svc;
+    proxy_pass        https://$x_orthanc/llama$request_uri;
   }
 }
 

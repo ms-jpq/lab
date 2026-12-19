@@ -25,6 +25,7 @@ CAT=(
   curl
   --fail
   --location
+  --insecure
   --no-buffer
   --no-progress-meter
   --header 'Accept: application/vnd.fdo.journal'
@@ -39,7 +40,7 @@ if [[ -f $JOURNAL ]]; then
     CAT+=(--header "Range: entries=$CURSOR:1:")
   fi
 fi
-CAT+=(-- "http://$REMOTE:8080/entries?follow")
+CAT+=(-- "https://$REMOTE:8443/entries?follow")
 
 RTAIL=(
   chronic

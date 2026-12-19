@@ -3,10 +3,13 @@ scrape_configs:
   # m5_for([MACH], [
   # m4_pushdef([MACH_NAME], [m4_regexp(MACH, [\(^[^.]+\)], [\1])])
   - job_name: MACH
+    scheme: https
+    tls_config:
+      insecure_skip_verify: true
     basic_auth:
       username: "8080"
       password: m5_esyscmd(printf -- %s 'SALT=SEC_MAIL[]MACH_NAME' | b3sum --no-names)
     static_configs:
       - targets:
-          - MACH:8080
+          - MACH:8443
   # ], m5_assert([ENV_PROMETHEUS_HOSTS]))
