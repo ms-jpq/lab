@@ -6,7 +6,6 @@ table inet user {
   }
 
   chain forward {
-    iifname @docker_ifs ip  saddr @internal_v4 ip  daddr != 127.0.0.0/8 mark set mark | 0xb00b0000 comment "Allow local IP4 traffic"
-    iifname @docker_ifs ip6 saddr @internal_v6 ip6 daddr != ::1/128     mark set mark | 0xb00b0000 comment "Allow local IP6 traffic"
+    iifname @docker_ifs fib saddr . iif oif exists mark set mark | 0xb00b0000 comment "Allow Docker traffic"
   }
 }
