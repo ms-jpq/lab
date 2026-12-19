@@ -2,7 +2,6 @@
 
 set -Eeuo pipefail
 shopt -s inherit_errexit
-shopt -u failglob
 
 SRC="$1"
 DST="$2"
@@ -26,5 +25,4 @@ btrfs)
   ;;
 esac
 
-cat -- ~/.ssh/authorized_keys ~/.ssh/*.pub > "$ROOT/root/.ssh/authorized_keys"
 ssh-keygen -A -f "$ROOT"

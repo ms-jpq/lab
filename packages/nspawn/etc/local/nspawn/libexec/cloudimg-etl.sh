@@ -47,7 +47,7 @@ btrfs)
 esac
 
 tar --extract --directory "$DST" --file "$SRC"
-mkdir -v -p -- "$DST/root/.ssh" "$USRN" "$USRR" "$USRD"
+mkdir -v -p -- "$USRN" "$USRR" "$USRD"
 rm -v -rf -- "$DST/etc/hostname"
 
 cp -v -- /etc/systemd/dnssd/{device-info,ssh,workstation}.dnssd "$USRD/"

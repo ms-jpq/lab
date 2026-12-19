@@ -48,6 +48,7 @@ ARGV=(
   systemd-nspawn
   --keep-unit
   --boot
+  --load-credential=ssh.ephemeral-authorized_keys-all:authorized_keys
   --notify-ready yes
   -U
   # --private-users pick
