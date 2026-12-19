@@ -23,32 +23,9 @@ location = /-_-validate {
   proxy_pass_request_body off;
 }
 
-location /die/die/die {
-  add_header Set-Cookie
-    "htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$host"
-    always;
-  add_header Set-Cookie
-    "htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$optimistic_host"
-    always;
-  add_header Set-Cookie
-    "htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$host; Secure"
-    always;
-  add_header Set-Cookie
-    "htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$optimistic_host; Secure"
-    always;
-  add_header Set-Cookie
-    "__Secure-htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$host"
-    always;
-  add_header Set-Cookie
-    "__Secure-htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$optimistic_host"
-    always;
-  add_header Set-Cookie
-    "__Secure-htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$host; Secure"
-    always;
-  add_header Set-Cookie
-    "__Secure-htpasswd=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict; Domain=$optimistic_host; Secure"
-    always;
-  return     307 /;
+location = /die/die/die {
+  auth_request off;
+  js_content   htpasswd.logout;
 }
 
 error_page       401 @e401;

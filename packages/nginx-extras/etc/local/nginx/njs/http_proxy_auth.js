@@ -164,17 +164,19 @@ const cookieUser = (r) => {
 /**
  * @param {NginxHTTPRequest} r
  * @param {string} user
+ * @param {number} ttl
+ * @param {boolean} [secure]
  */
-const buildCookie = (r, user) => {
+const buildCookie = (r, user, ttl, secure = isSecure(r)) => {
   const domain = cookieDomain(r)
-  const secure = isSecure(r)
-  const exp = Math.round(Date.now() + COOKIE_TTL * 1000)
+  const exp = Date.now() + ttl * 1000
+  const value = ttl === 0 ? "" : encodeCookieValue(domain, `${user}:${exp}`)
 
   const morsels = [
-    `${cookieName(secure)}=${encodeCookieValue(domain, `${user}:${exp}`)}`,
+    `${cookieName(secure)}=${value}`,
     `Domain=${domain}`,
     `Expires=${new Date(exp).toUTCString()}`,
-    `Max-Age=${COOKIE_TTL}`,
+    `Max-Age=${ttl}`,
     "Path=/",
     "SameSite=Strict",
     "HttpOnly",
@@ -254,6 +256,15 @@ export default {
   },
 
   /** @param {NginxHTTPRequest} r */
+  logout: (r) => {
+    r.headersOut["Set-Cookie"] = [
+      buildCookie(r, "", 0, false),
+      buildCookie(r, "", 0, true),
+    ]
+    return r.return(307, "/")
+  },
+
+  /** @param {NginxHTTPRequest} r */
   login: async (r) => {
     const origin = `${r.variables.scheme}://${r.variables.host}`
     const ref = r.headersIn["Referer"] ?? ""
@@ -279,7 +290,7 @@ export default {
       return r.return(401)
     }
 
-    r.headersOut["Set-Cookie"] = [buildCookie(r, username)]
+    r.headersOut["Set-Cookie"] = [buildCookie(r, username, COOKIE_TTL)]
 
     const requested = stringOrEmpty(rawRedirect)
     const redirectPath = requested.startsWith(origin + "/")
