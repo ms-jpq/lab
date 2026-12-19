@@ -36,8 +36,7 @@ openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc -subj "$SUBJ
 openssl x509 -req -days "$DAYS" -CA "$SERVER_CRT" -CAkey "$SERVER_KEY" -in "$CLIENT_REQ" -out "$CLIENT_CRT_SIGNED"
 openvpn --tls-crypt-v2 "$SERVER_TLS_CRYPT" --genkey tls-crypt-v2-client "$CLIENT_TLS_CRYPT"
 
-# shellcheck disable=SC1091
-source -- /etc/local/default/o-0.ovpn.env
+OVPN_SERVER_NAME="$(< "${CREDENTIALS_DIRECTORY:?}/o-0.ovpn-server")"
 
 CLIENT_CA="$(< "$SERVER_CRT")"
 CLIENT_CRT="$(< "$CLIENT_CRT_SIGNED")"

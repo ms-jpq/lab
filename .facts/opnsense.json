@@ -1,5 +1,5 @@
 {
-  "ENV_CERTBOT_SITES": [
+  "SEC_CERTBOT_SITES": [
     "SEC_TLD",
     "llama.SEC_TLD",
     "m5_for([MACH], [MACH.SEC_TLD,], ENV_MACHINES)"
@@ -35,14 +35,14 @@
     "orthanc.enp1s0.opnsense",
     "roku.enp1s0.opnsense"
   ],
-  "ENV_OVPN_SERVER_NAME": "ENV_WG_SERVER_NAME",
+  "SEC_OVPN_SERVER_NAME": "SEC_WG_SERVER_NAME",
   "ENV_OVPN_TCP_CLIENT_PORT": 1194,
-  "ENV_PUBLIC_SITES": [],
+  "SEC_PUBLIC_SITES": [],
   "ENV_TRUSTED_IFS": ["enp1s0"],
   "ENV_WAN_IF": "enp2s0",
   "ENV_WG_PEERS": ["pfsense", "freenas"],
-  "ENV_WG_SERVER_NAME": "SEC_DOMAIN",
+  "SEC_WG_SERVER_NAME": "SEC_DOMAIN",
   "SEC_CNAMES": [
-    "m5_for([SITE], [SITE=ENV_MACHINE.w-0.ENV_MACHINE.home.arpa,], ENV_CERTBOT_SITES)"
+    "m5_for([SITE], [SITE=ENV_MACHINE.w-0.ENV_MACHINE.home.arpa,], SEC_CERTBOT_SITES)"
   ]
 }

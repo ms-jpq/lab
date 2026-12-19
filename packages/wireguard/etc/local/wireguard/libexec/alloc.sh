@@ -10,7 +10,7 @@ NETDEV="$3"
 DNSMASQD="$4"
 CACHE="$5"
 VAR="$6"
-SERVER_NAME="$7"
+SERVER_NAME="$(< "${CREDENTIALS_DIRECTORY:?}/$IFACE.wg-server")"
 WG_PEERS="$(read-list.sh wg)"
 
 : "${IPV4_NETWORK?}"

@@ -4,7 +4,7 @@
   "ENV_TRUSTED_IFS": ["enp1s0"],
   "ENV_WAN_IF": "enp2s0",
   "ENV_WG_PEERS": [],
-  "ENV_WG_SERVER_NAME": [],
+  "SEC_WG_SERVER_NAME": [],
   "ENV_XRAY_CLIENT": 1,
   "SEC_DOMAIN": "localhost"
 }
