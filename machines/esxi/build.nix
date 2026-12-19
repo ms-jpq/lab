@@ -1,7 +1,6 @@
 { ... }:
 {
   packages = [
-    ../../packages/vb
     ../../layers/_
     ../../layers/nix
     ../../layers/nspawn
@@ -10,5 +9,6 @@
     ../../layers/telemetry
     ../../layers/vfio
     ../../layers/zfs
+    ../../packages/vb
   ];
 }

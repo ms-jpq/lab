@@ -1,14 +1,14 @@
 { ... }:
 {
   packages = [
-    ../../packages/vb
     ../../layers/_
-    ../../layers/nix
     ../../layers/ddns
     ../../layers/gateway
+    ../../layers/nix
     ../../layers/openvpn
     ../../layers/router
     ../../layers/telemetry
     ../../layers/wireguard
+    ../../packages/vb
   ];
 }
