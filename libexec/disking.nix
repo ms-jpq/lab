@@ -56,8 +56,6 @@ in
         KbdInteractiveAuthentication = false;
       };
     };
-    users.users.root.openssh.authorizedKeys.keys = [
-    ];
 
     disko.devices.disk.main = {
       type = "disk";
