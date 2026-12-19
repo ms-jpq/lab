@@ -17,12 +17,12 @@
       hostName = import ./host.nix;
       host = nixpkgs.lib.nixosSystem {
         modules = [
+          {
+            system.stateVersion = "26.11";
+            networking.hostName = hostName;
+          }
           (import hardware)
           ./configuration.nix
-          {
-            networking.hostName = hostName;
-            system.stateVersion = "26.11";
-          }
         ];
       };
     in
