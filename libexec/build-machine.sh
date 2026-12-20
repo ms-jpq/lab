@@ -3,10 +3,12 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
+ENCRYPTED="$(realpath -- "${0%/*}/../.encrypted")"
+
 ARGV=(
   nix build
   --impure
-  --override-input encrypted path:./.encrypted
+  --option nix-path "encrypted=$ENCRYPTED"
 )
 
 case "$OSTYPE" in

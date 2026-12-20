@@ -1,6 +1,5 @@
 {
   src,
-  encrypted,
   pkgs,
   tools,
   shellrc,
@@ -10,18 +9,14 @@ let
   inherit (pkgs) lib;
 
   machine = baseNameOf src;
+  encrypted = <encrypted>;
   publicKeyring = lib.escapeShellArg "${encrypted}/${machine}.public.gpg";
   shellDecrypt = "gpg --batch --quiet --no-autostart --no-default-keyring --keyring ${publicKeyring} --decrypt";
   decryptFacts = "${shellDecrypt} < ${lib.escapeShellArg "${encrypted}/${machine}.env.asc"}";
   readSSHKey = ''sed -n -E -e "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\1/p" | tail -n 1'';
 
   vars = {
-    inherit
-      machine
-      encrypted
-      shellDecrypt
-      shellrc
-      ;
+    inherit machine shellDecrypt shellrc;
     shellEncrypt = lib.trim ''
       {
         SSH_PUBKEY="$(${decryptFacts} | ${readSSHKey})"

@@ -24,7 +24,6 @@ in
   out =
     let
       inherit (vars) machine shellDecrypt shellEncrypt;
-      encryptedCA = pkgs.lib.escapeShellArg "${vars.encrypted}/mtls.ca.pem.asc";
       peerName = pkgs.lib.escapeShellArg "${machine}.home.arpa";
     in
     pkgs.runCommand "mtls-${machine}"
@@ -43,7 +42,7 @@ in
 
         mkdir -p -- "$out/etc/local/"{mtls,credentials}
 
-        ${shellDecrypt} < ${encryptedCA} > ./ca.pem
+        ${shellDecrypt} < ${<encrypted>}/mtls.ca.pem.asc > ./ca.pem
 
         ISSUE=(
           ${localCert}

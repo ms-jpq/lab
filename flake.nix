@@ -1,9 +1,5 @@
 {
   inputs = {
-    encrypted = {
-      url = "path:./.encrypted";
-      flake = false;
-    };
     shellrc = {
       url = "tarball+https://codeload.github.com/ms-jpq/shell_rc/tar.gz/refs/heads/wang";
       flake = false;
@@ -11,7 +7,7 @@
   };
 
   outputs =
-    { encrypted, shellrc, ... }:
+    { shellrc, ... }:
     let
       system = builtins.currentSystem;
       inherit (import shellrc { }) channels toolchains;
@@ -118,7 +114,7 @@
         import ./libexec/building.nix {
           src = ./machines/${machine};
           pkgs = stable;
-          inherit tools encrypted;
+          inherit tools;
           shellrc = shellrc.outPath;
         }
       );
