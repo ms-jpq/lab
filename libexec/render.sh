@@ -3,59 +3,34 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-MODE="$1"
-LINK_BASE="$2"
-FILE="$3"
-shift -- 3
-
 if [[ ${RECUR:-} != 1 ]]; then
-  FIND=(find "$FILE" '(' -path "$FILE/etc/local/nix/packages" -prune ')' -o)
-  XARGS=(xargs --null --no-run-if-empty --max-procs=0 -I % -- bash "$0" "$MODE")
-  case "$MODE" in
-  deref)
-    "${FIND[@]}" -type l -name '!*' -printf '%P\0' | RECUR=1 "${XARGS[@]}" "$LINK_BASE/%" "$FILE/%"
-    ;;
-  m4 | m8)
-    if [[ $MODE == m8 ]]; then
-      RECIPIENT="$(b3sum --no-names <<< "${ENV_SSH_PUBKEY:?}")"
-      export -- RECIPIENT
-      export -- CREDENTIALS="$FILE/etc/local/nix/packages/machine-${LINK_BASE##*/}/etc/local/credentials"
-      mkdir --parents -- "$CREDENTIALS"
-    fi
-    bash "$0" deref "$LINK_BASE" "$FILE"
-    "${FIND[@]}" -type f -name "*.$MODE.*" -print0 | RECUR=1 "${XARGS[@]}" "$LINK_BASE" % "$@"
-    ;;
-  *)
-    set -x
-    exit 2
-    ;;
-  esac
+  RECUR=1 find "$1" '(' -type l -name '!*' -o -type f -name '*.m[48].*' ')' -exec bash "$0" "${@:2}" '{}' +
   exit 0
 fi
 
-NAME="${FILE##*/}"
-OUTPUT="${NAME/.$MODE./.}"
-RENDER=(bash "${0%/*}/m4.sh" - /dev/stdout "$@")
+CACHE="$1"
+FACTS="$2"
+SSH_PUBKEY="$3"
+shift -- 3
 
-case "$MODE" in
-deref)
-  if ! [[ -f $LINK_BASE ]]; then
-    exit 0
-  fi
-  cp --dereference --remove-destination -- "$LINK_BASE" "${FILE%/*}/${NAME#!}"
-  ;;
-m4)
-  "${RENDER[@]}" < "$FILE" > "${FILE%/*}/$OUTPUT"
-  ;;
-m8)
-  CACHE="${1%/*}/.$RECIPIENT.$OUTPUT"
-  "${RENDER[@]}" < "$FILE" | "${0%/*}/compare-hash-swap.sh" "$CACHE" age --encrypt --recipient "$ENV_SSH_PUBKEY"
-  cp -f -- "$CACHE" "${CREDENTIALS:?}/$OUTPUT"
-  ;;
-*)
-  set -x
-  exit 2
-  ;;
-esac
+for FILE in "$@"; do
+  DIR="${FILE%/*}"
+  NAME="${FILE##*/}"
+  NAME="${NAME#!}"
+  M4=(bash "${0%/*}/m4.sh" "$FILE" /dev/stdout)
 
-rm -fr -- "$FILE"
+  case "$NAME" in
+  *.m4.*)
+    sed -n '/^ENV_/p' -- "$FACTS" | "${M4[@]}" /dev/stdin > "$DIR/${NAME/.m4./.}"
+    ;;
+  *.m8.*)
+    NAME="${NAME/.m8./.}"
+    "${M4[@]}" "$FACTS" | "${0%/*}/compare-hash-swap.sh" "$CACHE" "$DIR/${NAME%.enc}.enc" age --armor --encrypt --recipient "$SSH_PUBKEY"
+    ;;
+  *)
+    cp --dereference --remove-destination -- "$FILE" "$DIR/$NAME"
+    ;;
+  esac
+done
+
+rm -f -- "$@"

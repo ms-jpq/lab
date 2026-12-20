@@ -3,16 +3,22 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-DST="$1"
-HASHED="$DST.hash"
-CMD=("${@:2}")
+CACHE_DIR="$1"
+DST="$2"
+ENCRYPT_CMD=("${@:3}")
+
+CACHED_OUTPUT="$CACHE_DIR/${DST##*/}"
+HASHED="$CACHED_OUTPUT.hash"
 
 DATA="$(< /dev/stdin)"
 HASH="$(b3sum --no-names <<< "$DATA")"
 
-if [[ -f $DST ]] && [[ -f $HASHED ]] && [[ $(< "$HASHED") == "$HASH" ]]; then
-  exit 0
+if ! [[ -f $CACHED_OUTPUT ]] || ! [[ -f $HASHED ]] || [[ $(< "$HASHED") != "$HASH" ]]; then
+  ENCODED="$("${ENCRYPT_CMD[@]}" <<< "$DATA")"
+  printf -- '%s' "$ENCODED" > "$CACHED_OUTPUT"
+  printf -- '%s' "$HASH" > "$HASHED"
 fi
 
-"${CMD[@]}" <<< "$DATA" | sponge -- "$DST"
-printf -- '%s' "$HASH" > "$HASHED"
+if ! [[ $CACHED_OUTPUT -ef $DST ]]; then
+  cp -f -- "$CACHED_OUTPUT" "$DST"
+fi

@@ -20,7 +20,7 @@ if ! [[ -f $CACHE ]]; then
     fi
     ./libexec/inventory.sh --action env --inventory ./inventory.json --machine "$MACHINE" -- ./var/nix/share/sh/libexec/env.sh
   )"
-  ./libexec/compare-hash-swap.sh "$CACHE" gpg --batch --default-recipient-self --encrypt <<< "$FACTS"
+  ./libexec/compare-hash-swap.sh .secrets "$CACHE" gpg --batch --default-recipient-self --armor --encrypt <<< "$FACTS"
 fi
 
 exec -- gpg --batch --quiet --decrypt -- "$CACHE"
