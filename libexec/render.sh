@@ -39,7 +39,10 @@ for FILE in "$@"; do
       DST="${DST%.yml}"
     fi
   elif [[ -L $FILE ]]; then
-    cp --dereference --remove-destination -- "$FILE" "$DST"
+    if [[ -d $FILE ]]; then
+      FILE+=/
+    fi
+    rsync --recursive --copy-links --perms --chmod=u+w --ignore-times -- "$FILE" "$DST"
   fi
 
   if [[ $DST == */"$CREDENTIALS"/* ]]; then

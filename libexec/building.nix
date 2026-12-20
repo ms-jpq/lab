@@ -6,20 +6,16 @@ let
   inherit (pkgs) lib;
 
   machine = baseNameOf src;
-
+  publicKeyring = lib.escapeShellArg "${encrypted}/${machine}.public.gpg";
+  shellDecrypt = "gpg --batch --quiet --no-autostart --no-default-keyring --keyring ${publicKeyring} --decrypt";
+  decryptFacts = "${shellDecrypt} < ${lib.escapeShellArg "${encrypted}/${machine}.env.asc"}";
   readSSHKey = ''sed -n -E -e "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\1/p" | tail -n 1'';
 
   vars = {
-    inherit machine encrypted;
-    encryptedFacts = lib.escapeShellArg "${encrypted}/${machine}.env.asc";
-    shellDecrypt =
-      let
-        publicKeyring = lib.escapeShellArg "${encrypted}/${machine}.public.gpg";
-      in
-      "gpg --batch --quiet --no-autostart --no-default-keyring --keyring ${publicKeyring} --decrypt";
+    inherit machine encrypted shellDecrypt;
     shellEncrypt = lib.trim ''
       {
-        SSH_PUBKEY="$(${vars.shellDecrypt} < ${vars.encryptedFacts} | ${readSSHKey})"
+        SSH_PUBKEY="$(${decryptFacts} | ${readSSHKey})"
         age --armor --encrypt --recipient "$SSH_PUBKEY"
       }
     '';
@@ -32,15 +28,18 @@ let
         inherit pkgs src vars;
       });
     in
-    lib.concatMap collect (module.imports or [ ])
-    ++ [
-      {
-        name = "${baseNameOf (dirOf src)}/${baseNameOf src}";
-        path = module.out or src;
-      }
-    ];
+    lib.mergeAttrsList (map collect (module.imports or [ ]))
+    // {
+      "${baseNameOf (dirOf src)}/${baseNameOf src}" = module.out or src;
+    };
 
-  stage = pkgs.linkFarm "sources" (lib.unique (collect src));
+  stage = pkgs.linkFarm "sources" (
+    collect src
+    // {
+      "var/nix" = tools.default;
+      ".encrypted" = encrypted;
+    }
+  );
 
   renderer = lib.fileset.toSource {
     root = ../.;
@@ -64,23 +63,22 @@ pkgs.runCommand "machine-${machine}"
     cp --recursive -- ${renderer} ./renderer
     patchShebangs --build ./renderer
 
-    mkdir -p -- work/{var,machines}
+    mkdir -p -- work/machines
     cd -- work
 
-    ln -sTnfr -- ${tools.default} var/nix
-    ln -sTnfr -- ${encrypted} .encrypted
-    ln -snfr -- ${../machines}/*/ machines/
-    rsync --recursive --relative --links --perms --chmod=u+w -- ${stage}/./*/*/ .
+    ln -snfr -- ${dirOf src}/*/ machines/
+    rsync --recursive --relative --links --perms --chmod=u+w -- ${stage}/./{var,.encrypted,machines/*/,packages/*/} .
 
     shopt -u failglob
-    for LINK in machines/${machine}/etc/local/credentials/'!'*.asc; do
+    CREDENTIALS=machines/${machine}/etc/local/credentials
+    for LINK in "$CREDENTIALS"/'!'*.asc; do
       NAME="''${LINK##*/!}"
-      ${vars.shellDecrypt} < "$LINK" > "''${LINK%/*}/''${NAME%.asc}"
+      ${shellDecrypt} < "$LINK" > "$CREDENTIALS/''${NAME%.asc}"
       rm -f -- "$LINK"
     done
 
-    KEY="$(${vars.shellDecrypt} < ${vars.encryptedFacts} | tee -- ./mach.env | ${readSSHKey})"
-    ../renderer/libexec/render.sh . ./mach.env "$KEY"
+    SSH_PUBKEY="$(${decryptFacts} | tee -- ./mach.env | ${readSSHKey})"
+    ../renderer/libexec/render.sh . ./mach.env "$SSH_PUBKEY"
 
     FLAKE="$out/etc/local/nix"
     mkdir -p -- "$FLAKE/machines"

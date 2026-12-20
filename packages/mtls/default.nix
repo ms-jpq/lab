@@ -43,23 +43,23 @@ in
 
         mkdir -p -- "$out/etc/local/"{mtls,credentials}
 
-        ${shellDecrypt} < ${encryptedCA} > ca.pem
+        ${shellDecrypt} < ${encryptedCA} > ./ca.pem
 
         ISSUE=(
           ${localCert}
           --mode peer
           --name ${peerName}
-          --in-ca-pem ca.pem
+          --in-ca-pem ./ca.pem
           --out-trust-anchor "$out/etc/local/mtls/ca.crt"
-          --out-cert peer.crt
-          --out-key peer.key
-          --out-pem /dev/stdout
+          --out-cert ./peer.crt
+          --out-key ./peer.key
+          --out-pem ./peer.pem
         )
-        DST="$out/etc/local/credentials/mtls.pem.age"
-        DATA="$("''${ISSUE[@]}")"
+        "''${ISSUE[@]}"
 
-        ${shellEncrypt} <<< "$DATA" > "$DST"
-        b3sum --no-names <<< "$DATA" > "$DST.hash"
+        DST="$out/etc/local/credentials/mtls.pem.age"
+        ${shellEncrypt} < ./peer.pem > "$DST"
+        b3sum --no-names < ./peer.pem > "$DST.hash"
 
         cp -r -- ${src}/. "$out/"
       '';
