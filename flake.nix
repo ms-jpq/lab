@@ -108,7 +108,7 @@
             (stable.disko.src + "/module.nix")
             ./machines/bootstrap.nix
             ./machines/${name}/disko.nix
-            ./hardware-configuration.nix
+            <bootstrap-hardware>
             { networking.hostName = name; }
           ];
         }

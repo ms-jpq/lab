@@ -1,4 +1,4 @@
-{ ... }:
+{ config, ... }:
 let
   subvolumes =
     mountpoints:
@@ -60,6 +60,19 @@ in
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
     };
+  };
+
+  systemd.services.bootstrap-hardware = {
+    wantedBy = [ "multi-user.target" ];
+    before = [ "sshd.service" ];
+    unitConfig.ConditionPathExists = "!/etc/nixos/hardware-configuration.nix";
+    serviceConfig.Type = "oneshot";
+    script = ''
+      set -Eeuo pipefail
+      shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
+
+      ${config.system.build.nixos-generate-config}/bin/nixos-generate-config --show-hardware-config > /etc/nixos/hardware-configuration.nix
+    '';
   };
 
   disko.devices.disk.main = {

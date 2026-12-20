@@ -1,0 +1,41 @@
+#!/usr/bin/env -S -- bash -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar
+
+set -Eeuo pipefail
+shopt -s inherit_errexit
+
+cd -- "${0%/*}/.."
+
+MACHINE="$1"
+
+DIR="$PWD/var/bootstrap/$MACHINE"
+EXTRA="$DIR/extra"
+KEYS="$EXTRA/root/.ssh/authorized_keys"
+HARDWARE="$DIR/hardware-configuration.nix"
+
+read -r -d '' -- JQ <<- 'JQ' || true
+.[$name]
+| (.user // "root") + "@" + (.host // $name)
+JQ
+
+TARGET="$(jq -er --arg name "$MACHINE" "$JQ" < ./inventory.json)"
+
+if ! IFS= read -r -p "Erase the configured disk on $TARGET (yes/no)? " -- CONFIRM || [[ $CONFIRM != yes ]]; then
+  exit 130
+fi
+
+mkdir -p -- "${KEYS%/*}"
+curl --fail --silent --show-error -- https://github.com/ms-jpq.keys | tee -- "$KEYS" | ssh-keygen -lf -
+
+INSTALL=(
+  ./var/nix/bin/nixos-anywhere
+  --flake ".#$MACHINE"
+  --target-host "$TARGET"
+  --build-on remote
+  --copy-host-keys
+  --extra-files "$EXTRA"
+  --generate-hardware-config nixos-generate-config "$HARDWARE"
+  --option pure-eval false
+  --option nix-path "bootstrap-hardware=$HARDWARE"
+)
+
+GIT_CEILING_DIRECTORIES="$PWD/var" exec -- "${INSTALL[@]}"
