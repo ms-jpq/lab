@@ -17,6 +17,8 @@ if [[ ${RECUR:-} != 1 ]]; then
     ;;
   m4 | m8)
     if [[ $MODE == m8 ]]; then
+      RECIPIENT="$(b3sum --no-names <<< "${ENV_SSH_PUBKEY:?}")"
+      export -- RECIPIENT
       export -- CREDENTIALS="$FILE/etc/local/nix/packages/machine-${LINK_BASE##*/}/etc/local/credentials"
       mkdir --parents -- "$CREDENTIALS"
     fi
@@ -46,23 +48,9 @@ m4)
   "${RENDER[@]}" < "$FILE" > "${FILE%/*}/$OUTPUT"
   ;;
 m8)
-  : "${ENV_SSH_PUBKEY:?}"
-  DEST="${CREDENTIALS:?}/$OUTPUT"
-  CACHE="${1%/*}/.$OUTPUT"
-  "${RENDER[@]}" < "$FILE" | {
-    if IFS= read -r -d '' DATA; then
-      exit 1
-    fi
-    HASH="$(printf -- '%s\0%s' "$ENV_SSH_PUBKEY" "$DATA" | b3sum --no-names)"
-    if [[ -f $CACHE.prev ]] && [[ -f $CACHE.hash ]] && [[ $(< "$CACHE.hash") == "$HASH" ]]; then
-      cp -f -- "$CACHE.prev" "$DEST"
-    else
-      printf -- '%s' "$DATA" | age --encrypt --recipient "$ENV_SSH_PUBKEY" > "$DEST"
-      rm -fr -- "$CACHE.hash"
-      cp -f -- "$DEST" "$CACHE.prev"
-      printf -- '%s' "$HASH" > "$CACHE.hash"
-    fi
-  }
+  CACHE="${1%/*}/.$RECIPIENT.$OUTPUT"
+  "${RENDER[@]}" < "$FILE" | "${0%/*}/compare-hash-swap.sh" "$CACHE" age --encrypt --recipient "$ENV_SSH_PUBKEY"
+  cp -f -- "$CACHE" "${CREDENTIALS:?}/$OUTPUT"
   ;;
 *)
   set -x

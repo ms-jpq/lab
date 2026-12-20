@@ -6,26 +6,21 @@ shopt -s inherit_errexit
 cd -- "${0%/*}/.."
 
 MACHINE="$1"
-shift -- 1
+CACHE=".secrets/$MACHINE.env.gpg"
 
-printf -- '%s=%s\n' 'ENV_MACHINE' "${MACHINE@Q}"
+if ! [[ -f $CACHE ]]; then
+  FACTS="$(
+    printf -- 'ENV_MACHINE=%s\n' "${MACHINE@Q}"
 
-for F in "$@"; do
-  if ! [[ -s $F ]]; then
-    continue
-  fi
-  case "$F" in
-  *.env | *.sec)
-    sed -E -e '/^[[:space:]]*#/d' -- "$F"
-    shift -- 1
-    ;;
-  *.json)
-    jq --raw-output 'to_entries[] | "\(.key)=\(.value | if type == "array" then join(",") else . end)"' "$F"
-    shift -- 1
-    ;;
-  *)
-    set -x
-    exit 1
-    ;;
-  esac
-done
+    if [[ -s .facts/$MACHINE.json ]]; then
+      jq --raw-output 'to_entries[] | "\(.key)=\(.value | if type == "array" then join(",") else . end)"' < ".facts/$MACHINE.json"
+    fi
+    if [[ -s .facts/$MACHINE.env ]]; then
+      awk '!/^[[:space:]]*#/' < ".facts/$MACHINE.env"
+    fi
+    ./libexec/inventory.sh --action env --inventory ./inventory.json --machine "$MACHINE" -- ./var/nix/share/sh/libexec/env.sh
+  )"
+  ./libexec/compare-hash-swap.sh "$CACHE" gpg --batch --default-recipient-self --encrypt <<< "$FACTS"
+fi
+
+exec -- gpg --batch --quiet --decrypt -- "$CACHE"

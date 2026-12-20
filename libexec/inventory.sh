@@ -56,6 +56,8 @@ RSY=(
 )
 
 conn() {
+  mkdir -p -- var/tmp
+
   # shellcheck disable=SC2016
   JSON="$("${JQER[@]}" --arg key "$MACHINE" '.[$key] // {}' "$INVENTORY")"
   # shellcheck disable=SC2016
@@ -110,17 +112,6 @@ JSON
   done
   printf -- '%s\n' "$ACC" > "$INVENTORY"
   "${JQE[@]}" <<< "$ACC"
-  ;;
-ls)
-  if [[ -f $INVENTORY ]]; then
-    "${JQER[@]}" '. // {} | keys[]' "$INVENTORY"
-  else
-    MS='./machines/'
-    for m in "$MS"*/; do
-      m="${m#"$MS"}"
-      printf -- '%s\n' "${m%/}"
-    done
-  fi
   ;;
 env)
   SCRIPT="$1"

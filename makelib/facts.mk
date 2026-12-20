@@ -1,22 +1,21 @@
 .PHONY: facts example
 
-example: .facts/-.env .WAIT facts
+example: .facts/-.env .WAIT .secrets/-.env.gpg
 
 .facts/-.env: $(shell shopt -u failglob; printf -- '%s ' {packages,layers,machines}/**/examples/*.env)
 	sed -E -n -e '/^(ENV|SEC)_/p' -- $^ > '$@'
 
 MACHINE ?=
 
-INVENTORY := ./inventory.json
-SH_ENV    := $(VAR)/nix/share/sh/libexec/env.sh
+FACT_TARGETS := $(patsubst machines/%/build.nix,.secrets/%.env.gpg,$(wildcard machines/*/build.nix))
+facts: $(if $(MACHINE),$(patsubst %,.secrets/%.env.gpg,$(MACHINE)),$(FACT_TARGETS))
 
-$(SH_ENV): | $(VAR)/nix
+$(FACT_TARGETS): .secrets/%.env.gpg: | $(BIN) inventory.json
+	export -- PATH="$(abspath $(BIN)):$$PATH"
+	./libexec/facts.sh '$*' > /dev/null
 
-FACT_MACHINES := $(shell ./libexec/inventory.sh --action ls --inventory '$(INVENTORY)')
-
-facts: $(INVENTORY)
-$(INVENTORY): | ./libexec/inventory.sh
-	'$|' --action gen --inventory '$(INVENTORY)'
+inventory.json: | ./libexec/inventory.sh
+	'$|' --action gen --inventory '$@'
 
 $(TMP)/machines/%:
 	mkdir -p -- '$@'
@@ -33,17 +32,14 @@ define FACT_TEMPLATE
 	trap 'rm -fr -- "$$$$WORK"' EXIT
 	./libexec/local-cert.sh --mode peer --name '$1.home.arpa' --ca-cert .facts/mtls.ca.crt --ca-key .facts/mtls.ca.key --cert "$$$$WORK/peer.crt" --key "$$$$WORK/peer.key" --pem '$$@'
 
-$(TMP)/machines/$1/mach.sec: ./libexec/inventory.sh ./libexec/facts.sh $(wildcard .facts/$1.json .facts/$1.env .facts/$1.sec.json .facts/$1.sec) $(SH_ENV) $(INVENTORY) | $(TMP)/machines/$1
+$(TMP)/machines/$1/mach.sec: .secrets/$1.env.gpg | $(TMP)/machines/$1
+	export -- PATH="$(abspath $(BIN)):$$$$PATH"
 	umask 077
-	{
-	  ./libexec/facts.sh '$1' '.facts/$1.json' '.facts/$1.env' '.facts/$1.sec.json' '.facts/$1.sec'
-	  $(if $(filter $1,$(FACT_MACHINES)),'$$<' --action env --inventory '$(INVENTORY)' --machine '$1' -- '$(SH_ENV)')
-	} >'$$@'
+	./libexec/facts.sh '$1' >'$$@'
 
 $(TMP)/machines/$1/mach.env: $(TMP)/machines/$1/mach.sec
 	sed -E --quiet -e '/^ENV_/p' -- '$$<' >'$$@'
 
-facts: $(TMP)/machines/$1/mach.nix
 $(TMP)/machines/$1/mach.nix: $(TMP)/machines/$1/mach.env
 	LINE="$$$$(sed -E -n -e '/^ENV_HARDWARE_NIX=/p' -- '$$<')"
 	source -- /dev/stdin <<< "$$$$LINE"
