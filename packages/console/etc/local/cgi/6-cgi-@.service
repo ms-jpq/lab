@@ -16,4 +16,4 @@ TimeoutStartSec = 1m
 
 EnvironmentFile = -%E/local/default/%J.cgi.env
 ExecSearchPath  = %t/current-system/sw/bin
-ExecStart       = %E/local/cgi/bin/%J
+ExecStart       = %t/current-system/sw/lib/libexec/cgi.sh %E/local/cgi/bin/%J

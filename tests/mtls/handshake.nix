@@ -2,6 +2,7 @@
 let
   mtls = ../../packages/mtls/etc/local/nginx/include;
   nginx = ../../packages/nginx/etc/local/nginx;
+  console = ../../packages/console/etc/local/nginx/http.d;
 in
 {
   name = "mtls-handshake";
@@ -17,8 +18,18 @@ in
         builtins.readFile ../../packages/local-certs/bin/local-cert.sh
       ))
     ];
-    environment.etc."local/nginx/http.d/0-proxy-headers.nginx".source =
-      nginx + "/http.d/0-proxy-headers.nginx";
+    environment.etc = {
+      "local/nginx/http.d/0-proxy-headers.nginx".source = nginx + "/http.d/0-proxy-headers.nginx";
+      "local/nginx/include/mtls-server.nginx".source = mtls + "/mtls-server.nginx";
+      "local/nginx/include/proxy-nginx.nginx".source = nginx + "/include/proxy-nginx.nginx";
+      "local/nginx/server.d/admin.nginx".text = ''
+        location /admin {
+          access_log /var/log/nginx/admin.log combined;
+          return 200 'admin';
+        }
+      '';
+    };
+    systemd.tmpfiles.rules = [ "d /run/local/nginx 0700 nginx nginx -" ];
     systemd.services.nginx = {
       wantedBy = pkgs.lib.mkForce [ ];
       serviceConfig.LoadCredential = "mtls.pem:/run/peer.pem";
@@ -27,8 +38,10 @@ in
       validateConfigFile = false;
       commonHttpConfig = ''
         include ${nginx}/http.d/0-proxy-ssl.nginx;
+        include ${console}/1-console.nginx;
+        include ${console}/1-https-alt.nginx;
         server {
-          listen 127.0.0.1:8443 ssl;
+          listen 127.0.0.1:8444 ssl;
           include ${mtls}/mtls-server.nginx;
           add_header Alt-Svc "h3";
           return 200 "$ssl_client_verify|$ssl_client_s_dn|$http_authorization";
@@ -39,7 +52,7 @@ in
             include ${mtls}/mtls-client.nginx;
             include ${mtls}/proxy-mtls.nginx;
             proxy_ssl_name $host;
-            proxy_pass https://127.0.0.1:8443;
+            proxy_pass https://127.0.0.1:8444;
           }
         }
       '';
@@ -75,9 +88,10 @@ in
         machine.fail(verify + "sslserver /run/client.crt")
 
     machine.succeed("chmod 0644 /etc/local/mtls/ca.crt", "systemctl start nginx.service")
+    machine.wait_for_open_port(8444)
     direct = (
         "curl -fsS --max-time 5 --cacert /run/lab.crt "
-        "--resolve peer.home.arpa:8443:127.0.0.1 https://peer.home.arpa:8443/"
+        "--resolve peer.home.arpa:8444:127.0.0.1 https://peer.home.arpa:8444/"
     )
     with subtest("only clients issued by the trusted CA can connect"):
         machine.fail(direct, direct + " --cert /run/other.pem")
@@ -92,5 +106,30 @@ in
         assert "alt-svc:" not in response.lower(), response
         status = machine.succeed(proxy + "-H 'Host: wrong.home.arpa' -o /dev/null -w '%{http_code}'")
         assert status == "502", status
+
+    console = (
+        "curl -fsS --max-time 5 --resolve peer.home.arpa:8443:127.0.0.1 "
+        "https://peer.home.arpa:8443/admin"
+    )
+    with subtest("unauthenticated requests never reach the console socket"):
+        original = console + " --cacert /run/lab.crt"
+        machine.fail(original, original + " --cert /run/other.pem")
+        machine.succeed("test ! -s /var/log/nginx/admin.log")
+        assert machine.succeed(original + " --cert /run/client.pem") == "admin"
+        machine.succeed("test -s /var/log/nginx/admin.log")
+
+    with subtest("replacing the CA and server credential revokes the old client"):
+        machine.succeed(
+            "local-cert --mode peer --name peer.home.arpa --in-ca-pem /run/foreign.pem "
+            "--out-cert /run/next.crt --out-key /run/next.key --out-pem /run/next.pem",
+            "mv /run/next.pem /run/peer.pem",
+            "install -m 0644 /run/foreign.crt /etc/local/mtls/ca.crt",
+            "systemctl restart nginx.service",
+        )
+        machine.wait_for_open_port(8443)
+        rotated = console + " --cacert /run/foreign.crt"
+        machine.fail(original + " --cert /run/other.pem", rotated + " --cert /run/client.pem")
+        assert machine.succeed(rotated + " --cert /run/other.pem") == "admin"
+        assert machine.succeed("wc -l < /var/log/nginx/admin.log").strip() == "2"
   '';
 }
