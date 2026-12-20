@@ -16,6 +16,9 @@
   ],
   "ENV_MACVLAN_IFS": ["enp109s0", "eno1"],
   "ENV_MEDIA_EXPORTS": ["media", "downloads"],
+  "ENV_MTLS_PORTALS": [
+    "m5_for([HOST], [HOST@HOST:8443,], ENV_JOURNAL_HOSTS)m5_for([HOST], [metrics-HOST@HOST:8443,], ENV_PROMETHEUS_HOSTS)"
+  ],
   "ENV_NFS_EXPORTS": ["downloads", "media", "wallpapers"],
   "ENV_PG_CLUSTERS": ["18-miniflux", "18-wallabag"],
   "ENV_PROMETHEUS_HOSTS": [
@@ -26,9 +29,9 @@
   "ENV_RCLONE_LOCAL": ["gray", "hao", "media", "wallpapers", "downloads/done"],
   "ENV_WEB_EXPORTS": ["ENV_NFS_EXPORTS", "bt", "downloads", "media"],
   "ENV_WG_PEERS": [],
-  "SEC_WG_SERVER_NAME": "SEC_DOMAIN",
   "ENV_ZFS_MEM": 30,
   "ENV_ZFS_SCRUB_MONTHLY": ["gold", "green"],
   "ENV_ZFS_SCRUB_WEEKLY": ["black", "red"],
-  "ENV_ZFS_TRIM_WEEKLY": ["black"]
+  "ENV_ZFS_TRIM_WEEKLY": ["black"],
+  "SEC_WG_SERVER_NAME": "SEC_DOMAIN"
 }

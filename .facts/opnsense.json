@@ -1,9 +1,4 @@
 {
-  "SEC_CERTBOT_SITES": [
-    "SEC_TLD",
-    "llama.SEC_TLD",
-    "m5_for([MACH], [MACH.SEC_TLD,], ENV_MACHINES)"
-  ],
   "ENV_DDNS_TYPE": "nat",
   "ENV_HOST_ALLOW_LIST": [
     "XBOX.enp1s0.opnsense.home.arpa@tcp*3074",
@@ -35,14 +30,22 @@
     "orthanc.enp1s0.opnsense",
     "roku.enp1s0.opnsense"
   ],
-  "SEC_OVPN_SERVER_NAME": "SEC_WG_SERVER_NAME",
+  "ENV_MTLS_PORTALS": [
+    "m5_for([MACH], [MACH@MACH.home.arpa:8443,], ENV_MACHINES)"
+  ],
   "ENV_OVPN_TCP_CLIENT_PORT": 1194,
-  "SEC_PUBLIC_SITES": [],
   "ENV_TRUSTED_IFS": ["enp1s0"],
   "ENV_WAN_IF": "enp2s0",
   "ENV_WG_PEERS": ["pfsense", "freenas"],
-  "SEC_WG_SERVER_NAME": "SEC_DOMAIN",
+  "SEC_CERTBOT_SITES": [
+    "SEC_TLD",
+    "llama.SEC_TLD",
+    "m5_for([MACH], [MACH.SEC_TLD,], ENV_MACHINES)"
+  ],
   "SEC_CNAMES": [
     "m5_for([SITE], [SITE=ENV_MACHINE.w-0.ENV_MACHINE.home.arpa,], SEC_CERTBOT_SITES)"
-  ]
+  ],
+  "SEC_OVPN_SERVER_NAME": "SEC_WG_SERVER_NAME",
+  "SEC_PUBLIC_SITES": [],
+  "SEC_WG_SERVER_NAME": "SEC_DOMAIN"
 }

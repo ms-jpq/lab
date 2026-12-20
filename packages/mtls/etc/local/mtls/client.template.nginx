@@ -1,9 +1,0 @@
-server {
-  include          /etc/local/nginx/include/mtls-client.nginx;
-  listen           unix:/run/local/nginx/mtls/${NAME}.sock;
-  ${COMMENT}listen ${LOCAL};
-  proxy_ssl        on;
-  proxy_ssl_name   ${PEER};
-  set              $remote ${REMOTE};
-  proxy_pass       $remote;
-}

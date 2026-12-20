@@ -20,7 +20,7 @@ in
   nixos.systemd.services = tracks [
     {
       unit = "nginx";
-      pattern = "etc/local/(default/.*[.]mtls[.]env|mtls/.*)";
+      pattern = "etc/local/mtls/.*";
       reload = true;
     }
   ];

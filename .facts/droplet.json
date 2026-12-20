@@ -1,15 +1,10 @@
 {
   "ENV_BTRFS_MNTS": [],
-  "SEC_CERTBOT_SITES": [
-    "SEC_DOMAIN",
-    "m5_for([SUB_DOMAIN], [SUB_DOMAIN.SEC_DOMAIN,], ENV_PRIVATE_SITES, ENV_SITES)"
-  ],
   "ENV_EXTERNAL_NAMES": [],
   "ENV_INDEX": [],
   "ENV_K3S_DATASTORE_ENDPOINT": "",
   "ENV_MACHINES": [],
-  "SEC_MAIL": "me@SEC_DOMAIN",
-  "SEC_OVPN_SERVER_NAME": "SEC_WG_SERVER_NAME",
+  "ENV_MTLS_PORTALS": [],
   "ENV_PRIVATE_SITES": [
     "bazarr.servarr",
     "claw",
@@ -29,11 +24,6 @@
     "sonarr.servarr",
     "time.mcp",
     "youtube.mcp"
-  ],
-  "SEC_PUBLIC_SITES": [
-    "*.x.SEC_DOMAIN/*",
-    "SEC_DOMAIN/*",
-    "m5_for([SUB_DOMAIN], [SUB_DOMAIN.SEC_DOMAIN/*,], ENV_SITES)"
   ],
   "ENV_SITES": [
     "api.spotify",
@@ -63,8 +53,19 @@
   "ENV_WAN_IF": "eth0",
   "ENV_WARP_TEST_URI": "http://SEC_DOMAIN/204",
   "ENV_WG_PEERS": ["opnsense", "pfsense"],
-  "SEC_WG_SERVER_NAME": "SEC_DOMAIN",
   "ENV_XRAY_CLIENT": 0,
   "ENV_XRAY_DOMAIN": "SEC_DOMAIN",
-  "ENV_XRAY_LOCAL_DOMAINS": []
+  "ENV_XRAY_LOCAL_DOMAINS": [],
+  "SEC_CERTBOT_SITES": [
+    "SEC_DOMAIN",
+    "m5_for([SUB_DOMAIN], [SUB_DOMAIN.SEC_DOMAIN,], ENV_PRIVATE_SITES, ENV_SITES)"
+  ],
+  "SEC_MAIL": "me@SEC_DOMAIN",
+  "SEC_OVPN_SERVER_NAME": "SEC_WG_SERVER_NAME",
+  "SEC_PUBLIC_SITES": [
+    "*.x.SEC_DOMAIN/*",
+    "SEC_DOMAIN/*",
+    "m5_for([SUB_DOMAIN], [SUB_DOMAIN.SEC_DOMAIN/*,], ENV_SITES)"
+  ],
+  "SEC_WG_SERVER_NAME": "SEC_DOMAIN"
 }

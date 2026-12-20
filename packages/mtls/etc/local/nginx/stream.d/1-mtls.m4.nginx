@@ -1,0 +1,19 @@
+# m5_for([PORTAL], [
+# m4_define([NAME], [m4_regexp(PORTAL, [^[^@]+], [\&])])
+# m4_define([REMOTE], [m4_regexp(PORTAL, [@\([^*]+\)], [\1])])
+# m4_define([LOCAL], [m4_regexp(PORTAL, [\*\(.+\)$], [\1])])
+# m4_define([PEER], [m4_regexp(REMOTE, [^[^.:]+], [\&]).home.arpa])
+
+server {
+  include        /etc/local/nginx/include/mtls-client.nginx;
+  listen         unix:/run/local/nginx/mtls/NAME.sock;
+  # m4_ifelse(LOCAL, [], [], [
+  listen         LOCAL;
+  # ])
+  proxy_ssl      on;
+  proxy_ssl_name PEER;
+  set            $remote REMOTE;
+  proxy_pass     $remote;
+}
+
+# ], m5_assert([ENV_MTLS_PORTALS]))

@@ -34,7 +34,7 @@ jobs:
           make lint test
 
       - run: |-
-          SOCKET_DIR="$(mktemp -d)"
+          SOCKET_DIR="$(mktemp -d /tmp/lab-gpg.XXXXXXXXXX)"
           chmod -- 0711 "$SOCKET_DIR"
           export -- GNUPGHOME="$SOCKET_DIR/gnupg"
 
