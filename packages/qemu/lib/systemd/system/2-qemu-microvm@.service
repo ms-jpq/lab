@@ -45,6 +45,7 @@ Environment         = MEMORY=8G
 Environment         = QMP=%t/local/qemu/%I/qmp.sock
 Environment         = MONITOR=%t/local/qemu/%I/mon.sock
 Environment         = CONSOLE=%t/local/qemu/%I/con.sock
+Environment         = VIRTIOFS_SOCK=%t/local/qemu/%I/virtiofsd.sock
 Environment         = BRIDGE=v-%I
 Environment         = KERNEL=%t/current-system/sw/share/nixos-guest/kernel
 Environment         = INITRD=%t/current-system/sw/share/nixos-guest/initrd
@@ -75,6 +76,7 @@ ExecStart           = %E/local/qemu/bin/%J.sh $MACVTAP_ARGV \
                       --bridge ${BRIDGE} \
                       --kernel ${KERNEL} \
                       --initrd ${INITRD} \
+                      --virtiofs ${VIRTIOFS_SOCK} \
                       --drive ${DRIVE} \
                       --root ${ROOT_DEV} \
                       --drive ${CLOUD_INIT} \

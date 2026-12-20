@@ -3,11 +3,12 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-LONG_OPTS='name:,cpu:,mem:,qmp:,monitor:,console:,bridge:,kernel:,initrd:,drive:,root:,macvtap:'
+LONG_OPTS='name:,cpu:,mem:,qmp:,monitor:,console:,bridge:,kernel:,initrd:,virtiofs:,drive:,root:,macvtap:'
 GO="$(getopt --options='' --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
 eval -- set -- "$GO"
 
 NAME="$(uuidgen)"
+VIRTIOFS_SHARES=()
 DRIVES=()
 TAPS=()
 while (($#)); do
@@ -46,6 +47,10 @@ while (($#)); do
     ;;
   --initrd)
     INITRD="$2"
+    shift -- 2
+    ;;
+  --virtiofs)
+    VIRTIOFS_SHARES+=("$2")
     shift -- 2
     ;;
   --drive)
@@ -100,7 +105,7 @@ ARGV+=(
   -machine 'microvm,pit=off,pic=off,isa-serial=off,rtc=on,accel=kvm'
   -cpu 'host,migratable=off'
   -smp "$CPUS"
-  -m "${MEM:-size=1G}"
+  -m "${MEM:=1G}"
 )
 
 KERNEL_COMMANDS=(
@@ -135,9 +140,6 @@ fi
 
 ARGV+=(-device virtio-rng-device)
 
-CID="$("${0%/*}/../libexec/vsock-cid.sh" "$NAME")"
-ARGV+=(-device "vhost-vsock-device,guest-cid=$CID")
-
 if [[ -n ${QMP:-} ]]; then
   ARGV+=(-qmp "unix:$QMP,server,nowait")
 fi
@@ -145,6 +147,9 @@ fi
 if [[ -n ${MONITOR:-} ]]; then
   ARGV+=(-monitor "unix:$MONITOR,server,nowait")
 fi
+
+CID="$("${0%/*}/../libexec/vsock-cid.sh" "$NAME")"
+ARGV+=(-device "vhost-vsock-device,guest-cid=$CID")
 
 if [[ -n ${BRIDGE:-} ]]; then
   ID='br0'
@@ -167,10 +172,26 @@ for IDX in "${!TAPS[@]}"; do
   )
 done
 
+if ((${#VIRTIOFS_SHARES[@]})); then
+  ID='ram0'
+  ARGV+=(
+    -object "memory-backend-memfd,id=$ID,size=$MEM"
+    -machine "memory-backend=$ID"
+  )
+fi
+
+for IDX in "${!VIRTIOFS_SHARES[@]}"; do
+  ID="virtfs$IDX"
+  SOCKET="${VIRTIOFS_SHARES[$IDX]}"
+  ARGV+=(
+    -chardev "socket,id=$ID,path=$SOCKET"
+    -device "vhost-user-fs-device,chardev=$ID,tag=$ID"
+  )
+done
+
 BLKDEV_OPTIONS=(
   raw
-  # TODO io_uring
-  file.aio=threads
+  file.aio=io_uring
   cache.direct=on
 )
 printf -v BLKOPTS -- '%s,' "${BLKDEV_OPTIONS[@]}"

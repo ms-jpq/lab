@@ -26,9 +26,10 @@ in
   nixos = {
     environment.systemPackages = with pkgs; [
       cdrkit
+      OVMF.fd
       qemu
       swtpm
-      OVMF.fd
+      virtiofsd
     ];
 
     boot.kernelModules = [ "vhost_vsock" ];

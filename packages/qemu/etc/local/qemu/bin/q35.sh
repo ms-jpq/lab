@@ -163,9 +163,6 @@ if [[ -n ${BIOS:-} ]]; then
   ARGV+=(-bios "$BIOS")
 fi
 
-CID="$("${0%/*}/../libexec/vsock-cid.sh" "$NAME")"
-ARGV+=(-device "vhost-vsock-pci,guest-cid=$CID")
-
 ARGV+=(
   -device 'virtio-rng-pci-non-transitional'
   # Windows Sucks
@@ -179,6 +176,9 @@ fi
 if [[ -n ${MONITOR:-} ]]; then
   ARGV+=(-monitor "unix:$MONITOR,server,nowait")
 fi
+
+CID="$("${0%/*}/../libexec/vsock-cid.sh" "$NAME")"
+ARGV+=(-device "vhost-vsock-pci,guest-cid=$CID")
 
 if [[ -n ${TPM:-} ]]; then
   ID1='chtp0'
