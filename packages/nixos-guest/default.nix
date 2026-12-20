@@ -41,7 +41,6 @@ let
           device = "virtfs0";
           fsType = "virtiofs";
           options = [ "ro" ];
-          neededForBoot = true;
         };
       };
       services.cloud-init.enable = true;
@@ -62,9 +61,9 @@ let
     set -Eeuo pipefail
     shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-    mkdir -p -- nix/store nix/var/nix/profiles
-    ln -sTnf -- ${vm.config.system.build.toplevel} nix/var/nix/profiles/system
-    tar --create --owner=0 --group=0 --mtime=@1 -- nix | mkfs.ext4 -L nixos -b 4096 -d - "$out" 16M
+    mkdir -p -- ./nix/store ./nix/var/nix/profiles
+    ln -sTnf -- ${vm.config.system.build.toplevel} ./nix/var/nix/profiles/system
+    tar --create --owner=0 --group=0 --mtime=@1 -- ./nix | mkfs.ext4 -L nixos -b 4096 -d - "$out" 16M
   '';
   qemu = builtins.elem "qemu" packageNames;
   files = {
