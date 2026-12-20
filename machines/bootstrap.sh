@@ -13,7 +13,7 @@ KEYS="$EXTRA/root/.ssh/authorized_keys"
 HARDWARE="$DIR/hardware-configuration.nix"
 
 read -r -d '' -- JQ <<- 'JQ' || true
-.[$name]
+select(has($name)) | .[$name]
 | (.user // "root") + "@" + (.host // $name)
 JQ
 
@@ -25,6 +25,13 @@ fi
 
 mkdir -p -- "${KEYS%/*}"
 curl --fail --silent --show-error -- https://github.com/ms-jpq.keys | tee -- "$KEYS" | ssh-keygen -lf -
+
+./libexec/inventory.sh --inventory ./inventory.json --machine "$MACHINE" --action exec <<- 'BASH'
+if grep -Fq --line-regexp -e 'ID=ubuntu' -e 'ID="ubuntu"' -- /etc/os-release && ! command -v nix >/dev/null; then
+  sudo -- apt-get update
+  sudo -- apt-get install --yes -- nix-bin nix-setup-systemd
+fi
+BASH
 
 INSTALL=(
   ./var/nix/bin/nixos-anywhere
