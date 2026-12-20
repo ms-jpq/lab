@@ -3,22 +3,34 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-ENCRYPTED="$(realpath -- "${0%/*}/../.encrypted")"
+ROOT="$(realpath -- "${0%/*}/..")"
+DIR="$ROOT/var/gpg"
+LINK="$DIR/S.gpg-agent"
+SOCKET="${GPG_EXTRA_SOCKET:-$(gpgconf --list-dirs agent-extra-socket)}"
+
+mkdir -p -- "$DIR"
 
 ARGV=(
   nix build
   --impure
-  --option nix-path "encrypted=$ENCRYPTED"
+  --include "encrypted=$ROOT/.encrypted"
+  --include "gpg-home=$DIR"
 )
 
 case "$OSTYPE" in
 linux*)
-  SOCKET="${GPG_EXTRA_SOCKET:-$(gpgconf --list-dirs agent-extra-socket)}"
-  ARGV+=(--option extra-sandbox-paths "/homeless-shelter/.gnupg/S.gpg-agent=$SOCKET")
+  ARGV+=(--option extra-sandbox-paths "$LINK=$SOCKET")
 
   setfacl -m g:nixbld:rw- -- "$SOCKET"
+  trap 'setfacl -x g:nixbld -- "$SOCKET"' EXIT
   ;;
 darwin*)
+  ACL='group:nixbld allow read,write'
+
+  ln -- "$SOCKET" "$LINK"
+  trap 'unlink -- "$LINK"' EXIT
+  /bin/chmod +a "$ACL" "$LINK"
+  trap '/bin/chmod -a "$ACL" "$LINK"; unlink -- "$LINK"' EXIT
   ;;
 *)
   set -x
@@ -26,4 +38,4 @@ darwin*)
   ;;
 esac
 
-exec -- "${ARGV[@]}" "$@"
+"${ARGV[@]}" "$@"

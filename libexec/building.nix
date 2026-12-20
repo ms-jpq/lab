@@ -11,7 +11,8 @@ let
   machine = baseNameOf src;
   encrypted = <encrypted>;
   publicKeyring = lib.escapeShellArg "${encrypted}/${machine}.public.gpg";
-  shellDecrypt = "gpg --batch --quiet --no-autostart --no-default-keyring --keyring ${publicKeyring} --decrypt";
+  gpgHome = lib.escapeShellArg (toString <gpg-home>);
+  shellDecrypt = "gpg --homedir ${gpgHome} --no-permission-warning --batch --quiet --no-autostart --no-default-keyring --keyring ${publicKeyring} --decrypt";
   decryptFacts = "${shellDecrypt} < ${lib.escapeShellArg "${encrypted}/${machine}.env.asc"}";
   readSSHKey = ''sed -n -E -e "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\1/p" | tail -n 1'';
 

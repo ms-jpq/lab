@@ -18,6 +18,20 @@ jobs:
       - run: |-
           make build
 
+  eval:
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@master
+
+      - shell: bash
+        run: |-
+          nix shell --impure .#gnumake .#bash --command make init NIX=nix
+          mkdir -p -- var/gpg
+          nix eval --impure --include "encrypted=$PWD/.encrypted" --include "gpg-home=$PWD/var/gpg" --json --apply 'builtins.mapAttrs (_: machine: machine.drvPath)' .#machines
+
   install:
     runs-on: ubuntu-latest
 
