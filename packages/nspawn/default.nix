@@ -1,5 +1,12 @@
 { pkgs, tracks, ... }:
 {
+  imports = [
+    ../btrfs
+    ../dnsmasq
+    ../nixos-guest
+    ../vb
+  ];
+
   nixos = {
     environment.systemPackages = with pkgs; [ nftables ];
 

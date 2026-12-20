@@ -1,5 +1,11 @@
 { pkgs, ... }:
 {
+  imports = [
+    ../btrfs
+    ../local-certs
+    ../pgbouncer
+  ];
+
   nixos = {
     environment.systemPackages = with pkgs; [
       openssl

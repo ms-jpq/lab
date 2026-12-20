@@ -15,7 +15,7 @@ fi
 if [[ $MACHINE == - ]]; then
   if ! [[ -f .facts/-.env ]]; then
     shopt -u failglob
-    sed -E -n -e '/^(ENV|SEC)_/p' -- {packages,layers,machines}/**/examples/*.env > .facts/-.env
+    sed -E -n -e '/^(ENV|SEC)_/p' -- {packages,machines}/**/examples/*.env > .facts/-.env
   fi
 fi
 

@@ -5,6 +5,12 @@
   ...
 }:
 {
+  imports = [
+    ../console
+    ../local-certs
+    ../nginx
+  ];
+
   nixos =
     let
       versions = {

@@ -1,5 +1,13 @@
 { pkgs, tracks, ... }:
 {
+  imports = [
+    ../chrony
+    ../dnsmasq
+    ../squid
+    ../unbound
+    ../vb
+  ];
+
   nixos = {
     environment.systemPackages = with pkgs; [
       dnsdist

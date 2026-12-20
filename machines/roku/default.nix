@@ -1,9 +1,12 @@
 { ... }:
 {
   imports = [
-    ../../layers/_
-    ../../layers/nix
-    ../../layers/share
-    ../../layers/telemetry
+    ../../packages/_
+    ../../packages/avahi
+    ../../packages/iscsi-server
+    ../../packages/nfs-server
+    ../../packages/samba
+    ../../packages/service-monitor
+    ../../packages/wsdd
   ];
 }

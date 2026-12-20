@@ -1,14 +1,17 @@
 { ... }:
 {
   imports = [
-    ../../layers/_
-    ../../layers/nix
-    ../../layers/nspawn
-    ../../layers/qemu
-    ../../layers/share
-    ../../layers/telemetry
-    ../../layers/zfs
+    ../../packages/_
+    ../../packages/avahi
+    ../../packages/iscsi-server
+    ../../packages/nfs-server
+    ../../packages/nspawn
+    ../../packages/qemu
+    ../../packages/samba
+    ../../packages/service-monitor
     ../../packages/vb
     ../../packages/vfio
+    ../../packages/wsdd
+    ../../packages/zfs
   ];
 }

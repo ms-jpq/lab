@@ -1,16 +1,15 @@
 { ... }:
 {
   imports = [
-    ../../layers/_
-    ../../layers/btrfs
-    ../../layers/gateway
-    ../../layers/k3s
-    ../../layers/mail
-    ../../layers/nix
-    ../../layers/telemetry
-    ../../layers/wireguard
+    ../../packages/_
+    ../../packages/btrfs
     ../../packages/docker
+    ../../packages/http-gateway
+    ../../packages/k3s
+    ../../packages/mail
+    ../../packages/service-monitor
     ../../packages/vb
+    ../../packages/wireguard
     ../../packages/xray
   ];
 }

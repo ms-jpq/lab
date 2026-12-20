@@ -404,7 +404,7 @@ flowchart LR
 
 - UNIX configurations are just files
 
-- Build desired `/usr/local/*` file set via layering of desired configurations
+- Compose each machine from packages and machine-specific files
 
 - Sync to target machines
 
@@ -414,7 +414,7 @@ flowchart LR
 .
 ├── .facts
 │  └── (...).{env,json}
-├── layers
+├── packages
 │  └── (...)/
 ├── machines
 │  └── (...)/

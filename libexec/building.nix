@@ -1,6 +1,6 @@
 { src, encrypted }:
 let
-  buildInputs = import ../layers/nix/etc/local/nix/libexec/build-inputs.nix;
+  buildInputs = import ../packages/nix/etc/local/nix/libexec/build-inputs.nix;
   tools = import ./tools.nix;
   inherit (tools) pkgs;
   inherit (pkgs) lib;
@@ -81,8 +81,8 @@ pkgs.runCommand "machine-${machine}"
 
     FLAKE="$out/etc/local/nix"
     mkdir -p -- "$FLAKE/machines"
-    rsync --relative --recursive --links --ignore-missing-args --remove-source-files -- {machines/${machine},layers/*}/./{etc/local/nix,etc/nixos,root,var,media} "$out/"
+    rsync --relative --recursive --links --ignore-missing-args --remove-source-files -- {machines/${machine},packages/*}/./{etc/local/nix,etc/nixos,root,var,media} "$out/"
 
-    mv -- packages layers "$FLAKE/"
+    mv -- packages "$FLAKE/"
     mv -- machines/${machine} "$FLAKE/machines/"
   ''

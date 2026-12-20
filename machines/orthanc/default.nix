@@ -1,14 +1,13 @@
 { ... }:
 {
   imports = [
-    ../../layers/_
-    ../../layers/nix
-    ../../layers/nspawn
-    ../../layers/qemu
-    ../../layers/telemetry
-    ../../layers/zfs
+    ../../packages/_
     ../../packages/llama-cpp
+    ../../packages/nspawn
     ../../packages/nvidia
+    ../../packages/qemu
+    ../../packages/service-monitor
     ../../packages/vb
+    ../../packages/zfs
   ];
 }

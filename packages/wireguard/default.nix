@@ -1,5 +1,10 @@
 { pkgs, tracks, ... }:
 {
+  imports = [
+    ../dnsmasq
+    ../vb
+  ];
+
   nixos = {
     environment.systemPackages = with pkgs; [
       qrencode

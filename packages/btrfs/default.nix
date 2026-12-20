@@ -1,5 +1,9 @@
 { ... }:
 {
+  imports = [
+    ../btrbk
+  ];
+
   nixos =
     { lib, ... }:
     {

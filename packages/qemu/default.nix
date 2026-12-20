@@ -18,6 +18,11 @@ let
     ];
 in
 {
+  imports = [
+    ../novnc
+    ../nspawn
+  ];
+
   nixos = {
     environment.systemPackages = with pkgs; [
       cdrkit

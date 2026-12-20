@@ -12,12 +12,8 @@ ARGV=(
 case "$OSTYPE" in
 linux*)
   SOCKET="$(gpgconf --list-dirs agent-extra-socket)"
-  DIR="${SOCKET%/*}"
   ARGV+=(--option extra-sandbox-paths "/homeless-shelter/.gnupg/S.gpg-agent=$SOCKET")
 
-  if ((EUID)); then
-    setfacl -m u:root:--x -- "${DIR%/*}" "$DIR"
-  fi
   setfacl -m g:nixbld:rw- -- "$SOCKET"
   ;;
 darwin*)

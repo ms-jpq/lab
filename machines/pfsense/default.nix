@@ -1,14 +1,13 @@
 { ... }:
 {
   imports = [
-    ../../layers/_
-    ../../layers/gateway
-    ../../layers/nix
-    ../../layers/openvpn
-    ../../layers/router
-    ../../layers/telemetry
-    ../../layers/wireguard
+    ../../packages/_
     ../../packages/ddclient
+    ../../packages/http-gateway
+    ../../packages/openvpn
+    ../../packages/router
+    ../../packages/service-monitor
     ../../packages/vb
+    ../../packages/wireguard
   ];
 }

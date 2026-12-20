@@ -12,14 +12,14 @@
       inherit (import src { }) channels toolchains;
       inherit (channels) stable;
       inherit (stable) lib;
-      buildInputs = import ./layers/nix/etc/local/nix/libexec/build-inputs.nix;
+      buildInputs = import ./packages/nix/etc/local/nix/libexec/build-inputs.nix;
       package =
         src:
         import src (buildInputs {
           inherit src;
           pkgs = stable;
         });
-      inherit (import ./layers/nix/etc/local/nix/libexec/utils.nix { inherit lib; }) listModules;
+      inherit (import ./packages/nix/etc/local/nix/libexec/utils.nix { inherit lib; }) listModules;
       machineNames = map baseNameOf (listModules ./machines);
 
       tools = stable.buildEnv {
