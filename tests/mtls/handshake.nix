@@ -1,0 +1,96 @@
+{ package, pkgs, ... }:
+let
+  mtls = ../../packages/mtls/etc/local/nginx/include;
+  nginx = ../../packages/nginx/etc/local/nginx;
+in
+{
+  name = "mtls-handshake";
+  requiredFeatures.kvm = false;
+  nodes.machine = {
+    imports = [
+      (package ../../packages/nginx).nixos
+      (package ../../packages/mtls).nixos
+    ];
+    environment.systemPackages = [
+      pkgs.openssl
+      (pkgs.writeShellScriptBin "local-cert" (
+        builtins.readFile ../../packages/local-certs/bin/local-cert.sh
+      ))
+    ];
+    environment.etc."local/nginx/http.d/0-proxy-headers.nginx".source =
+      nginx + "/http.d/0-proxy-headers.nginx";
+    systemd.services.nginx = {
+      wantedBy = pkgs.lib.mkForce [ ];
+      serviceConfig.LoadCredential = "mtls.pem:/run/peer.pem";
+    };
+    services.nginx = {
+      validateConfigFile = false;
+      commonHttpConfig = ''
+        include ${nginx}/http.d/0-proxy-ssl.nginx;
+        server {
+          listen 127.0.0.1:8443 ssl;
+          include ${mtls}/mtls-server.nginx;
+          add_header Alt-Svc "h3";
+          return 200 "$ssl_client_verify|$ssl_client_s_dn|$http_authorization";
+        }
+        server {
+          listen 127.0.0.1:8080;
+          location / {
+            include ${mtls}/mtls-client.nginx;
+            include ${mtls}/proxy-mtls.nginx;
+            proxy_ssl_name $host;
+            proxy_pass https://127.0.0.1:8443;
+          }
+        }
+      '';
+    };
+  };
+  testScript = ''
+    machine.wait_for_unit("multi-user.target")
+    machine.succeed("mkdir -p /etc/local/mtls")
+    for ca in ["lab", "foreign"]:
+        machine.succeed(
+            f"local-cert --mode ca --name {ca} --out-cert /run/{ca}.crt "
+            f"--out-key /run/{ca}.key --out-pem /run/{ca}.pem"
+        )
+    for mode, name, ca in [
+        ("peer", "peer", "lab"),
+        ("client", "client", "lab"),
+        ("client", "other", "foreign"),
+    ]:
+        issue = (
+            f"local-cert --mode {mode} --name {name}.home.arpa --in-ca-pem /run/{ca}.pem "
+            f"--out-cert /run/{name}.crt --out-key /run/{name}.key --out-pem /run/{name}.pem"
+        )
+        if mode == "peer":
+            issue += " --out-trust-anchor /etc/local/mtls/ca.crt"
+        machine.succeed(issue)
+        machine.fail(issue)
+
+    with subtest("peer and client certificate purposes"):
+        machine.succeed("cmp /run/lab.crt /etc/local/mtls/ca.crt")
+        verify = "openssl verify -CAfile /run/lab.crt -purpose "
+        machine.succeed(verify + "sslclient /run/client.crt /run/peer.crt")
+        machine.succeed(verify + "sslserver -verify_hostname peer.home.arpa /run/peer.crt")
+        machine.fail(verify + "sslserver /run/client.crt")
+
+    machine.succeed("chmod 0644 /etc/local/mtls/ca.crt", "systemctl start nginx.service")
+    direct = (
+        "curl -fsS --max-time 5 --cacert /run/lab.crt "
+        "--resolve peer.home.arpa:8443:127.0.0.1 https://peer.home.arpa:8443/"
+    )
+    with subtest("only clients issued by the trusted CA can connect"):
+        machine.fail(direct, direct + " --cert /run/other.pem")
+        assert machine.succeed(direct + " --cert /run/client.pem") == "SUCCESS|CN=client.home.arpa|"
+
+    with subtest("proxy verifies the peer name and removes HTTP credentials"):
+        proxy = "curl -sS --max-time 5 http://127.0.0.1:8080/ "
+        response = machine.succeed(
+            proxy + "-H 'Host: peer.home.arpa' -H 'Authorization: Bearer fixture' -i"
+        )
+        assert response.endswith("SUCCESS|CN=peer.home.arpa|"), response
+        assert "alt-svc:" not in response.lower(), response
+        status = machine.succeed(proxy + "-H 'Host: wrong.home.arpa' -o /dev/null -w '%{http_code}'")
+        assert status == "502", status
+  '';
+}

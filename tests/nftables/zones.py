@@ -1,0 +1,84 @@
+from errno import EINPROGRESS
+from os import setns
+from select import select
+from socket import (
+    AF_INET,
+    AF_INET6,
+    SO_REUSEADDR,
+    SOCK_DGRAM,
+    SOCK_STREAM,
+    SOL_SOCKET,
+    socket,
+)
+from sys import argv
+
+_ZONES = ("external", "internal", "trusted")
+_PORTS = {
+    SOCK_STREAM: {
+        "external": [22, 80, 443, 465, 587, 993, 1194, 6443],
+        "internal": [53, 631],
+        "trusted": [
+            25,
+            143,
+            445,
+            1080,
+            2049,
+            3260,
+            4317,
+            4318,
+            5357,
+            5432,
+            8443,
+            10250,
+        ],
+        "closed": [123, 51820, 30000],
+    },
+    SOCK_DGRAM: {
+        "external": [443, 1194, 51820],
+        "internal": [53, 67, 123, 547, 5353],
+        "trusted": [3702, 8443],
+        "closed": [22, 80, 5432, 6443, 10250],
+    },
+}
+
+
+def probe(address: str, *, port: int, kind: int) -> bool:
+    family = AF_INET6 if ":" in address else AF_INET
+    with socket(family, kind) as listener:
+        listener.setsockopt(SOL_SOCKET, SO_REUSEADDR, 1)
+        listener.bind((address, port))
+        listener.settimeout(3)
+        if kind == SOCK_STREAM:
+            listener.listen()
+        with open("/proc/self/ns/net") as host, open("/run/netns/client") as client:
+            setns(client.fileno())
+            try:
+                with socket(family, kind) as sender:
+                    if kind == SOCK_STREAM:
+                        sender.setblocking(False)
+                        result = sender.connect_ex((address, port))
+                        assert result in (0, EINPROGRESS), (address, port, result)
+                    else:
+                        sender.sendto(b"probe", (address, port))
+                    return bool(select([listener], [], [], 0.2)[0])
+            finally:
+                setns(host.fileno())
+
+
+if __name__ == "__main__":
+    zone = argv[1]
+    allowed = _ZONES[: _ZONES.index(zone) + 1]
+    for protocol, ports in _PORTS.items():
+        for scope, numbers in ports.items():
+            for number in numbers:
+                for ip in ("192.0.2.1", "fd42::1"):
+                    expected = scope in allowed
+                    actual = probe(ip, port=number, kind=protocol)
+                    assert actual == expected, (
+                        zone,
+                        ip,
+                        protocol.name,
+                        number,
+                        actual,
+                        expected,
+                    )
