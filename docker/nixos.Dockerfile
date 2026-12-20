@@ -10,6 +10,6 @@ RUN --mount=type=tmpfs,target=/etc/ssh --mount=type=tmpfs,target=/root/.gnupg to
   nix build --impure --no-write-lock-file --no-link --profile var/nix . && \
   if [ ! -f /etc/os-release ]; then { echo ID=nix; sed -E -e 's/^ENV_//' packages/unix/share/doc/unix/examples/os-release.env; } > /etc/os-release; fi && \
   ssh-keygen -q -t ed25519 -N '' -f /etc/ssh/ssh_host_ed25519_key && \
-  gpg --batch --passphrase '' --quick-generate-key lab-ci default default 1d && \
+  make test.setup-crypto && \
   LOCAL=1 ./libexec/build-secrets.sh - && \
   LOCAL=1 ./main.sh -m - -- --impure

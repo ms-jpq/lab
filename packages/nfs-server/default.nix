@@ -12,7 +12,7 @@
         pattern = "etc/nfs[.]conf[.]d/.*";
       }
       {
-        pattern = "etc/local/default/.*[.]nfs-server[.]env";
+        pattern = "etc/exports[.]d/.*[.]exports";
         reload = true;
       }
     ];

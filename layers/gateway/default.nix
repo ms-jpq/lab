@@ -6,6 +6,5 @@
     ../../packages/http-gateway
     ../../packages/mtls
     ../../packages/nginx
-    ../../packages/nginx-extras
   ];
 }

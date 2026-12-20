@@ -9,7 +9,6 @@
     ../../packages/mtls
     ../../packages/nftables
     ../../packages/nginx
-    ../../packages/nginx-extras
     ../../packages/node-exporter
     ../../packages/openssh
     ../../packages/systemd-networkd

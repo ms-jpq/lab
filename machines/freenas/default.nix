@@ -3,7 +3,6 @@
   imports = [
     ../../layers/_
     ../../layers/journal
-    ../../layers/media-player
     ../../layers/nix
     ../../layers/postgres
     ../../layers/telemetry
@@ -11,6 +10,7 @@
     ../../layers/wireguard
     ../../layers/zfs
     ../../packages/gh-mirror
+    ../../packages/media-player
     ../../packages/qbittorrent
     ../../packages/ssh-fwd
     ../../packages/vb

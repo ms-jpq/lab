@@ -5,6 +5,7 @@ ConditionPathExists = %S/local/%j/%i/PG_VERSION
 
 [Service]
 Restart             = always
+# TODO: notify-reload
 Type                = notify
 PIDFile             = %t/local/%j/%i/%j.pid
 RuntimeDirectory    = local/%j/%i

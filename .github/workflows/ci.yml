@@ -34,7 +34,7 @@ jobs:
           make lint test
 
       - run: |-
-          gpg --batch --passphrase '' --quick-generate-key lab-ci default default 1d
+          make test.setup-crypto
           LOCAL=1 ./libexec/build-secrets.sh -
 
       - run: |-

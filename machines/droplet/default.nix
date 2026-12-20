@@ -9,8 +9,8 @@
     ../../layers/nix
     ../../layers/telemetry
     ../../layers/wireguard
-    ../../layers/xray
     ../../packages/docker
     ../../packages/vb
+    ../../packages/xray
   ];
 }

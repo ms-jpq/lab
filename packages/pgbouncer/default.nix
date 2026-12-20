@@ -6,7 +6,7 @@
     services.pgbouncer.enable = true;
     systemd.services = tracks [
       {
-        pattern = "etc/local/default/.*[.]postgresql[.]env";
+        pattern = "etc/local/pgbouncer/.*[.]ini";
         reload = true;
       }
     ];

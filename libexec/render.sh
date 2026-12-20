@@ -33,6 +33,11 @@ for FILE in "$@"; do
       FILTER='p'
     fi
     sed -E -n "$FILTER" -- "$FACTS" | bash "${0%/*}/m4.sh" "$FILE" "$DST" /dev/stdin
+    if [[ $DST == *.json.yml ]]; then
+      gojq --yaml-input --exit-status '.' "$DST" > "${DST%.yml}"
+      rm -f -- "$DST"
+      DST="${DST%.yml}"
+    fi
   elif [[ -L $FILE ]]; then
     cp --dereference --remove-destination -- "$FILE" "$DST"
   fi

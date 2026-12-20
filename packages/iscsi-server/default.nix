@@ -10,7 +10,7 @@
     systemd.services = tracks [
       {
         unit = "iscsi-target";
-        pattern = "etc/local/default/shares[.]iscsi[.]yml";
+        pattern = "etc/local/iscsi/main[.]json";
         reload = true;
       }
     ];
