@@ -58,19 +58,17 @@ pkgs.runCommand "machine-${machine}"
   {
     nativeBuildInputs = [ tools.default ];
     inherit encrypted;
+    GNUPGHOME = "/run";
   }
   ''
     set -Eeuo pipefail
     shopt -s inherit_errexit
 
-    export -- GNUPGHOME="$PWD/gnupg"
-    mkdir -m 0700 -- "$GNUPGHOME"
-    ln -sTnfr -- /run/lab-gpg/S.gpg-agent "$GNUPGHOME/S.gpg-agent"
-    gpg --batch --quiet --import /run/lab-gpg/public.gpg
-
-    gpg --batch --quiet --decrypt -- "$encrypted/${machine}.env.gpg" > .facts/mach.sec
-    gpg --batch --quiet --decrypt -- "$encrypted/${machine}.pem.gpg" > .facts/${machine}.pem
-    gpg --batch --quiet --decrypt -- "$encrypted/mtls.ca.crt.gpg" > .facts/mtls.ca.crt
+    mkdir -p -- .facts cache var work/machines "$out/spec"
+    GPG=(gpg --batch --quiet --no-autostart --no-default-keyring --keyring "$encrypted/${machine}.public.gpg" --decrypt --)
+    "''${GPG[@]}" "$encrypted/${machine}.env.gpg" > .facts/mach.sec
+    "''${GPG[@]}" "$encrypted/${machine}.pem.gpg" > .facts/${machine}.pem
+    "''${GPG[@]}" "$encrypted/mtls.ca.crt.gpg" > .facts/mtls.ca.crt
     {
       ln -sTnfr -- ${tools.default} var/nix
       ln -snfr -- ${../machines}/*/ work/machines/
@@ -81,7 +79,6 @@ pkgs.runCommand "machine-${machine}"
     KEY="$(sed -n -E -e "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\1/p" -- .facts/mach.sec | tail -n 1)"
     bash ${renderer}/libexec/render.sh work cache .facts/mach.sec "$KEY"
 
-    mkdir -p -- .facts cache var work/machines "$out/spec"
     cp --recursive --dereference -- ${spec}/. "$out/spec/"
     DIRS=(${lib.escapeShellArgs dirs})
     rsync --recursive --links --perms --prune-empty-dirs --exclude=/default.nix --exclude=/disko.nix -- "''${DIRS[@]/#/work/}" "$out/"

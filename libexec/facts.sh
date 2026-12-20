@@ -23,4 +23,6 @@ if ! [[ -f $CACHE ]]; then
   ./libexec/compare-hash-swap.sh .encrypted "$CACHE" gpg --batch --default-recipient-self --armor --encrypt <<< "$FACTS"
 fi
 
+RECIPIENT="$(gpg --batch --quiet --list-only --status-fd 1 --decrypt -- "$CACHE" | awk '$2 == "ENC_TO" { print $3 }')"
+gpg --batch --export -- "${RECIPIENT:?}" | sponge -- ".encrypted/$MACHINE.public.gpg"
 exec -- gpg --batch --quiet --decrypt -- "$CACHE"

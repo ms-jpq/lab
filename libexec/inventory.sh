@@ -151,7 +151,7 @@ deploy)
       --hostname "$HOST"
       --ssh-user "$USER"
       --ssh-opts "-o ControlPath=none ${CONN[*]:1}"
-      "path:$DIR/fs/etc/local/nix#$MACHINE.system"
+      "path:$DIR/result/etc/local/nix#$MACHINE.system"
       "$@" --
       --override-input hardware "path:$DIR/mach.nix"
     )

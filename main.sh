@@ -51,11 +51,15 @@ fi
 
 if [[ -z ${UNDER:-} ]]; then
   if ! ((EX)); then
-    MAKE_ARGS=()
+    SLUG='tmp'
     if ((DIFF)); then
-      MAKE_ARGS+=(DIFF=1)
+      SLUG='diff'
     fi
-    make local "${MAKE_ARGS[@]}" MACHINE="${MACHINES[*]}" >&2
+    for MACHINE in "${MACHINES[@]}"; do
+      DIR="./var/$SLUG/machines/$MACHINE"
+      mkdir -p -- "$DIR"
+      nix build --impure --override-input encrypted path:./.encrypted --out-link "$DIR/result" -- ".#machines.$MACHINE"
+    done
   fi
 
   TEE=(tee)
@@ -74,7 +78,7 @@ if [[ -z ${UNDER:-} ]]; then
 else
   MACHINE="${MACHINES[*]}"
   if ((DIFF)); then
-    exec -- git diff --no-index --no-prefix -- "./var/tmp/machines/$MACHINE/fs" "./var/diff/machines/$MACHINE/fs"
+    exec -- git diff --no-index --no-prefix -- "./var/tmp/machines/$MACHINE/result/" "./var/diff/machines/$MACHINE/result/"
   fi
 
   EXEC=(
@@ -87,7 +91,7 @@ else
     ESC="${*@Q}"
     exec -- "${EXEC[@]}" exec -- -c "$ESC"
   else
-    SRC="./var/tmp/machines/$MACHINE/fs"
+    SRC="./var/tmp/machines/$MACHINE/result"
     "${EXEC[@]}" exec <<< "$(< "$SH/libexec/essentials.sh")"
     "${EXEC[@]}" sync -- "$SRC/"
     exec -- "${EXEC[@]}" deploy -- "$@"
