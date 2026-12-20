@@ -1,9 +1,8 @@
 #
 
-define K3S_POD_IPV4 = 10.42.0.0/16
-define K3S_POD_IPV6 = fd00:42::/56
 define K3S_IFS = { "veth*", "cni*", "flannel*" }
 
+add element inet user internal_ifs $K3S_IFS
 add element inet user external_ports { tcp . 6443 }
 add element inet user trusted_ports { tcp . 10250 }
 
@@ -24,13 +23,8 @@ table inet user {
     iifname @external_ifs meta l4proto . th dport @k3s_lbs counter reject comment "Forbid k8s load balancers"
   }
 
-  chain input_overlay {
-    iifname $K3S_IFS ip  saddr $K3S_POD_IPV4 tcp dport 10250 mark set mark | 0xb00b0000 comment "Allow pod kubelet access"
-    iifname $K3S_IFS ip6 saddr $K3S_POD_IPV6 tcp dport 10250 mark set mark | 0xb00b0000 comment "Allow pod kubelet access"
-  }
-
   chain forward_overlay {
-    iifname $K3S_IFS fib saddr . iif oif exists mark set mark | 0xb00b0000 comment "Allow k3s traffic"
+    iifname $K3S_IFS fib saddr . iif oif missing counter drop comment "Spoofed K3s sources"
 
     iifname @trusted_ifs ct original protocol . ct original proto-dst @k3s_nodeports mark set mark | 0xb00b0000 comment "Allow k3s nodeport traffic"
   }

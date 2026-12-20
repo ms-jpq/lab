@@ -1,5 +1,9 @@
+define DOCKER_IFS = { "docker*", "br-*" }
+
+add element inet user internal_ifs $DOCKER_IFS
+
 table inet user {
   chain forward_overlay {
-    iifname { "docker*", "br-*" } fib saddr . iif oif exists mark set mark | 0xb00b0000 comment "Allow Docker traffic"
+    iifname $DOCKER_IFS fib saddr . iif oif missing counter drop comment "Spoofed Docker sources"
   }
 }

@@ -98,19 +98,29 @@ in
         firewall.succeed("nft add element inet user external_ifs '{ backend }'", http)
         firewall.succeed("nft delete element inet user external_ifs '{ backend }'")
 
-    with subtest("Docker and K3s interfaces may forward, ordinary interfaces may not"):
-        firewall.succeed("socat TCP-LISTEN:10250,reuseaddr,fork EXEC:cat >&/dev/null &")
-        firewall.wait_until_succeeds("nc -zw2 10.42.0.1 10250", timeout=15)
+    with subtest("Docker and K3s have internal access only"):
+        firewall.succeed("nft add element inet user internal_ports '{ tcp . 8080 }'")
+        for port in [8080, 10250]:
+            firewall.succeed(f"socat TCP-LISTEN:{port},reuseaddr,fork EXEC:cat >&/dev/null &")
+            firewall.wait_until_succeeds(f"nc -zw2 10.42.0.1 {port}", timeout=15)
+        internal = guest + "nc -zw2 10.42.0.1 8080"
         kubelet = guest + "nc -zw2 10.42.0.1 10250"
-        firewall.fail(probe + "29999", kubelet)
+        firewall.succeed("nft add element inet user trusted_ifs '{ guest }'", kubelet)
+        firewall.succeed("nft delete element inet user trusted_ifs '{ guest }'")
+        firewall.fail(internal, kubelet)
         current = "guest"
-        for name in ["docker0", "br-test", "cni0", "veth0", "flannel.1", "ordinary"]:
-            firewall.succeed(f"ip link set {current} down", f"ip link set {current} name {name}", f"ip link set {name} up")
-            current = name
-            firewall.succeed(guest + "ping -c1 -W2 10.42.0.1")
-            check = firewall.fail if name == "ordinary" else firewall.succeed
-            check(probe + "29999")
-            check = firewall.succeed if name in ["cni0", "veth0", "flannel.1"] else firewall.fail
-            check(kubelet)
+        for name in ["docker0", "br-test", "cni0", "veth0", "flannel.1"]:
+            with subtest(name):
+                firewall.succeed(
+                    f"ip link set {current} down",
+                    f"ip link set {current} name {name}",
+                    f"ip link set {name} up",
+                )
+                current = name
+                firewall.succeed(internal, probe + "8008")
+                firewall.fail(kubelet, probe + "29999", probe + "30000")
+                firewall.succeed("nft add element inet user external_ifs '{ backend }'")
+                firewall.succeed(probe + "29999")
+                firewall.succeed("nft delete element inet user external_ifs '{ backend }'")
   '';
 }
