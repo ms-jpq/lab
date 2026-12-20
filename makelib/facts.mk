@@ -1,4 +1,4 @@
-.PHONY: facts example
+.PHONY: facts example secrets.mtls
 
 example: .encrypted/-.env.gpg
 
@@ -24,17 +24,15 @@ $(TMP)/machines/%:
 	mkdir -p -- '$@'
 	chmod go-rwx -- '$@'
 
-.facts/mtls.ca.crt .facts/mtls.ca.key &: | $(BIN)
+secrets.mtls: .encrypted/mtls.ca.pem.gpg
+
+.encrypted/mtls.ca.pem.gpg: | $(BIN)
 	export -- PATH="$(abspath $(BIN)):$$PATH"
-	./libexec/local-cert.sh --mode ca --name lab --cert .facts/mtls.ca.crt --key .facts/mtls.ca.key
+	WORK="$$(mktemp -d)"
+	trap 'rm -fr -- "$$WORK"' EXIT
+	./packages/local-certs/bin/local-cert.sh --mode ca --name lab --cert "$$WORK/ca.crt" --key "$$WORK/ca.key" --pem /dev/stdout | gpg --batch --default-recipient-self --armor --encrypt > '$@'
 
 define FACT_TEMPLATE
-.facts/$1.pem: .facts/mtls.ca.crt .facts/mtls.ca.key | $(BIN)
-	export -- PATH="$(abspath $(BIN)):$$$$PATH"
-	WORK="$$$$(mktemp -d)"
-	trap 'rm -fr -- "$$$$WORK"' EXIT
-	./libexec/local-cert.sh --mode peer --name '$1.home.arpa' --ca-cert .facts/mtls.ca.crt --ca-key .facts/mtls.ca.key --cert "$$$$WORK/peer.crt" --key "$$$$WORK/peer.key" --pem '$$@'
-
 $(TMP)/machines/$1/mach.sec: .encrypted/$1.env.gpg | $(TMP)/machines/$1
 	export -- PATH="$(abspath $(BIN)):$$$$PATH"
 	umask 077
