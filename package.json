@@ -3,15 +3,14 @@
   "devDependencies": {
     "@types/node": "*",
     "njs-types": "*",
-    "playwright": "*",
     "prettier-plugin-nginx": "*"
   },
   "imports": {
-    "#player/*": "./packages/media-player/lib/libexec/media/player/*.ts"
+    "#player/*": "./packages/media-player/lib/libexec/media/player/*.ts",
+    "#playwright": "./var/nix/lib/playwright/index.js"
   },
   "scripts": {
-    "test": "node --test --test-concurrency=$(nproc) 'tests/**/*.test.ts'",
-    "test:firefox": "node tests/media-player/firefox.integration.ts"
+    "test": "node --test --test-concurrency=$(nproc) 'tests/**/*.test.ts'"
   },
   "type": "module"
 }

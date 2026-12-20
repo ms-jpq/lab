@@ -9,7 +9,7 @@ defaults:
     shell: bash --norc --noprofile -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar {0}
 
 jobs:
-  build_linux:
+  install:
     runs-on: ubuntu-24.04
 
     steps:
@@ -18,20 +18,11 @@ jobs:
       - run: |-
           make build
 
-  ubuntu:
-    runs-on: ubuntu-24.04
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: cachix/install-nix-action@v32
+      - uses: cachix/install-nix-action@master
 
       - run: |-
           make init NIX=nix
           printf -- '%s\n' "$PWD/var/nix/bin" >> "$GITHUB_PATH"
-
-      - run: |-
-          make lint test
 
       - run: |-
           SOCKET_DIR="$(mktemp -d /tmp/lab-gpg.XXXXXXXXXX)"
@@ -53,6 +44,21 @@ jobs:
 
       - run: |-
           LOCAL=1 ./main.sh -m -
+
+  test:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: cachix/install-nix-action@master
+
+      - run: |-
+          make init NIX=nix
+          printf -- '%s\n' "$PWD/var/nix/bin" >> "$GITHUB_PATH"
+
+      - run: |-
+          make lint test
 
       - run: |-
           make fmt

@@ -8,7 +8,7 @@ import { dirname, join } from "node:path"
 import { env } from "node:process"
 import { fileURLToPath } from "node:url"
 import { promisify } from "node:util"
-import { firefox } from "playwright"
+import playwright from "#playwright"
 
 const run = promisify(execFile)
 const directory = dirname(fileURLToPath(import.meta.resolve("#player/index")))
@@ -158,7 +158,7 @@ try {
       { name: "long GOP", gop: 1440, quota: 100 * 1024 * 1024 },
       { name: "native eviction", gop: 24, quota: 262144 },
     ]) {
-      const browser = await firefox.launch({
+      const browser = await playwright.firefox.launch({
         headless: true,
         firefoxUserPrefs: {
           "media.autoplay.default": 0,
