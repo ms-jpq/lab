@@ -1,5 +1,24 @@
-{ config, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
+  hardware = pkgs.writeText "hardware-configuration.nix" (
+    lib.generators.toPretty { allowPrettyValues = true; } (
+      config.disko.devices._config
+      // {
+        imports = [
+          {
+            val = <bootstrap-hardware>;
+            __pretty = file: "(" + builtins.readFile file + ")";
+          }
+        ];
+      }
+    )
+  );
+
   subvolumes =
     mountpoints:
     builtins.listToAttrs (
@@ -17,6 +36,9 @@ let
         format = "vfat";
         mountpoint = "/boot";
         mountOptions = [ "umask=0077" ];
+        postMountHook = ''
+          install -D -m 0644 -- ${hardware} ${config.disko.rootMountPoint}/etc/nixos/hardware-configuration.nix
+        '';
       };
     };
     root = {
@@ -60,19 +82,6 @@ in
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
     };
-  };
-
-  systemd.services.bootstrap-hardware = {
-    wantedBy = [ "multi-user.target" ];
-    before = [ "sshd.service" ];
-    unitConfig.ConditionPathExists = "!/etc/nixos/hardware-configuration.nix";
-    serviceConfig.Type = "oneshot";
-    script = ''
-      set -Eeuo pipefail
-      shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
-
-      ${config.system.build.nixos-generate-config}/bin/nixos-generate-config --show-hardware-config > /etc/nixos/hardware-configuration.nix
-    '';
   };
 
   disko.devices.disk.main = {

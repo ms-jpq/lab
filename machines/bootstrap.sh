@@ -34,8 +34,8 @@ INSTALL=(
   --copy-host-keys
   --extra-files "$EXTRA"
   --generate-hardware-config nixos-generate-config "$HARDWARE"
-  --option pure-eval false
   --option nix-path "bootstrap-hardware=$HARDWARE"
+  --option pure-eval false
 )
 
 GIT_CEILING_DIRECTORIES="$PWD/var" exec -- "${INSTALL[@]}"
