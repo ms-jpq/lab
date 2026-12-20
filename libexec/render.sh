@@ -3,8 +3,16 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
+CREDENTIALS=etc/local/credentials
+
 if [[ ${RECUR:-} != 1 ]]; then
-  RECUR=1 find "$1" '(' -type l -name '!*' -o -type f -name '*.m[48].*' ')' -exec bash "$0" "${@:2}" '{}' +
+  PLAIN=(-path "*/$CREDENTIALS/*" -and -not -name '*.age' -and -not -name '*.age.hash')
+  MATCH=(
+    '(' -type l -and -name '!*' ')'
+    -or '(' -type f -and -name '*.m4.*' ')'
+    -or '(' -type f -and "${PLAIN[@]}" ')'
+  )
+  RECUR=1 find "$1" '(' "${MATCH[@]}" ')' -and -exec bash "$0" "${@:2}" '{}' +
   exit 0
 fi
 
@@ -16,22 +24,24 @@ for FILE in "$@"; do
   DIR="${FILE%/*}"
   NAME="${FILE##*/}"
   NAME="${NAME#!}"
-  M4=(bash "${0%/*}/m4.sh" "$FILE" /dev/stdout)
+  DST="$DIR/$NAME"
 
-  case "$NAME" in
-  *.m4.*)
-    sed -n '/^ENV_/p' -- "$FACTS" | "${M4[@]}" /dev/stdin > "$DIR/${NAME/.m4./.}"
-    ;;
-  *.m8.*)
-    DST="$DIR/${NAME/.m8./.}"
-    DATA="$("${M4[@]}" "$FACTS")"
-    age --armor --encrypt --recipient "$SSH_PUBKEY" <<< "$DATA" > "$DST"
-    b3sum --no-names <<< "$DATA" > "$DST.hash"
-    ;;
-  *)
-    cp --dereference --remove-destination -- "$FILE" "$DIR/$NAME"
-    ;;
-  esac
+  if [[ $NAME == *.m4.* ]]; then
+    DST="$DIR/${NAME/.m4./.}"
+    FILTER='/^ENV_/p'
+    if [[ $DST == */"$CREDENTIALS"/* ]]; then
+      FILTER='p'
+    fi
+    sed -E -n "$FILTER" -- "$FACTS" | bash "${0%/*}/m4.sh" "$FILE" "$DST" /dev/stdin
+  elif [[ -L $FILE ]]; then
+    cp --dereference --remove-destination -- "$FILE" "$DST"
+  fi
+
+  if [[ $DST == */"$CREDENTIALS"/* ]]; then
+    age --armor --encrypt --recipient "$SSH_PUBKEY" < "$DST" > "$DST.age"
+    b3sum --no-names < "$DST" > "$DST.age.hash"
+    rm -f -- "$DST"
+  fi
 done
 
-rm -f -- "$@"
+rm -fr -- "$@"
