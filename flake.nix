@@ -102,9 +102,11 @@
           system = null;
           modules = [
             (stable.disko.src + "/module.nix")
-            ./machines/bootstrap.nix
+            (import ./machines/bootstrap.nix {
+              stateVersion = "26.11";
+              hardwareFile = <bootstrap-hardware>;
+            })
             ./machines/${name}/disko.nix
-            <bootstrap-hardware>
             { networking.hostName = name; }
           ];
         }

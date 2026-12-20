@@ -1,3 +1,4 @@
+{ stateVersion, hardwareFile }:
 {
   config,
   lib,
@@ -5,19 +6,16 @@
   ...
 }:
 let
-  hardware = pkgs.writeText "hardware-configuration.nix" (
-    lib.generators.toPretty { allowPrettyValues = true; } (
-      config.disko.devices._config
-      // {
-        imports = [
-          {
-            val = <bootstrap-hardware>;
-            __pretty = file: "(" + builtins.readFile file + ")";
-          }
-        ];
-      }
-    )
-  );
+  hardware = pkgs.writeText "hardware-configuration.nix" ''
+    {
+      imports = [
+        (
+          ${builtins.readFile hardwareFile}
+        )
+        ${lib.generators.toPretty { } config.disko.devices._config}
+      ];
+    }
+  '';
 
   subvolumes =
     mountpoints:
@@ -61,7 +59,9 @@ let
   };
 in
 {
-  system.stateVersion = "26.11";
+  imports = [ hardwareFile ];
+  system = { inherit stateVersion; };
+
   boot.loader = {
     systemd-boot.enable = true;
     efi.canTouchEfiVariables = true;
