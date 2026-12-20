@@ -1,15 +1,21 @@
 {
-  inputs.encrypted = {
-    url = "path:./.encrypted";
-    flake = false;
+  inputs = {
+    encrypted = {
+      url = "path:./.encrypted";
+      flake = false;
+    };
+    shell_rc = {
+      url = "github:ms-jpq/shell_rc/wang";
+      flake = false;
+    };
   };
 
   outputs =
     inputs:
     let
       system = builtins.currentSystem;
-      src = fetchTarball "https://github.com/ms-jpq/shell_rc/archive/refs/heads/wang.tar.gz";
-      inherit (import src { }) channels toolchains;
+      shellRc = inputs.shell_rc.outPath;
+      inherit (import shellRc { }) channels toolchains;
       inherit (channels) stable;
       inherit (stable) lib;
       buildInputs = import ./packages/nix/etc/local/nix/libexec/build-inputs.nix;
@@ -50,7 +56,7 @@
             kustomize
             nixos-anywhere
             rsync
-            (linkFarm "shell-rc" { "share/sh" = src; })
+            (linkFarm "shell-rc" { "share/sh" = shellRc; })
           ])
           ++ lib.optional stable.stdenv.hostPlatform.isLinux stable.acl;
       };
@@ -86,6 +92,8 @@
         machine:
         import ./libexec/building.nix {
           src = ./machines/${machine};
+          pkgs = stable;
+          inherit tools shellRc;
           inherit (inputs) encrypted;
         }
       );

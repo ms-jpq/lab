@@ -1,6 +1,6 @@
-{ pkgs, ... }:
+{ pkgs, vars, ... }:
 let
-  inherit (import ../../libexec/tools.nix) sh;
+  inherit (vars) sh;
   posix = sh + "/layers/posix/home";
   ubuntu = sh + "/layers/ubuntu/root";
 in

@@ -1,8 +1,12 @@
-{ src, encrypted }:
+{
+  src,
+  encrypted,
+  pkgs,
+  tools,
+  shellRc,
+}:
 let
   buildInputs = import ../packages/nix/etc/local/nix/libexec/build-inputs.nix;
-  tools = import ./tools.nix;
-  inherit (tools) pkgs;
   inherit (pkgs) lib;
 
   machine = baseNameOf src;
@@ -13,6 +17,7 @@ let
 
   vars = {
     inherit machine encrypted shellDecrypt;
+    sh = shellRc;
     shellEncrypt = lib.trim ''
       {
         SSH_PUBKEY="$(${decryptFacts} | ${readSSHKey})"
@@ -36,7 +41,7 @@ let
   stage = pkgs.linkFarm "sources" (
     collect src
     // {
-      "var/nix" = tools.default;
+      "var/nix" = tools;
       ".encrypted" = encrypted;
     }
   );
@@ -54,7 +59,7 @@ let
 in
 pkgs.runCommand "machine-${machine}"
   {
-    nativeBuildInputs = [ tools.default ];
+    nativeBuildInputs = [ tools ];
   }
   ''
     set -Eeuo pipefail
