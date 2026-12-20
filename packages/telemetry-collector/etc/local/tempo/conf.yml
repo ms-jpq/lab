@@ -1,6 +1,10 @@
 # https://grafana.com/docs/tempo/latest/configuration/
 ---
 stream_over_http_enabled: true
+
+usage_report:
+  reporting_enabled: false
+
 server:
   grpc_listen_port: 9096
   log_level: warn

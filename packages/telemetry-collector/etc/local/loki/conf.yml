@@ -2,6 +2,9 @@
 ---
 auth_enabled: false
 
+analytics:
+  reporting_enabled: false
+
 ui:
   enabled: true
 

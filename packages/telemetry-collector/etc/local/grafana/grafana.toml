@@ -7,6 +7,21 @@ serve_from_sub_path = true
 [log]
 level = "error"
 
+[analytics]
+check_for_plugin_updates = false
+check_for_updates        = false
+reporting_enabled        = false
+
+[plugins]
+preinstall_disabled           = true
+public_key_retrieval_disabled = true
+
+[plugin.canvas]
+as_external = false
+
+[news]
+news_feed_enabled = false
+
 [auth]
 disable_login_form   = true
 disable_signout_menu = true
