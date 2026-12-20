@@ -1,8 +1,8 @@
 { pkgs, vars, ... }:
 let
-  inherit (vars) sh;
-  posix = sh + "/layers/posix/home";
-  ubuntu = sh + "/layers/ubuntu/root";
+  inherit (vars) shellrc;
+  posix = shellrc + "/layers/posix/home";
+  ubuntu = shellrc + "/layers/ubuntu/root";
 in
 {
   out = pkgs.linkFarm "sh" {
@@ -10,7 +10,7 @@ in
     "root/.config/bat/!config" = posix + "/.config/bat/config";
     "root/.config/bottom/!bottom.toml" = posix + "/.config/bottom/bottom.toml";
     "root/.config/yazi/!yazi.toml" = posix + "/.config/yazi/yazi.toml";
-    "root/.local/bin/!c.sh" = sh + "/zsh/iso/bin/c.sh";
+    "root/.local/bin/!c.sh" = shellrc + "/zsh/iso/bin/c.sh";
 
     "etc/local/qemu/!cloud-init" = posix + "/.local/opt/qemu/cloud-init";
     "etc/local/qemu/libexec/!cloud-init.sh" = posix + "/.local/opt/qemu/libexec/cloud-init.sh";

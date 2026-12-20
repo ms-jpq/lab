@@ -3,7 +3,7 @@
   encrypted,
   pkgs,
   tools,
-  shellRc,
+  shellrc,
 }:
 let
   buildInputs = import ../packages/nix/etc/local/nix/libexec/build-inputs.nix;
@@ -16,8 +16,12 @@ let
   readSSHKey = ''sed -n -E -e "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\1/p" | tail -n 1'';
 
   vars = {
-    inherit machine encrypted shellDecrypt;
-    sh = shellRc;
+    inherit
+      machine
+      encrypted
+      shellDecrypt
+      shellrc
+      ;
     shellEncrypt = lib.trim ''
       {
         SSH_PUBKEY="$(${decryptFacts} | ${readSSHKey})"
