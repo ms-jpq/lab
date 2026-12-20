@@ -14,6 +14,7 @@ let
     let
       module = import dir {
         inherit pkgs;
+        vars = { inherit machine encrypted; };
         src = dir;
         config = null;
         names = null;
@@ -57,7 +58,7 @@ in
 pkgs.runCommand "machine-${machine}"
   {
     nativeBuildInputs = [ tools.default ];
-    inherit encrypted;
+    inherit encrypted machine;
     GNUPGHOME = "/run";
   }
   ''
@@ -65,10 +66,8 @@ pkgs.runCommand "machine-${machine}"
     shopt -s inherit_errexit
 
     mkdir -p -- .facts cache var work/machines "$out/spec"
-    GPG=(gpg --batch --quiet --no-autostart --no-default-keyring --keyring "$encrypted/${machine}.public.gpg" --decrypt --)
-    "''${GPG[@]}" "$encrypted/${machine}.env.gpg" > .facts/mach.sec
-    "''${GPG[@]}" "$encrypted/${machine}.pem.gpg" > .facts/${machine}.pem
-    "''${GPG[@]}" "$encrypted/mtls.ca.crt.gpg" > .facts/mtls.ca.crt
+    gpg --batch --quiet --no-autostart --no-default-keyring --keyring "$encrypted/$machine.public.gpg" --decrypt -- "$encrypted/$machine.env.gpg" > .facts/mach.sec
+    KEY="$(sed -n -E -e "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\1/p" -- .facts/mach.sec | tail -n 1)"
     {
       ln -sTnfr -- ${tools.default} var/nix
       ln -snfr -- ${../machines}/*/ work/machines/
@@ -76,7 +75,6 @@ pkgs.runCommand "machine-${machine}"
       ln -sTnfr -- work/layers layers
     }
 
-    KEY="$(sed -n -E -e "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\1/p" -- .facts/mach.sec | tail -n 1)"
     bash ${renderer}/libexec/render.sh work cache .facts/mach.sec "$KEY"
 
     cp --recursive --dereference -- ${spec}/. "$out/spec/"
