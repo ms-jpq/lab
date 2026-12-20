@@ -1,4 +1,4 @@
-.PHONY: facts example secrets.mtls
+.PHONY: facts example
 
 example: .encrypted/-.env.asc
 
@@ -23,14 +23,6 @@ inventory.json: | ./libexec/inventory.sh
 $(TMP)/machines/%:
 	mkdir -p -- '$@'
 	chmod go-rwx -- '$@'
-
-secrets.mtls: .encrypted/mtls.ca.pem.asc
-
-.encrypted/mtls.ca.pem.asc: | $(BIN)
-	export -- PATH="$(abspath $(BIN)):$$PATH"
-	WORK="$$(mktemp -d)"
-	trap 'rm -fr -- "$$WORK"' EXIT
-	./packages/local-certs/bin/local-cert.sh --mode ca --name lab --cert "$$WORK/ca.crt" --key "$$WORK/ca.key" --pem /dev/stdout | gpg --batch --default-recipient-self --armor --encrypt > '$@'
 
 define FACT_TEMPLATE
 $(TMP)/machines/$1/mach.sec: .encrypted/$1.env.asc | $(TMP)/machines/$1

@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-LONG_OPTS='mode:,name:,cert:,key:,ca-cert:,ca-key:,trust-anchor:,pem:'
+LONG_OPTS='mode:,name:,in-ca-pem:,out-cert:,out-key:,out-trust-anchor:,out-pem:'
 GO="$(getopt --options='' --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
 eval -- set -- "$GO"
 
@@ -21,22 +21,19 @@ while (($#)); do
   --name)
     NAME="$2"
     ;;
-  --cert)
+  --out-cert)
     CERT="$2"
     ;;
-  --key)
+  --out-key)
     KEY="$2"
     ;;
-  --ca-cert)
-    CA_CERT="$2"
+  --in-ca-pem)
+    CA_PEM="$2"
     ;;
-  --ca-key)
-    CA_KEY="$2"
-    ;;
-  --trust-anchor)
+  --out-trust-anchor)
     TRUST_ANCHOR="$2"
     ;;
-  --pem)
+  --out-pem)
     PEM="$2"
     ;;
   *)
@@ -62,7 +59,7 @@ ca)
   ;;
 client | peer)
   test ! -e "$KEY"
-  REQ+=(-CA "$CA_CERT" -CAkey "$CA_KEY" -addext "basicConstraints=critical,CA:FALSE")
+  REQ+=(-CA "$CA_PEM" -addext "basicConstraints=critical,CA:FALSE")
   if [[ $MODE == peer ]]; then
     REQ+=(-addext "extendedKeyUsage=clientAuth,serverAuth" -addext "subjectAltName=DNS:$NAME")
   else
@@ -70,7 +67,7 @@ client | peer)
   fi
   "${REQ[@]}"
   if [[ -n $TRUST_ANCHOR ]]; then
-    openssl x509 -in "$CA_CERT" -out "$TRUST_ANCHOR"
+    openssl x509 -in "$CA_PEM" -out "$TRUST_ANCHOR"
   fi
   ;;
 *)

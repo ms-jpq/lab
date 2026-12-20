@@ -17,6 +17,6 @@ CacheDirectory      = local local/local-certs/%I
 WorkingDirectory    = %C/local/local-certs/%I
 
 ExecSearchPath      = /run/current-system/sw/bin
-ExecStart           = local-cert.sh --mode ca --name %H --cert ssl.crt --key ssl.key --pem ssl.pem
+ExecStart           = local-cert.sh --mode ca --name %H --out-cert ssl.crt --out-key ssl.key --out-pem ssl.pem
 ExecStart           = ln -sTnfv -- ssl.key privkey.pem
 ExecStart           = ln -sTnfv -- ssl.pem fullchain.pem

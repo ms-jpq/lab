@@ -10,9 +10,26 @@ let
     machines = "machine-";
   };
 
+  readSSHKey = ''sed -n -E -e "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\1/p" | tail -n 1'';
+
+  vars = {
+    inherit machine encrypted;
+    encryptedFacts = lib.escapeShellArg "${encrypted}/${machine}.env.asc";
+    shellDecrypt =
+      let
+        publicKeyring = lib.escapeShellArg "${encrypted}/${machine}.public.gpg";
+      in
+      "gpg --batch --quiet --no-autostart --no-default-keyring --keyring ${publicKeyring} --decrypt";
+    shellEncrypt = lib.trim ''
+      {
+        SSH_PUBKEY="$(${vars.shellDecrypt} < ${vars.encryptedFacts} | ${readSSHKey})"
+        age --armor --encrypt --recipient "$SSH_PUBKEY"
+      }
+    '';
+  };
+
   args = {
-    inherit pkgs;
-    vars = { inherit machine encrypted; };
+    inherit pkgs vars;
     config = null;
     packageNames = null;
     tracks = null;
@@ -50,7 +67,6 @@ let
     fileset = lib.fileset.unions [
       ../packages/unix/bin/m4.sh
       ../packages/unix/share/m4
-      ./compare-hash-swap.sh
       ./m4.sh
       ./render.sh
     ];
@@ -59,13 +75,12 @@ in
 pkgs.runCommand "machine-${machine}"
   {
     nativeBuildInputs = [ tools.default ];
-    inherit encrypted machine;
   }
   ''
     set -Eeuo pipefail
     shopt -s inherit_errexit
 
-    mkdir -p -- .facts cache var work/machines "$out/spec"
+    mkdir -p -- .facts var work/machines "$out/spec"
     {
       ln -sTnfr -- ${tools.default} var/nix
       ln -snfr -- ${../machines}/*/ work/machines/
@@ -73,9 +88,9 @@ pkgs.runCommand "machine-${machine}"
       ln -sTnfr -- work/layers layers
     }
 
-    gpg --batch --quiet --no-autostart --no-default-keyring --keyring "$encrypted/$machine.public.gpg" --decrypt -- "$encrypted/$machine.env.asc" > .facts/mach.sec
-    KEY="$(sed -n -E -e "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\1/p" -- .facts/mach.sec | tail -n 1)"
-    bash ${renderer}/libexec/render.sh work cache .facts/mach.sec "$KEY"
+    ${vars.shellDecrypt} < ${vars.encryptedFacts} > .facts/mach.sec
+    KEY="$(< .facts/mach.sec ${readSSHKey})"
+    bash ${renderer}/libexec/render.sh work .facts/mach.sec "$KEY"
 
     cp --recursive --dereference -- ${spec}/. "$out/spec/"
     DIRS=(${lib.escapeShellArgs dirs})

@@ -8,10 +8,9 @@ if [[ ${RECUR:-} != 1 ]]; then
   exit 0
 fi
 
-CACHE="$1"
-FACTS="$2"
-SSH_PUBKEY="$3"
-shift -- 3
+FACTS="$1"
+SSH_PUBKEY="$2"
+shift -- 2
 
 for FILE in "$@"; do
   DIR="${FILE%/*}"
@@ -25,7 +24,10 @@ for FILE in "$@"; do
     ;;
   *.m8.*)
     NAME="${NAME/.m8./.}"
-    "${M4[@]}" "$FACTS" | bash "${0%/*}/compare-hash-swap.sh" "$CACHE" "$DIR/${NAME%.age}.age" age --armor --encrypt --recipient "$SSH_PUBKEY"
+    DST="$DIR/${NAME%.age}.age"
+    DATA="$("${M4[@]}" "$FACTS")"
+    age --armor --encrypt --recipient "$SSH_PUBKEY" <<< "$DATA" > "$DST"
+    b3sum --no-names <<< "$DATA" > "$DST.hash"
     ;;
   *)
     cp --dereference --remove-destination -- "$FILE" "$DIR/$NAME"
