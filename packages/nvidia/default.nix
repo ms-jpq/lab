@@ -19,6 +19,7 @@
       };
     };
     nixpkgs.config.allowUnfreePackages = [
+      "nvidia-kernel-modules"
       "nvidia-persistenced"
       "nvidia-x11"
     ];
