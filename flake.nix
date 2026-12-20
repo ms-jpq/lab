@@ -100,23 +100,18 @@
         pkgs = stable;
         inherit package;
       };
-      nixosConfigurations = lib.optionalAttrs (builtins.pathExists ./hardware-configuration.nix) (
-        lib.genAttrs machineNames (
-          name:
-          import (stable.path + "/nixos/lib/eval-config.nix") {
-            system = null;
-            modules = [
-              (stable.disko.src + "/module.nix")
-              ./machines/bootstrap.nix
-              ./machines/${name}/disko.nix
-              ./hardware-configuration.nix
-              {
-                networking.hostName = name;
-                users.users.root.openssh.authorizedKeys.keyFiles = [ ./machines/${name}/root.pub ];
-              }
-            ];
-          }
-        )
+      nixosConfigurations = lib.genAttrs machineNames (
+        name:
+        import (stable.path + "/nixos/lib/eval-config.nix") {
+          system = null;
+          modules = [
+            (stable.disko.src + "/module.nix")
+            ./machines/bootstrap.nix
+            ./machines/${name}/disko.nix
+            ./hardware-configuration.nix
+            { networking.hostName = name; }
+          ];
+        }
       );
       machines = lib.genAttrs machineNames (
         machine:
