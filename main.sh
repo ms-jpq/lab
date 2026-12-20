@@ -44,7 +44,7 @@ done
 
 if [[ ${MACHINES[*]} != '*' ]]; then
   for MACHINE in "${MACHINES[@]}"; do
-    if ! [[ -d "machines/$MACHINE" ]]; then
+    if ! [[ -f "machines/$MACHINE/default.nix" ]]; then
       set -x
       exit 1
     fi
@@ -52,7 +52,12 @@ if [[ ${MACHINES[*]} != '*' ]]; then
 fi
 
 if ((SECRETS)); then
-  exec -- nix run --extra-experimental-features 'nix-command flakes' --impure --no-write-lock-file .#secrets -- "${MACHINES[@]}"
+  export -- PATH="$PWD/var/nix/bin:$PATH"
+  ./var/nix/bin/mtls-ca
+  for MACHINE in "${MACHINES[@]}"; do
+    ./libexec/discover.sh "$MACHINE"
+  done
+  exit 0
 fi
 
 SH="./var/nix/share/sh"

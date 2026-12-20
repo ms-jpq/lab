@@ -32,6 +32,7 @@
         name = "lab-tools";
         paths = [
           shell
+          (package ./packages/mtls).passthru.init-ca
         ]
         ++ (with toolchains; conv ++ crypto ++ m4 ++ s3 ++ unix)
         ++ (with stable; [
@@ -78,30 +79,6 @@
         ]);
       };
 
-      secrets = stable.writeShellApplication {
-        name = "secrets";
-        runtimeInputs = [
-          tools
-          (package ./packages/mtls).passthru.init-ca
-        ];
-        text = ''
-          set -Eeuo pipefail
-          shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
-
-          mtls-ca
-          for MACHINE in "$@"; do
-            case "$MACHINE" in
-            ${lib.concatMapStringsSep "|" lib.escapeShellArg machineNames})
-              ./libexec/discover.sh "$MACHINE"
-              ;;
-            *)
-              printf -- 'Unknown machine %s\n' "$MACHINE" >&2
-              exit 2
-              ;;
-            esac
-          done
-        '';
-      };
     in
     {
       nixosModules.gpg-builder.programs.gnupg.agent = {
@@ -111,7 +88,7 @@
       legacyPackages.${system} = stable;
       packages.${system} = {
         default = tools;
-        inherit dev secrets;
+        inherit dev;
       };
       devShells.${system}.default = stable.mkShellNoCC {
         packages = [
@@ -123,6 +100,24 @@
         pkgs = stable;
         inherit package;
       };
+      nixosConfigurations = lib.optionalAttrs (builtins.pathExists ./hardware-configuration.nix) (
+        lib.genAttrs machineNames (
+          name:
+          import (stable.path + "/nixos/lib/eval-config.nix") {
+            system = null;
+            modules = [
+              (stable.disko.src + "/module.nix")
+              ./machines/bootstrap.nix
+              ./machines/${name}/disko.nix
+              ./hardware-configuration.nix
+              {
+                networking.hostName = name;
+                users.users.root.openssh.authorizedKeys.keyFiles = [ ./machines/${name}/root.pub ];
+              }
+            ];
+          }
+        )
+      );
       machines = lib.genAttrs machineNames (
         machine:
         import ./libexec/building.nix {
