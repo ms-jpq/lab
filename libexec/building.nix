@@ -1,57 +1,67 @@
+{ src, pkgs }:
 let
+  inherit (pkgs) lib;
   tools = import ./tools.nix;
-  rsy = "rsync --mkpath --recursive --links --keep-dirlinks --perms --prune-empty-dirs";
-  packageDir = "$out/etc/local/nix/packages";
+  machine = baseNameOf src;
+  packages = "etc/local/nix/packages";
   prefixes = {
     layers = "layer-";
     machines = "machine-";
   };
 
-  prefix = dir: prefixes.${baseNameOf (dirOf dir)} or "";
-  name = dir: prefix dir + baseNameOf dir;
-  packagePath = dir: "${packageDir}/${name dir}";
-in
-{
-  src,
-  pkgs,
-}:
-let
-  inherit (pkgs) lib;
-
-  # TODO: --executability https://github.com/RsyncProject/rsync/pull/1148
-  rsync =
-    files: dst:
-    let
-      sources = map (file: "${file}/") (lib.toList files);
-      exclude = lib.optionalString (dst == "$out") "--exclude=/default.nix";
-    in
-    ''${rsy} --chmod=u+w ${exclude} -- ${lib.escapeShellArgs sources} "${dst}/"'';
-
-  overlay =
-    dir: files:
-    pkgs.runCommand (name dir)
-      {
-        nativeBuildInputs = [ tools.default ];
-      }
-      ''
-        ${rsync files "$out"}
-        ${rsy} --exclude=/etc/local/nix --exclude=/etc/nixos/flake.nix --exclude='*.m8.*' -- "$out/" "${dir}/default.nix" "${packagePath dir}/"
-      '';
-
   collect =
-    src:
+    dir:
     let
-      spec = import src {
-        inherit pkgs src;
+      spec = import dir {
+        inherit pkgs;
+        src = dir;
         config = null;
         tracks = null;
       };
-      files = spec.files or src;
-      copy = if prefix src == "" then rsync files (packagePath src) else rsync (overlay src files) "$out";
+      prefix = prefixes.${baseNameOf (dirOf dir)} or "";
+      name = prefix + baseNameOf dir;
+      files = lib.toList (spec.files or dir);
     in
-    lib.concatMap collect (spec.imports or [ ]) ++ [ copy ];
+    lib.concatMap collect (spec.imports or [ ]) ++ map (file: { inherit name prefix file; }) files;
 
+  trees = lib.reverseList (lib.unique (collect src));
+  overlays = map (tree: "${tree.file}/./") (lib.filter (tree: tree.prefix != "") trees);
+  farm = pkgs.linkFarm "machine-${machine}" (
+    lib.imap0 (i: tree: {
+      name = "${toString i}/${packages}/${tree.name}";
+      path = tree.file;
+    }) trees
+  );
 in
-pkgs.runCommand "${name src}-fs" { nativeBuildInputs = [ tools.default ]; } (
-  lib.concatLines (lib.unique (collect src))
-)
+pkgs.writeShellScriptBin "build-${machine}" ''
+  set -Eeuo pipefail
+  shopt -s inherit_errexit nullglob globstar
+  export PATH="${tools.default}/bin:$PATH"
+
+  ROOT="var/tmp/machines/${machine}/fs"
+  FACTS="''${1:-var/tmp/machines/${machine}/mach.sec}"
+  KEY="$(sed -n -E "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\\1/p" -- "$FACTS" | tail -n 1)"
+  CACHE=".secrets/${machine}/$(b3sum --no-names <<< "''${KEY:?}")"
+  mkdir -p -- "$CACHE"
+
+  # TODO: --executability https://github.com/RsyncProject/rsync/pull/1148
+  rm -fr -- "$ROOT"
+  RSYNC=(
+    rsync --mkpath --recursive --relative --links --perms --chmod=u+w --prune-empty-dirs
+    --exclude=/default.nix
+    --exclude='/etc/local/credentials/*.m8.*'
+    --exclude='/${packages}/*/etc/local/nix'
+    --exclude='/${packages}/*/etc/nixos/flake.nix'
+  )
+  "''${RSYNC[@]}" -- ${lib.escapeShellArgs overlays} ${farm}/*/./${packages}/*/ "$ROOT/"
+
+  for LINK in machines/${machine}/**/'!'*; do
+    REL="''${LINK#machines/${machine}/}"
+    ln -sfT -- "$PWD/$LINK" "$ROOT/$REL"
+    case "$(readlink -- "$LINK")" in
+      */.facts/*) rm -f -- "$ROOT/${packages}/machine-${machine}/$REL" ;;
+      *) ln -sfT -- "$PWD/$LINK" "$ROOT/${packages}/machine-${machine}/$REL" ;;
+    esac
+  done
+  ./libexec/render.sh "$ROOT" "$CACHE" "$FACTS" "$KEY"
+''
