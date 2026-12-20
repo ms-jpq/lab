@@ -14,20 +14,9 @@ in
 {
   src,
   pkgs,
-  facts,
 }:
 let
   inherit (pkgs) lib;
-
-  renderer = lib.fileset.toSource {
-    root = ../.;
-    fileset = lib.fileset.unions [
-      ../packages/unix/bin/m4.sh
-      ../packages/unix/share/m4
-      ./m4.sh
-      ./render.sh
-    ];
-  };
 
   # TODO: --executability https://github.com/RsyncProject/rsync/pull/1148
   rsync =
@@ -38,11 +27,7 @@ let
     in
     ''${rsy} --chmod=u+w ${exclude} -- ${lib.escapeShellArgs sources} "${dst}/"'';
 
-  renderM4 = base: dst: ''
-    bash ${renderer}/libexec/render.sh m4 "${base}" "${dst}" "${facts}" -DSHELL_RC=${tools.sh} -DMTLS_CA=${../.facts/mtls.ca.crt}
-  '';
-
-  render =
+  overlay =
     dir: files:
     pkgs.runCommand (name dir)
       {
@@ -50,8 +35,7 @@ let
       }
       ''
         ${rsync files "$out"}
-        ${renderM4 "${dirOf dir}/${baseNameOf dir}" "$out"}
-        ${rsy} --exclude=/etc/local/nix --exclude=/etc/nixos/flake.nix --exclude='*.m8.*' --exclude='!*' -- "$out/" "${dir}/default.nix" "${packagePath dir}/"
+        ${rsy} --exclude=/etc/local/nix --exclude=/etc/nixos/flake.nix --exclude='*.m8.*' -- "$out/" "${dir}/default.nix" "${packagePath dir}/"
       '';
 
   collect =
@@ -63,16 +47,11 @@ let
         tracks = null;
       };
       files = spec.files or src;
-      copy = if prefix src == "" then rsync files (packagePath src) else rsync (render src files) "$out";
+      copy = if prefix src == "" then rsync files (packagePath src) else rsync (overlay src files) "$out";
     in
     lib.concatMap collect (spec.imports or [ ]) ++ [ copy ];
 
 in
-pkgs.runCommand "${name src}-fs"
-  {
-    nativeBuildInputs = [ tools.default ];
-  }
-  ''
-    ${lib.concatLines (lib.unique (collect src))}
-    ${renderM4 packageDir packageDir}
-  ''
+pkgs.runCommand "${name src}-fs" { nativeBuildInputs = [ tools.default ]; } (
+  lib.concatLines (lib.unique (collect src))
+)
