@@ -36,5 +36,50 @@ in
         machine.fail(probe("wan"))
         if allowed == "trusted":
             machine.fail(probe("lan"))
+
+    with subtest("source addresses do not confer another interface's privileges"):
+        machine.succeed(
+            "nft 'add chain inet user delivered { type filter hook input priority 4; }'",
+            "sysctl -w net.ipv4.conf.all.rp_filter=0",
+        )
+        for zone in ["lan", "wan", "trusted"]:
+            machine.succeed(f"sysctl -w net.ipv4.conf.{zone}.rp_filter=0")
+
+        def check(zone, source, destination, stage, allowed):
+            family = "ip6" if ":" in source else "ip"
+            match = f"{family} saddr {source} {family} daddr {destination} udp dport 8443"
+            for chain in ["preraw_base", stage]:
+                machine.succeed(f"nft add rule inet user {chain} iifname {zone} {match} counter")
+            if family == "ip6":
+                target = f"UDP6:[{destination}]:8443,bind=[{source}]"
+            else:
+                target = f"UDP4:{destination}:8443,bind={source}"
+            machine.succeed(f"echo spot | ip netns exec {zone} socat -u - {target},shut-none")
+            for chain, count in [("preraw_base", 1), (stage, int(allowed))]:
+                machine.wait_until_succeeds(
+                    f"nft -n list chain inet user {chain} | grep -F '{match} counter packets {count} '",
+                    timeout=5,
+                )
+
+        check("wan", "10.42.2.2", "10.42.2.1", "preraw_machine", True)
+        check("trusted", "10.42.3.2", "10.42.1.1", "delivered", True)
+        check("lan", "10.42.1.2", "10.42.2.2", "forward_overlay", True)
+        check("trusted", "10.42.3.2", "10.42.2.2", "forward_overlay", True)
+        for zone, subnet in [("wan", 2), ("lan", 1), ("trusted", 3)]:
+            for claimed in [1, 2, 3]:
+                if claimed == subnet:
+                    continue
+                source = f"10.42.{claimed}.{90 + subnet}"
+                machine.succeed(f"ip -n {zone} addr add {source}/32 dev peer")
+                if zone == "wan":
+                    check(zone, source, "10.42.2.1", "preraw_machine", False)
+                else:
+                    check(zone, source, "10.42.2.2", "forward_overlay", False)
+                    if zone == "lan" and claimed == 3:
+                        check(zone, source, "10.42.1.1", "delivered", False)
+
+        check("wan", "2001:db8:42:2::2", "2001:db8:42:2::1", "preraw_machine", True)
+        machine.succeed("ip -n wan -6 addr add fd42::99/128 dev peer nodad")
+        check("wan", "fd42::99", "2001:db8:42:2::1", "preraw_machine", False)
   '';
 }

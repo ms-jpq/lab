@@ -16,12 +16,12 @@ rec {
         ../packages/router/etc/local/nftables/overlay.d/3-router.nft;
       "local/nftables/overlay.d/3-dnsmasq.nft".source =
         dns + "/etc/local/nftables/overlay.d/3-dnsmasq.nft";
-      "local/nftables/overlay.d/4-interfaces.nft".text = ''
-        add element inet user internal_ifs { lan }
-        add element inet user external_ifs { wan }
-        add element inet user trusted_ifs { trusted }
-        add element inet user masq_ifs { lan }
-      '';
+      "local/nftables/overlay.d/4-router-interfaces.nft".source =
+        pkgs.runCommand "router-interfaces.nft" { nativeBuildInputs = [ pkgs.gnum4 ]; }
+          ''
+            m4 --prefix-builtins --fatal-warnings -DENV_WAN_IF=wan -DENV_INTERNAL_IFS=lan -DENV_TRUSTED_IFS=trusted \
+              ${../packages/unix/share/m4}/prelude.m4 ${../packages/router/etc/local/nftables/overlay.d/4-router-interfaces.m4.nft} > "$out"
+          '';
     };
   };
 
