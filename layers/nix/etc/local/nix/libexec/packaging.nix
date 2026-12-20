@@ -9,8 +9,13 @@ let
   fn = import ./utils.nix { inherit lib; };
   buildInputs = import ./build-inputs.nix;
   packageNames = fn.directories ../packages;
-
-  packages = map install packageNames;
+  packages = map install (
+    lib.concatMap fn.listModules [
+      ../packages
+      ../layers
+      ../machines
+    ]
+  );
   mappedEtcDirs = lib.filter (lib.hasPrefix "etc/") (lib.attrNames mappings);
   isEtcFile =
     file:
@@ -94,9 +99,9 @@ let
     "etc/udev/rules.d" = mappings."lib/udev/rules.d";
 
     etc =
-      { etcFiles, tree, ... }:
+      { etcFiles, src, ... }:
       let
-        applyPriority = fn.priority tree.name;
+        applyPriority = fn.priority src;
       in
       {
         environment.etc = builtins.listToAttrs (
@@ -150,9 +155,9 @@ let
     lib.zipAttrsWith (_: lib.mkMerge) (map track specs);
 
   install =
-    name:
+    src:
     let
-      src = ../packages + "/${name}";
+      name = baseNameOf src;
       definition = import src (buildInputs {
         inherit
           pkgs
@@ -180,7 +185,12 @@ let
         apply rec {
           dir = src + "/${path}";
           names = builtins.attrNames (builtins.readDir dir);
-          inherit tree bundle etcFiles;
+          inherit
+            src
+            tree
+            bundle
+            etcFiles
+            ;
         };
     in
     {

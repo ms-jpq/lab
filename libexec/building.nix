@@ -6,10 +6,6 @@ let
   inherit (pkgs) lib;
 
   machine = baseNameOf src;
-  prefixes = {
-    layers = "layer-";
-    machines = "machine-";
-  };
 
   readSSHKey = ''sed -n -E -e "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\1/p" | tail -n 1'';
 
@@ -35,28 +31,16 @@ let
       module = import src (buildInputs {
         inherit pkgs src vars;
       });
-      kind = baseNameOf (dirOf src);
-      name = baseNameOf src;
-      relative = "${kind}/${name}";
     in
     lib.concatMap collect (module.imports or [ ])
     ++ [
       {
-        inherit relative;
-        spec = {
-          name = "${prefixes.${kind} or ""}${name}.nix";
-          path = src + "/default.nix";
-        };
-        out = "${module.out or src}";
+        name = "${baseNameOf (dirOf src)}/${baseNameOf src}";
+        path = module.out or src;
       }
     ];
 
-  items = lib.reverseList (lib.unique (collect src));
-  spec = pkgs.linkFarm "spec" (map (item: item.spec) items);
-  stage = pkgs.linkFarm "sources" (
-    lib.genAttrs' items (item: lib.nameValuePair item.relative item.out)
-  );
-  dirs = map (item: "${item.relative}/") items;
+  stage = pkgs.linkFarm "sources" (lib.unique (collect src));
 
   renderer = lib.fileset.toSource {
     root = ../.;
@@ -68,13 +52,6 @@ let
     ];
   };
 
-  mapping = {
-    bin = "etc/local/nix/fs/bin";
-    etc = "etc/local/nix/fs/etc";
-    lib = "etc/local/nix/fs/lib";
-    libexec = "etc/local/nix/fs/libexec";
-    share = "etc/local/nix/fs/share";
-  };
 in
 pkgs.runCommand "machine-${machine}"
   {
@@ -102,18 +79,10 @@ pkgs.runCommand "machine-${machine}"
     KEY="$(${vars.shellDecrypt} < ${vars.encryptedFacts} | tee mach.sec | ${readSSHKey})"
     bash ${renderer}/libexec/render.sh . mach.sec "$KEY"
 
-    rsync --recursive --links --perms --prune-empty-dirs --exclude=/default.nix --exclude=/disko.nix -- ${lib.escapeShellArgs dirs} merged/
-    cd -- merged
+    FLAKE="$out/etc/local/nix"
+    mkdir -p -- "$FLAKE/machines"
+    rsync --relative --recursive --links --ignore-missing-args --remove-source-files -- {machines/${machine},layers/*}/./{etc/local/nix,etc/nixos,root,var,media} "$out/"
 
-    mkdir -p -- "$out/etc/local"
-    mv -- etc/local/nix "$out/etc/local/"
-    mv -- etc/nixos "$out/etc/"
-
-    ${lib.toShellVars { inherit mapping; }}
-    for SRC in *; do
-      DST="$out/''${mapping[$SRC]:-$SRC}"
-      mkdir -p -- "''${DST%/*}"
-      mv -- "$SRC" "$DST"
-    done
-    cp -r --dereference -- ${spec} "$out/etc/local/nix/spec"
+    mv -- packages layers "$FLAKE/"
+    mv -- machines/${machine} "$FLAKE/machines/"
   ''

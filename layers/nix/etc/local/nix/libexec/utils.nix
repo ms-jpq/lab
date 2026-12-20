@@ -19,13 +19,13 @@ rec {
     );
 
   priority =
-    name:
-    if lib.hasPrefix "machine-" name then
-      lib.mkForce
-    else if lib.hasPrefix "layer-" name then
-      lib.id
-    else
-      lib.mkDefault;
+    src:
+    {
+      packages = lib.mkDefault;
+      layers = lib.id;
+      machines = lib.mkForce;
+    }
+    .${baseNameOf (dirOf src)};
 
   listRelativeFiles =
     src:

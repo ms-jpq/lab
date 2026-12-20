@@ -14,6 +14,7 @@ let
 in
 {
   out = copy {
+    "default.nix" = ./default.nix;
     "root/.config/bat/config" = posix + "/.config/bat/config";
     "root/.config/bottom/bottom.toml" = posix + "/.config/bottom/bottom.toml";
     "root/.config/yazi/yazi.toml" = posix + "/.config/yazi/yazi.toml";
