@@ -3,6 +3,7 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 shopt -u failglob
+umask 077
 
 IFACE="$1"
 DOMAIN="$2"
@@ -79,16 +80,10 @@ for PEER in "${PEERS[@]}"; do
       DNSMASQ_HOSTS+=("${IPV4%%/*} $PEER.wg" "${IPV6%%/*} $PEER.wg")
 
       if ! [[ -f $CLIENT_PRIVATE_KEY ]]; then
-        (
-          umask 077
-          wg genkey > "$CLIENT_PRIVATE_KEY"
-        )
+        wg genkey > "$CLIENT_PRIVATE_KEY"
       fi
       if ! [[ -f $CLIENT_SHARED_KEY ]]; then
-        (
-          umask 077
-          wg genpsk > "$CLIENT_SHARED_KEY"
-        )
+        wg genpsk > "$CLIENT_SHARED_KEY"
       fi
 
       CLIENT_PRIVATE_KEY="$(< "$CLIENT_PRIVATE_KEY")"
@@ -117,7 +112,9 @@ done
 
 IFS=$'\n'
 sponge -- "$DNSMASQD" <<< "${DNSMASQ_HOSTS[*]}"
+chmod -- 0644 "$DNSMASQD"
 IFS=','
 m4.sh -D"ENV_IFACE=$IFACE" -D"SEC_SERVER_KEY=$SERVER_PRIVATE_KEY" -D"SEC_PEER=${WG_LINES[*]}" "$SELF/@.netdev" | sponge -- "$NETDEV"
 m4.sh -D"ENV_TITLE=$IFACE" -D"SEC_PEER=${WG_IDS[*]}" "$SELF/index.html" | sponge -- "$CACHE/index.html"
-chmod -- 0640 "$NETDEV"
+chmod -- 0600 "$NETDEV"
+chmod -- 0640 "$CACHE"/*

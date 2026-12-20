@@ -6,6 +6,7 @@
   ];
 
   nixos = {
+    users.groups.wireguard.members = [ "nginx" ];
     environment.systemPackages = with pkgs; [
       qrencode
       wireguard-tools
