@@ -13,10 +13,10 @@ if ! [[ -f inventory.json ]]; then
 fi
 
 if [[ $MACHINE == - ]]; then
-  if ! [[ -f .facts/-.env ]]; then
-    shopt -u failglob
-    sed -E -n -e '/^(ENV|SEC)_/p' -- {packages,machines}/**/examples/*.env > .facts/-.env
-  fi
+  shopt -u failglob
+  EXAMPLES=({packages,machines}/**/examples/*.env)
+  jq --raw-input --null-input '[inputs | capture("^(?<key>ENV_[^=]+)=(?<value>.*)$")] | from_entries' -- "${EXAMPLES[@]}" > .facts/-.json
+  sed -n -e '/^SEC_/p' -- "${EXAMPLES[@]}" > .facts/-.env
 fi
 
 LINE="$(./libexec/facts.sh "$MACHINE" | sed -n '/^ENV_HARDWARE_NIX=/p' | tail -n 1)"
