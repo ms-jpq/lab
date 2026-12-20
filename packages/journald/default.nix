@@ -1,7 +1,6 @@
 {
   pkgs,
   src,
-  tracks,
   ...
 }:
 let
@@ -15,13 +14,6 @@ in
       (pkgs.linkFarm "journald" (
         pkgs.lib.genAttrs dropins (_: src + "/etc/local/journald/overrides.conf")
       ))
-    ];
-    systemd.services = tracks [
-      {
-        unit = "systemd-journald";
-        pattern = "etc/systemd/journald[.]conf[.]d/.*";
-        reload = true;
-      }
     ];
     services.journald.gateway = {
       enable = true;

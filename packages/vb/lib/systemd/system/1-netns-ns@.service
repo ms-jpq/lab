@@ -1,7 +1,6 @@
 [Unit]
 Description         = netns ns -- %E/netns/%I
 StopWhenUnneeded    = yes
-CollectMode         = inactive
 
 After               = network.target
 

@@ -1,7 +1,6 @@
 [Unit]
 Description      = Macvtap -- %I
 StopWhenUnneeded = yes
-CollectMode      = inactive
 
 BindsTo          = systemd-networkd.service
 After            = systemd-networkd.service

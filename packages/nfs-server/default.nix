@@ -1,11 +1,6 @@
-{ pkgs, tracks, ... }:
+{ tracks, ... }:
 {
   nixos = {
-    environment.systemPackages = with pkgs; [
-      nfs-utils
-    ];
-    systemd.packages = with pkgs; [ nfs-utils ];
-
     services.nfs.server.enable = true;
     systemd.services = tracks [
       {

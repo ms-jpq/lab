@@ -2,7 +2,6 @@
 Description  = CGI -- %t/local/cgi/%J.sock
 
 [Socket]
-SocketUser   = root
 SocketGroup  = nginx
 SocketMode   = 0660
 

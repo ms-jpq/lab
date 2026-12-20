@@ -1,7 +1,6 @@
 [Unit]
 Description         = Wireguard netns -- %E/netns/%I
 StopWhenUnneeded    = yes
-CollectMode         = inactive
 After               = network-online.target
 
 BindsTo             = 1-netns@%i.service

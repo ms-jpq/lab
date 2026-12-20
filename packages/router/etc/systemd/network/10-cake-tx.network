@@ -18,7 +18,6 @@ UseSIP                             = no
 
 [DHCPv6]
 WithoutRA                          = solicit
-UseDelegatedPrefix                 = yes
 
 [IPv6AcceptRA]
 DHCPv6Client                       = always

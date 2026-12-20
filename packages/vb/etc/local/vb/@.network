@@ -22,7 +22,6 @@ Domains                 = ~${DOMAIN}
 DNS                     = [${IPV6_ADDR}]:3535 ${IPV4_ADDR}:3535
 MulticastDNS            = yes
 
-DHCP                    = no
 IPv6AcceptRA            = no
 
 DHCPServer              = ${NETWORKD_DHCP}

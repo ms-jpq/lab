@@ -1,7 +1,6 @@
 [Unit]
 Description         = systemd-pre-vmspawn -- %I
 StopWhenUnneeded    = yes
-CollectMode         = inactive
 
 ConditionPathExists = !%S/local/qemu/%I/fs/raw
 

@@ -1,7 +1,6 @@
 [Unit]
 Description         = systemd-pre-nspawn -- %I
 StopWhenUnneeded    = yes
-CollectMode         = inactive
 
 ConditionPathExists = !%S/local/nspawn/%I/fs
 

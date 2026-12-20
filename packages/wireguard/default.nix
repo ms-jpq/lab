@@ -14,7 +14,6 @@
     systemd.packages = with pkgs; [ wireguard-tools ];
 
     boot.kernelModules = [ "wireguard" ];
-    systemd.network.enable = true;
     systemd.services = tracks [
       {
         unit = "1-wg@";

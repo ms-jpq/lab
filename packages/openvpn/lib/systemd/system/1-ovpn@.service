@@ -4,7 +4,6 @@ Requires         = 1-local-cert@ovpn.service 0-ovpn-gen-keys.service
 After            = 1-local-cert@ovpn.service 0-ovpn-gen-keys.service
 
 [Service]
-Type             = simple
 Restart          = on-failure
 ProtectSystem    = strict
 ProtectHome      = yes

@@ -10,18 +10,17 @@
 
   nixos = {
     environment.systemPackages = with pkgs; [
-      dnsdist
       microsocks
       ndisc6
       wireguard-tools
     ];
-    systemd.packages = with pkgs; [
-      dnsdist
-      wireguard-tools
-    ];
+    systemd.packages = with pkgs; [ wireguard-tools ];
 
     services.dnsdist.enable = true;
-    systemd.services = tracks [
+    systemd.services = {
+      dnsdist.path = [ pkgs.dnsdist ];
+    }
+    // tracks [
       {
         unit = "1-tc@";
         pattern = "etc/local/default/([^/]+)[.]tc[.]env";

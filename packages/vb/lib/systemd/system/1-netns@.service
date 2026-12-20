@@ -1,7 +1,6 @@
 [Unit]
 Description      = netns -- %E/netns/%I
 StopWhenUnneeded = yes
-CollectMode      = inactive
 
 BindsTo          = %p-ns@%i.service
 After            = %p-ns@%i.service

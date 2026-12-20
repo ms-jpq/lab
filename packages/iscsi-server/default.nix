@@ -3,7 +3,6 @@
   nixos = {
     environment.systemPackages = with pkgs; [
       python3Packages.rtslib-fb
-      targetcli-fb
     ];
 
     services.target.enable = true;

@@ -1,7 +1,6 @@
 [Unit]
 Description          = NetNS DNS -- %I
 StopWhenUnneeded     = yes
-CollectMode          = inactive
 ConditionPathExists  = %t/netns/%I
 
 BindsTo              = 1-netns-ns@%i.service

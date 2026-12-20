@@ -1,7 +1,6 @@
 [Unit]
 Description      = Virtual Bridge -- %I
 StopWhenUnneeded = yes
-CollectMode      = inactive
 
 BindsTo          = 1-ip-alloc@%i.service
 After            = 1-ip-alloc@%i.service

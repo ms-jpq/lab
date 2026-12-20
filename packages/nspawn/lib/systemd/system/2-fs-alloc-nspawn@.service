@@ -1,7 +1,6 @@
 [Unit]
 Description         = fs-alloc -- %S/local/%J/%I
 StopWhenUnneeded    = yes
-CollectMode         = inactive
 RequiresMountsFor   = %S/local/%J
 ConditionPathExists = !%S/local/%J/%I
 
