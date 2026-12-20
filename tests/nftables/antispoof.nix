@@ -1,0 +1,73 @@
+args:
+let
+  network = import ../network.nix args;
+in
+{
+  name = "nftables-antispoof";
+  requiredFeatures.kvm = false;
+  nodes.machine = {
+    imports = [ network.firewall ];
+    networking.useDHCP = false;
+    boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
+    boot.kernel.sysctl."net.ipv6.conf.all.forwarding" = 1;
+    environment.etc."local/nftables/overlay.d/4-interfaces.nft".text = ''
+      add element inet user internal_ifs { lan }
+      add element inet user external_ifs { wan }
+      add element inet user trusted_ifs { trusted }
+      add element inet user trusted_ports { udp . 8443 }
+    '';
+  };
+  testScript = network.links + ''
+    zones = {"lan": 1, "wan": 2, "trusted": 3}
+    for zone, subnet in zones.items():
+        link(zone, subnet)
+        machine.succeed(f"ip netns exec {zone} ping -6 -c1 -W3 2001:db8:42:{subnet}::1")
+
+    with subtest("source addresses do not confer another interface's privileges"):
+        machine.succeed(
+            "nft 'add chain inet user delivered { type filter hook input priority 4; }'",
+            "sysctl -w net.ipv4.conf.all.rp_filter=0",
+        )
+        for zone in zones:
+            machine.succeed(f"sysctl -w net.ipv4.conf.{zone}.rp_filter=0")
+
+        def check(zone, source, destination, stage, allowed):
+            family = "ip6" if ":" in source else "ip"
+            match = f"{family} saddr {source} {family} daddr {destination} udp dport 8443"
+            for chain in ["preraw_base", stage]:
+                machine.succeed(f"nft insert rule inet user {chain} iifname {zone} {match} counter")
+            if family == "ip6":
+                target = f"UDP6:[{destination}]:8443,bind=[{source}]"
+            else:
+                target = f"UDP4:{destination}:8443,bind={source}"
+            machine.succeed(f"echo spot | ip netns exec {zone} socat -u - {target},shut-none")
+            for chain, count in [("preraw_base", 1), (stage, int(allowed))]:
+                machine.wait_until_succeeds(
+                    f"nft -n list chain inet user {chain} | grep -F '{match} counter packets {count} '",
+                    timeout=5,
+                )
+
+            machine.succeed(f"nft reset rules inet user spoofed | grep -F 'counter packets {int(not allowed)} '")
+
+        check("trusted", "10.42.3.2", "10.42.1.1", "delivered", True)
+        for zone, subnet in zones.items():
+            for claimed, prefix in zones.items():
+                with subtest(f"{zone} ingress with {claimed} source"):
+                    allowed = zone == claimed
+                    host = 2 if allowed else 90 + subnet
+                    v4 = f"10.42.{prefix}.{host}"
+                    v6 = f"2001:db8:42:{prefix}::{host}"
+                    if not allowed:
+                        machine.succeed(
+                            f"ip -n {zone} addr add {v4}/32 dev peer",
+                            f"ip -n {zone} -6 addr add {v6}/128 dev peer nodad",
+                        )
+                    check(zone, v4, f"10.42.{subnet}.1", "preraw_machine", allowed)
+                    check(zone, v6, f"2001:db8:42:{subnet}::1", "preraw_machine", allowed)
+                    if zone != "wan":
+                        check(zone, v4, "10.42.2.2", "forward_overlay", allowed)
+
+        machine.succeed("ip -n wan -6 addr add fd42::99/128 dev peer nodad")
+        check("wan", "fd42::99", "2001:db8:42:2::1", "preraw_machine", False)
+  '';
+}

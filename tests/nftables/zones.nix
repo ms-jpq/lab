@@ -59,9 +59,11 @@ in
         "ip link set zone up",
         "ip addr add 192.0.2.1/30 dev zone",
         "ip -6 addr add fd42::1/64 dev zone nodad",
+        "ip -6 addr add 2001:db8::1/64 dev zone nodad",
         "ip -n client link set peer up",
         "ip -n client addr add 192.0.2.2/30 dev peer",
         "ip -n client -6 addr add fd42::2/64 dev peer nodad",
+        "ip -n client -6 addr add 2001:db8::2/64 dev peer nodad",
         "ip netns exec client ping -c1 192.0.2.1",
         "ip netns exec client ping -c1 fd42::1",
     )

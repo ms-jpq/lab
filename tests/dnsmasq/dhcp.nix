@@ -14,11 +14,7 @@ in
   name = "dnsmasq-dhcp";
   requiredFeatures.kvm = false;
   nodes.machine = {
-    imports = [ network.dnsmasq ];
-    networking.firewall.allowedUDPPorts = [
-      53
-      67
-    ];
+    imports = [ network.router ];
   };
   testScript = network.links + ''
     link("lan", 1, client=False)

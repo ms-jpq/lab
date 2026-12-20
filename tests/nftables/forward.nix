@@ -74,14 +74,15 @@ in
         firewall.succeed("nft delete element inet user trusted_ifs '{ guest }'")
 
     with subtest("WAN load balancer exclusions take precedence over forwarding permissions"):
-        firewall.succeed("nft add element inet user forward_ports '{ tcp . 8008, tcp . 9000 }'")
-        firewall.succeed("nft add element inet user internal_ifs '{ guest }'")
+        firewall.succeed("nft add element inet user pass_v4 '{ tcp . 8008 . 192.0.2.2, tcp . 9000 . 192.0.2.2 }'")
         firewall.succeed(probe + "8008", probe + "9000")
         firewall.succeed("nft add element inet user external_ifs '{ guest }'")
         firewall.fail(probe + "8008", probe + "9000")
         firewall.succeed("nft delete element inet user external_ifs '{ guest }'")
+        firewall.succeed("nft flush set inet user pass_v4")
 
     with subtest("LAN DNS and NTP are redirected to the local service"):
+        firewall.succeed("nft add element inet user internal_ifs '{ guest }'")
         for transport, port in [("TCP", 53), ("UDP", 53), ("UDP", 123)]:
             firewall.succeed(
                 f"socat {transport}-LISTEN:{port},bind=10.42.0.1,reuseaddr,fork EXEC:cat >&/dev/null &"
@@ -99,6 +100,7 @@ in
         firewall.succeed("nft delete element inet user external_ifs '{ backend }'")
 
     with subtest("Docker and K3s have internal access only"):
+        firewall.succeed("nft add element inet user forward_ports '{ tcp . 8008 }'")
         firewall.succeed("nft add element inet user internal_ports '{ tcp . 8080 }'")
         for port in [8080, 10250]:
             firewall.succeed(f"socat TCP-LISTEN:{port},reuseaddr,fork EXEC:cat >&/dev/null &")

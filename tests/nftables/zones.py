@@ -67,11 +67,12 @@ def probe(address: str, *, port: int, kind: int) -> bool:
 
 if __name__ == "__main__":
     zone = argv[1]
+    ipv6 = "2001:db8::1" if zone == "external" else "fd42::1"
     allowed = _ZONES[: _ZONES.index(zone) + 1]
     for protocol, ports in _PORTS.items():
         for scope, numbers in ports.items():
             for number in numbers:
-                for ip in ("192.0.2.1", "fd42::1"):
+                for ip in ("192.0.2.1", ipv6):
                     expected = scope in allowed
                     actual = probe(ip, port=number, kind=protocol)
                     assert actual == expected, (
