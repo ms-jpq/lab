@@ -5,19 +5,24 @@ shopt -s inherit_errexit
 
 cd -- "${0%/*}"
 
-OPTS='m:,e,d'
-LONG_OPTS='machine:,exec,diff'
+OPTS='sm:ed'
+LONG_OPTS='secrets,machine:,exec,diff'
 GO="$(getopt --options="$OPTS" --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
 eval -- set -- "$GO"
 
+SECRETS=0
 MACHINES=()
-DIFF=0
 EX=0
+DIFF=0
 while (($#)); do
   case "$1" in
   --)
     shift -- 1
     break
+    ;;
+  -s | --secrets)
+    SECRETS=1
+    shift -- 1
     ;;
   -m | --machine)
     MACHINES+=("$2")
@@ -37,9 +42,6 @@ while (($#)); do
   esac
 done
 
-SH="./var/nix/share/sh"
-INVENTORY='./inventory.json'
-
 if [[ ${MACHINES[*]} != '*' ]]; then
   for MACHINE in "${MACHINES[@]}"; do
     if ! [[ -d "machines/$MACHINE" ]]; then
@@ -48,6 +50,16 @@ if [[ ${MACHINES[*]} != '*' ]]; then
     fi
   done
 fi
+
+if ((SECRETS)); then
+  for TARGET in mtls-ca "${MACHINES[@]}"; do
+    nix run --extra-experimental-features 'nix-command flakes' --impure --no-write-lock-file ".#secrets.$TARGET"
+  done
+  exit 0
+fi
+
+SH="./var/nix/share/sh"
+INVENTORY='./inventory.json'
 
 if [[ -z ${UNDER:-} ]]; then
   if ! ((EX)); then

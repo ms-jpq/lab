@@ -40,7 +40,7 @@ jobs:
           printf -- '%s\n' "GNUPGHOME=$GNUPGHOME" "GPG_EXTRA_SOCKET=$SOCKET_DIR/S.gpg-agent.extra" >> "$GITHUB_ENV"
 
           make test.setup-crypto
-          LOCAL=1 ./libexec/build-secrets.sh -
+          LOCAL=1 ./main.sh -s -m -
 
       - run: |-
           make --debug
