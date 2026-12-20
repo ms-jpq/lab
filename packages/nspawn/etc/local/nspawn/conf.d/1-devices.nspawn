@@ -1,3 +1,4 @@
 [Files]
 Bind = /dev/fuse
 Bind = /dev/kvm
+Bind = /dev/vhost-vsock

@@ -3,9 +3,5 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-HASH="$(sha256sum <<< "${1:?}")"
-MIN_CID=3
-MAX_CID=$((2 ** 32 - 2))
-CID="$((MIN_CID + 16#${HASH:0:8} % (MAX_CID - MIN_CID + 1)))"
-
-tee -- <<< "$CID"
+HASH="$(b3sum --no-names --length 4 <<< "$HOSTNAME/$1")"
+printf -- '%s\n' "$((3 + 16#$HASH % (2 ** 32 - 4)))"

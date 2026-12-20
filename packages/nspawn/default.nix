@@ -8,6 +8,7 @@
   ];
 
   nixos = {
+    boot.kernelModules = [ "vhost_vsock" ];
     environment.systemPackages = with pkgs; [ nftables ];
 
     environment.pathsToLink = [ "/libexec" ];

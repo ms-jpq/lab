@@ -177,9 +177,6 @@ if [[ -n ${MONITOR:-} ]]; then
   ARGV+=(-monitor "unix:$MONITOR,server,nowait")
 fi
 
-CID="$("${0%/*}/../libexec/vsock-cid.sh" "$NAME")"
-ARGV+=(-device "vhost-vsock-pci,guest-cid=$CID")
-
 if [[ -n ${TPM:-} ]]; then
   ID1='chtp0'
   ID2='tpm0'

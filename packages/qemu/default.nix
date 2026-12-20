@@ -32,7 +32,6 @@ in
       virtiofsd
     ];
 
-    boot.kernelModules = [ "vhost_vsock" ];
     environment.pathsToLink = [
       "/libexec"
       "/FV"

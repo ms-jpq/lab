@@ -1,0 +1,6 @@
+[Unit]
+Description      = Nix socket for QEMU
+StopWhenUnneeded = yes
+
+[Socket]
+ListenStream     = vsock::0
