@@ -79,8 +79,8 @@ pkgs.runCommand "machine-${machine}"
       rm -f -- "$LINK"
     done
 
-    KEY="$(${vars.shellDecrypt} < ${vars.encryptedFacts} | tee mach.sec | ${readSSHKey})"
-    ../renderer/libexec/render.sh . mach.sec "$KEY"
+    KEY="$(${vars.shellDecrypt} < ${vars.encryptedFacts} | tee -- ./mach.env | ${readSSHKey})"
+    ../renderer/libexec/render.sh . ./mach.env "$KEY"
 
     FLAKE="$out/etc/local/nix"
     mkdir -p -- "$FLAKE/machines"

@@ -50,14 +50,9 @@
             kustomize
             nixos-anywhere
             rsync
+            (linkFarm "shell-rc" { "share/sh" = src; })
           ])
           ++ lib.optional stable.stdenv.hostPlatform.isLinux stable.acl;
-        postBuild = ''
-          set -Eeuo pipefail
-          shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
-
-          ln -sTnfr -- ${src} "$out/share/sh"
-        '';
       };
 
       discover =

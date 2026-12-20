@@ -6,13 +6,9 @@
   ...
 }:
 let
-  localCert = pkgs.runCommand "local-cert.sh" { } ''
-    set -Eeuo pipefail
-    shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
-
-    cp -- ${../local-certs/bin/local-cert.sh} "$out"
-    patchShebangs --build "$out"
-  '';
+  localCert = pkgs.writeShellScript "local-cert.sh" (
+    builtins.readFile ../local-certs/bin/local-cert.sh
+  );
 in
 {
   imports = [ ../local-certs ];

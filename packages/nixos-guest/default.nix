@@ -57,21 +57,13 @@ let
   ];
   hasQemu = builtins.elem "qemu" packageNames;
 
-  image = pkgs.runCommand "vm" { } ''
-    set -Eeuo pipefail
-    shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
-
-    mkdir -p -- "$out/nix/store" "$out/nix/var/nix/profiles"
-    ln -sTnf -- ${vm.config.system.build.toplevel} "$out/nix/var/nix/profiles/system"
-  '';
-
   nspawn = {
     "share/nixos-guest/container" = container.config.system.build.toplevel;
   };
   qemu = {
-    "share/nixos-guest/vm" = image;
     "share/nixos-guest/initrd" = "${vm.initialRamdisk}/initrd";
     "share/nixos-guest/kernel" = "${vm.kernel}/${vm.config.system.boot.loader.kernelFile}";
+    "share/nixos-guest/vm/nix/var/nix/profiles/system" = vm.config.system.build.toplevel;
   };
 
   files = nspawn // pkgs.lib.optionalAttrs hasQemu qemu;

@@ -4,8 +4,18 @@
   tracks,
   ...
 }:
+let
+  digits = map toString (pkgs.lib.range 0 9);
+  prefixes = digits ++ map (n: "z${n}") digits;
+  dropins = map (prefix: "lib/systemd/system/${prefix}-.service.d/z-0-journald.conf") prefixes;
+in
 {
   nixos = {
+    systemd.packages = [
+      (pkgs.linkFarm "journald" (
+        pkgs.lib.genAttrs dropins (_: src + "/etc/local/journald/overrides.conf")
+      ))
+    ];
     systemd.services = tracks [
       {
         unit = "systemd-journald";
@@ -18,14 +28,4 @@
       merge = true;
     };
   };
-
-  out = pkgs.runCommand "journald" { } ''
-    set -Eeuo pipefail
-    shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
-
-    for PREFIX in {0..9} z{0..9}; do
-      install -Dm644 -- ${src}/etc/local/journald/overrides.conf "$out/lib/systemd/system/$PREFIX-.service.d/0-journald.conf"
-    done
-    cp --recursive -- ${src}/. "$out/"
-  '';
 }
