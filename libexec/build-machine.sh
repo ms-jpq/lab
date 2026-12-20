@@ -11,7 +11,7 @@ ARGV=(
 
 case "$OSTYPE" in
 linux*)
-  SOCKET="$(gpgconf --list-dirs agent-extra-socket)"
+  SOCKET="${GPG_EXTRA_SOCKET:-$(gpgconf --list-dirs agent-extra-socket)}"
   ARGV+=(--option extra-sandbox-paths "/homeless-shelter/.gnupg/S.gpg-agent=$SOCKET")
 
   setfacl -m g:nixbld:rw- -- "$SOCKET"

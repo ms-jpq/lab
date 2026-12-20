@@ -34,6 +34,11 @@ jobs:
           make lint test
 
       - run: |-
+          SOCKET_DIR="$(mktemp -d)"
+          chmod -- 0711 "$SOCKET_DIR"
+          gpg-agent --daemon --extra-socket "$SOCKET_DIR/S.gpg-agent.extra"
+          printf -- '%s' "GPG_EXTRA_SOCKET=$SOCKET_DIR/S.gpg-agent.extra" >> "$GITHUB_ENV"
+
           make test.setup-crypto
           LOCAL=1 ./libexec/build-secrets.sh -
 
