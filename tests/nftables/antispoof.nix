@@ -23,6 +23,36 @@ in
         link(zone, subnet)
         machine.succeed(f"ip netns exec {zone} ping -6 -c1 -W3 2001:db8:42:{subnet}::1")
 
+    with subtest("IPv6 link-local traffic stays on its link"):
+        machine.succeed(
+            "ip -6 addr add fe80::1/64 dev trusted nodad",
+            "ip -n trusted -6 addr add fe80::2/64 dev peer nodad",
+            "ip netns exec trusted ping -6 -c1 -W3 -I fe80::2%peer fe80::1%peer",
+            "ip -n wan -6 addr add fe80::4/64 dev peer nodad",
+            "ip -6 route add fe80::4/128 dev wan",
+            "ip -n trusted -6 route add fe80::4/128 via fe80::1 dev peer",
+        )
+        def scoped(address):
+            return address + "%peer" if address.startswith("fe80:") else address
+
+        for source, destination, expected in [
+            ("2001:db8:42:3::2", "2001:db8:42:2::2", 1),
+            ("fe80::2", "2001:db8:42:2::2", 0),
+            ("2001:db8:42:3::2", "fe80::4", 0),
+        ]:
+            match = f"ip6 saddr {source} ip6 daddr {destination} udp dport 8443"
+            target = f"UDP6:[{scoped(destination)}]:8443,bind=[{scoped(source)}]"
+            machine.succeed(
+                f"nft insert rule inet user preraw_base iifname trusted {match} counter",
+                f"nft insert rule inet user postmangle_base oifname wan {match} counter",
+                f"echo spot | ip netns exec trusted socat -u - {target},shut-none",
+            )
+            for chain, count in [("preraw_base", 1), ("postmangle_base", expected)]:
+                machine.wait_until_succeeds(
+                    f"nft -n list chain inet user {chain} | grep -F '{match} counter packets {count} '",
+                    timeout=5,
+                )
+
     with subtest("source addresses do not confer another interface's privileges"):
         machine.succeed(
             "nft 'add chain inet user delivered { type filter hook input priority 4; }'",

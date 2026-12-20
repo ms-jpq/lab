@@ -38,15 +38,14 @@ in
     );
     systemd.units."fixture@.service".text = ''
       ${builtins.readFile (units + "/1-wg@.service.d/0-overrides.conf")}
-      Type=oneshot
-      RemainAfterExit=yes
+      Type=exec
       User=systemd-network
       LoadCredentialEncrypted=
       LoadCredential=%I.wg-server:${pkgs.writeText "server" "wg.example.test"}
       Environment=IFACE=%I DOMAIN=home.arpa IPV4_NETWORK=10.1.0.0 IPV4_NETMASK=255.255.255.0
       Environment=IPV4_MINADDR=10.1.0.0 IPV4_MAXADDR=10.1.0.255 IPV4_PREFIX=24 IPV4_NET=10.1.0.0/24
       Environment=IPV6_NETWORK=fd00:0:0:1 IPV48_NET=fd00::/48
-      ExecStart=true
+      ExecStart=sleep infinity
       ExecReload=
     '';
   };
@@ -59,6 +58,10 @@ in
     hosts = f"{hostsdir}/test.hosts"
     for _ in range(2):
         machine.succeed("systemctl restart fixture@test.service")
+        credential = "/run/credentials/fixture@test.service/test.wg-server"
+        machine.succeed(f"runuser -u systemd-network -- cat {credential} >/dev/null")
+        for user in ["nginx", "dnsmasq", "nobody"]:
+            machine.fail(f"runuser -u {user} -- cat {credential} >/dev/null")
         machine.succeed(f"test $(stat -c %a {cache}) = 750")
         machine.succeed(f"test -z \"$(find {cache} -type f ! -perm 0640 -print -quit)\"")
         machine.succeed(f"test $(stat -c %a {netdev}) = 600")

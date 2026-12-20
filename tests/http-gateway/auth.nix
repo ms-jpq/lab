@@ -43,6 +43,13 @@ in
 
   testScript = ''
     machine.wait_for_unit("nginx.service")
+    with subtest("gateway credentials are private to nginx"):
+        for name in ["htpasswd.secret", "allowlist.nginx.js"]:
+            path = f"/run/credentials/nginx.service/{name}"
+            machine.succeed(f"runuser -u nginx -- cat {path} >/dev/null")
+            for user in ["systemd-network", "nobody"]:
+                machine.fail(f"runuser -u {user} -- cat {path} >/dev/null")
+
     probe = "curl -sS --unix-socket /run/local/nginx/direct_auth.sock -o /dev/null -w '%{http_code}:%header{x-forwarded-user}'"
     for request, expected in [
         ("http://dogs.test/", "401:"),
