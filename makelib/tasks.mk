@@ -1,4 +1,4 @@
-.PHONY: dev test test.node test.firefox test.ruby test.nix test.setup-crypto build s3 push pull iam cost cpu
+.PHONY: dev test test.node test.firefox test.powerdns test.nix test.setup-crypto build s3 push pull iam cost cpu
 
 dev: .codex/config.toml
 .codex/config.toml: .codex/config.tpl.toml .facts/mcp.env
@@ -10,9 +10,9 @@ dev: .codex/config.toml
 test test.nix: SUITES := all
 test.node: SUITES := media-player.unit nginx.gateway
 test.firefox: SUITES := media-player.firefox
-test.ruby: SUITES := rubydns.main
+test.powerdns: SUITES := powerdns.filter
 
-test test.node test.firefox test.ruby test.nix:
+test test.node test.firefox test.powerdns test.nix:
 	nix build --extra-experimental-features 'nix-command flakes' --impure --no-write-lock-file --no-link --print-build-logs -- $(addprefix .\#.t.,$(SUITES))
 
 test.setup-crypto:

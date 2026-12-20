@@ -1,0 +1,19 @@
+---
+incoming:
+  port: 3535
+
+recursor:
+  hint_file: no-refresh
+  security_poll_suffix: ""
+  serve_rfc1918: false
+  minimum_ttl_override: 0
+  lua_dns_script: /etc/local/powerdns/filter.lua
+
+dnssec:
+  validation: off
+
+packetcache:
+  disable: true
+
+recordcache:
+  max_negative_ttl: 0

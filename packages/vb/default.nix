@@ -1,10 +1,11 @@
 { pkgs, ... }:
 {
+  imports = [ ../powerdns ];
+
   nixos = {
     environment.systemPackages = with pkgs; [
       nftables
       python3
-      ruby
     ];
 
     systemd.network.enable = true;

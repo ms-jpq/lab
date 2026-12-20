@@ -12,8 +12,8 @@ After            = systemd-networkd.service
 Before           = 2-dnsmasq@%i.service
 Wants            = 2-dnsmasq@%i.service
 
-Before           = 1-rubydns@%i.service
-Wants            = 1-rubydns@%i.service
+Before           = 1-powerdns@%i.service
+Wants            = 1-powerdns@%i.service
 
 BindsTo          = nftables@machine.service
 PartOf           = nftables@machine.service
