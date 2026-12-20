@@ -35,7 +35,7 @@ let
     let
       sources = map (file: "${file}/") (lib.toList files);
     in
-    ''${rsy} --chmod=u+w --exclude=/build.nix -- ${lib.escapeShellArgs sources} "${dst}/"'';
+    ''${rsy} --chmod=u+w --exclude=/build.local.nix -- ${lib.escapeShellArgs sources} "${dst}/"'';
 
   render =
     dir: files:
@@ -47,13 +47,12 @@ let
         ${rsync files "$out"}
         bash ${renderer}/libexec/render.sh m4 "${dirOf dir}/${baseNameOf dir}" "$out" "${facts}" -DSHELL_RC=${tools.sh} -DMTLS_CA=${../.facts/mtls.ca.crt}
         ${rsy} --exclude=/etc/local/nix --exclude=/etc/nixos/flake.nix --exclude='*.m8.*' --exclude='!*' -- "$out/" "${packagePath dir}/"
-        cp -- ${./files.nix} "${packagePath dir}/default.nix"
       '';
 
   collect =
     src:
     let
-      spec = import (src + "/build.nix") { inherit pkgs src; };
+      spec = import (src + "/build.local.nix") { inherit pkgs src; };
       files = spec.files or src;
       copy = if prefix src == "" then rsync files (packagePath src) else rsync (render src files) "$out";
     in

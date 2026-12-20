@@ -183,10 +183,15 @@ let
     name:
     let
       src = ../packages + "/${name}";
-      definition = import src {
-        inherit config pkgs;
-        tracks = tracks name;
-      };
+      remote = src + "/build.remote.nix";
+      definition =
+        if builtins.pathExists remote then
+          import remote {
+            inherit config pkgs;
+            tracks = tracks name;
+          }
+        else
+          { packages = [ ]; };
 
       paths = fn.listRelativeFiles src;
       links = lib.genAttrs' paths (fn.fileLink src);

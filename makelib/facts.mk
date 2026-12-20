@@ -10,7 +10,7 @@ example: .secrets/-.env.gpg
 
 MACHINE ?=
 
-FACT_TARGETS := $(patsubst machines/%/build.nix,.secrets/%.env.gpg,$(wildcard machines/*/build.nix))
+FACT_TARGETS := $(patsubst machines/%/build.local.nix,.secrets/%.env.gpg,$(wildcard machines/*/build.local.nix))
 facts: $(if $(MACHINE),$(patsubst %,.secrets/%.env.gpg,$(MACHINE)),$(FACT_TARGETS))
 
 $(FACT_TARGETS): .secrets/%.env.gpg: | $(BIN) inventory.json
