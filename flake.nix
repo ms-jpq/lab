@@ -78,21 +78,30 @@
         ]);
       };
 
-      discover =
-        target:
-        if target == "mtls-ca" then
+      secrets = stable.writeShellApplication {
+        name = "secrets";
+        runtimeInputs = [
+          tools
           (package ./packages/mtls).passthru.init-ca
-        else
-          stable.writeShellApplication {
-            name = "secrets-${target}";
-            runtimeInputs = [ tools ];
-            text = ''
-              set -Eeuo pipefail
-              shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
+        ];
+        text = ''
+          set -Eeuo pipefail
+          shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-              exec ./libexec/discover.sh ${lib.escapeShellArg target}
-            '';
-          };
+          mtls-ca
+          for MACHINE in "$@"; do
+            case "$MACHINE" in
+            ${lib.concatMapStringsSep "|" lib.escapeShellArg machineNames})
+              ./libexec/discover.sh "$MACHINE"
+              ;;
+            *)
+              printf -- 'Unknown machine %s\n' "$MACHINE" >&2
+              exit 2
+              ;;
+            esac
+          done
+        '';
+      };
     in
     {
       nixosModules.gpg-builder.programs.gnupg.agent = {
@@ -102,7 +111,7 @@
       legacyPackages.${system} = stable;
       packages.${system} = {
         default = tools;
-        inherit dev;
+        inherit dev secrets;
       };
       devShells.${system}.default = stable.mkShellNoCC {
         packages = [
@@ -114,7 +123,6 @@
         pkgs = stable;
         inherit package;
       };
-      secrets = lib.genAttrs (machineNames ++ [ "mtls-ca" ]) discover;
       machines = lib.genAttrs machineNames (
         machine:
         import ./libexec/building.nix {

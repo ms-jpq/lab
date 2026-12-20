@@ -52,10 +52,7 @@ if [[ ${MACHINES[*]} != '*' ]]; then
 fi
 
 if ((SECRETS)); then
-  for TARGET in mtls-ca "${MACHINES[@]}"; do
-    nix run --extra-experimental-features 'nix-command flakes' --impure --no-write-lock-file ".#secrets.$TARGET"
-  done
-  exit 0
+  exec -- nix run --extra-experimental-features 'nix-command flakes' --impure --no-write-lock-file .#secrets -- "${MACHINES[@]}"
 fi
 
 SH="./var/nix/share/sh"
