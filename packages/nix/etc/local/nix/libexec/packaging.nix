@@ -10,18 +10,7 @@ let
   buildInputs = import ./build-inputs.nix;
   packageNames = fn.directories ../packages;
   packages = map install (fn.listModules ../packages ++ fn.listModules ../machines);
-  mappedEtcDirs = lib.filter (lib.hasPrefix "etc/") (lib.attrNames mappings);
-  isEtcFile =
-    file:
-    lib.hasPrefix "etc/" file.path && !lib.any (dir: lib.hasPrefix "${dir}/" file.path) mappedEtcDirs;
-
-  getProfileDirs =
-    src:
-    lib.filter (dir: builtins.pathExists (src + "/${dir}")) [
-      "bin"
-      "libexec"
-      "share"
-    ];
+  allFiles = lib.concatMap (package: package.files) packages;
 
   zpadOverrides =
     file:
@@ -32,12 +21,7 @@ let
 
   fileLink = src: file: lib.nameValuePair (zpadOverrides file) "${src}/${file}";
 
-  packageFile = src: tree: file: {
-    path = file;
-    etcName = lib.removePrefix "etc/" file;
-    source = "${tree}/${file}";
-    hash = builtins.hashFile "sha256" (src + "/${file}");
-  };
+  entryNames = dir: builtins.attrNames (builtins.readDir dir);
 
   unitNames =
     suffix: names:
@@ -52,78 +36,29 @@ let
       wants = fn.symlinks (units + "/${target}.target.wants");
     });
 
-  mappings = {
-    "lib/udev/rules.d" = { dir, ... }: {
-      services.udev.packages = [ (pkgs.linkFarm "udev-rules" { "lib/udev/rules.d" = dir; }) ];
-    };
-
-    "lib/tmpfiles.d" = { names, tree, ... }: {
-      systemd.tmpfiles.packages = lib.optional (lib.any (lib.hasSuffix ".conf") names) tree;
-    };
-
-    "lib/systemd/user" = { dir, ... }: {
-      systemd.user.targets = wantedUnits dir;
-    };
-
-    "lib/systemd/system" =
-      {
-        dir,
-        names,
-        bundle,
-        ...
-      }:
-      let
-        services = unitNames ".service" names;
-      in
-      {
-        systemd = {
-          targets = wantedUnits dir;
-          services = lib.genAttrs services (service: {
-            enableDefaultPath = false;
-            overrideStrategy = lib.mkIf (builtins.match ".+@.+" service != null) "asDropin";
-            restartTriggers = bundle;
-          });
-        };
-      };
-
-    "etc/systemd/system" = unit: mappings."lib/systemd/system" (unit // { bundle = [ ]; });
-
-    "etc/systemd/user" = mappings."lib/systemd/user";
-
-    "etc/udev/rules.d" = mappings."lib/udev/rules.d";
-
-    etc =
-      { etcFiles, src, ... }:
-      let
-        applyPriority = fn.priority src;
-      in
-      {
-        environment.etc = builtins.listToAttrs (
-          map (file: lib.nameValuePair file.etcName { source = applyPriority file.source; }) etcFiles
-        );
-      };
+  udevRules = dir: {
+    services.udev.packages = [ (pkgs.linkFarm "udev-rules" { "lib/udev/rules.d" = dir; }) ];
   };
+
+  userUnits = dir: {
+    systemd.user.targets = wantedUnits dir;
+  };
+
+  systemUnits = restartTriggers: dir: {
+    systemd.targets = wantedUnits dir;
+    systemd.services = lib.genAttrs (unitNames ".service" (entryNames dir)) (service: {
+      enableDefaultPath = false;
+      overrideStrategy = lib.mkIf (builtins.match ".+@.+" service != null) "asDropin";
+      inherit restartTriggers;
+    });
+  };
+
+  selected = file: !file.isEtcFile || config.environment.etc.${file.etcName}.source == file.source;
+  triggers = files: map (file: "${file.path}=${file.hash}") (lib.filter selected files);
 
   tracks =
     packageName: specs:
     let
-      allFiles = lib.concatMap (package: package.files) packages;
-      selected = file: !isEtcFile file || config.environment.etc.${file.etcName}.source == file.source;
-      triggers = files: map (file: "${file.path}=${file.hash}") (lib.filter selected files);
-
-      match =
-        unit: pattern: file:
-        let
-          captures = builtins.match pattern file.path;
-          instance = unit + utils.escapeSystemdPath (builtins.head captures);
-        in
-        if captures == null then
-          { }
-        else if lib.hasSuffix "@" unit && captures != [ ] then
-          { ${instance} = file; }
-        else
-          { ${unit} = file; };
-
       track =
         {
           pattern,
@@ -132,6 +67,15 @@ let
           priority ? lib.id,
         }:
         let
+          match =
+            file:
+            let
+              captures = builtins.match pattern file.path;
+              instance = lib.hasSuffix "@" unit && captures != [ ];
+              name = if instance then unit + utils.escapeSystemdPath (builtins.head captures) else unit;
+            in
+            lib.optionalAttrs (captures != null) { ${name} = file; };
+
           trigger = if reload then "reloadTriggers" else "restartTriggers";
           settings =
             name: files:
@@ -144,7 +88,7 @@ let
                 ${trigger} = config.systemd.services.${unit}.${trigger} ++ triggers files;
               };
         in
-        lib.zipAttrsWith settings (map (match unit pattern) allFiles);
+        lib.zipAttrsWith settings (map match allFiles);
     in
     lib.zipAttrsWith (_: lib.mkMerge) (map track specs);
 
@@ -167,30 +111,49 @@ let
       tree = pkgs.linkFarm name links;
       bundle = [ tree ] ++ (definition.nixos.environment.systemPackages or [ ]);
 
-      profileDirs = getProfileDirs src;
+      exists = path: builtins.pathExists (src + "/${path}");
+      profileDirs = lib.filter exists [
+        "bin"
+        "libexec"
+        "share"
+      ];
       profile = pkgs.linkFarm name (lib.genAttrs profileDirs (dir: src + "/${dir}"));
 
-      files = map (packageFile src tree) paths;
-      etcFiles = lib.filter isEtcFile files;
-
-      activeMappings = lib.filterAttrs (path: _: builtins.pathExists (src + "/${path}")) mappings;
-      register =
-        path: apply:
-        apply rec {
-          dir = src + "/${path}";
-          names = builtins.attrNames (builtins.readDir dir);
-          inherit
-            src
-            tree
-            bundle
-            etcFiles
-            ;
+      mappings = {
+        "etc/systemd/system" = systemUnits [ ];
+        "etc/systemd/user" = userUnits;
+        "etc/udev/rules.d" = udevRules;
+        "lib/systemd/system" = systemUnits bundle;
+        "lib/systemd/user" = userUnits;
+        "lib/udev/rules.d" = udevRules;
+        "lib/tmpfiles.d" = dir: {
+          systemd.tmpfiles.packages = lib.optional (lib.any (lib.hasSuffix ".conf") (entryNames dir)) tree;
         };
+      };
+      activeMappings = lib.filterAttrs (path: _: exists path) mappings;
+      mappedDirs = lib.attrNames mappings;
+
+      files = map (path: {
+        inherit path;
+        etcName = lib.removePrefix "etc/" path;
+        isEtcFile = lib.hasPrefix "etc/" path && !lib.any (dir: lib.hasPrefix "${dir}/" path) mappedDirs;
+        source = "${tree}/${path}";
+        hash = builtins.hashFile "sha256" (src + "/${path}");
+      }) paths;
+      etcFiles = lib.filter (file: file.isEtcFile) files;
     in
     {
       inherit files;
       module = {
-        imports = lib.mapAttrsToList register activeMappings ++ [ (definition.nixos or { }) ];
+        imports = lib.mapAttrsToList (path: apply: apply (src + "/${path}")) activeMappings ++ [
+          (definition.nixos or { })
+        ];
+        environment.etc = lib.genAttrs' etcFiles (
+          file:
+          lib.nameValuePair file.etcName {
+            source = fn.priority src file.source;
+          }
+        );
         systemd.packages = [ tree ];
         environment.systemPackages = lib.optional (profileDirs != [ ]) profile;
       };
