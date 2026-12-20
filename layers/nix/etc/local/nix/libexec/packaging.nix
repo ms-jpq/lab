@@ -7,7 +7,13 @@
 }:
 let
   fn = import ./utils.nix { inherit lib; };
-  packages = map install (fn.directories ../packages);
+  args = {
+    inherit config pkgs;
+    vars = null;
+    packageNames = fn.directories ../packages;
+  };
+
+  packages = map install args.packageNames;
   mappedEtcDirs = lib.filter (lib.hasPrefix "etc/") (lib.attrNames mappings);
   isEtcFile =
     file:
@@ -84,7 +90,7 @@ let
         };
       };
 
-    "etc/systemd/system" = args: mappings."lib/systemd/system" (args // { bundle = [ ]; });
+    "etc/systemd/system" = unit: mappings."lib/systemd/system" (unit // { bundle = [ ]; });
 
     "etc/systemd/user" = mappings."lib/systemd/user";
 
@@ -150,10 +156,13 @@ let
     name:
     let
       src = ../packages + "/${name}";
-      definition = import src {
-        inherit config pkgs src;
-        tracks = tracks name;
-      };
+      definition = import src (
+        args
+        // {
+          inherit src;
+          tracks = tracks name;
+        }
+      );
 
       paths = fn.listRelativeFiles src;
       links = lib.genAttrs' paths (fileLink src);

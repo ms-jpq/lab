@@ -1,7 +1,7 @@
 {
   config,
   pkgs,
-  names,
+  packageNames,
   ...
 }:
 let
@@ -37,7 +37,7 @@ let
       services.cloud-init.enable = true;
     })
   ];
-  qemu = builtins.elem "qemu" names;
+  qemu = builtins.elem "qemu" packageNames;
   files = {
     "share/nixos-guest/container" = container.config.system.build.toplevel;
   }

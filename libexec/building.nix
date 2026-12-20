@@ -4,24 +4,26 @@ let
   tools = import ./tools.nix;
   inherit (tools) pkgs;
   inherit (pkgs) lib;
+
   prefixes = {
     layers = "layer-";
     machines = "machine-";
   };
 
+  args = {
+    inherit pkgs;
+    vars = { inherit machine encrypted; };
+    config = null;
+    packageNames = null;
+    tracks = null;
+  };
+
   collect =
-    dir:
+    src:
     let
-      module = import dir {
-        inherit pkgs;
-        vars = { inherit machine encrypted; };
-        src = dir;
-        config = null;
-        names = null;
-        tracks = null;
-      };
-      kind = baseNameOf (dirOf dir);
-      name = baseNameOf dir;
+      module = import src (args // { inherit src; });
+      kind = baseNameOf (dirOf src);
+      name = baseNameOf src;
       relative = "${kind}/${name}";
     in
     lib.concatMap collect (module.imports or [ ])
@@ -30,12 +32,12 @@ let
         inherit relative;
         spec = {
           name = "${prefixes.${kind} or ""}${name}.nix";
-          path = dir + "/default.nix";
+          path = src + "/default.nix";
         };
         sources = lib.imap0 (i: file: {
           name = "${toString i}/${relative}";
           path = "${file}";
-        }) (lib.toList (module.files or dir));
+        }) (lib.toList (module.files or src));
       }
     ];
 
