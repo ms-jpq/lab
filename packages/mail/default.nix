@@ -46,7 +46,7 @@
         map
           (unit: {
             inherit unit;
-            pattern = "etc/local/credentials/mail[.]domain[.]age";
+            pattern = "etc/local/credentials/mail[.]domain[.]age[.]hash";
           })
           [
             "dovecot"

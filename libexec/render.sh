@@ -23,8 +23,7 @@ for FILE in "$@"; do
     sed -n '/^ENV_/p' -- "$FACTS" | "${M4[@]}" /dev/stdin > "$DIR/${NAME/.m4./.}"
     ;;
   *.m8.*)
-    NAME="${NAME/.m8./.}"
-    DST="$DIR/${NAME%.age}.age"
+    DST="$DIR/${NAME/.m8./.}"
     DATA="$("${M4[@]}" "$FACTS")"
     age --armor --encrypt --recipient "$SSH_PUBKEY" <<< "$DATA" > "$DST"
     b3sum --no-names <<< "$DATA" > "$DST.hash"

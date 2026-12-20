@@ -12,7 +12,7 @@
     systemd.services = tracks [
       {
         unit = "1-wg@";
-        pattern = "etc/local/credentials/([^/]+)[.]wg-server[.]age";
+        pattern = "etc/local/credentials/([^/]+)[.]wg-server[.]age[.]hash";
       }
       {
         unit = "1-wg@";

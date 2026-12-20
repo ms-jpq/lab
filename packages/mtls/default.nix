@@ -18,6 +18,7 @@
       {
         nativeBuildInputs = with pkgs; [
           age
+          b3sum
           gnupg
           openssl
           util-linux
@@ -41,7 +42,11 @@
           --out-key peer.key
           --out-pem /dev/stdout
         )
-        "''${ISSUE[@]}" | ${shellEncrypt} > "$out/etc/local/credentials/mtls.pem.age"
+        DST="$out/etc/local/credentials/mtls.pem.age"
+        DATA="$("''${ISSUE[@]}")"
+
+        ${shellEncrypt} <<< "$DATA" > "$DST"
+        b3sum --no-names <<< "$DATA" > "$DST.hash"
 
         cp -r -- ${src}/. "$out/"
       '';

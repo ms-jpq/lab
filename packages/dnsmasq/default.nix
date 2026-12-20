@@ -15,7 +15,7 @@
     // tracks [
       {
         unit = "2-dnsmasq@";
-        pattern = "etc/local/credentials/1-cname[.]conf[.]age";
+        pattern = "etc/local/credentials/1-cname[.]conf[.]age[.]hash";
       }
     ];
   };
