@@ -1,6 +1,6 @@
 let
   names = builtins.attrNames (builtins.readDir ../machines);
-  build = name: ../machines/${name}/build.local.nix;
+  build = name: ../machines/${name}/default.nix;
   machines = builtins.filter (name: builtins.pathExists (build name)) names;
 in
 builtins.listToAttrs (

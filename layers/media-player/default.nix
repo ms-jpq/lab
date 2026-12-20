@@ -1,0 +1,6 @@
+{ ... }:
+{
+  imports = [
+    ../../packages/media-player
+  ];
+}

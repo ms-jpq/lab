@@ -183,20 +183,15 @@ let
     name:
     let
       src = ../packages + "/${name}";
-      remote = src + "/build.remote.nix";
-      definition =
-        if builtins.pathExists remote then
-          import remote {
-            inherit config pkgs;
-            tracks = tracks name;
-          }
-        else
-          { packages = [ ]; };
+      definition = import src {
+        inherit config pkgs src;
+        tracks = tracks name;
+      };
 
       paths = fn.listRelativeFiles src;
       links = lib.genAttrs' paths (fn.fileLink src);
       tree = pkgs.linkFarm name links;
-      bundle = [ tree ] ++ definition.packages;
+      bundle = [ tree ] ++ (definition.nixos.environment.systemPackages or [ ]);
 
       profileDirs = fn.profileDirs src;
       profile = pkgs.linkFarm name (lib.genAttrs profileDirs (dir: src + "/${dir}"));
@@ -217,8 +212,8 @@ let
       inherit files;
       module = {
         imports = lib.mapAttrsToList register activeMappings ++ [ (definition.nixos or { }) ];
-        systemd.packages = bundle;
-        environment.systemPackages = lib.optional (profileDirs != [ ]) profile ++ definition.packages;
+        systemd.packages = [ tree ];
+        environment.systemPackages = lib.optional (profileDirs != [ ]) profile;
       };
     };
 in

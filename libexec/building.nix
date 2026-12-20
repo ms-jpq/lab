@@ -34,8 +34,9 @@ let
     files: dst:
     let
       sources = map (file: "${file}/") (lib.toList files);
+      exclude = lib.optionalString (dst == "$out") "--exclude=/default.nix";
     in
-    ''${rsy} --chmod=u+w --exclude=/build.local.nix -- ${lib.escapeShellArgs sources} "${dst}/"'';
+    ''${rsy} --chmod=u+w ${exclude} -- ${lib.escapeShellArgs sources} "${dst}/"'';
 
   render =
     dir: files:
@@ -46,17 +47,21 @@ let
       ''
         ${rsync files "$out"}
         bash ${renderer}/libexec/render.sh m4 "${dirOf dir}/${baseNameOf dir}" "$out" "${facts}" -DSHELL_RC=${tools.sh} -DMTLS_CA=${../.facts/mtls.ca.crt}
-        ${rsy} --exclude=/etc/local/nix --exclude=/etc/nixos/flake.nix --exclude='*.m8.*' --exclude='!*' -- "$out/" "${packagePath dir}/"
+        ${rsy} --exclude=/etc/local/nix --exclude=/etc/nixos/flake.nix --exclude='*.m8.*' --exclude='!*' -- "$out/" "${dir}/default.nix" "${packagePath dir}/"
       '';
 
   collect =
     src:
     let
-      spec = import (src + "/build.local.nix") { inherit pkgs src; };
+      spec = import src {
+        inherit pkgs src;
+        config = null;
+        tracks = null;
+      };
       files = spec.files or src;
       copy = if prefix src == "" then rsync files (packagePath src) else rsync (render src files) "$out";
     in
-    lib.concatMap collect (spec.packages or [ ]) ++ [ copy ];
+    lib.concatMap collect (spec.imports or [ ]) ++ [ copy ];
 
 in
 pkgs.runCommand "${name src}-fs"

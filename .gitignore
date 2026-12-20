@@ -33,7 +33,6 @@ var/
 !**/default/*.env
 !**/examples/*
 !.m4.env
-!build.local.nix
 !layers/**/var/
 !machines/**/var/
 !packages/**/var/

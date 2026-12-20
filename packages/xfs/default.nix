@@ -1,0 +1,4 @@
+{ ... }:
+{
+  nixos.boot.supportedFilesystems = [ "xfs" ];
+}

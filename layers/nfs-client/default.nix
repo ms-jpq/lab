@@ -1,0 +1,6 @@
+{ ... }:
+{
+  imports = [
+    ../../packages/nfs-client
+  ];
+}
