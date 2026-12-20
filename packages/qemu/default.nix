@@ -27,10 +27,7 @@ in
       virtiofsd
     ];
 
-    environment.pathsToLink = [
-      "/libexec"
-      "/FV"
-    ];
+    environment.pathsToLink = [ "/FV" ];
     users = {
       users.swtpm = {
         isSystemUser = true;

@@ -114,7 +114,7 @@ let
       exists = path: builtins.pathExists (src + "/${path}");
       profileDirs = lib.filter exists [
         "bin"
-        "libexec"
+        "lib/libexec"
         "share"
       ];
       profile = pkgs.linkFarm name (lib.genAttrs profileDirs (dir: src + "/${dir}"));

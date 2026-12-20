@@ -9,7 +9,9 @@ let
     filter =
       path: _:
       !(
-        (pkgs.lib.hasPrefix "${toString src}/libexec/media/player/" path && pkgs.lib.hasSuffix ".js" path)
+        (
+          pkgs.lib.hasPrefix "${toString src}/lib/libexec/media/player/" path && pkgs.lib.hasSuffix ".js" path
+        )
         || pkgs.lib.hasSuffix ".tsbuildinfo" path
         || baseNameOf path == "__pycache__"
       );
@@ -20,7 +22,7 @@ in
     set -Eeuo pipefail
     shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-    tsc --project ${source}/libexec/media/player --outDir "$out/libexec/media/player"
+    tsc --project ${source}/lib/libexec/media/player --outDir "$out/lib/libexec/media/player"
     cp --recursive -- ${source}/. "$out/"
   '';
 
@@ -30,7 +32,6 @@ in
       ffmpeg
     ];
 
-    environment.pathsToLink = [ "/libexec" ];
     users.groups = {
       nginx = { };
       render = { };

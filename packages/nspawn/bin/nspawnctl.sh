@@ -8,7 +8,7 @@ ACTION="${1:-}"
 shift -- 1 || true
 
 # shellcheck disable=SC1090
-source -- "${0%/*}/../libexec/${0##*/}"
+source -- "${0%/*}/../lib/libexec/${0##*/}"
 : "${SERVICE_NAME?}"
 : "${LIB?}"
 SERVICE_PIN=".#$SERVICE_NAME@.service"

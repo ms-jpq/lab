@@ -20,4 +20,4 @@ Environment         = MEDIA_ROOT=%t/local/media/root
 ExecSearchPath      = %t/current-system/sw/bin
 
 ExecStartPre        = mkdir --parents -- ${RUNTIME_DIRECTORY}/root
-ExecStart           = %t/current-system/sw/libexec/media/main.sh --root ${MEDIA_ROOT} --socket %t/local/media/media.sock
+ExecStart           = %t/current-system/sw/lib/libexec/media/main.sh --root ${MEDIA_ROOT} --socket %t/local/media/media.sock

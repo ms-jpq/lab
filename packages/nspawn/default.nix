@@ -11,7 +11,6 @@
     boot.kernelModules = [ "vhost_vsock" ];
     environment.systemPackages = with pkgs; [ nftables ];
 
-    environment.pathsToLink = [ "/libexec" ];
     environment.etc.nspawn.source = "/etc/local/nspawn/container.d";
     systemd.services = pkgs.lib.mkMerge [
       { "systemd-nspawn@".aliases = [ "2-nspawnd@.service" ]; }
