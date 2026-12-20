@@ -54,8 +54,8 @@ jobs:
       - uses: cachix/install-nix-action@master
 
       - run: |-
-          make init NIX=nix
-          printf -- '%s\n' "$PWD/var/nix/bin" >> "$GITHUB_PATH"
+          make init.dev NIX=nix
+          printf -- '%s\n' "$PWD/var/dev/bin" >> "$GITHUB_PATH"
 
       - run: |-
           make lint test

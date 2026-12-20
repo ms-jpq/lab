@@ -26,56 +26,56 @@
         });
       inherit (import ./packages/nix/etc/local/nix/libexec/utils.nix { inherit lib; }) listModules;
       machineNames = map baseNameOf (listModules ./machines);
-      tests = lib.filesystem.packagesFromDirectoryRecursive {
-        directory = ./tests;
-        callPackage = file: _: stable.testers.runNixOSTest (import file { inherit package; });
-      };
+      shell = stable.linkFarm "shell-rc" { "share/sh" = shellrc; };
 
       tools = stable.buildEnv {
         name = "lab-tools";
         paths = [
-          (stable.linkFarm "shell-rc" { "share/sh" = shellrc; })
+          shell
         ]
-        ++ (
-          with toolchains;
-          conv
-          ++ crypto
-          ++ docker
-          ++ javascript
-          ++ m4
-          ++ python
-          ++ s3
-          ++ sh
-          ++ terraform
-          ++ toml
-          ++ nix
-          ++ unix
-        )
+        ++ (with toolchains; conv ++ crypto ++ m4 ++ s3 ++ unix)
         ++ (with stable; [
-          (package ./packages/nginx).nixos.services.nginx.package
           awscli2
           deploy-rs
           disko
-          ffmpeg-headless
           kompose
           kubectl
           kubernetes-helm
           kustomize
           nixos-anywhere
+          opentofu
+          python3
           rsync
-          ruby
-          (linkFarm "playwright" {
-            "lib/ffmpeg" = "${ffmpeg-headless.lib}/lib";
-            "lib/playwright" = playwright-driver;
-            "share/playwright" = playwright-driver.selectBrowsers {
-              withChromium = false;
-              withChromiumHeadlessShell = false;
-              withWebkit = false;
-              withFfmpeg = false;
-            };
-          })
         ])
         ++ lib.optional stable.stdenv.hostPlatform.isLinux stable.acl;
+      };
+
+      dev = stable.buildEnv {
+        name = "lab-dev";
+        paths = [
+          shell
+        ]
+        ++ (with stable; [
+          black
+          gnumake
+          hadolint
+          isort
+          jq
+          mypy
+          nixfmt
+          nodejs
+          opentofu
+          prettier
+          python3
+          python3Packages.pip
+          python3Packages.ssort
+          shellcheck
+          shfmt
+          taplo
+          tflint
+          typescript
+          (linkFarm "playwright" { "lib/playwright" = playwright-driver; })
+        ]);
       };
 
       discover =
@@ -100,12 +100,19 @@
         enableExtraSocket = true;
       };
       legacyPackages.${system} = stable;
-      packages.${system}.default = tools;
-      devShells.${system}.default = stable.mkShellNoCC {
-        packages = [ tools ];
+      packages.${system} = {
+        default = tools;
+        inherit dev;
       };
-      t = tests // {
-        all = stable.linkFarmFromDrvs "vm-tests" (lib.collect lib.isDerivation tests);
+      devShells.${system}.default = stable.mkShellNoCC {
+        packages = [
+          tools
+          dev
+        ];
+      };
+      t = import ./tests {
+        pkgs = stable;
+        inherit package;
       };
       secrets = lib.genAttrs (machineNames ++ [ "mtls-ca" ]) discover;
       machines = lib.genAttrs machineNames (

@@ -7,10 +7,10 @@
   },
   "imports": {
     "#player/*": "./packages/media-player/lib/libexec/media/player/*.ts",
-    "#playwright": "./var/nix/lib/playwright/index.js"
+    "#playwright": "./var/dev/lib/playwright/index.js"
   },
   "scripts": {
-    "test": "node --test --test-concurrency=$(nproc) 'tests/**/*.test.ts'"
+    "test": "make test.node"
   },
   "type": "module"
 }

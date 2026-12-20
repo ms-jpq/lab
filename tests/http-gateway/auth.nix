@@ -1,4 +1,4 @@
-{ package }:
+{ package, ... }:
 let
   gateway = ../../packages/http-gateway/etc/local/nginx;
   nginx = ../../packages/nginx/etc/local/nginx;

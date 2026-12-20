@@ -27,12 +27,7 @@ const render = async (
     .replace(/\$\{(\w+)\}/g, (_, key: string) => values[key] ?? "")
 
 try {
-  await run("./var/nix/bin/tsc", [
-    "-p",
-    directory,
-    "--outDir",
-    join(temporary, "build"),
-  ])
+  await run("tsc", ["-p", directory, "--outDir", join(temporary, "build")])
   await run(ffmpeg, [
     "-v",
     "error",

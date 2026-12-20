@@ -30,7 +30,7 @@ const gateway = "packages/http-gateway/etc/local/nginx"
 const nginx = "packages/nginx/etc/local/nginx"
 
 before(async () => {
-  execFileSync("./var/nix/bin/openssl", [
+  execFileSync("openssl", [
     "req",
     "-x509",
     "-newkey",
@@ -126,14 +126,10 @@ before(async () => {
     }
   `,
   )
-  child = spawn(
-    "./var/nix/bin/nginx",
-    ["-p", dir, "-c", "nginx.conf", "-e", "stderr"],
-    {
-      env: { ...process.env, HTPASSWD_SECRET_FILE: join(dir, "secret") },
-      stdio: "inherit",
-    },
-  )
+  child = spawn("nginx", ["-p", dir, "-c", "nginx.conf", "-e", "stderr"], {
+    env: { ...process.env, HTPASSWD_SECRET_FILE: join(dir, "secret") },
+    stdio: "inherit",
+  })
   for (let i = 0; i < 500; i++) {
     if (existsSync(join(dir, "tls"))) return
     equal(child.exitCode, null, "nginx stopped during startup")

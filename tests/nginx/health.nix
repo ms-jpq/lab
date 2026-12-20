@@ -1,4 +1,4 @@
-{ package }:
+{ package, ... }:
 {
   name = "nginx-health";
   requiredFeatures.kvm = false;

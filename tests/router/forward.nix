@@ -1,4 +1,4 @@
-{ package }:
+{ package, ... }:
 let
   rules = ../../packages/nftables/etc/local/nftables;
   overlay = ../../packages/router/etc/local/nftables/overlay.d;

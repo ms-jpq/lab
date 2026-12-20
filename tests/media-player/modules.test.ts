@@ -138,7 +138,7 @@ test(
     const directory = await mkdtemp(join(tmpdir(), "player-modules-"))
     try {
       await exec(
-        "./var/nix/bin/tsc",
+        "tsc",
         [
           "--project",
           fileURLToPath(

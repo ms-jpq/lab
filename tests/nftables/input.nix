@@ -1,4 +1,4 @@
-{ package }:
+{ package, ... }:
 {
   name = "nftables-input";
   requiredFeatures.kvm = false;

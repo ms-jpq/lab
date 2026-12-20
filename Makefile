@@ -25,6 +25,7 @@ clobber: clean
 VAR := ./var
 DIF := $(VAR)/diff
 BIN := $(VAR)/nix/bin
+DEV := $(VAR)/dev/bin
 
 ifeq ($(origin DIFF), command line)
 TMP := $(DIF)
