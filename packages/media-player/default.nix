@@ -16,12 +16,10 @@ let
   };
 in
 {
-  files = [
-    source
-    (pkgs.runCommand "media-player" { nativeBuildInputs = with pkgs; [ typescript ]; } ''
-      tsc --project ${source}/libexec/media/player --outDir "$out/libexec/media/player"
-    '')
-  ];
+  out = pkgs.runCommand "media-player" { nativeBuildInputs = [ pkgs.typescript ]; } ''
+    tsc --project ${source}/libexec/media/player --outDir "$out/libexec/media/player"
+    cp --recursive -- ${source}/. "$out/"
+  '';
 
   nixos = {
     environment.systemPackages = with pkgs; [

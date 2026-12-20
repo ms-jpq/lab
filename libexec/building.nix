@@ -34,16 +34,15 @@ let
           name = "${prefixes.${kind} or ""}${name}.nix";
           path = src + "/default.nix";
         };
-        sources = lib.imap0 (i: file: {
-          name = "${toString i}/${relative}";
-          path = "${file}";
-        }) (lib.toList (module.files or src));
+        out = "${module.out or src}";
       }
     ];
 
   items = lib.reverseList (lib.unique (collect src));
   spec = pkgs.linkFarm "spec" (map (item: item.spec) items);
-  stage = pkgs.linkFarm "sources" (lib.concatMap (item: item.sources) items);
+  stage = pkgs.linkFarm "sources" (
+    lib.genAttrs' items (item: lib.nameValuePair item.relative item.out)
+  );
   dirs = map (item: "${item.relative}/") items;
 
   renderer = lib.fileset.toSource {
@@ -61,7 +60,6 @@ pkgs.runCommand "machine-${machine}"
   {
     nativeBuildInputs = [ tools.default ];
     inherit encrypted machine;
-    GNUPGHOME = "/run";
   }
   ''
     set -Eeuo pipefail
@@ -71,7 +69,7 @@ pkgs.runCommand "machine-${machine}"
     {
       ln -sTnfr -- ${tools.default} var/nix
       ln -snfr -- ${../machines}/*/ work/machines/
-      rsync --recursive --relative --links --perms --chmod=u+w -- ${stage}/*/./*/*/ work/
+      rsync --recursive --relative --links --perms --chmod=u+w -- ${stage}/./*/*/ work/
       ln -sTnfr -- work/layers layers
     }
 
