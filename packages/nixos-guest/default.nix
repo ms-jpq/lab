@@ -70,7 +70,6 @@ let
     "share/nixos-guest/container" = container.config.system.build.toplevel;
   }
   // pkgs.lib.optionalAttrs qemu {
-    "share/nixos-guest/vm" = vm.config.system.build.toplevel;
     "share/nixos-guest/vm.raw" = image;
     "share/nixos-guest/initrd" = "${vm.initialRamdisk}/initrd";
     "share/nixos-guest/kernel" = "${vm.kernel}/${vm.config.system.boot.loader.kernelFile}";
