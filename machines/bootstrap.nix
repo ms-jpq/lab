@@ -1,4 +1,4 @@
-{ }:
+{ ... }:
 let
   subvolumes =
     mountpoints:
@@ -39,37 +39,34 @@ let
   };
 in
 {
-  bootstrap = device: {
-    system.stateVersion = "26.11";
-    boot.loader = {
-      systemd-boot.enable = true;
-      efi.canTouchEfiVariables = true;
-    };
+  system.stateVersion = "26.11";
+  boot.loader = {
+    systemd-boot.enable = true;
+    efi.canTouchEfiVariables = true;
+  };
 
-    networking = {
-      firewall.enable = false;
-      nftables = {
-        enable = true;
-        flushRuleset = false;
-        ruleset = ''include "${../packages/nftables/etc/local/nftables/base.d}/*.nft"'';
-      };
-    };
-
-    services.openssh = {
+  networking = {
+    firewall.enable = false;
+    nftables = {
       enable = true;
-      settings = {
-        PasswordAuthentication = false;
-        KbdInteractiveAuthentication = false;
-      };
+      flushRuleset = false;
+      ruleset = ''include "${../packages/nftables/etc/local/nftables/base.d}/*.nft"'';
     };
+  };
 
-    disko.devices.disk.main = {
-      type = "disk";
-      inherit device;
-      content = {
-        type = "gpt";
-        inherit partitions;
-      };
+  services.openssh = {
+    enable = true;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+    };
+  };
+
+  disko.devices.disk.main = {
+    type = "disk";
+    content = {
+      type = "gpt";
+      inherit partitions;
     };
   };
 }
