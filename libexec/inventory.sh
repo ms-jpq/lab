@@ -144,7 +144,7 @@ deploy)
     )
   else
     conn
-    DIR="$PWD/var/tmp/machines/$MACHINE"
+    DIR="$PWD/var/machines/$MACHINE"
 
     CMD=(
       ./var/nix/bin/deploy

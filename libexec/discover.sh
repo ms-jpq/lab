@@ -6,7 +6,7 @@ shopt -s inherit_errexit
 cd -- "${0%/*}/.."
 
 MACHINE="$1"
-DIR="var/tmp/machines/$MACHINE"
+DIR="var/machines/$MACHINE"
 
 if ! [[ -f inventory.json ]]; then
   ./libexec/inventory.sh --action gen --inventory ./inventory.json > /dev/null

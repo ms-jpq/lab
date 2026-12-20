@@ -62,15 +62,17 @@ fi
 
 SH="./var/nix/share/sh"
 INVENTORY='./inventory.json'
+BUILDS='./var/machines'
+DIFFS='./var/tmp/diff'
 
 if [[ -z ${UNDER:-} ]]; then
   if ! ((EX)); then
-    SLUG='tmp'
+    ROOT="$BUILDS"
     if ((DIFF)); then
-      SLUG='diff'
+      ROOT="$DIFFS"
     fi
     for MACHINE in "${MACHINES[@]}"; do
-      DIR="./var/$SLUG/machines/$MACHINE"
+      DIR="$ROOT/$MACHINE"
       mkdir -p -- "$DIR"
       ./libexec/build-machine.sh --out-link "$DIR/result" -- ".#machines.$MACHINE"
     done
@@ -92,7 +94,7 @@ if [[ -z ${UNDER:-} ]]; then
 else
   MACHINE="${MACHINES[*]}"
   if ((DIFF)); then
-    exec -- git diff --no-index --no-prefix -- "./var/tmp/machines/$MACHINE/result/" "./var/diff/machines/$MACHINE/result/"
+    exec -- git diff --no-index --no-prefix -- "$BUILDS/$MACHINE/result/" "$DIFFS/$MACHINE/result/"
   fi
 
   EXEC=(
@@ -105,7 +107,7 @@ else
     ESC="${*@Q}"
     exec -- "${EXEC[@]}" exec -- -c "$ESC"
   else
-    SRC="./var/tmp/machines/$MACHINE/result"
+    SRC="$BUILDS/$MACHINE/result"
     "${EXEC[@]}" exec <<< "$(< "$SH/libexec/essentials.sh")"
     "${EXEC[@]}" sync -- "$SRC/"
     exec -- "${EXEC[@]}" deploy -- "$@"

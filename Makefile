@@ -15,7 +15,7 @@ SHELL := bash
 
 clean:
 	shopt -u failglob
-	rm -v -rf -- '$(TMP)' package-lock.json
+	rm -v -rf -- '$(VAR)/tmp' '$(VAR)/machines' package-lock.json
 
 clobber: clean
 	shopt -u failglob
@@ -23,20 +23,10 @@ clobber: clean
 
 
 VAR := ./var
-DIF := $(VAR)/diff
 BIN := $(VAR)/nix/bin
 DEV := $(VAR)/dev/bin
 
-ifeq ($(origin DIFF), command line)
-TMP := $(DIF)
-else
-TMP := $(VAR)/tmp
-endif
-
 $(VAR):
-	mkdir -v -p -- '$@'
-
-$(TMP): | $(VAR)
 	mkdir -v -p -- '$@'
 
 

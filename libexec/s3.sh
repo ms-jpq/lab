@@ -4,9 +4,7 @@ set -Eeuo pipefail
 shopt -s inherit_errexit
 shopt -u failglob
 
-BASE="${0%/*}/.."
 BUCKET='s3://kfc-lab'
-TMP="$BASE/var/gpg"
 
 S3HOST='s3.ca-west-1.amazonaws.com'
 export -- AWS_SHARED_CREDENTIALS_FILE="$HOME/.config/aws/credentials"
@@ -17,12 +15,6 @@ S3=(
   --delete-after
   --host "$S3HOST"
   --host-bucket "%(bucket).$S3HOST"
-)
-
-dir() (
-  rm -fr -- "$TMP"
-  mkdir -v -p -- "$TMP"
-  chmod -v g-rwx,o-rwx "$TMP"
 )
 
 case "${1:-}" in
@@ -37,7 +29,8 @@ push)
     terraform/bootstrap/terraform.tfstate.backup
   )
 
-  dir
+  TMP="$(mktemp -d)"
+  trap 'rm -rf -- "$TMP"' EXIT
   for F in "${FILES[@]}"; do
     if [[ -f $F ]]; then
       NAME="$TMP/$F"
@@ -48,14 +41,12 @@ push)
 
   find "$TMP" -type f -exec gpg --batch --yes --encrypt-files -- '{}' +
   find "$TMP" -type f -not -name '*.gpg' -delete
-  pushd -- "$TMP"
-  "${S3[@]}" sync --delete-after --delete-removed -- ./ "$BUCKET"
+  env -C "$TMP" -- "${S3[@]}" sync --delete-after --delete-removed -- ./ "$BUCKET"
   ;;
 pull)
-  dir
-  pushd -- "$TMP"
-  "${S3[@]}" sync -- "$BUCKET/" ./
-  popd
+  TMP="$(mktemp -d)"
+  trap 'rm -rf -- "$TMP"' EXIT
+  env -C "$TMP" -- "${S3[@]}" sync -- "$BUCKET/" ./
   FILES=("$TMP"/**/*.gpg)
   gpg -v --batch --decrypt-files -- "${FILES[@]}"
   for F in "${FILES[@]}"; do

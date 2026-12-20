@@ -4,13 +4,13 @@ variable "otlp_endpoint" {
 }
 
 data "archive_file" "nop" {
-  output_path = "${path.module}/../../var/nop.zip"
+  output_path = "${path.module}/../../var/tmp/nop.zip"
   source_dir  = "${path.module}/lambdas/nop"
   type        = "zip"
 }
 
 data "archive_file" "haskell" {
-  output_path = "${path.module}/../../var/faas.zip"
+  output_path = "${path.module}/../../var/tmp/faas.zip"
   source_dir  = "${path.module}/lambdas"
   type        = "zip"
 }
