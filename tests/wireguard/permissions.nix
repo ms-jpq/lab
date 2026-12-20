@@ -45,7 +45,7 @@ in
       LoadCredential=%I.wg-server:${pkgs.writeText "server" "wg.example.test"}
       Environment=IFACE=%I DOMAIN=home.arpa IPV4_NETWORK=10.1.0.0 IPV4_NETMASK=255.255.255.0
       Environment=IPV4_MINADDR=10.1.0.0 IPV4_MAXADDR=10.1.0.255 IPV4_PREFIX=24 IPV4_NET=10.1.0.0/24
-      Environment=IPV6_NETWORK=fd00 IPV48_NET=fd00::/48
+      Environment=IPV6_NETWORK=fd00:0:0:1 IPV48_NET=fd00::/48
       ExecStart=true
       ExecReload=
     '';

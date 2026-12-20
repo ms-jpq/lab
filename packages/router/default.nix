@@ -18,7 +18,7 @@
 
     services.dnsdist.enable = true;
     systemd.services = {
-      dnsdist.path = [ pkgs.dnsdist ];
+      dnsdist.serviceConfig.ExecSearchPath = "${pkgs.dnsdist}/bin";
     }
     // tracks [
       {

@@ -1,0 +1,91 @@
+{ package, pkgs, ... }:
+let
+  dns = ../packages/dnsmasq;
+  nft = ../packages/nftables;
+in
+rec {
+  router = {
+    imports = [
+      firewall
+      dnsmasq
+    ];
+    boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
+    boot.kernel.sysctl."net.ipv6.conf.all.forwarding" = 1;
+    environment.etc = {
+      "local/nftables/overlay.d/3-router.nft".source =
+        ../packages/router/etc/local/nftables/overlay.d/3-router.nft;
+      "local/nftables/overlay.d/3-dnsmasq.nft".source =
+        dns + "/etc/local/nftables/overlay.d/3-dnsmasq.nft";
+      "local/nftables/overlay.d/4-interfaces.nft".text = ''
+        add element inet user internal_ifs { lan }
+        add element inet user external_ifs { wan }
+        add element inet user trusted_ifs { trusted }
+        add element inet user masq_ifs { lan }
+      '';
+    };
+  };
+
+  firewall = {
+    imports = [ (package nft).nixos ];
+    systemd.packages = [ (pkgs.linkFarm "nftables-units" { lib = nft + "/lib"; }) ];
+    systemd.targets.sysinit.wants = [ "nftables@machine.service" ];
+    environment.etc = {
+      "local/nftables/base.d".source = nft + "/etc/local/nftables/base.d";
+      "local/nftables/machine.d".source = nft + "/etc/local/nftables/machine.d";
+      "local/nftables/overlay.d/0-chains.nft".source = nft + "/etc/local/nftables/overlay.d/0-chains.nft";
+    };
+    environment.systemPackages = [
+      pkgs.netcat-openbsd
+      pkgs.socat
+    ];
+  };
+
+  dnsmasq = {
+    imports = [ (package dns).nixos ];
+    networking.useDHCP = false;
+    networking.dhcpcd.denyInterfaces = [
+      "lan"
+      "wan"
+      "trusted"
+    ];
+    environment.systemPackages = [
+      pkgs.dig
+      pkgs.gettext
+      pkgs.moreutils
+    ];
+    environment.etc."local/dnsmasq".source = dns + "/etc/local/dnsmasq";
+    systemd.units."2-dnsmasq@.service".text = builtins.readFile (
+      dns + "/lib/systemd/system/2-dnsmasq@.service"
+    );
+    systemd.targets.fixture.requires = [ "2-dnsmasq@lan.service" ];
+  };
+
+  links = ''
+    machine.wait_for_unit("multi-user.target")
+
+    def link(name, subnet, client=True):
+        machine.succeed(
+            f"ip netns add {name}",
+            f"ip link add {name} type veth peer name peer netns {name}",
+            f"ip addr add 10.42.{subnet}.1/24 dev {name}",
+            f"ip link set {name} up",
+            f"ip -n {name} link set peer up",
+        )
+        if client:
+            machine.succeed(
+                f"ip -n {name} addr add 10.42.{subnet}.2/24 dev peer",
+                f"ip -n {name} route add default via 10.42.{subnet}.1",
+                f"ip -6 addr add 2001:db8:42:{subnet}::1/64 dev {name} nodad",
+                f"ip -n {name} -6 addr add 2001:db8:42:{subnet}::2/64 dev peer nodad",
+                f"ip -n {name} -6 route add default via 2001:db8:42:{subnet}::1",
+            )
+
+    def start_dnsmasq():
+        machine.succeed(
+            "mkdir -p /run/local/ip",
+            "printf '%s\\n' IPV4_MINADDR=10.42.1.10 IPV4_MAXADDR=10.42.1.99 DOMAIN=lan.home.arpa UPSTREAM=127.0.0.1#1053 > /run/local/ip/lan.env",
+            "systemctl start fixture.target",
+        )
+        machine.wait_for_open_port(53, addr="10.42.1.1")
+  '';
+}
