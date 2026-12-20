@@ -62,6 +62,7 @@ in
   imports = [ hardwareFile ];
   system = { inherit stateVersion; };
 
+  boot.initrd.allowMissingModules = true;
   boot.loader = {
     systemd-boot.enable = true;
     efi.canTouchEfiVariables = true;

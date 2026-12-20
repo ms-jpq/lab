@@ -4,7 +4,7 @@ let
     { lib, modulesPath, ... }:
     {
       imports = [ (modulesPath + "/profiles/qemu-guest.nix") ];
-      boot.initrd.availableKernelModules = [ "virtio_blk" "ahci" ];
+      boot.initrd.availableKernelModules = [ "virtio_blk" "ahci" "xhci_pci_prom21" "xhci_pci" ];
       networking.useDHCP = lib.mkDefault true;
       nixpkgs.hostPlatform = lib.mkDefault "${pkgs.stdenv.hostPlatform.system}";
     }
@@ -39,6 +39,9 @@ let
   '';
 in
 assert config.boot.loader.systemd-boot.enable && config.boot.loader.efi.canTouchEfiVariables;
+assert config.boot.initrd.allowMissingModules;
+assert builtins.elem "xhci_pci_prom21" config.boot.initrd.availableKernelModules;
+assert builtins.elem "xhci_pci" config.boot.initrd.availableKernelModules;
 assert config.networking.nftables.enable && !config.networking.firewall.enable;
 assert config.services.openssh.enable;
 assert !config.services.openssh.settings.PasswordAuthentication;
@@ -73,6 +76,8 @@ assert !config.services.openssh.settings.KbdInteractiveAuthentication;
         installed = json.loads(machine.succeed("nix-instantiate --eval --strict --json ${inspect}"))
         assert installed["system"] == "${pkgs.stdenv.hostPlatform.system}", installed
         assert "ahci" in installed["availableKernelModules"], installed
+        assert "xhci_pci_prom21" in installed["availableKernelModules"], installed
+        assert "xhci_pci" in installed["availableKernelModules"], installed
         mounts = installed["mounts"]
         assert mounts["/boot"]["fsType"] == "vfat"
         assert "umask=0077" in mounts["/boot"]["options"]
