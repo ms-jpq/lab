@@ -36,6 +36,10 @@
   "ENV_OVPN_TCP_CLIENT_PORT": 1194,
   "ENV_TRUSTED_IFS": ["enp1s0"],
   "ENV_WAN_IF": "enp2s0",
+  "ENV_WAN_RX_BANDWIDTH": "300M",
+  "ENV_WAN_RX_RTT": "10ms",
+  "ENV_WAN_TX_BANDWIDTH": "300M",
+  "ENV_WAN_TX_RTT": "100ms",
   "ENV_WG_PEERS": ["pfsense", "freenas"],
   "SEC_CERTBOT_SITES": [
     "SEC_TLD",

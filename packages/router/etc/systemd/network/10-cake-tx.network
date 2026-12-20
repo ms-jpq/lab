@@ -29,9 +29,3 @@ Token                              = static:::69:420:420:69
 [QDisc]
 Parent                             = ingress
 Handle                             = ffff
-
-[CAKE]
-NAT                                = yes
-FlowIsolationMode                  = dual-src-host
-Wash                               = yes
-RTTSec                             = 100ms
