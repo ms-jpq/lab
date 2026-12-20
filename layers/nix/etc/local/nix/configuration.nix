@@ -6,6 +6,9 @@
   ++ lib.optional (builtins.pathExists ./machine.nix) ./machine.nix;
 
   system.preSwitchChecks.closureDiff = ''
+    set -Eeuo pipefail
+    shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
+
     ${config.nix.package}/bin/nix store diff-closures /run/current-system "$1"
   '';
 

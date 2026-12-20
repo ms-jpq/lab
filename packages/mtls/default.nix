@@ -34,7 +34,7 @@
       }
       ''
         set -Eeuo pipefail
-        shopt -s inherit_errexit
+        shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
         mkdir -p -- "$out/etc/local/"{mtls,credentials}
 
@@ -68,6 +68,9 @@
       util-linux
     ];
     text = ''
+      set -Eeuo pipefail
+      shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
+
       CA=.encrypted/mtls.ca.pem.asc
       if [[ -f $CA ]]; then
         exit 0

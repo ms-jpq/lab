@@ -74,22 +74,26 @@ pkgs.runCommand "machine-${machine}"
   }
   ''
     set -Eeuo pipefail
-    shopt -s inherit_errexit
+    shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-    mkdir -p -- .facts var work/machines
-    {
-      ln -sTnfr -- ${tools.default} var/nix
-      ln -sTnf -- ${encrypted} work/.encrypted
-      ln -snfr -- ${../machines}/*/ work/machines/
-      rsync --recursive --relative --links --perms --chmod=u+w -- ${stage}/./*/*/ work/
-      ln -sTnfr -- work/layers layers
-    }
+    mkdir -p -- work/{var,machines}
+    cd -- work
 
-    ${vars.shellDecrypt} < ${vars.encryptedFacts} > .facts/mach.sec
-    KEY="$(< .facts/mach.sec ${readSSHKey})"
-    bash ${renderer}/libexec/render.sh work .facts/mach.sec "$KEY"
+    ln -sTnfr -- ${tools.default} var/nix
+    ln -sTnfr -- ${encrypted} .encrypted
+    ln -snfr -- ${../machines}/*/ machines/
+    rsync --recursive --relative --links --perms --chmod=u+w -- ${stage}/./*/*/ .
 
-    DIRS=(${lib.escapeShellArgs dirs})
-    rsync --recursive --links --perms --prune-empty-dirs --exclude=/default.nix --exclude=/disko.nix -- "''${DIRS[@]/#/work/}" "$out/"
-    cp --recursive --dereference -- ${spec} "$out/etc/local/nix/spec"
+    shopt -u failglob
+    for LINK in machines/${machine}/etc/local/credentials/'!'*.asc; do
+      NAME="''${LINK##*/!}"
+      ${vars.shellDecrypt} < "$LINK" > "''${LINK%/*}/''${NAME%.asc}"
+      rm -f -- "$LINK"
+    done
+
+    KEY="$(${vars.shellDecrypt} < ${vars.encryptedFacts} | tee mach.sec | ${readSSHKey})"
+    bash ${renderer}/libexec/render.sh . mach.sec "$KEY"
+
+    rsync --recursive --links --perms --prune-empty-dirs --exclude=/default.nix --exclude=/disko.nix -- ${lib.escapeShellArgs dirs} "$out/"
+    cp -r --dereference -- ${spec} "$out/etc/local/nix/spec"
   ''

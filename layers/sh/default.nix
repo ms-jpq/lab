@@ -6,6 +6,9 @@ let
   copy =
     files:
     pkgs.runCommand "layer-sh" { src = pkgs.linkFarm "shellrc" files; } ''
+      set -Eeuo pipefail
+      shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
+
       cp --recursive --dereference -- "$src" "$out"
     '';
 in

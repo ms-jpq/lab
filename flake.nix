@@ -52,7 +52,12 @@
             rsync
           ])
           ++ lib.optional stable.stdenv.hostPlatform.isLinux stable.acl;
-        postBuild = ''ln -sTnfr -- ${src} "$out/share/sh"'';
+        postBuild = ''
+          set -Eeuo pipefail
+          shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
+
+          ln -sTnfr -- ${src} "$out/share/sh"
+        '';
       };
 
       discover =
@@ -63,7 +68,12 @@
           stable.writeShellApplication {
             name = "secrets-${target}";
             runtimeInputs = [ tools ];
-            text = "exec ./libexec/discover.sh ${lib.escapeShellArg target}";
+            text = ''
+              set -Eeuo pipefail
+              shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
+
+              exec ./libexec/discover.sh ${lib.escapeShellArg target}
+            '';
           };
     in
     {

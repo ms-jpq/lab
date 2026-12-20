@@ -17,6 +17,9 @@ let
 in
 {
   out = pkgs.runCommand "media-player" { nativeBuildInputs = [ pkgs.typescript ]; } ''
+    set -Eeuo pipefail
+    shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
+
     tsc --project ${source}/libexec/media/player --outDir "$out/libexec/media/player"
     cp --recursive -- ${source}/. "$out/"
   '';
