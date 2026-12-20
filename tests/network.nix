@@ -66,7 +66,7 @@ rec {
     def link(name, subnet, client=True):
         machine.succeed(
             f"ip netns add {name}",
-            f"ip link add {name} type veth peer name peer netns {name}",
+            f"ip link add {name} address 02:00:00:00:{subnet:02x}:01 type veth peer name peer netns {name}",
             f"ip addr add 10.42.{subnet}.1/24 dev {name}",
             f"ip link set {name} up",
             f"ip -n {name} link set peer up",

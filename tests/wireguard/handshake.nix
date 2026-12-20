@@ -40,12 +40,10 @@ in
         "ip link set test up",
         "install -m600 /var/cache/local/wireguard/0-spot.txt /run/spot.conf",
         "ip -n wan link add spot type wireguard",
-        "umask 077 && wg-quick strip /run/spot.conf > /run/spot.wg",
-        peer + "wg setconf spot /run/spot.wg",
+        "wg-quick strip /run/spot.conf | ip netns exec wan wg setconf spot /dev/stdin",
         "ip -n wan addr add $(awk '/^Address .*10[.]1[.]/ {print $3}' /run/spot.conf) dev spot",
         "ip -n wan link set spot up",
     )
-    print(machine.succeed("ip -br addr", "ip -n wan route", "wg show", peer + "wg show"))
     machine.wait_until_succeeds(peer + "ping -c1 -W1 10.1.0.1", timeout=15)
     machine.succeed("wg show test latest-handshakes | grep -E '[[:space:]][1-9][0-9]*$'")
     machine.succeed(peer + "nc -zw2 10.1.0.1 80")
