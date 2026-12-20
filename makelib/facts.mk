@@ -1,19 +1,19 @@
 .PHONY: facts example
 
-example: .secrets/-.env.gpg
+example: .encrypted/-.env.gpg
 
-.secrets/-.env.gpg: export LOCAL := 1
-.secrets/-.env.gpg: | .facts/-.env
+.encrypted/-.env.gpg: export LOCAL := 1
+.encrypted/-.env.gpg: | .facts/-.env
 
 .facts/-.env: $(shell shopt -u failglob; printf -- '%s ' {packages,layers,machines}/**/examples/*.env)
 	sed -E -n -e '/^(ENV|SEC)_/p' -- $^ > '$@'
 
 MACHINE ?=
 
-FACT_TARGETS := $(patsubst machines/%/default.nix,.secrets/%.env.gpg,$(wildcard machines/*/default.nix))
-facts: $(if $(MACHINE),$(patsubst %,.secrets/%.env.gpg,$(MACHINE)),$(FACT_TARGETS))
+FACT_TARGETS := $(patsubst machines/%/default.nix,.encrypted/%.env.gpg,$(wildcard machines/*/default.nix))
+facts: $(if $(MACHINE),$(patsubst %,.encrypted/%.env.gpg,$(MACHINE)),$(FACT_TARGETS))
 
-$(FACT_TARGETS): .secrets/%.env.gpg: | $(BIN) inventory.json
+$(FACT_TARGETS): .encrypted/%.env.gpg: | $(BIN) inventory.json
 	export -- PATH="$(abspath $(BIN)):$$PATH"
 	./libexec/facts.sh '$*' > /dev/null
 
@@ -35,7 +35,7 @@ define FACT_TEMPLATE
 	trap 'rm -fr -- "$$$$WORK"' EXIT
 	./libexec/local-cert.sh --mode peer --name '$1.home.arpa' --ca-cert .facts/mtls.ca.crt --ca-key .facts/mtls.ca.key --cert "$$$$WORK/peer.crt" --key "$$$$WORK/peer.key" --pem '$$@'
 
-$(TMP)/machines/$1/mach.sec: .secrets/$1.env.gpg | $(TMP)/machines/$1
+$(TMP)/machines/$1/mach.sec: .encrypted/$1.env.gpg | $(TMP)/machines/$1
 	export -- PATH="$(abspath $(BIN)):$$$$PATH"
 	umask 077
 	./libexec/facts.sh '$1' >'$$@'

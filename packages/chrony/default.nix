@@ -1,4 +1,4 @@
-{ ... }:
+{ src, ... }:
 {
   nixos = { lib, ... }: {
     services = {
@@ -12,7 +12,7 @@
     systemd.services = {
       chronyd = {
         conflicts = lib.mkForce [ "ntpd.service" ];
-        restartTriggers = [ ./etc/local/chrony ];
+        restartTriggers = [ (src + "/etc/local/chrony") ];
       };
     };
   };

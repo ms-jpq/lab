@@ -1,9 +1,9 @@
-{ src, pkgs }:
+{ src, encrypted }:
 let
-  inherit (pkgs) lib;
-  tools = import ./tools.nix;
   machine = baseNameOf src;
-  packages = "etc/local/nix/packages";
+  tools = import ./tools.nix;
+  inherit (tools) pkgs;
+  inherit (pkgs) lib;
   prefixes = {
     layers = "layer-";
     machines = "machine-";
@@ -12,56 +12,77 @@ let
   collect =
     dir:
     let
-      spec = import dir {
+      module = import dir {
         inherit pkgs;
         src = dir;
         config = null;
+        names = null;
         tracks = null;
       };
-      prefix = prefixes.${baseNameOf (dirOf dir)} or "";
-      name = prefix + baseNameOf dir;
-      files = lib.toList (spec.files or dir);
+      kind = baseNameOf (dirOf dir);
+      name = baseNameOf dir;
+      relative = "${kind}/${name}";
     in
-    lib.concatMap collect (spec.imports or [ ]) ++ map (file: { inherit name prefix file; }) files;
+    lib.concatMap collect (module.imports or [ ])
+    ++ [
+      {
+        inherit relative;
+        spec = {
+          name = "${prefixes.${kind} or ""}${name}.nix";
+          path = dir + "/default.nix";
+        };
+        sources = lib.imap0 (i: file: {
+          name = "${toString i}/${relative}";
+          path = "${file}";
+        }) (lib.toList (module.files or dir));
+      }
+    ];
 
-  trees = lib.reverseList (lib.unique (collect src));
-  overlays = map (tree: "${tree.file}/./") (lib.filter (tree: tree.prefix != "") trees);
-  farm = pkgs.linkFarm "machine-${machine}" (
-    lib.imap0 (i: tree: {
-      name = "${toString i}/${packages}/${tree.name}";
-      path = tree.file;
-    }) trees
-  );
+  items = lib.reverseList (lib.unique (collect src));
+  spec = pkgs.linkFarm "spec" (map (item: item.spec) items);
+  stage = pkgs.linkFarm "sources" (lib.concatMap (item: item.sources) items);
+  dirs = map (item: "${item.relative}/") items;
+
+  renderer = lib.fileset.toSource {
+    root = ../.;
+    fileset = lib.fileset.unions [
+      ../packages/unix/bin/m4.sh
+      ../packages/unix/share/m4
+      ./compare-hash-swap.sh
+      ./m4.sh
+      ./render.sh
+    ];
+  };
 in
-pkgs.writeShellScriptBin "build-${machine}" ''
-  set -Eeuo pipefail
-  shopt -s inherit_errexit nullglob globstar
-  export PATH="${tools.default}/bin:$PATH"
+pkgs.runCommand "machine-${machine}"
+  {
+    nativeBuildInputs = [ tools.default ];
+    inherit encrypted;
+  }
+  ''
+    set -Eeuo pipefail
+    shopt -s inherit_errexit
 
-  ROOT="var/tmp/machines/${machine}/fs"
-  FACTS="''${1:-var/tmp/machines/${machine}/mach.sec}"
-  KEY="$(sed -n -E "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\\1/p" -- "$FACTS" | tail -n 1)"
-  CACHE=".secrets/${machine}/$(b3sum --no-names <<< "''${KEY:?}")"
-  mkdir -p -- "$CACHE"
+    export -- GNUPGHOME="$PWD/gnupg"
+    mkdir -m 0700 -- "$GNUPGHOME"
+    ln -sTnfr -- /run/lab-gpg/S.gpg-agent "$GNUPGHOME/S.gpg-agent"
+    gpg --batch --quiet --import /run/lab-gpg/public.gpg
 
-  # TODO: --executability https://github.com/RsyncProject/rsync/pull/1148
-  rm -fr -- "$ROOT"
-  RSYNC=(
-    rsync --mkpath --recursive --relative --links --perms --chmod=u+w --prune-empty-dirs
-    --exclude=/default.nix
-    --exclude='/etc/local/credentials/*.m8.*'
-    --exclude='/${packages}/*/etc/local/nix'
-    --exclude='/${packages}/*/etc/nixos/flake.nix'
-  )
-  "''${RSYNC[@]}" -- ${lib.escapeShellArgs overlays} ${farm}/*/./${packages}/*/ "$ROOT/"
+    gpg --batch --quiet --decrypt -- "$encrypted/${machine}.env.gpg" > .facts/mach.sec
+    gpg --batch --quiet --decrypt -- "$encrypted/${machine}.pem.gpg" > .facts/${machine}.pem
+    gpg --batch --quiet --decrypt -- "$encrypted/mtls.ca.crt.gpg" > .facts/mtls.ca.crt
+    {
+      ln -sTnfr -- ${tools.default} var/nix
+      ln -snfr -- ${../machines}/*/ work/machines/
+      rsync --recursive --relative --links --perms --chmod=u+w -- ${stage}/*/./*/*/ work/
+      ln -sTnfr -- work/layers layers
+    }
 
-  for LINK in machines/${machine}/**/'!'*; do
-    REL="''${LINK#machines/${machine}/}"
-    ln -sfT -- "$PWD/$LINK" "$ROOT/$REL"
-    case "$(readlink -- "$LINK")" in
-      */.facts/*) rm -f -- "$ROOT/${packages}/machine-${machine}/$REL" ;;
-      *) ln -sfT -- "$PWD/$LINK" "$ROOT/${packages}/machine-${machine}/$REL" ;;
-    esac
-  done
-  ./libexec/render.sh "$ROOT" "$CACHE" "$FACTS" "$KEY"
-''
+    KEY="$(sed -n -E -e "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\1/p" -- .facts/mach.sec | tail -n 1)"
+    bash ${renderer}/libexec/render.sh work cache .facts/mach.sec "$KEY"
+
+    mkdir -p -- .facts cache var work/machines "$out/spec"
+    cp --recursive --dereference -- ${spec}/. "$out/spec/"
+    DIRS=(${lib.escapeShellArgs dirs})
+    rsync --recursive --links --perms --prune-empty-dirs --exclude=/default.nix --exclude=/disko.nix -- "''${DIRS[@]/#/work/}" "$out/"
+  ''

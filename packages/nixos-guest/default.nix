@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  pkgs,
+  names,
+  ...
+}:
 let
   common = {
     networking = {
@@ -32,7 +37,7 @@ let
       services.cloud-init.enable = true;
     })
   ];
-  qemu = builtins.pathExists ../qemu;
+  qemu = builtins.elem "qemu" names;
   files = {
     "share/nixos-guest/container" = container.config.system.build.toplevel;
   }

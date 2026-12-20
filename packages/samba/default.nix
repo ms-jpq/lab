@@ -1,4 +1,9 @@
-{ pkgs, tracks, ... }:
+{
+  src,
+  pkgs,
+  tracks,
+  ...
+}:
 {
   nixos = {
     services.samba = {
@@ -6,7 +11,7 @@
       nmbd.enable = false;
       winbindd.enable = false;
     };
-    environment.etc."samba/smb.conf".source = pkgs.lib.mkForce ./etc/samba/smb.conf;
+    environment.etc."samba/smb.conf".source = pkgs.lib.mkForce (src + "/etc/samba/smb.conf");
     systemd.services = tracks [
       {
         unit = "samba-smbd";
