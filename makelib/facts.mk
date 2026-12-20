@@ -1,6 +1,9 @@
 .PHONY: facts example
 
-example: .facts/-.env .WAIT .secrets/-.env.gpg
+example: .secrets/-.env.gpg
+
+.secrets/-.env.gpg: export LOCAL := 1
+.secrets/-.env.gpg: | .facts/-.env
 
 .facts/-.env: $(shell shopt -u failglob; printf -- '%s ' {packages,layers,machines}/**/examples/*.env)
 	sed -E -n -e '/^(ENV|SEC)_/p' -- $^ > '$@'
