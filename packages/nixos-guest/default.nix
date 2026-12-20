@@ -9,18 +9,17 @@ let
     nix.daemon.enable = false;
     networking = {
       hostName = "";
+      useHostResolvConf = false;
       useNetworkd = true;
     };
     services.openssh.enable = true;
+    services.resolved.settings.Resolve.Cache = "no";
     system.stateVersion = config.system.stateVersion;
     users.users.root.openssh.authorizedKeys = config.users.users.root.openssh.authorizedKeys;
   };
   container = pkgs.nixos [
     common
-    {
-      boot.isNspawnContainer = true;
-      networking.useHostResolvConf = false;
-    }
+    { boot.isNspawnContainer = true; }
   ];
   vm = pkgs.nixos [
     common
@@ -31,6 +30,7 @@ let
         "qemu_fw_cfg"
         "vmw_vsock_virtio_transport"
       ];
+      environment.variables.NIX_REMOTE = "unix:///run/nix-host.sock";
       fileSystems = {
         "/" = {
           device = "/dev/disk/by-label/nixos";
@@ -43,8 +43,6 @@ let
           options = [ "ro" ];
         };
       };
-      services.cloud-init.enable = true;
-      environment.variables.NIX_REMOTE = "unix:///run/nix-host.sock";
       systemd = {
         sockets.nix-host = {
           wantedBy = [ "sockets.target" ];
@@ -57,29 +55,32 @@ let
       };
     })
   ];
-  image = pkgs.runCommand "vm.raw" { nativeBuildInputs = [ pkgs.e2fsprogs.bin ]; } ''
+  hasQemu = builtins.elem "qemu" packageNames;
+
+  image = pkgs.runCommand "vm" { } ''
     set -Eeuo pipefail
     shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-    mkdir -p -- ./nix/store ./nix/var/nix/profiles
-    ln -sTnf -- ${vm.config.system.build.toplevel} ./nix/var/nix/profiles/system
-    tar --create --owner=0 --group=0 --mtime=@1 -- ./nix | mkfs.ext4 -L nixos -b 4096 -d - "$out" 16M
+    mkdir -p -- "$out/nix/store" "$out/nix/var/nix/profiles"
+    ln -sTnf -- ${vm.config.system.build.toplevel} "$out/nix/var/nix/profiles/system"
   '';
-  qemu = builtins.elem "qemu" packageNames;
-  files = {
+
+  nspawn = {
     "share/nixos-guest/container" = container.config.system.build.toplevel;
-  }
-  // pkgs.lib.optionalAttrs qemu {
-    "share/nixos-guest/vm.raw" = image;
+  };
+  qemu = {
+    "share/nixos-guest/vm" = image;
     "share/nixos-guest/initrd" = "${vm.initialRamdisk}/initrd";
     "share/nixos-guest/kernel" = "${vm.kernel}/${vm.config.system.boot.loader.kernelFile}";
   };
+
+  files = nspawn // pkgs.lib.optionalAttrs hasQemu qemu;
 in
 {
   nixos.environment.systemPackages = [
     (pkgs.linkFarm "nixos-guest" files)
   ]
-  ++ pkgs.lib.optional qemu vm.kernel;
+  ++ pkgs.lib.optional hasQemu vm.kernel;
 
   nixos.environment.pathsToLink = [ "/share/nixos-guest" ];
 }

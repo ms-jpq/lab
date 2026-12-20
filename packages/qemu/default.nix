@@ -5,10 +5,6 @@ let
     tracks [
       {
         inherit unit;
-        pattern = "etc/local/qemu/cloud-init/.*";
-      }
-      {
-        inherit unit;
         pattern = "etc/local/qemu/libexec/.*";
       }
       {
@@ -25,7 +21,6 @@ in
 
   nixos = {
     environment.systemPackages = with pkgs; [
-      cdrkit
       OVMF.fd
       qemu
       swtpm

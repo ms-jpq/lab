@@ -3,11 +3,7 @@ Description         = systemd-pre-nspawn -- %I
 StopWhenUnneeded    = yes
 CollectMode         = inactive
 
-AssertPathExists    = %S/local/nspawn/cloud.img
 ConditionPathExists = !%S/local/nspawn/%I/fs
-
-Requires            = 1-cloudimg@nspawn.service
-After               = 1-cloudimg@nspawn.service
 
 Requires            = 2-fs-alloc-nspawn@%i.service
 After               = 2-fs-alloc-nspawn@%i.service
@@ -22,8 +18,7 @@ RemainAfterExit     = yes
 ProtectHome         = yes
 PrivateTmp          = yes
 
-Environment         = SRC=%S/local/nspawn/cloud.img
-Environment         = DST=%S/local/nspawn/%I
-Environment         = HOSTNAME=%H
+Environment         = SRC=%t/current-system/sw/share/nixos-guest/container
+Environment         = DST=%S/local/nspawn/%I/fs
 
 ExecStart           = %E/local/nspawn/libexec/systemd-pre-nspawn.sh ${SRC} ${DST}
