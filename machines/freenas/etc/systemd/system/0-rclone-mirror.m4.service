@@ -16,6 +16,7 @@ ProtectHome               = yes
 PrivateTmp                = yes
 ReadWritePaths            = %T %V
 StateDirectory            = local/rclone
+StateDirectoryMode        = 0700
 
 TemporaryFileSystem       = /media:ro
 

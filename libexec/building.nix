@@ -87,7 +87,7 @@ pkgs.runCommand "machine-${machine}"
 
     FLAKE="$out/etc/local/nix"
     mkdir -p -- "$FLAKE/machines"
-    rsync --relative --recursive --links --ignore-missing-args --remove-source-files -- {machines/${machine},packages/*}/./{etc/local/nix,etc/nixos,root,var,media} "$out/"
+    rsync --relative --recursive --links --ignore-missing-args --remove-source-files -- {machines/${machine},packages/*}/./{etc/local/nix,media} "$out/"
 
     mv -- packages "$FLAKE/"
     mv -- machines/${machine} "$FLAKE/machines/"

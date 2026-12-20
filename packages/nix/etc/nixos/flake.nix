@@ -1,1 +1,0 @@
-../local/nix/flake.nix

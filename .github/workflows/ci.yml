@@ -63,7 +63,7 @@ jobs:
           ./libexec/build-machine.sh --debug --no-link '.#machines.-'
 
       - run: |-
-          LOCAL=1 ./main.sh -m -
+          LOCAL=1 ./main.sh -m - -- --override-input hardware "path:$PWD/machines/-/hardware.nix"
 
   test:
     runs-on: ubuntu-latest
