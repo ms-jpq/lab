@@ -67,6 +67,14 @@ let
       ./render.sh
     ];
   };
+
+  mapping = {
+    bin = "etc/local/nix/fs/bin";
+    etc = "etc/local/nix/fs/etc";
+    lib = "etc/local/nix/fs/lib";
+    libexec = "etc/local/nix/fs/libexec";
+    share = "etc/local/nix/fs/share";
+  };
 in
 pkgs.runCommand "machine-${machine}"
   {
@@ -94,6 +102,18 @@ pkgs.runCommand "machine-${machine}"
     KEY="$(${vars.shellDecrypt} < ${vars.encryptedFacts} | tee mach.sec | ${readSSHKey})"
     bash ${renderer}/libexec/render.sh . mach.sec "$KEY"
 
-    rsync --recursive --links --perms --prune-empty-dirs --exclude=/default.nix --exclude=/disko.nix -- ${lib.escapeShellArgs dirs} "$out/"
+    rsync --recursive --links --perms --prune-empty-dirs --exclude=/default.nix --exclude=/disko.nix -- ${lib.escapeShellArgs dirs} merged/
+    cd -- merged
+
+    mkdir -p -- "$out/etc/local"
+    mv -- etc/local/nix "$out/etc/local/"
+    mv -- etc/nixos "$out/etc/"
+
+    ${lib.toShellVars { inherit mapping; }}
+    for SRC in *; do
+      DST="$out/''${mapping[$SRC]:-$SRC}"
+      mkdir -p -- "''${DST%/*}"
+      mv -- "$SRC" "$DST"
+    done
     cp -r --dereference -- ${spec} "$out/etc/local/nix/spec"
   ''
