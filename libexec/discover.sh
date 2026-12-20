@@ -24,3 +24,14 @@ LINE="$(./libexec/facts.sh "$MACHINE" | sed -n '/^ENV_HARDWARE_NIX=/p' | tail -n
 source -- /dev/stdin <<< "$LINE"
 install -d -m 0700 -- "$DIR"
 printf -- '%s\n' "${ENV_HARDWARE_NIX:-}" > "$DIR/mach.nix"
+
+shopt -u failglob
+for LINK in machines/"$MACHINE"/etc/local/credentials/'!'*.asc; do
+  DST="$(realpath -m -- "$LINK")"
+  SRC=".facts/$(basename -- "$DST" .asc)"
+
+  if [[ -f $SRC ]] || ! [[ -f $DST ]]; then
+    mkdir -p -- "${DST%/*}"
+    ./libexec/compare-hash-swap.sh "${DST%/*}" "$DST" gpg --batch --default-recipient-self --armor --encrypt < "$SRC"
+  fi
+done
