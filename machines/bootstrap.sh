@@ -26,23 +26,29 @@ fi
 mkdir -p -- "${KEYS%/*}"
 curl --fail --silent --show-error -- https://github.com/ms-jpq.keys | tee -- "$KEYS" | ssh-keygen -lf -
 
-./libexec/inventory.sh --inventory ./inventory.json --machine "$MACHINE" --action exec <<- 'BASH'
-if grep -Fq --line-regexp -e 'ID=ubuntu' -e 'ID="ubuntu"' -- /etc/os-release && ! command -v nix >/dev/null; then
-  sudo -- apt-get update
-  sudo -- apt-get install --yes -- nix-bin nix-setup-systemd
-fi
-BASH
-
 INSTALL=(
   ./var/nix/bin/nixos-anywhere
   --flake ".#$MACHINE"
   --target-host "$TARGET"
   --build-on remote
-  --copy-host-keys
   --extra-files "$EXTRA"
   --generate-hardware-config nixos-generate-config "$HARDWARE"
   --option nix-path "bootstrap-hardware=$HARDWARE"
   --option pure-eval false
 )
 
-GIT_CEILING_DIRECTORIES="$PWD/var" exec -- "${INSTALL[@]}"
+GIT_CEILING_DIRECTORIES="$PWD/var" "${INSTALL[@]}"
+
+tee <<- EOF
+
+########################################################################
+###  BOOTSTRAP COMPLETE — $MACHINE
+########################################################################
+
+###  After verifying the new SSH host key, refresh the machine facts.
+
+./main.sh --secrets --machine ${MACHINE@Q}
+
+########################################################################
+
+EOF
