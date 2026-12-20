@@ -3,11 +3,12 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-LONG_OPTS='mode:,name:,cert:,key:,ca-cert:,ca-key:,pem:'
+LONG_OPTS='mode:,name:,cert:,key:,ca-cert:,ca-key:,trust-anchor:,pem:'
 GO="$(getopt --options='' --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
 eval -- set -- "$GO"
 
 PEM=''
+TRUST_ANCHOR=''
 while (($#)); do
   case "$1" in
   --)
@@ -31,6 +32,9 @@ while (($#)); do
     ;;
   --ca-key)
     CA_KEY="$2"
+    ;;
+  --trust-anchor)
+    TRUST_ANCHOR="$2"
     ;;
   --pem)
     PEM="$2"
@@ -65,6 +69,9 @@ client | peer)
     REQ+=(-addext "extendedKeyUsage=clientAuth")
   fi
   "${REQ[@]}"
+  if [[ -n $TRUST_ANCHOR ]]; then
+    openssl x509 -in "$CA_CERT" -out "$TRUST_ANCHOR"
+  fi
   ;;
 *)
   set -x
