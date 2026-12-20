@@ -79,6 +79,7 @@ pkgs.runCommand "machine-${machine}"
     mkdir -p -- .facts var work/machines
     {
       ln -sTnfr -- ${tools.default} var/nix
+      ln -sTnf -- ${encrypted} work/.encrypted
       ln -snfr -- ${../machines}/*/ work/machines/
       rsync --recursive --relative --links --perms --chmod=u+w -- ${stage}/./*/*/ work/
       ln -sTnfr -- work/layers layers
