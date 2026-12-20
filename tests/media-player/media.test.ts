@@ -3,7 +3,7 @@ import { getEventListeners } from "node:events"
 import type { TestContext } from "node:test"
 import { setImmediate } from "node:timers/promises"
 
-import { media_buffered, media_events, playable_position } from "./media.ts"
+import { media_buffered, media_events, playable_position } from "#player/media"
 import { EventTarget, Ranges, run_cases } from "./test_utils.ts"
 
 class Media extends EventTarget {

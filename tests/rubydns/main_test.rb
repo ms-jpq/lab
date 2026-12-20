@@ -2,7 +2,7 @@
 
 require('minitest/autorun')
 require('stringio')
-require_relative 'main'
+require_relative '../../packages/vb/etc/local/vb/rubydns/main'
 
 class RubyDNSTest < Minitest::Test
   parallelize_me!

@@ -3,7 +3,12 @@ import { getEventListeners } from "node:events"
 import type { TestContext } from "node:test"
 import { setImmediate } from "node:timers/promises"
 
-import { attach_sources, media_source, media_sources, type Mse } from "./mse.ts"
+import {
+  attach_sources,
+  media_source,
+  media_sources,
+  type Mse,
+} from "#player/mse"
 import { EventTarget, run_cases, timeRanges } from "./test_utils.ts"
 
 const MSE_TIMEOUT = 100

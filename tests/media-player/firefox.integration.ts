@@ -4,15 +4,14 @@ import { once } from "node:events"
 import { mkdtemp, readFile, rm } from "node:fs/promises"
 import { createServer } from "node:http"
 import { tmpdir } from "node:os"
-import { dirname, join, resolve } from "node:path"
+import { dirname, join } from "node:path"
 import { env } from "node:process"
 import { fileURLToPath } from "node:url"
 import { promisify } from "node:util"
 import { firefox } from "playwright"
 
 const run = promisify(execFile)
-const directory = dirname(fileURLToPath(import.meta.url))
-const root = resolve(directory, "../../../../..")
+const directory = dirname(fileURLToPath(import.meta.resolve("#player/index")))
 const temporary = await mkdtemp(join(tmpdir(), "media-firefox-"))
 const ffmpeg = env["FFMPEG"] ?? "ffmpeg"
 const fixture = join(temporary, "dogs.mkv")
@@ -28,7 +27,7 @@ const render = async (
     .replace(/\$\{(\w+)\}/g, (_, key: string) => values[key] ?? "")
 
 try {
-  await run(join(root, "var/nix/bin/tsc"), [
+  await run("./var/nix/bin/tsc", [
     "-p",
     directory,
     "--outDir",

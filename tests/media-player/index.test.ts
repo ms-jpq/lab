@@ -7,7 +7,7 @@ import {
 } from "node:timers"
 import { setImmediate } from "node:timers/promises"
 import vm from "node:vm"
-import { BUFFER_HIGH, BUFFER_LOW } from "./reducer.ts"
+import { BUFFER_HIGH, BUFFER_LOW } from "#player/reducer"
 import {
   EventTarget,
   Ranges,

@@ -14,7 +14,7 @@ import {
   join,
   merge,
   once,
-} from "./util.ts"
+} from "#player/util"
 
 let fetchTests = Promise.resolve()
 const withFetch = async (

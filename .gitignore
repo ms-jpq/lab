@@ -1,4 +1,5 @@
 *.gpg
+!/.ignore
 .encrypted/*
 !.encrypted/.gitignore
 *.isorted

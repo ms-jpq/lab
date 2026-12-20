@@ -138,7 +138,9 @@ export const player_script = async (
   expose: string,
 ): Promise<Script> => {
   const files = await Promise.all(
-    modules.map((name) => readFile(new URL(name, import.meta.url), "utf8")),
+    modules.map((name) =>
+      readFile(new URL(name, import.meta.resolve("#player/index")), "utf8"),
+    ),
   )
   let importing = false
   const source = files

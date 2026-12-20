@@ -1,1 +1,2 @@
 *.gpg binary
+tests/** -linguist-detectable

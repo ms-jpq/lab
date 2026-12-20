@@ -1,8 +1,8 @@
 import { deepEqual, equal } from "node:assert/strict"
 
-import type { MediaSnapshot } from "./media.ts"
-import { BUFFER_HIGH, BUFFER_LOW, playback_transitions } from "./reducer.ts"
-import type { PlaybackAction, PlaybackEffects } from "./reducer.ts"
+import type { MediaSnapshot } from "#player/media"
+import { BUFFER_HIGH, BUFFER_LOW, playback_transitions } from "#player/reducer"
+import type { PlaybackAction, PlaybackEffects } from "#player/reducer"
 import { run_cases } from "./test_utils.ts"
 
 type Step = Readonly<{

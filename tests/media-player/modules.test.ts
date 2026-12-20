@@ -141,11 +141,11 @@ test(
         "./var/nix/bin/tsc",
         [
           "--project",
-          fileURLToPath(new URL("tsconfig.json", import.meta.url)),
+          fileURLToPath(
+            new URL("tsconfig.json", import.meta.resolve("#player/index")),
+          ),
           "--outDir",
           directory,
-          "--rootDir",
-          fileURLToPath(new URL(".", import.meta.url)),
           "--incremental",
           "false",
         ],
