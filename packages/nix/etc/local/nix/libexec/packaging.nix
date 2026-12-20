@@ -39,6 +39,8 @@ let
     hash = builtins.hashFile "sha256" (src + "/${file}");
   };
 
+  isGlobalOverride = name: builtins.match "z?[0-9]-[.]service[.]d" name != null;
+
   unitNames =
     suffix: names:
     let
@@ -73,7 +75,7 @@ let
         ...
       }:
       let
-        services = unitNames ".service" names;
+        services = unitNames ".service" (lib.filter (name: !isGlobalOverride name) names);
       in
       {
         systemd = {

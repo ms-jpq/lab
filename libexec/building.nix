@@ -61,6 +61,9 @@ pkgs.runCommand "machine-${machine}"
     set -Eeuo pipefail
     shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
+    cp --recursive -- ${renderer} ./renderer
+    patchShebangs --build ./renderer
+
     mkdir -p -- work/{var,machines}
     cd -- work
 
@@ -77,7 +80,7 @@ pkgs.runCommand "machine-${machine}"
     done
 
     KEY="$(${vars.shellDecrypt} < ${vars.encryptedFacts} | tee mach.sec | ${readSSHKey})"
-    bash ${renderer}/libexec/render.sh . mach.sec "$KEY"
+    ../renderer/libexec/render.sh . mach.sec "$KEY"
 
     FLAKE="$out/etc/local/nix"
     mkdir -p -- "$FLAKE/machines"

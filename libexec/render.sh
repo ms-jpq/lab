@@ -1,7 +1,7 @@
 #!/usr/bin/env -S -- bash -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar
 
 set -Eeuo pipefail
-shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
+shopt -s inherit_errexit
 
 CREDENTIALS=etc/local/credentials
 
@@ -12,7 +12,7 @@ if [[ ${RECUR:-} != 1 ]]; then
     -or '(' -type f -and -name '*.m4.*' ')'
     -or '(' -type f -and "${PLAIN[@]}" ')'
   )
-  RECUR=1 find "$1" '(' "${MATCH[@]}" ')' -and -exec bash "$0" "${@:2}" '{}' +
+  RECUR=1 find "$1" '(' "${MATCH[@]}" ')' -and -exec "$0" "${@:2}" '{}' +
   exit 0
 fi
 
@@ -32,7 +32,7 @@ for FILE in "$@"; do
     if [[ $DST == */"$CREDENTIALS"/* ]]; then
       FILTER='p'
     fi
-    sed -E -n "$FILTER" -- "$FACTS" | bash "${0%/*}/m4.sh" "$FILE" "$DST" /dev/stdin
+    sed -E -n "$FILTER" -- "$FACTS" | "${0%/*}/m4.sh" "$FILE" "$DST" /dev/stdin
     if [[ $DST == *.json.yml ]]; then
       gojq --yaml-input --exit-status '.' "$DST" > "${DST%.yml}"
       rm -f -- "$DST"

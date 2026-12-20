@@ -5,6 +5,15 @@
   tracks,
   ...
 }:
+let
+  localCert = pkgs.runCommand "local-cert.sh" { } ''
+    set -Eeuo pipefail
+    shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
+
+    cp -- ${../local-certs/bin/local-cert.sh} "$out"
+    patchShebangs --build "$out"
+  '';
+in
 {
   imports = [ ../local-certs ];
 
@@ -41,7 +50,7 @@
         ${shellDecrypt} < ${encryptedCA} > ca.pem
 
         ISSUE=(
-          bash ${../local-certs/bin/local-cert.sh}
+          ${localCert}
           --mode peer
           --name ${peerName}
           --in-ca-pem ca.pem
@@ -79,7 +88,7 @@
       WORK="$(mktemp -d)"
       trap 'rm -fr -- "$WORK"' EXIT
 
-      bash ${../local-certs/bin/local-cert.sh} --mode ca --name lab --out-cert "$WORK/ca.crt" --out-key "$WORK/ca.key" --out-pem /dev/stdout | gpg --batch --default-recipient-self --armor --encrypt > "$WORK/ca.asc"
+      ${localCert} --mode ca --name lab --out-cert "$WORK/ca.crt" --out-key "$WORK/ca.key" --out-pem /dev/stdout | gpg --batch --default-recipient-self --armor --encrypt > "$WORK/ca.asc"
 
       mv --no-clobber -- "$WORK/ca.asc" "$CA"
     '';
