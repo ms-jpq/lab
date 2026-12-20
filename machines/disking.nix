@@ -46,9 +46,15 @@ in
       efi.canTouchEfiVariables = true;
     };
 
-    networking.firewall = {
-      enable = true;
+    networking = {
+      firewall.enable = false;
+      nftables = {
+        enable = true;
+        flushRuleset = false;
+        ruleset = ''include "${../packages/nftables/etc/local/nftables/base.d}/*.nft"'';
+      };
     };
+
     services.openssh = {
       enable = true;
       settings = {
