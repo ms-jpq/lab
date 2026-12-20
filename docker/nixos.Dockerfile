@@ -29,6 +29,6 @@ for ID in $BUILDERS; do
   ln -- "$SOCKET" "/run/user/$ID/gnupg/S.gpg-agent"
 done
 
-./libexec/build-secrets.sh -
+./main.sh -s -m -
 ./main.sh -m - -- --impure
 EOF

@@ -9,6 +9,7 @@
     {
       imports = [ (package ../../packages/nftables).nixos ];
       systemd.packages = [ (pkgs.linkFarm "nftables-units" { lib = ../../packages/nftables/lib; }) ];
+      systemd.services."nftables@".startLimitBurst = 10;
       systemd.targets.sysinit.wants = [ "nftables@machine.service" ];
       environment.etc = {
         "local/nftables/base.d".source = ../../packages/nftables/etc/local/nftables/base.d;
