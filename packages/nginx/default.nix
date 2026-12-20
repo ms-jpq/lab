@@ -23,7 +23,7 @@ in
       { nginx.restartTriggers = pkgs.lib.mkForce [ nginx ]; }
       (tracks [
         {
-          pattern = "etc/local/credentials/(mtls[.]pem|allow[.]js|htpasswd[.]secret|1-xray[.]nginx|.*[.]htpasswd)[.]enc";
+          pattern = "etc/local/credentials/(mtls[.]pem|allow[.]js|htpasswd[.]secret|1-xray[.]nginx|.*[.]htpasswd)[.]age";
           priority = pkgs.lib.mkForce;
         }
         {

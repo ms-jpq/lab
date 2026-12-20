@@ -2,7 +2,7 @@
 {
   nixos.environment.systemPackages = with pkgs; [ xray ];
   nixos.systemd.services = tracks [
-    { pattern = "etc/local/credentials/xray[.]yml[.]enc"; }
+    { pattern = "etc/local/credentials/xray[.]yml[.]age"; }
   ];
   nixos.services.xray = {
     enable = true;

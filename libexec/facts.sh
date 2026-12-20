@@ -6,7 +6,7 @@ shopt -s inherit_errexit
 cd -- "${0%/*}/.."
 
 MACHINE="$1"
-CACHE=".encrypted/$MACHINE.env.gpg"
+CACHE=".encrypted/$MACHINE.env.asc"
 
 if ! [[ -f $CACHE ]]; then
   FACTS="$(

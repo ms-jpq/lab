@@ -25,7 +25,7 @@ for FILE in "$@"; do
     ;;
   *.m8.*)
     NAME="${NAME/.m8./.}"
-    "${M4[@]}" "$FACTS" | bash "${0%/*}/compare-hash-swap.sh" "$CACHE" "$DIR/${NAME%.enc}.enc" age --armor --encrypt --recipient "$SSH_PUBKEY"
+    "${M4[@]}" "$FACTS" | bash "${0%/*}/compare-hash-swap.sh" "$CACHE" "$DIR/${NAME%.age}.age" age --armor --encrypt --recipient "$SSH_PUBKEY"
     ;;
   *)
     cp --dereference --remove-destination -- "$FILE" "$DIR/$NAME"
