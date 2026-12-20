@@ -244,14 +244,17 @@ const reduce = (
   switch (action.type) {
     case "buffer_full": {
       const ahead = play_ahead(action.current, state.request.frontier)
+      const retry = ahead <= 0 || !action.playable
       return [
         {
           ...state,
           acquisition: "idle",
+          pending_seek:
+            retry && action.current.metadata ? undefined : state.pending_seek,
           buffer_low: Math.min(state.buffer_low, ahead / 2),
           request: request_at(state.request.frontier),
         },
-        { control: { type: ahead > 0 && action.playable ? "pause" : "retry" } },
+        { control: { type: retry ? "retry" : "pause" } },
       ]
     }
     case "bytes_received":
@@ -428,13 +431,25 @@ export const playback_transitions = (position: number): PlaybackDispatch => {
     target: position,
   }
 
+  let corrected: number | undefined
   return (actions) => {
     const seeking = actions.findLast(({ type }) => type === "seeking")
     let effects: PlaybackEffects = {}
 
-    for (const current of actions) {
+    for (let current of actions) {
       if (current.type === "seeking" && current !== seeking) {
         continue
+      }
+      if (corrected !== undefined && "current" in current) {
+        const snapshot = current.current
+        if (
+          snapshot.time < corrected &&
+          buffered_position(snapshot, snapshot.time) === corrected
+        ) {
+          current = { ...current, current: { ...snapshot, time: corrected } }
+        } else {
+          corrected = undefined
+        }
       }
       const [next, produced] = reduce(state, current)
       state = next
@@ -446,6 +461,9 @@ export const playback_transitions = (position: number): PlaybackDispatch => {
         const { seek, ...remaining } = effects
         effects = remaining
       }
+    }
+    if (effects.seek !== undefined) {
+      corrected = effects.seek
     }
     if (effects.control?.type === "rebuild" && effects.play) {
       state = { ...state, resume: true }

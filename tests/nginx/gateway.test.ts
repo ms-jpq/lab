@@ -1,0 +1,312 @@
+import { deepEqual, equal, match, ok } from "node:assert/strict"
+import { execFileSync, spawn } from "node:child_process"
+import { randomBytes } from "node:crypto"
+import { once } from "node:events"
+import { existsSync, readFileSync } from "node:fs"
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
+import { type IncomingHttpHeaders, request as http } from "node:http"
+import { request as https } from "node:https"
+import { tmpdir } from "node:os"
+import { connect } from "node:net"
+import { join, resolve } from "node:path"
+import { text } from "node:stream/consumers"
+import { after, before, test } from "node:test"
+import { setTimeout } from "node:timers/promises"
+
+const dir = await mkdtemp(join(tmpdir(), "njs-"))
+let child: ReturnType<typeof spawn> | undefined
+after(async () => {
+  if (child && child.exitCode === null && child.signalCode === null) {
+    child.kill()
+    await once(child, "exit")
+  }
+  await rm(dir, { recursive: true, force: true })
+})
+const host = "dogs.test"
+const login = "/-_-auth-_-/-_-"
+const password = randomBytes(16).toString("hex")
+const basic = "Basic " + Buffer.from("spot:" + password).toString("base64")
+const gateway = "packages/http-gateway/etc/local/nginx"
+const nginx = "packages/nginx/etc/local/nginx"
+
+before(async () => {
+  execFileSync("./var/nix/bin/openssl", [
+    "req",
+    "-x509",
+    "-newkey",
+    "ec",
+    "-pkeyopt",
+    "ec_paramgen_curve:P-256",
+    "-noenc",
+    "-subj",
+    "/CN=dogs.test",
+    "-addext",
+    "subjectAltName=DNS:dogs.test,DNS:cats.test",
+    "-keyout",
+    join(dir, "key"),
+    "-out",
+    join(dir, "cert"),
+  ])
+  const files = [
+    [gateway, "auth.nginx"],
+    [gateway, "js_import.nginx"],
+    [gateway, "auth/index.html"],
+    [gateway, "include/validate.nginx"],
+    [gateway, "http.d/0-auth.nginx"],
+    [gateway, "http.d/1-http-gateway.nginx"],
+    [gateway, "njs/http_proxy_auth.js"],
+    [gateway, "njs/login_page.js"],
+    [nginx, "http.d/0-optimistic-host.nginx"],
+    [nginx, "http.d/0-js.nginx"],
+    [nginx, "http.d/0-proxy-headers.nginx"],
+    [nginx, "include/proxy-nginx.nginx"],
+  ] as const
+  for (const sub of ["http.d", "njs", "auth", "include"])
+    await mkdir(join(dir, sub))
+  for (const [base, file] of files) {
+    const source = readFileSync(join(base, file), "utf8")
+      .replaceAll("/etc/local/nginx", dir)
+      .replaceAll("/run/credentials/nginx.service", dir)
+      .replaceAll("/var/lib/local/nginx", dir)
+      .replaceAll("/run/local/nginx", dir)
+      .replace(
+        /listen\s+\[::\]:443 .*ssl reuseport;/,
+        `listen unix:${dir}/tls ssl;`,
+      )
+      .replace(
+        /listen\s+\[::\]:443 .*quic reuseport;/,
+        `listen unix:${dir}/http;`,
+      )
+    ok(!/^\s*listen\s+(?!unix:)\S/m.test(source), "expected private sockets")
+    await writeFile(join(dir, file), source)
+  }
+  await writeFile(join(dir, "secret"), randomBytes(32).toString("hex"))
+  await writeFile(join(dir, "gateway.htpasswd"), `spot:{PLAIN}${password}\n`)
+  await writeFile(
+    join(dir, "allowlist.nginx.js"),
+    'export default ["dogs.test/public/*"]',
+  )
+  await writeFile(
+    join(dir, "nginx.conf"),
+    `
+    daemon off;
+    master_process off;
+    pid nginx.pid;
+    error_log stderr crit;
+    env HTPASSWD_SECRET_FILE;
+    events {}
+    stream {
+      error_log stderr error;
+      include "${resolve(nginx, "stream.d/0-js.nginx")}";
+      js_import ssh_proxy from "${resolve("packages/openvpn/etc/local/nginx/njs/ssh_proxy.js")}";
+      js_var $x_ssh_detect;
+      server {
+        listen unix:${dir}/stream;
+        preread_timeout 2s;
+        js_preread ssh_proxy.detect;
+        return $x_ssh_detect;
+      }
+    }
+    http {
+      types { text/html html; }
+      access_log off;
+      client_body_temp_path body;
+      proxy_temp_path proxy;
+      fastcgi_temp_path fastcgi;
+      uwsgi_temp_path uwsgi;
+      scgi_temp_path scgi;
+      ssl_certificate cert;
+      ssl_certificate_key key;
+      map $http_upgrade $connection_upgrade { default upgrade; '' ""; }
+      include http.d/*.nginx;
+      server {
+        listen unix:${dir}/gateway-https.sock;
+        return 200 "$http_x_forwarded_user|$http_authorization|$http_cookie";
+      }
+    }
+  `,
+  )
+  child = spawn(
+    "./var/nix/bin/nginx",
+    ["-p", dir, "-c", "nginx.conf", "-e", "stderr"],
+    {
+      env: { ...process.env, HTPASSWD_SECRET_FILE: join(dir, "secret") },
+      stdio: "inherit",
+    },
+  )
+  for (let i = 0; i < 500; i++) {
+    if (existsSync(join(dir, "tls"))) return
+    equal(child.exitCode, null, "nginx stopped during startup")
+    await setTimeout(10)
+  }
+  throw new Error("nginx did not start")
+})
+
+type Options = {
+  headers?: Record<string, string>
+  body?: string
+  secure?: boolean
+  hostname?: string
+}
+type Response = { status: number; headers: IncomingHttpHeaders; body: string }
+const send = async (
+  path: string,
+  { headers, body, secure = true, hostname = host }: Options = {},
+): Promise<Response> =>
+  new Promise((resolve, reject) => {
+    const req = (secure ? https : http)(
+      {
+        agent: false,
+        path,
+        hostname,
+        ca: readFileSync(join(dir, "cert")),
+        socketPath: join(dir, secure ? "tls" : "http"),
+        method: body === undefined ? "GET" : "POST",
+        headers: { host: hostname, ...headers },
+      },
+      (res) => {
+        text(res).then(
+          (content) =>
+            resolve({
+              status: res.statusCode ?? 0,
+              headers: res.headers,
+              body: content,
+            }),
+          reject,
+        )
+      },
+    )
+    req.on("error", reject)
+    req.setTimeout(5000, () => req.destroy(new Error("nginx timeout")))
+    req.end(body)
+  })
+
+const form = (redirect = "/", pass = password): string =>
+  new URLSearchParams({ username: "spot", password: pass, redirect }).toString()
+
+test("private requests require validation", async () => {
+  const res = await send("/private", {
+    headers: { "X-Forwarded-User": "guest" },
+  })
+  equal(res.status, 401)
+  equal(res.headers["www-authenticate"], 'Basic realm="-"')
+})
+test("the allowlist applies to its configured host and path", async () => {
+  equal((await send("/public/dogs")).status, 200)
+  equal((await send("/public/dogs", { hostname: "cats.test" })).status, 401)
+  equal((await send("/publicity")).status, 401)
+})
+test("only the verified identity reaches the backend", async () => {
+  const res = await send("/private", {
+    headers: {
+      Authorization: basic,
+      "X-Forwarded-User": "guest",
+      Cookie: "theme=dark; htpasswd=old; __Secure-htpasswd=old; lang=en",
+    },
+  })
+  equal(res.status, 200)
+  equal(res.body, "spot||theme=dark; lang=en")
+})
+test("login requires same-origin evidence before issuing a session", async () => {
+  for (const headers of [
+    {},
+    { Origin: "https://cats.test", Referer: "https://dogs.test/" },
+  ] as Record<string, string>[]) {
+    const res = await send(login, { headers, body: form() })
+    equal(res.status, 403)
+    equal(res.headers["set-cookie"], undefined)
+  }
+  const res = await send(login, {
+    headers: { Origin: "https://dogs.test" },
+    body: form("/", "wrong"),
+  })
+  equal(res.status, 401)
+  equal(res.headers["set-cookie"], undefined)
+})
+test("secure sessions are host bound and excluded from upstream cookies", async () => {
+  const res = await send(login, {
+    headers: { Origin: "https://dogs.test" },
+    body: form("/profile"),
+  })
+  equal(res.status, 303)
+  equal(res.headers.location, "https://dogs.test/profile")
+  const cookie = res.headers["set-cookie"]?.[0]
+  ok(cookie)
+  match(cookie, /^__Secure-htpasswd=/)
+  for (const flag of [
+    "Secure",
+    "HttpOnly",
+    "SameSite=Strict",
+    "Path=/",
+    "Domain=dogs.test",
+    "Max-Age=1209600",
+  ])
+    ok(cookie.split("; ").includes(flag))
+  const headers = { Cookie: cookie.split(";")[0] ?? "" }
+  const valid = await send("/private", { headers })
+  equal(valid.status, 200)
+  equal(valid.body, "spot||")
+  equal(
+    (await send("/private", { headers, hostname: "cats.test" })).status,
+    401,
+  )
+  equal((await send("/private", { headers, secure: false })).status, 401)
+})
+test("login returns to a local path", async () => {
+  for (const [redirect, path] of [
+    ["https://dogs.test/home", "/home"],
+    ["https://cats.test/", "/"],
+    ["//cats.test", "/"],
+  ] as const) {
+    const res = await send(login, {
+      headers: { Referer: "https://dogs.test/" },
+      body: form(redirect),
+    })
+    equal(res.status, 303)
+    equal(res.headers.location, "https://dogs.test" + path)
+  }
+})
+test("logout clears both cookies", async () => {
+  const res = await send("/die/die/die")
+  equal(res.status, 307)
+  const cookies = res.headers["set-cookie"] ?? []
+  deepEqual(
+    cookies.map((value) => value.split("=")[0]),
+    ["htpasswd", "__Secure-htpasswd"],
+  )
+  for (const cookie of cookies) match(cookie, /; Max-Age=0;/)
+})
+test("login page escapes the requested URI", async () => {
+  const res = await send("/private?a=1&b=2", {
+    headers: { Accept: "text/html" },
+  })
+  equal(res.status, 401)
+  match(res.body, /value="\/private\?a=1&amp;b=2"/)
+})
+
+test("invalid sessions cannot supply an upstream identity", async () => {
+  for (const Cookie of [
+    "__Secure-htpasswd=invalid",
+    "__Secure-htpasswd=AA==.AA==",
+  ]) {
+    const res = await send("/private", { headers: { Cookie } })
+    equal(res.status, 401)
+    equal(res.headers["set-cookie"], undefined)
+  }
+})
+
+test("stream preread distinguishes SSH from VPN traffic", async () => {
+  for (const [prefix, protocol] of [
+    ["SSH-", "ssh"],
+    ["VPN!", "ovpn"],
+  ] as const) {
+    const socket = connect(join(dir, "stream"))
+    try {
+      socket.write(prefix)
+      const [reply] = await once(socket, "data")
+      equal(reply.toString(), protocol)
+    } finally {
+      socket.destroy()
+    }
+  }
+})

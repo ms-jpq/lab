@@ -1301,9 +1301,16 @@ const cases = [
   },
   ...(
     [
-      { name: "no buffered data", time: 0, buffered: [] },
+      { name: "no buffered data", time: 0, buffered: [], scrub: undefined },
+      {
+        name: "a new seek during recovery",
+        time: 110,
+        buffered: [],
+        scrub: 12.53,
+      },
       {
         name: "buffered data that cannot advance playback",
+        scrub: undefined,
         time: 1535.324599,
         buffered: [
           [1531.375, 1535.398274],
@@ -1311,7 +1318,7 @@ const cases = [
         ],
       },
     ] as const
-  ).map(({ name, time, buffered }): TestCase => ({
+  ).map(({ name, time, buffered, scrub }): TestCase => ({
     name: `quota with ${name} uses delayed recovery instead of waiting forever`,
     run: async () => {
       const current = await fixture({
@@ -1349,9 +1356,13 @@ const cases = [
         equal(current.requests.length, 1)
         deepEqual(current.errors, [])
         ok(current.requests[0]?.signal.aborted)
+        if (scrub !== undefined) {
+          current.media.currentTime = scrub
+          current.media.dispatchEvent(new Event("seeking"))
+        }
         tick()
         await eventually(() => current.requests.length === 2)
-        equal(request_position(current.requests[1]), String(time))
+        equal(request_position(current.requests[1]), String(scrub ?? time))
       } finally {
         owner.abort()
         await playing

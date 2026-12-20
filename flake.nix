@@ -46,6 +46,8 @@
             ++ unix
           )
           ++ (with stable; [
+            (linkFarm "shell-rc" { "share/sh" = shellrc; })
+            (package ./packages/nginx).nixos.services.nginx.package
             awscli2
             deploy-rs
             disko
@@ -55,7 +57,6 @@
             kustomize
             nixos-anywhere
             rsync
-            (linkFarm "shell-rc" { "share/sh" = shellrc; })
           ])
           ++ lib.optional stable.stdenv.hostPlatform.isLinux stable.acl;
       };

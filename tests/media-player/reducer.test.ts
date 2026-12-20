@@ -1211,6 +1211,26 @@ const cases: readonly Case[] = [
 ]
 
 await run_cases([
+  {
+    name: "a rounded clock before the first frame only needs one corrective seek",
+    run: async (): Promise<void> => {
+      const dispatch = playback_transitions(0)
+      dispatch([{ type: "source_closed", position: 10, paused: false }])
+      dispatch([{ type: "source_opened" }])
+      const current = snapshot({ time: 10, buffered: [[10.05, 30]] })
+      equal(dispatch([{ type: "waiting", current }]).seek, 10.05)
+      for (const type of ["seeking", "waiting", "buffered"] as const) {
+        equal(
+          dispatch([{ type, current: { ...current, seeking: true } }]).seek,
+          undefined,
+        )
+      }
+      deepEqual(dispatch([{ type: "seeked", current }]), { play: true })
+      equal(dispatch([{ type: "timeupdate", current }]).seek, undefined)
+      dispatch([{ type: "timeupdate", current: { ...current, time: 18 } }])
+      equal(dispatch([{ type: "seeking", current }]).seek, 10.05)
+    },
+  },
   ...(
     [
       ["play", "canplay"],

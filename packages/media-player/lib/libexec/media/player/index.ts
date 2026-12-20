@@ -158,7 +158,9 @@ const playback_events = async function* (
         case "pause":
           break
         case "rebuild":
+          return
         case "retry":
+          await delay(abort.signal, RETRY_DELAY)
           return
         case "request": {
           const { frontier, position } = effects.control.request
@@ -291,9 +293,6 @@ export const play_media = async (
             }
           }
         })()
-      }
-      if (effects.control?.type === "retry") {
-        return
       }
     }
   }

@@ -229,6 +229,28 @@ try {
               )
             }
           }
+          await page
+            .locator("video")
+            .evaluate(async (video: HTMLVideoElement) => {
+              for (const position of [210, 255, 300, 12.53]) {
+                video.currentTime = position
+                await new Promise((resolve) => setTimeout(resolve, 90))
+              }
+            })
+          await page.waitForFunction(
+            (): boolean => {
+              const video = document.querySelector("video")
+              return (
+                !!video &&
+                !video.seeking &&
+                !video.paused &&
+                video.currentTime > 17.53 &&
+                video.currentTime < 60
+              )
+            },
+            undefined,
+            { timeout: 20_000 },
+          )
           deepEqual(errors, [])
           if (quota === 262144)
             ok(
@@ -238,7 +260,7 @@ try {
               "native eviction profile must reach quota",
             )
           console.log(
-            `Firefox: ${name}, request restarts, and disjoint seeks passed`,
+            `Firefox: ${name}, request restarts, disjoint seeks, and scrubbing passed`,
           )
         } catch (error) {
           console.error(
