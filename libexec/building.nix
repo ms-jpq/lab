@@ -38,6 +38,10 @@ let
     in
     ''${rsy} --chmod=u+w ${exclude} -- ${lib.escapeShellArgs sources} "${dst}/"'';
 
+  renderM4 = base: dst: ''
+    bash ${renderer}/libexec/render.sh m4 "${base}" "${dst}" "${facts}" -DSHELL_RC=${tools.sh} -DMTLS_CA=${../.facts/mtls.ca.crt}
+  '';
+
   render =
     dir: files:
     pkgs.runCommand (name dir)
@@ -46,7 +50,7 @@ let
       }
       ''
         ${rsync files "$out"}
-        bash ${renderer}/libexec/render.sh m4 "${dirOf dir}/${baseNameOf dir}" "$out" "${facts}" -DSHELL_RC=${tools.sh} -DMTLS_CA=${../.facts/mtls.ca.crt}
+        ${renderM4 "${dirOf dir}/${baseNameOf dir}" "$out"}
         ${rsy} --exclude=/etc/local/nix --exclude=/etc/nixos/flake.nix --exclude='*.m8.*' --exclude='!*' -- "$out/" "${dir}/default.nix" "${packagePath dir}/"
       '';
 
@@ -70,5 +74,5 @@ pkgs.runCommand "${name src}-fs"
   }
   ''
     ${lib.concatLines (lib.unique (collect src))}
-    bash ${./render.sh} deref "${packageDir}" "${packageDir}"
+    ${renderM4 packageDir packageDir}
   ''
