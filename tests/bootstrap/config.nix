@@ -57,6 +57,7 @@ assert !config.services.openssh.settings.KbdInteractiveAuthentication;
       "vfat"
     ];
     environment.systemPackages = [ pkgs.nix ];
+    systemd.tmpfiles.rules = builtins.filter (rule: rule == "f /.die") config.systemd.tmpfiles.rules;
     networking.firewall.enable = false;
     networking.nftables = {
       inherit (config.networking.nftables) enable flushRuleset ruleset;
@@ -66,6 +67,7 @@ assert !config.services.openssh.settings.KbdInteractiveAuthentication;
     import json
 
     machine.wait_for_unit("multi-user.target")
+    machine.succeed("test -f /.die")
     machine.wait_for_unit("nftables.service")
     machine.succeed("nft list chain inet user input_final | grep -F 'policy drop'")
     with subtest("partition and mount the empty secondary disk"):

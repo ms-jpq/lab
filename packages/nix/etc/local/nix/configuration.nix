@@ -5,6 +5,8 @@
   ]
   ++ lib.optional (builtins.pathExists ./machine.nix) ./machine.nix;
 
+  systemd.tmpfiles.rules = [ "f /.die" ];
+
   system.preSwitchChecks.closureDiff = ''
     set -Eeuo pipefail
     shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
