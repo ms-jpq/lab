@@ -34,16 +34,14 @@ jobs:
           make lint test
 
       - run: |-
-          make example k8s MACHINE=- LOCAL=1
+          gpg --batch --passphrase '' --quick-generate-key lab-ci default default 1d
+          LOCAL=1 ./libexec/build-secrets.sh -
 
       - run: |-
           make --debug
 
       - run: |-
-          make local MACHINE=-
-
-      - run: |-
-          make local --debug MACHINE=-
+          ./libexec/build-machine.sh --debug --no-link '.#machines.-'
 
       - run: |-
           LOCAL=1 ./main.sh -m -

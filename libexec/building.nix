@@ -76,7 +76,7 @@ pkgs.runCommand "machine-${machine}"
     set -Eeuo pipefail
     shopt -s inherit_errexit
 
-    mkdir -p -- .facts var work/machines "$out/spec"
+    mkdir -p -- .facts var work/machines
     {
       ln -sTnfr -- ${tools.default} var/nix
       ln -snfr -- ${../machines}/*/ work/machines/
@@ -88,7 +88,7 @@ pkgs.runCommand "machine-${machine}"
     KEY="$(< .facts/mach.sec ${readSSHKey})"
     bash ${renderer}/libexec/render.sh work .facts/mach.sec "$KEY"
 
-    cp --recursive --dereference -- ${spec}/. "$out/spec/"
     DIRS=(${lib.escapeShellArgs dirs})
     rsync --recursive --links --perms --prune-empty-dirs --exclude=/default.nix --exclude=/disko.nix -- "''${DIRS[@]/#/work/}" "$out/"
+    cp --recursive --dereference -- ${spec} "$out/etc/local/nix/spec"
   ''

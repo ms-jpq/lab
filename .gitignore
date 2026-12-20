@@ -1,4 +1,6 @@
 *.gpg
+.encrypted/*
+!.encrypted/.gitignore
 *.isorted
 *.plan
 *.tfstate.backup

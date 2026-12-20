@@ -6,6 +6,7 @@ shopt -s inherit_errexit
 cd -- "${0%/*}/.."
 
 MACHINE="$1"
+DIR="var/tmp/machines/$MACHINE"
 
 if ! [[ -f inventory.json ]]; then
   ./libexec/inventory.sh --action gen --inventory ./inventory.json > /dev/null
@@ -18,4 +19,8 @@ if [[ $MACHINE == - ]]; then
   fi
 fi
 
-exec ./libexec/facts.sh "$MACHINE" > /dev/null
+LINE="$(./libexec/facts.sh "$MACHINE" | sed -n '/^ENV_HARDWARE_NIX=/p' | tail -n 1)"
+# shellcheck source=/dev/null
+source -- /dev/stdin <<< "$LINE"
+install -d -m 0700 -- "$DIR"
+printf -- '%s\n' "${ENV_HARDWARE_NIX:-}" > "$DIR/mach.nix"
