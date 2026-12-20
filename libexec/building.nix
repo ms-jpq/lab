@@ -66,8 +66,6 @@ pkgs.runCommand "machine-${machine}"
     shopt -s inherit_errexit
 
     mkdir -p -- .facts cache var work/machines "$out/spec"
-    gpg --batch --quiet --no-autostart --no-default-keyring --keyring "$encrypted/$machine.public.gpg" --decrypt -- "$encrypted/$machine.env.gpg" > .facts/mach.sec
-    KEY="$(sed -n -E -e "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\1/p" -- .facts/mach.sec | tail -n 1)"
     {
       ln -sTnfr -- ${tools.default} var/nix
       ln -snfr -- ${../machines}/*/ work/machines/
@@ -75,6 +73,8 @@ pkgs.runCommand "machine-${machine}"
       ln -sTnfr -- work/layers layers
     }
 
+    gpg --batch --quiet --no-autostart --no-default-keyring --keyring "$encrypted/$machine.public.gpg" --decrypt -- "$encrypted/$machine.env.asc" > .facts/mach.sec
+    KEY="$(sed -n -E -e "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\1/p" -- .facts/mach.sec | tail -n 1)"
     bash ${renderer}/libexec/render.sh work cache .facts/mach.sec "$KEY"
 
     cp --recursive --dereference -- ${spec}/. "$out/spec/"
