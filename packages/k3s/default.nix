@@ -1,4 +1,7 @@
 { pkgs, tracks, ... }:
+let
+  manifests = ./etc/local/k3s/manifests;
+in
 {
   nixos = {
     environment.systemPackages = with pkgs; [
@@ -6,7 +9,14 @@
       nftables
     ];
 
-    services.k3s.enable = true;
+    services.k3s = {
+      enable = true;
+      manifests = builtins.mapAttrs (name: _: {
+        target = "opt/${name}";
+        source = manifests + "/${name}";
+      }) (builtins.readDir manifests);
+    };
+
     systemd.services = tracks [
       { pattern = "etc/local/credentials/otel-collector[.]yml[.]age[.]hash"; }
       {
