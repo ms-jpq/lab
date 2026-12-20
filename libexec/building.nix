@@ -1,10 +1,11 @@
 { src, encrypted }:
 let
-  machine = baseNameOf src;
+  buildInputs = import ../layers/nix/etc/local/nix/libexec/build-inputs.nix;
   tools = import ./tools.nix;
   inherit (tools) pkgs;
   inherit (pkgs) lib;
 
+  machine = baseNameOf src;
   prefixes = {
     layers = "layer-";
     machines = "machine-";
@@ -28,17 +29,12 @@ let
     '';
   };
 
-  args = {
-    inherit pkgs vars;
-    config = null;
-    packageNames = null;
-    tracks = null;
-  };
-
   collect =
     src:
     let
-      module = import src (args // { inherit src; });
+      module = import src (buildInputs {
+        inherit pkgs src vars;
+      });
       kind = baseNameOf (dirOf src);
       name = baseNameOf src;
       relative = "${kind}/${name}";

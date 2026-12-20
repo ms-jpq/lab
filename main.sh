@@ -58,7 +58,7 @@ if [[ -z ${UNDER:-} ]]; then
     for MACHINE in "${MACHINES[@]}"; do
       DIR="./var/$SLUG/machines/$MACHINE"
       mkdir -p -- "$DIR"
-      ./libexec/build-flake.sh --out-link "$DIR/result" -- ".#machines.$MACHINE"
+      ./libexec/build-machine.sh --out-link "$DIR/result" -- ".#machines.$MACHINE"
     done
   fi
 

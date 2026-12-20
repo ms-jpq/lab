@@ -12,6 +12,12 @@ rec {
   directories = namesOfType "directory";
   symlinks = namesOfType "symlink";
 
+  listModules =
+    dir:
+    lib.filter (path: builtins.pathExists (path + "/default.nix")) (
+      map (name: dir + "/${name}") (builtins.attrNames (builtins.readDir dir))
+    );
+
   priority =
     name:
     if lib.hasPrefix "machine-" name then

@@ -7,12 +7,22 @@
   outputs =
     inputs:
     let
-      inherit (inputs) encrypted;
+      system = builtins.currentSystem;
       src = fetchTarball "https://github.com/ms-jpq/shell_rc/archive/refs/heads/wang.tar.gz";
       inherit (import src { }) channels toolchains;
       inherit (channels) stable;
+      inherit (stable) lib;
+      buildInputs = import ./layers/nix/etc/local/nix/libexec/build-inputs.nix;
+      package =
+        src:
+        import src (buildInputs {
+          inherit src;
+          pkgs = stable;
+        });
+      inherit (import ./layers/nix/etc/local/nix/libexec/utils.nix { inherit lib; }) listModules;
+      machineNames = map baseNameOf (listModules ./machines);
 
-      nix = stable.buildEnv {
+      tools = stable.buildEnv {
         name = "lab-tools";
         paths =
           (
@@ -27,7 +37,7 @@
             ++ sh
             ++ terraform
             ++ toml
-            ++ toolchains.nix
+            ++ nix
             ++ unix
           )
           ++ (with stable; [
@@ -41,50 +51,38 @@
             nixos-anywhere
             rsync
           ])
-          ++ stable.lib.optional stable.stdenv.hostPlatform.isLinux stable.acl;
+          ++ lib.optional stable.stdenv.hostPlatform.isLinux stable.acl;
         postBuild = ''ln -sTnfr -- ${src} "$out/share/sh"'';
       };
+
+      discover =
+        target:
+        if target == "mtls-ca" then
+          (package ./packages/mtls).passthru.init-ca
+        else
+          stable.writeShellApplication {
+            name = "secrets-${target}";
+            runtimeInputs = [ tools ];
+            text = "exec ./libexec/discover.sh ${lib.escapeShellArg target}";
+          };
     in
     {
-      nixosModules.gpg-builder = {
-        programs.gnupg.agent = {
-          enable = true;
-          enableExtraSocket = true;
-        };
+      nixosModules.gpg-builder.programs.gnupg.agent = {
+        enable = true;
+        enableExtraSocket = true;
       };
-      legacyPackages.${builtins.currentSystem} = stable;
-      packages.${builtins.currentSystem}.default = nix;
-      devShells.${builtins.currentSystem}.default = stable.mkShellNoCC {
-        packages = [ nix ];
+      legacyPackages.${system} = stable;
+      packages.${system}.default = tools;
+      devShells.${system}.default = stable.mkShellNoCC {
+        packages = [ tools ];
       };
-      secrets.mtls-ca = stable.writeShellApplication {
-        name = "mtls-ca";
-        runtimeInputs = with stable; [
-          coreutils
-          gnupg
-          openssl
-          util-linux
-        ];
-        text = ''
-          CA=.encrypted/mtls.ca.pem.asc
-          if [[ -f $CA ]]; then
-            exit 0
-          fi
-
-          WORK="$(mktemp -d)"
-          trap 'rm -fr -- "$WORK"' EXIT
-
-          bash ${./packages/local-certs/bin/local-cert.sh} --mode ca --name lab --out-cert "$WORK/ca.crt" --out-key "$WORK/ca.key" --out-pem /dev/stdout | gpg --batch --default-recipient-self --armor --encrypt > "$WORK/ca.asc"
-
-          mv --no-clobber -- "$WORK/ca.asc" "$CA"
-        '';
-      };
-      machines = builtins.mapAttrs (
-        machine: _:
+      secrets = lib.genAttrs (machineNames ++ [ "mtls-ca" ]) discover;
+      machines = lib.genAttrs machineNames (
+        machine:
         import ./libexec/building.nix {
-          src = ./machines + "/${machine}";
-          inherit encrypted;
+          src = ./machines/${machine};
+          inherit (inputs) encrypted;
         }
-      ) (import ./libexec/machines.nix);
+      );
     };
 }

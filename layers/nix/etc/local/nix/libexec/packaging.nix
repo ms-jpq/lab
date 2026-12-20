@@ -7,13 +7,10 @@
 }:
 let
   fn = import ./utils.nix { inherit lib; };
-  args = {
-    inherit config pkgs;
-    vars = null;
-    packageNames = fn.directories ../packages;
-  };
+  buildInputs = import ./build-inputs.nix;
+  packageNames = fn.directories ../packages;
 
-  packages = map install args.packageNames;
+  packages = map install packageNames;
   mappedEtcDirs = lib.filter (lib.hasPrefix "etc/") (lib.attrNames mappings);
   isEtcFile =
     file:
@@ -156,13 +153,15 @@ let
     name:
     let
       src = ../packages + "/${name}";
-      definition = import src (
-        args
-        // {
-          inherit src;
-          tracks = tracks name;
-        }
-      );
+      definition = import src (buildInputs {
+        inherit
+          pkgs
+          src
+          config
+          packageNames
+          ;
+        tracks = tracks name;
+      });
 
       paths = fn.listRelativeFiles src;
       links = lib.genAttrs' paths (fileLink src);

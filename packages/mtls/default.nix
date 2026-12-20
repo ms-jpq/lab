@@ -8,6 +8,14 @@
 {
   imports = [ ../local-certs ];
 
+  nixos.systemd.services = tracks [
+    {
+      unit = "nginx";
+      pattern = "etc/local/(default/.*[.]mtls[.]env|mtls/.*)";
+      reload = true;
+    }
+  ];
+
   out =
     let
       inherit (vars) machine shellDecrypt shellEncrypt;
@@ -51,11 +59,26 @@
         cp -r -- ${src}/. "$out/"
       '';
 
-  nixos.systemd.services = tracks [
-    {
-      unit = "nginx";
-      pattern = "etc/local/(default/.*[.]mtls[.]env|mtls/.*)";
-      reload = true;
-    }
-  ];
+  passthru.init-ca = pkgs.writeShellApplication {
+    name = "mtls-ca";
+    runtimeInputs = with pkgs; [
+      coreutils
+      gnupg
+      openssl
+      util-linux
+    ];
+    text = ''
+      CA=.encrypted/mtls.ca.pem.asc
+      if [[ -f $CA ]]; then
+        exit 0
+      fi
+
+      WORK="$(mktemp -d)"
+      trap 'rm -fr -- "$WORK"' EXIT
+
+      bash ${../local-certs/bin/local-cert.sh} --mode ca --name lab --out-cert "$WORK/ca.crt" --out-key "$WORK/ca.key" --out-pem /dev/stdout | gpg --batch --default-recipient-self --armor --encrypt > "$WORK/ca.asc"
+
+      mv --no-clobber -- "$WORK/ca.asc" "$CA"
+    '';
+  };
 }

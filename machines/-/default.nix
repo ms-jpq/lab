@@ -1,11 +1,10 @@
 { pkgs, ... }:
 let
-  all =
-    dir:
-    builtins.filter (path: builtins.pathExists (path + "/default.nix")) (
-      map (name: dir + "/${name}") (builtins.attrNames (builtins.readDir dir))
-    );
+  inherit (pkgs) lib;
+  inherit (import ../../layers/nix/etc/local/nix/libexec/utils.nix { inherit lib; }) listModules;
 in
 {
-  imports = pkgs.lib.subtractLists [ ../../packages/nvidia ] (all ../../packages ++ all ../../layers);
+  imports = lib.subtractLists [ ../../packages/nvidia ] (
+    listModules ../../packages ++ listModules ../../layers
+  );
 }
