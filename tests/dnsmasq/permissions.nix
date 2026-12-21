@@ -1,20 +1,12 @@
-{ package, pkgs, ... }:
+args:
 let
-  dnsmasq = ../../packages/dnsmasq;
+  network = import ../network.nix args;
 in
 {
   name = "dnsmasq-permissions";
   requiredFeatures.kvm = false;
   nodes.machine = {
-    imports = [ (package dnsmasq).nixos ];
-    environment.systemPackages = [
-      pkgs.gettext
-      pkgs.moreutils
-    ];
-    environment.etc."local/dnsmasq".source = dnsmasq + "/etc/local/dnsmasq";
-    systemd.units."2-dnsmasq@.service".text = builtins.readFile (
-      dnsmasq + "/lib/systemd/system/2-dnsmasq@.service"
-    );
+    imports = [ network.dnsmasq ];
     systemd.targets.fixture = {
       description = "Test network";
       requires = [ "2-dnsmasq@test0.service" ];

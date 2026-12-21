@@ -9,6 +9,14 @@ rec {
       firewall
       dnsmasq
     ];
+    networking.useDHCP = false;
+    networking.dhcpcd.denyInterfaces = [
+      "lan"
+      "wan"
+      "trusted"
+    ];
+    environment.systemPackages = [ pkgs.dig ];
+    systemd.targets.fixture.requires = [ "2-dnsmasq@lan.service" ];
     boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
     boot.kernel.sysctl."net.ipv6.conf.all.forwarding" = 1;
     environment.etc = {
@@ -42,14 +50,8 @@ rec {
 
   dnsmasq = {
     imports = [ (package dns).nixos ];
-    networking.useDHCP = false;
-    networking.dhcpcd.denyInterfaces = [
-      "lan"
-      "wan"
-      "trusted"
-    ];
     environment.systemPackages = [
-      pkgs.dig
+      (pkgs.linkFarm "dnsmasq-helpers" { "lib/libexec" = dns + "/lib/libexec"; })
       pkgs.gettext
       pkgs.moreutils
     ];
@@ -57,7 +59,6 @@ rec {
     systemd.units."2-dnsmasq@.service".text = builtins.readFile (
       dns + "/lib/systemd/system/2-dnsmasq@.service"
     );
-    systemd.targets.fixture.requires = [ "2-dnsmasq@lan.service" ];
   };
 
   links = ''
