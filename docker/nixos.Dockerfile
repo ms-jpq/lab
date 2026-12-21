@@ -5,7 +5,7 @@ COPY . .
 
 ENV PATH="/srv/var/nix/bin:${PATH}" NIX_CONFIG="experimental-features = nix-command flakes"
 
-RUN mkdir -p -- var && nix build --impure --no-write-lock-file --no-link --profile var/nix .
+RUN mkdir -p -- var && nix build --impure --no-link --profile var/nix .
 
 ENV LOCAL=1
 SHELL ["/srv/var/nix/bin/bash", "-c"]

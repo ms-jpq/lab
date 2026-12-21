@@ -13,7 +13,7 @@ test.firefox: SUITES := media-player.firefox
 test.powerdns: SUITES := powerdns.filter
 
 test test.node test.firefox test.powerdns test.nix:
-	nix build --extra-experimental-features 'nix-command flakes' --impure --no-write-lock-file --no-link --print-build-logs -- $(addprefix .\#.t.,$(SUITES))
+	nix build --extra-experimental-features 'nix-command flakes' --impure --no-link --print-build-logs -- $(addprefix .\#.t.,$(SUITES))
 
 test.setup-crypto:
 	gpg --batch --passphrase '' --quick-generate-key ci default default 1d

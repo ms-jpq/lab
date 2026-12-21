@@ -140,7 +140,7 @@ deploy)
     CMD=(
       nix build
       --extra-experimental-features 'nix-command flakes'
-      --no-link --no-write-lock-file
+      --no-link
       "path:/etc/local/nix#deploy.nodes.$MACHINE.profiles.system.path"
       "$@"
     )

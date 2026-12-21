@@ -1,3 +1,5 @@
+#
+
 table inet user {
   set dns_resolved_v4 {
     type    ipv4_addr
@@ -12,12 +14,12 @@ table inet user {
   }
 
   chain input_overlay {
-    mark & 0xb00b0069 == 0xb00b0069 tcp dport http ip  daddr != @dns_resolved_v4 counter reject with icmpx type admin-prohibited
-    mark & 0xb00b0069 == 0xb00b0069 tcp dport http ip6 daddr != @dns_resolved_v6 counter reject with icmpx type admin-prohibited
+    # mark & 0xb00b0069 == 0xb00b0069 tcp dport http ip  daddr != @dns_resolved_v4 counter reject with icmpx type admin-prohibited
+    # mark & 0xb00b0069 == 0xb00b0069 tcp dport http ip6 daddr != @dns_resolved_v6 counter reject with icmpx type admin-prohibited
   }
 
   chain forward_overlay {
-    ct direction original oifname @external_ifs ip  daddr != @dns_resolved_v4 counter reject with icmpx type admin-prohibited
-    ct direction original oifname @external_ifs ip6 daddr != @dns_resolved_v6 counter reject with icmpx type admin-prohibited
+    # ct direction original oifname @external_ifs ip  daddr != @dns_resolved_v4 counter reject with icmpx type admin-prohibited
+    # ct direction original oifname @external_ifs ip6 daddr != @dns_resolved_v6 counter reject with icmpx type admin-prohibited
   }
 }
