@@ -66,6 +66,9 @@
         ${vars.shell.ageEncrypt} < ./credential > "$DST"
         b3sum --no-names < ./credential > "$DST.hash"
 
-        cp -r -- ${src}/. "$out/"
+        (
+          umask 000
+          cp --recursive -- ${src}/. "$out/"
+        )
       '';
 }

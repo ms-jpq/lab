@@ -20,7 +20,10 @@ client-connect)
   : "${ifconfig_pool_remote_ip:?}"
   CLIENT_CONFIG="$3"
 
-  cat -- /run/local/openvpn-server/routes/{internal,trusted}.conf > "$CLIENT_CONFIG"
+  (
+    cd -- /run/local/openvpn-server/routes/current
+    cat -- internal.conf trusted.conf
+  ) > "$CLIENT_CONFIG"
 
   umask 0022
   {

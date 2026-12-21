@@ -91,17 +91,30 @@ def _parse_args() -> Namespace:
 
 
 def _main() -> None:
-    args = _parse_args()
-    zones = ("internal", "trusted")
+    root = _parse_args().runtime_directory
+    current = root / "current"
+    a, b = root / "a", root / "b"
 
-    for zone in zones:
-        tmp = args.runtime_directory / f"{zone}.tmp"
-        with tmp.open("w") as stream:
-            stream.writelines(chain.from_iterable(zip(_push(zone), repeat(linesep))))
+    a.mkdir(exist_ok=True)
+    b.mkdir(exist_ok=True)
+    pending = b if current.resolve() == a.resolve() else a
 
-    for zone in zones:
-        tmp = args.runtime_directory / f"{zone}.tmp"
-        tmp.replace(tmp.with_suffix(".conf"))
+    files = {
+        f"{zone}.conf": "".join(chain.from_iterable(zip(_push(zone), repeat(linesep))))
+        for zone in ("internal", "trusted")
+    }
+    if current.exists() and all(
+        (current / name).read_text() == data for name, data in files.items()
+    ):
+        return
+
+    for name, data in files.items():
+        (pending / name).write_text(data)
+
+    link = pending / "next"
+    link.unlink(missing_ok=True)
+    link.symlink_to(pending.name)
+    link.replace(current)
 
 
 if __name__ == "__main__":

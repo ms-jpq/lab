@@ -1,0 +1,7 @@
+[Unit]
+Description    = Reconnect OpenVPN clients after route changes
+
+[Service]
+Type           = oneshot
+ExecSearchPath = %t/current-system/sw/bin
+ExecStart      = systemctl try-reload-or-restart -- '1-ovpn@*.service'
