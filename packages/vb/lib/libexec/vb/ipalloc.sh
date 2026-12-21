@@ -19,7 +19,23 @@ fi
 
 rm -v -fr -- "$RECORD" >&2
 
-IPV4_A="$(sed --regexp-extended --quiet -- 's/^IPV4_IF=(.+)$/\1/p' /dev/null "$RUN"/*.env "$DEFAULTS"/*.ip-reserve.env)"
+RESERVED=("$RUN"/*.env "$DEFAULTS"/*.ip-reserve.env)
+NET=''
+CUTOFF=$((EPOCHSECONDS - 60))
+for FILE in "$RUN"/*.cache; do
+  MTIME="$(stat --format=%Y -- "$FILE")"
+  if ((MTIME <= CUTOFF)); then
+    continue
+  fi
+
+  if [[ $FILE == "$CACHE" ]]; then
+    NET="$(sed --quiet -- 's/^IPV4_NET=//p' "$FILE")"
+  elif ! [[ -f ${FILE%.cache}.env ]]; then
+    RESERVED+=("$FILE")
+  fi
+done
+
+IPV4_A="$(sed --regexp-extended --quiet -- 's/^IPV4_IF=(.+)$/\1/p' /dev/null "${RESERVED[@]}")"
 IPV6_A="$(sed --regexp-extended --quiet -- 's/^IPV6_NETWORK=(.+)$/\1/p' /dev/null "$RUN"/*.env "$DEFAULTS"/*.ip-reserve.env)"
 readarray -t -- IPV4_ALLOC < <(printf -- '%s' "$IPV4_A")
 readarray -t -- IPV6_ALLOC < <(printf -- '%s' "$IPV6_A")
@@ -49,14 +65,8 @@ done
 
 ALLOC=("${0%/*}/ip4alloc.py" --no "${NOPE[@]}")
 IPV4_IF=''
-if [[ -f $CACHE ]]; then
-  MTIME="$(stat --format=%Y -- "$CACHE")"
-  if ((EPOCHSECONDS - MTIME < 60)); then
-    NET="$(sed --quiet -- 's/^IPV4_NET=//p' "$CACHE")"
-    if [[ $NET == */"$IPV4_PREFIX" ]]; then
-      IPV4_IF="$("${ALLOC[@]}" --reservoir "$NET" -- "$IPV4_PREFIX")" || IPV4_IF=''
-    fi
-  fi
+if [[ $NET == */"$IPV4_PREFIX" ]]; then
+  IPV4_IF="$("${ALLOC[@]}" --reservoir "$NET" -- "$IPV4_PREFIX")" || IPV4_IF=''
 fi
 
 if [[ -z $IPV4_IF ]]; then

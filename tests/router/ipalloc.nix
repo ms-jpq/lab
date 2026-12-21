@@ -57,5 +57,13 @@ in
     with subtest("a changed prefix overrides a fresh cache"):
         machine.succeed("echo IPV4_PREFIX=25 > /etc/local/default/lan.ip.env", f"systemctl restart {unit}")
         assert allocation().endswith("/25")
+
+    with subtest("an earlier VPN allocation respects the stopped LAN during rollback"):
+        lan = allocation()
+        machine.succeed("systemctl stop fixture.target")
+        machine.wait_until_succeeds(f"test -f {cache} && test ! -e {record}")
+        allocate = "/run/current-system/sw/lib/libexec/vb/ipalloc.sh /run/local/ip /etc/local/default"
+        machine.succeed(f"{allocate} o-udp0 24 1", "systemctl start fixture.target")
+        assert allocation() == lan
   '';
 }
