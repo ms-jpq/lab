@@ -42,6 +42,7 @@ Environment         = DOMAIN=v-%I.%H.home.arpa
 
 Environment         = CPU=
 Environment         = MEMORY=8G
+Environment         = SHUTDOWN_TIMEOUT=20s
 Environment         = QMP=%t/local/qemu/%I/qmp.sock
 Environment         = MONITOR=%t/local/qemu/%I/mon.sock
 Environment         = CONSOLE=%t/local/qemu/%I/con.sock
@@ -81,6 +82,6 @@ ExecStart           = %t/current-system/sw/lib/libexec/qemu/%J.sh $MACVTAP_ARGV 
                       $ARGV
 
 ExecReload          = vmctl.sh monitor %I system_reset
-ExecStop            = %t/current-system/sw/lib/libexec/qemu/hospice.sh 55 vmctl.sh monitor %I system_powerdown
+ExecStop            = %t/current-system/sw/lib/libexec/qemu/hospice.sh ${SHUTDOWN_TIMEOUT} vmctl.sh monitor %I system_powerdown
 
 SuccessExitStatus   = SIGTERM
