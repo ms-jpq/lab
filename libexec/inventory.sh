@@ -157,6 +157,7 @@ deploy)
       "path:$(realpath -- "$DIR/result")#$MACHINE.system"
       "$@" --
       --override-input hardware "path:$DIR/mach.nix"
+      --reference-lock-file ./flake.lock
     )
   fi
   exec -- "${CMD[@]}"
