@@ -28,6 +28,7 @@ in
   nodes.machine = {
     networking.useNetworkd = true;
     systemd.tmpfiles.rules = [ "d /run/systemd/network 0755 systemd-network systemd-network -" ];
+    systemd.tmpfiles.packages = [ (pkgs.linkFarm "openvpn-tmpfiles" { lib = vpn + "/lib"; }) ];
     services.resolved.enable = true;
     environment.pathsToLink = [ "/lib/libexec" ];
     environment.systemPackages = with pkgs; [
@@ -73,15 +74,16 @@ in
       "resolver.service".text = ''
         [Service]
         ExecStart=${pkgs.dnsmasq}/bin/dnsmasq --keep-in-foreground --no-resolv --port=1053 --conf-file=${vpn}/etc/local/dnsmasq/conf.d/1-ovpn-hosts.conf
-      ''
-      + builtins.readFile (units + "/2-dnsmasq@.service.d/0-ovpn.conf");
+      '';
     };
   };
   testScript = ''
     machine.wait_for_unit("multi-user.target")
     machine.wait_for_unit("1-ovpn-routes.timer")
+    hostsdir = "/run/local/openvpn-server/dnsmasq.d"
     machine.succeed(
         "systemctl start resolver",
+        f"touch {hostsdir}/.watch",
         "nft add table inet user",
         "nft 'add set inet user transit_ifs { type ifname; flags interval; elements = { lan0 }; }'",
         "nft 'add set inet user authorized_ifs { type ifname; flags interval; elements = { lan1 }; }'",
@@ -119,6 +121,7 @@ in
         "test ! -e /var/cache/local/local-certs/ovpn/ssl.pem",
         "cp /var/cache/local/local-certs/ovpn/ssl.pem.cred /run/original.cred",
         "systemctl restart 1-ovpn@udp.service",
+        f"test -f {hostsdir}/.watch",
         "cmp /run/original.cred /var/cache/local/local-certs/ovpn/ssl.pem.cred",
         "systemd-run --wait --unit=guest --setenv=PATH=/run/current-system/sw/bin "
         "--property=LoadCredentialEncrypted=ssl.pem:/var/cache/local/local-certs/ovpn/ssl.pem.cred "
