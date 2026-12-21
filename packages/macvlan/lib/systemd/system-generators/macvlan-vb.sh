@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-RUN="${1:?}"
+RUN="$1"
 LINKS="$(/run/current-system/sw/bin/read-list.sh macvlan)"
 UNITS=()
 ARGS=()
