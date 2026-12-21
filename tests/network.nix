@@ -13,7 +13,7 @@ rec {
     networking.dhcpcd.denyInterfaces = [
       "lan"
       "wan"
-      "trusted"
+      "authorized"
     ];
     environment.systemPackages = [ pkgs.dig ];
     systemd.targets.fixture.requires = [ "2-dnsmasq@lan.service" ];
@@ -27,7 +27,7 @@ rec {
       "local/nftables/overlay.d/4-router-interfaces.nft".source =
         pkgs.runCommand "router-interfaces.nft" { nativeBuildInputs = [ pkgs.gnum4 ]; }
           ''
-            m4 --prefix-builtins --fatal-warnings -DENV_WAN_IF=wan -DENV_INTERNAL_IFS=lan -DENV_TRUSTED_IFS=trusted \
+            m4 --prefix-builtins --fatal-warnings -DENV_WAN_IF=wan -DENV_INTERNAL_IFS=lan -DENV_AUTHORIZED_IFS=authorized \
               ${../packages/unix/share/m4}/prelude.m4 ${../packages/router/etc/local/nftables/overlay.d/4-router-interfaces.m4.nft} > "$out"
           '';
     };

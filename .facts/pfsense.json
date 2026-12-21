@@ -1,4 +1,5 @@
 {
+  "ENV_AUTHORIZED_IFS": ["enp1s0"],
   "ENV_DDNS_TYPE": "nat",
   "ENV_HOST_FORWARD_LIST": ["freenas.enp1s0.pfsense.home.arpa@tcp*postgresql"],
   "ENV_INDEX": ["/die/die/die"],
@@ -7,7 +8,6 @@
     "m5_for([MACH], [MACH@MACH.home.arpa:8443,], ENV_MACHINES)"
   ],
   "ENV_OVPN_TCP_CLIENT_PORT": 1194,
-  "ENV_TRUSTED_IFS": ["enp1s0"],
   "ENV_WAN_IF": "enp2s0",
   "ENV_WAN_RX_BANDWIDTH": "10M",
   "ENV_WAN_RX_RTT": "10ms",

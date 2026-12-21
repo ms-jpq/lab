@@ -13,24 +13,24 @@ in
     environment.etc."local/nftables/overlay.d/4-interfaces.nft".text = ''
       add element inet user internal_ifs { lan }
       add element inet user external_ifs { wan }
-      add element inet user trusted_ifs { trusted }
-      add element inet user trusted_ports { udp . 8443 }
+      add element inet user authorized_ifs { authorized }
+      add element inet user restricted_ports { udp . 8443 }
     '';
   };
   testScript = network.links + ''
-    zones = {"lan": 1, "wan": 2, "trusted": 3}
+    zones = {"lan": 1, "wan": 2, "authorized": 3}
     for zone, subnet in zones.items():
         link(zone, subnet)
         machine.succeed(f"ip netns exec {zone} ping -6 -c1 -W3 2001:db8:42:{subnet}::1")
 
     with subtest("IPv6 link-local traffic stays on its link"):
         machine.succeed(
-            "ip -6 addr add fe80::1/64 dev trusted nodad",
-            "ip -n trusted -6 addr add fe80::2/64 dev peer nodad",
-            "ip netns exec trusted ping -6 -c1 -W3 -I fe80::2%peer fe80::1%peer",
+            "ip -6 addr add fe80::1/64 dev authorized nodad",
+            "ip -n authorized -6 addr add fe80::2/64 dev peer nodad",
+            "ip netns exec authorized ping -6 -c1 -W3 -I fe80::2%peer fe80::1%peer",
             "ip -n wan -6 addr add fe80::4/64 dev peer nodad",
             "ip -6 route add fe80::4/128 dev wan",
-            "ip -n trusted -6 route add fe80::4/128 via fe80::1 dev peer",
+            "ip -n authorized -6 route add fe80::4/128 via fe80::1 dev peer",
         )
         def scoped(address):
             return address + "%peer" if address.startswith("fe80:") else address
@@ -43,9 +43,9 @@ in
             match = f"ip6 saddr {source} ip6 daddr {destination} udp dport 8443"
             target = f"UDP6:[{scoped(destination)}]:8443,bind=[{scoped(source)}]"
             machine.succeed(
-                f"nft insert rule inet user preraw_base iifname trusted {match} counter",
+                f"nft insert rule inet user preraw_base iifname authorized {match} counter",
                 f"nft insert rule inet user postmangle_base oifname wan {match} counter",
-                f"echo spot | ip netns exec trusted socat -u - {target},shut-none",
+                f"echo spot | ip netns exec authorized socat -u - {target},shut-none",
             )
             for chain, count in [("preraw_base", 1), ("postmangle_base", expected)]:
                 machine.wait_until_succeeds(
@@ -79,7 +79,7 @@ in
 
             machine.succeed(f"nft reset rules inet user spoofed | grep -F 'counter packets {int(not allowed)} '")
 
-        check("trusted", "10.42.3.2", "10.42.1.1", "delivered", True)
+        check("authorized", "10.42.3.2", "10.42.1.1", "delivered", True)
         for zone, subnet in zones.items():
             for claimed, prefix in zones.items():
                 with subtest(f"{zone} ingress with {claimed} source"):

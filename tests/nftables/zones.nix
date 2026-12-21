@@ -67,7 +67,7 @@ in
         "ip netns exec client ping -c1 192.0.2.1",
         "ip netns exec client ping -c1 fd42::1",
     )
-    for zone in ["external", "internal", "trusted"]:
+    for zone in ["external", "internal", "masq", "authorized"]:
         with subtest(zone):
             firewall.succeed(
                 f"nft add element inet user {zone}_ifs '{{ zone }}'",

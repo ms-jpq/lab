@@ -3,7 +3,7 @@
 table inet user {
   chain forward_base {
     iifname "lo"                                                                      mark set mark | $MARK_ACCEPT comment "Allow local traffic"
-    iifname @trusted_ifs                                                              mark set mark | $MARK_ACCEPT comment "Allow trusted forwarding"
+    iifname @authorized_ifs                                                           mark set mark | $MARK_ACCEPT comment "Allow authorized forwarding"
     iifname @internal_ifs oifname @external_ifs                                       mark set mark | $MARK_ACCEPT comment "Allow internal traffic to WAN"
     iifname @internal_ifs ct original protocol . ct original proto-dst @forward_ports mark set mark | $MARK_ACCEPT comment "Allow internal forwarding on selected ports"
 

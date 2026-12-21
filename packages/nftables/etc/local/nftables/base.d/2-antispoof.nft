@@ -11,12 +11,12 @@ table inet user {
 
     iifname @external_ifs ip6 saddr fc00::/7 goto spoofed
 
-    iifname @external_ifs fib saddr oifname @internal_ifs goto spoofed
-    iifname @external_ifs fib saddr oifname @trusted_ifs  goto spoofed
-    iifname @internal_ifs fib saddr oifname @external_ifs goto spoofed
-    iifname @internal_ifs fib saddr oifname @trusted_ifs  goto spoofed
-    iifname @trusted_ifs  fib saddr oifname @external_ifs goto spoofed
-    iifname @trusted_ifs  fib saddr oifname @internal_ifs goto spoofed
+    iifname @external_ifs   fib saddr oifname @internal_ifs   goto spoofed
+    iifname @external_ifs   fib saddr oifname @authorized_ifs goto spoofed
+    iifname @internal_ifs   fib saddr oifname @external_ifs   goto spoofed
+    iifname @internal_ifs   fib saddr oifname @authorized_ifs goto spoofed
+    iifname @authorized_ifs fib saddr oifname @external_ifs   goto spoofed
+    iifname @authorized_ifs fib saddr oifname @internal_ifs   goto spoofed
   }
 
   chain preraw_base {

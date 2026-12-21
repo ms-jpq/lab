@@ -11,7 +11,7 @@ table inet user {
     flags interval
   }
 
-  set trusted_ifs {
+  set authorized_ifs {
     type  ifname
     flags interval
   }
@@ -38,7 +38,7 @@ table inet user {
     elements = { tcp . ssh }
   }
 
-  set trusted_ports {
+  set restricted_ports {
     type  inet_proto . inet_service
     flags interval
   }

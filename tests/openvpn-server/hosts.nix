@@ -57,7 +57,7 @@ in
         "systemctl start resolver",
         "nft add table inet user",
         "nft 'add set inet user internal_ifs { type ifname; flags interval; elements = { lan0 }; }'",
-        "nft 'add set inet user trusted_ifs { type ifname; flags interval; elements = { lan1, o-udp0, o-tcp0 }; }'",
+        "nft 'add set inet user authorized_ifs { type ifname; flags interval; elements = { lan1, o-udp0, o-tcp0 }; }'",
         "for dev in lan0 lan1 wan0 o-tcp0; do ip link add $dev type dummy && ip link set $dev up; done",
         "ip address add 10.43.0.1/24 dev o-tcp0",
         "ip address add fd43::1/64 dev o-tcp0 nodad",
@@ -108,7 +108,7 @@ in
     query = "dig +short @127.0.0.1 -p 1053 "
     current = "/run/local/openvpn-server/routes/current"
     machine.fail(f"grep -E '10[.]43[.]0[.]0|o-tcp0.machine.home.arpa' {current}/internal.conf")
-    machine.fail(f"grep -E '192[.]168[.]42[.]0|lan0.machine.home.arpa' {current}/trusted.conf")
+    machine.fail(f"grep -E '192[.]168[.]42[.]0|lan0.machine.home.arpa' {current}/authorized.conf")
     host = "spot.o-udp0.machine.home.arpa"
     machine.wait_until_succeeds(f"{query}{host} A | grep '^10[.]42[.]0[.]'", timeout=30)
     machine.wait_until_succeeds(f"{query}{host} AAAA | grep '^fd42:'")
@@ -139,7 +139,7 @@ in
         "ip address del 192.168.42.1/24 dev lan0",
         "ip address add 192.168.43.1/24 dev lan0",
         "systemctl start 1-ovpn-routes.service",
-        f"grep -F 'route-ipv6 fd42:1::/64' {current}/trusted.conf",
+        f"grep -F 'route-ipv6 fd42:1::/64' {current}/authorized.conf",
     )
     assert machine.succeed(f"readlink {current}") != target
     updated = push + " | grep -F 'route 192.168.43.0'"

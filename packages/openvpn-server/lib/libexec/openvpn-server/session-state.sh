@@ -22,7 +22,7 @@ client-connect)
 
   (
     cd -- /run/local/openvpn-server/routes/current
-    cat -- internal.conf trusted.conf
+    cat -- internal.conf authorized.conf
   ) > "$CLIENT_CONFIG"
 
   umask 0022

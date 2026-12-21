@@ -4,7 +4,7 @@ define K3S_IFS = { "veth*", "cni*", "flannel*" }
 
 add element inet user internal_ifs $K3S_IFS
 add element inet user exposed_ports { tcp . 6443 }
-add element inet user trusted_ports { tcp . 10250 }
+add element inet user restricted_ports { tcp . 10250 }
 
 table inet user {
   set k3s_lbs {
@@ -26,6 +26,6 @@ table inet user {
   chain forward_overlay {
     iifname $K3S_IFS fib saddr . iif oif missing counter drop comment "Spoofed K3s sources"
 
-    iifname @trusted_ifs ct original protocol . ct original proto-dst @k3s_nodeports mark set mark | 0xb00b0000 comment "Allow k3s nodeport traffic"
+    iifname @authorized_ifs ct original protocol . ct original proto-dst @k3s_nodeports mark set mark | 0xb00b0000 comment "Allow k3s nodeport traffic"
   }
 }

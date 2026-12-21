@@ -12,15 +12,15 @@ from socket import (
 )
 from sys import argv
 
-_ZONES = ("external", "internal", "trusted")
 _PORTS = {
     SOCK_STREAM: {
-        "external": [22, 80, 443, 465, 587, 993, 1194, 6443],
-        "internal": [53, 631],
-        "trusted": [
+        "exposed": [22, 80, 443, 465, 587, 993, 1194, 6443],
+        "masq": [53],
+        "restricted": [
             25,
             143,
             445,
+            631,
             1080,
             2049,
             3260,
@@ -34,9 +34,9 @@ _PORTS = {
         "closed": [123, 51820, 30000],
     },
     SOCK_DGRAM: {
-        "external": [443, 1194, 51820],
-        "internal": [53, 67, 123, 547, 5353],
-        "trusted": [3702, 8443],
+        "exposed": [443, 1194, 51820],
+        "masq": [53, 67, 123, 547, 5353],
+        "restricted": [3702, 8443],
         "closed": [22, 80, 5432, 6443, 10250],
     },
 }
@@ -68,7 +68,12 @@ def probe(address: str, *, port: int, kind: int) -> bool:
 if __name__ == "__main__":
     zone = argv[1]
     ipv6 = "2001:db8::1" if zone == "external" else "fd42::1"
-    allowed = _ZONES[: _ZONES.index(zone) + 1]
+    allowed = {
+        "external": {"exposed"},
+        "internal": {"exposed"},
+        "masq": {"exposed", "masq"},
+        "authorized": {"exposed", "restricted"},
+    }[zone]
     for protocol, ports in _PORTS.items():
         for scope, numbers in ports.items():
             for number in numbers:

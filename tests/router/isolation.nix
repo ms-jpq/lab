@@ -17,7 +17,7 @@ in
   testScript = network.links + ''
     link("lan", 1)
     link("wan", 2)
-    link("trusted", 3)
+    link("authorized", 3)
     link("guest", 4)
     machine.succeed("nft add element inet user internal_ifs '{ guest }'")
     start_dnsmasq()
@@ -34,8 +34,8 @@ in
         ("UDP6", 547, "lan"),
         ("UDP4", 5353, "lan"),
         ("UDP4", 123, "lan"),
-        ("TCP4", 8443, "trusted"),
-        ("UDP4", 8443, "trusted"),
+        ("TCP4", 8443, "authorized"),
+        ("UDP4", 8443, "authorized"),
     ]:
         address = "[2001:db8:42:1::1]" if protocol == "UDP6" else "10.42.1.1"
         machine.succeed(f"socat {protocol}-LISTEN:{port},bind={address},reuseaddr,fork EXEC:cat >&/dev/null &")
@@ -44,7 +44,7 @@ in
         machine.wait_until_succeeds(probe(allowed), timeout=10)
         machine.fail(probe("wan"))
         machine.fail(probe("guest"))
-        if allowed == "trusted":
+        if allowed == "authorized":
             machine.fail(probe("lan"))
   '';
 }

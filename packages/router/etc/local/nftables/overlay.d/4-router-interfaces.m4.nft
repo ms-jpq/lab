@@ -8,6 +8,6 @@ add element inet user masq_ifs { IF }
 # ], m5_or([ENV_INTERNAL_IFS], []))
 
 # m5_for([IF], [
-add element inet user trusted_ifs { IF }
+add element inet user authorized_ifs { IF }
 add element inet user masq_ifs { IF }
-# ], m5_or([ENV_TRUSTED_IFS], []))
+# ], m5_or([ENV_AUTHORIZED_IFS], []))

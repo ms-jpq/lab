@@ -101,10 +101,11 @@ def _main() -> None:
 
     files = {
         f"{zone}.conf": "".join(chain.from_iterable(zip(_push(zone), repeat(linesep))))
-        for zone in ("internal", "trusted")
+        for zone in ("internal", "authorized")
     }
     if current.exists() and all(
-        (current / name).read_text() == data for name, data in files.items()
+        (current / name).is_file() and (current / name).read_text() == data
+        for name, data in files.items()
     ):
         return
 
