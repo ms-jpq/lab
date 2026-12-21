@@ -7,8 +7,8 @@ in
   requiredFeatures.kvm = false;
   nodes.machine = {
     imports = [ network.router ];
-    environment.etc."local/nftables/overlay.d/3-dns-resolved.nft".source =
-      ../../packages/router/etc/local/nftables/overlay.d/3-dns-resolved.nft;
+    environment.etc."local/nftables/overlay.d/3-dnsmasq.nft".source =
+      ../../packages/router/etc/local/nftables/overlay.d/3-dnsmasq.nft;
   };
   testScript = network.links + ''
     link("lan", 1)
@@ -27,11 +27,12 @@ in
         machine.wait_until_succeeds(connect, timeout=15)
         probe = "ip netns exec lan " + connect
         element = f"inet user dns_resolved_v{family} '{{ {address} }}'"
-        machine.fail(probe, "nft get element " + element)
+        machine.fail("nft get element " + element)
+        machine.succeed(probe)
         answer = machine.succeed(f"ip netns exec lan dig +short @10.42.1.1 spot.example {record}")
         assert answer.strip() == address, answer
         machine.succeed("nft get element " + element, probe)
         machine.succeed("nft delete element " + element)
-        machine.fail(probe)
+        machine.succeed(probe)
   '';
 }

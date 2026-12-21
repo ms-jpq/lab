@@ -1,7 +1,9 @@
+#
+
 add element inet user tproxy_ports { tcp . http : 3129 }
 
 table inet user {
   chain output_overlay {
-    meta skuid "squid" ct direction original tcp dport http oifname != @external_ifs counter reject with icmpx type admin-prohibited comment "Restrict Squid HTTP requests to WAN"
+    meta skuid "squid" ct direction original oifname != @external_ifs counter reject with icmpx type admin-prohibited comment "Restrict Squid to WAN"
   }
 }

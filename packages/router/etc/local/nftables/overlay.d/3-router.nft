@@ -1,3 +1,5 @@
+#
+
 add element inet user hijack { tcp . domain: domain, udp . domain: domain, udp . ntp: ntp }
 
 add element inet user trusted_ports { tcp . socks }

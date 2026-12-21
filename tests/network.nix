@@ -22,8 +22,8 @@ rec {
     environment.etc = {
       "local/nftables/overlay.d/3-router.nft".source =
         ../packages/router/etc/local/nftables/overlay.d/3-router.nft;
-      "local/nftables/overlay.d/3-dnsmasq.nft".source =
-        dns + "/etc/local/nftables/overlay.d/3-dnsmasq.nft";
+      "local/nftables/overlay.d/3-dnsmasq-ports.nft".source =
+        dns + "/etc/local/nftables/overlay.d/3-dnsmasq-ports.nft";
       "local/nftables/overlay.d/4-router-interfaces.nft".source =
         pkgs.runCommand "router-interfaces.nft" { nativeBuildInputs = [ pkgs.gnum4 ]; }
           ''

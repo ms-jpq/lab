@@ -40,7 +40,7 @@ in
         "local/nftables/base.d".source = rules + "/base.d";
         "local/nftables/machine.d".source = rules + "/machine.d";
         "local/nftables/overlay.d/0-chains.nft".source = rules + "/overlay.d/0-chains.nft";
-        "local/nftables/overlay.d/3-dns-resolved.nft".source = overlay + "/3-dns-resolved.nft";
+        "local/nftables/overlay.d/3-dnsmasq.nft".source = overlay + "/3-dnsmasq.nft";
         "local/nftables/overlay.d/3-router.nft".source = overlay + "/3-router.nft";
         "local/nftables/overlay.d/4-interfaces.nft".text = ''
           add element inet user internal_ifs { eth1 }
@@ -96,12 +96,12 @@ in
 
         with subtest(f"{family} outbound DNS policy and source address"):
             router.succeed(outbound, outbound + ":853")
-            lan.fail(outbound)
+            assert lan.succeed(outbound) == source
             router.succeed(f"nft add element inet user dns_resolved_{family} '{{ {remote} }}'")
             assert lan.succeed(outbound) == source
             lan.fail(outbound + ":853")
             router.succeed(f"nft delete element inet user dns_resolved_{family} '{{ {remote} }}'")
-            lan.fail(outbound)
+            assert lan.succeed(outbound) == source
 
         with subtest(f"{family} port forwarding and direct access are independent"):
             assert router.succeed(direct) == "lan"

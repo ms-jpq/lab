@@ -92,12 +92,27 @@ in
         firewall.succeed("nft delete element inet user internal_ifs '{ guest }'")
         firewall.fail(guest + "nc -zw2 192.0.2.2 53")
 
-    with subtest("Squid may initiate HTTP only on WAN"):
-        http = "runuser -u squid -- nc -zw2 192.0.2.2 80"
-        firewall.succeed("runuser -u squid -- nc -zw2 192.0.2.2 8008")
-        firewall.fail(http)
-        firewall.succeed("nft add element inet user external_ifs '{ backend }'", http)
+    with subtest("Squid may initiate connections only on WAN"):
+        squid = "runuser -u squid -- nc -zw2 192.0.2.2 "
+        for interfaces in ["internal_ifs", "trusted_ifs"]:
+            firewall.succeed(f"nft add element inet user {interfaces} '{{ backend }}'")
+            firewall.fail(squid + "80", squid + "8008")
+            firewall.succeed(f"nft delete element inet user {interfaces} '{{ backend }}'")
+        firewall.succeed("nft add element inet user external_ifs '{ backend }'")
+        firewall.succeed(squid + "80", squid + "8008")
         firewall.succeed("nft delete element inet user external_ifs '{ backend }'")
+
+    with subtest("Squid can reply to LAN clients"):
+        firewall.succeed(
+            "nft add element inet user trusted_ifs '{ guest }'",
+            "nft add element inet user trusted_ports '{ tcp . 3129 }'",
+            "runuser -u squid -- socat TCP-LISTEN:3129,bind=10.42.0.1,reuseaddr,fork EXEC:cat >&/dev/null &",
+        )
+        firewall.wait_until_succeeds(f"echo reply | {guest}socat -T2 - TCP:10.42.0.1:3129 | grep -qx reply")
+        firewall.succeed(
+            "nft delete element inet user trusted_ports '{ tcp . 3129 }'",
+            "nft delete element inet user trusted_ifs '{ guest }'",
+        )
 
     with subtest("Docker and K3s have internal access only"):
         firewall.succeed("nft add element inet user forward_ports '{ tcp . 8008 }'")
