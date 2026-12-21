@@ -10,6 +10,6 @@ table inet user {
   }
 
   chain premangle_base {
-    iifname @masq_ifs fib daddr oifname @external_ifs meta l4proto { tcp, udp } tproxy to :meta l4proto . th dport map @tproxy_ports mark set mark | $MARK_TPROXY comment "Transparent proxy"
+    iifname @masq_ifs ct direction original meta l4proto { tcp, udp } fib daddr type unicast fib daddr oifname @external_ifs tproxy to :meta l4proto . th dport map @tproxy_ports mark set mark | $MARK_TPROXY comment "Transparent proxy"
   }
 }

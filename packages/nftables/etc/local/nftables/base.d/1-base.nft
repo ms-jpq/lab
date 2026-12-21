@@ -10,18 +10,13 @@ table inet user {
     iifname != "lo" ip6 saddr ::1         counter drop comment "Spoofed IPv6 loopback source"
     iifname != "lo" ip  daddr 127.0.0.0/8 counter drop comment "IPv4 loopback destination"
     iifname != "lo" ip6 daddr ::1         counter drop comment "IPv6 loopback destination"
+
+    fib saddr . iif oif missing counter drop comment "Drop sources without a return route"
   }
 
   chain premangle_base {
     ct state invalid icmpv6 type echo-reply return comment "Multicast ping replies can appear invalid"
     ct state invalid counter drop
-
-    fib daddr type != unicast  return comment "Ignore non-unicast destinations"
-    ct direction   != original return comment "Unidirectional routing"
-  }
-
-  chain prerouting_base {
-    ct direction != original return comment "Unidirectional routing"
   }
 
   chain input_base {

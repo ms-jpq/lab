@@ -83,8 +83,6 @@ table inet user {
   chain outmangle_base    { type route  hook output      priority mangle; }
   chain postmangle_base   { type filter hook postrouting priority mangle; }
   chain postrouting_base  { type nat    hook postrouting priority srcnat; }
-  chain spoofed           { }
-  chain antispoof         { }
 }
 
 flush table inet user

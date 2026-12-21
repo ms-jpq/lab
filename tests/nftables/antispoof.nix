@@ -78,7 +78,9 @@ in
                     timeout=5,
                 )
 
-            machine.succeed(f"nft reset rules inet user spoofed | grep -F 'counter packets {int(not allowed)} '")
+            machine.succeed(
+                f"nft reset rules inet user preraw_base | grep -F 'missing counter packets {int(not allowed)} '"
+            )
 
         check("authorized", "10.42.3.2", "10.42.1.1", "delivered", True)
         for zone, subnet in zones.items():
