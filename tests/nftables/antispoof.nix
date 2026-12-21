@@ -14,12 +14,12 @@ in
       add element inet user transit_ifs { lan }
       add element inet user external_ifs { wan }
       add element inet user authorized_ifs { authorized }
-      add element inet user masq_ifs { authorized, vb }
+      add element inet user masq_ifs { authorized, vb, vb2 }
       add element inet user restricted_ports { udp . 8443 }
     '';
   };
   testScript = network.links + ''
-    zones = {"lan": 1, "wan": 2, "authorized": 3, "vb": 4}
+    zones = {"lan": 1, "wan": 2, "authorized": 3, "vb": 4, "vb2": 5, "unclassified": 6}
     for zone, subnet in zones.items():
         link(zone, subnet)
         machine.succeed(f"ip netns exec {zone} ping -6 -c1 -W3 2001:db8:42:{subnet}::1")
@@ -98,7 +98,13 @@ in
                     if zone != "wan":
                         check(zone, v4, "10.42.2.2", "forward_overlay", allowed)
 
-        machine.succeed("ip -n wan -6 addr add fd42::99/128 dev peer nodad")
-        check("wan", "fd42::99", "2001:db8:42:2::1", "preraw_machine", False)
+        with subtest("ULA sources follow the reverse route on every interface"):
+            machine.succeed(
+                "ip -6 route add fd42::/64 dev vb",
+                "ip -n wan -6 addr add fd42::99/128 dev peer nodad",
+                "ip -n vb -6 addr add fd42::2/128 dev peer nodad",
+            )
+            check("wan", "fd42::99", "2001:db8:42:2::1", "preraw_machine", False)
+            check("vb", "fd42::2", "2001:db8:42:4::1", "preraw_machine", True)
   '';
 }

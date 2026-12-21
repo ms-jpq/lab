@@ -9,22 +9,7 @@ table inet user {
     ip  saddr 0.0.0.0 udp sport bootpc udp dport bootps return
     ip6 saddr { ::, fe80::/10 }                         return
 
-    iifname @authorized_ifs fib saddr oifname @authorized_ifs return
-
-    iifname @external_ifs ip6 saddr fc00::/7 goto spoofed
-
-    iifname @authorized_ifs fib saddr oifname @external_ifs   goto spoofed
-    iifname @authorized_ifs fib saddr oifname @masq_ifs       goto spoofed
-    iifname @authorized_ifs fib saddr oifname @transit_ifs    goto spoofed
-    iifname @external_ifs   fib saddr oifname @authorized_ifs goto spoofed
-    iifname @external_ifs   fib saddr oifname @masq_ifs       goto spoofed
-    iifname @external_ifs   fib saddr oifname @transit_ifs    goto spoofed
-    iifname @masq_ifs       fib saddr oifname @authorized_ifs goto spoofed
-    iifname @masq_ifs       fib saddr oifname @external_ifs   goto spoofed
-    iifname @masq_ifs       fib saddr oifname @transit_ifs    goto spoofed
-    iifname @transit_ifs    fib saddr oifname @authorized_ifs goto spoofed
-    iifname @transit_ifs    fib saddr oifname @external_ifs   goto spoofed
-    iifname @transit_ifs    fib saddr oifname @masq_ifs       goto spoofed
+    fib saddr . iif oif missing goto spoofed
   }
 
   chain preraw_base {

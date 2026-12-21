@@ -1,11 +1,3 @@
 #
 
-define DOCKER_IFS = { "docker*", "br-*" }
-
-add element inet user transit_ifs $DOCKER_IFS
-
-table inet user {
-  chain forward_overlay {
-    iifname $DOCKER_IFS fib saddr . iif oif missing counter drop comment "Spoofed Docker sources"
-  }
-}
+add element inet user transit_ifs { "docker*", "br-*" }
