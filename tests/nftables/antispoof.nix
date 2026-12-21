@@ -95,8 +95,8 @@ in
                             f"ip -n {zone} addr add {v4}/32 dev peer",
                             f"ip -n {zone} -6 addr add {v6}/128 dev peer nodad",
                         )
-                    check(zone, v4, f"10.42.{subnet}.1", "preraw_machine", allowed)
-                    check(zone, v6, f"2001:db8:42:{subnet}::1", "preraw_machine", allowed)
+                    check(zone, v4, f"10.42.{subnet}.1", "preraw_overlay", allowed)
+                    check(zone, v6, f"2001:db8:42:{subnet}::1", "preraw_overlay", allowed)
                     if zone != "wan":
                         check(zone, v4, "10.42.2.2", "forward_overlay", allowed)
 
@@ -106,7 +106,7 @@ in
                 "ip -n wan -6 addr add fd42::99/128 dev peer nodad",
                 "ip -n vb -6 addr add fd42::2/128 dev peer nodad",
             )
-            check("wan", "fd42::99", "2001:db8:42:2::1", "preraw_machine", False)
-            check("vb", "fd42::2", "2001:db8:42:4::1", "preraw_machine", True)
+            check("wan", "fd42::99", "2001:db8:42:2::1", "preraw_overlay", False)
+            check("vb", "fd42::2", "2001:db8:42:4::1", "preraw_overlay", True)
   '';
 }
