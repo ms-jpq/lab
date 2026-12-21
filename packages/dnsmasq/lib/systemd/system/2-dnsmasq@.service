@@ -23,7 +23,7 @@ Environment          = TTL=120
 Environment          = HOSTNAME=%H
 ExecSearchPath       = %t/current-system/sw/bin
 
-ExecStartPre         = %E/local/%J/libexec/conf.sh ${RUN}/%J.conf
+ExecStartPre         = %t/current-system/sw/lib/libexec/%J/conf.sh ${RUN}/%J.conf
 ExecStart            = dnsmasq --keep-in-foreground --user=dnsmasq --group=dnsmasq --conf-file=${RUN}/%J.conf
 ExecReload           = kill -HUP ${MAINPID}
 ExecStopPost         = rm -v -f -- ${RUN}/%J.conf

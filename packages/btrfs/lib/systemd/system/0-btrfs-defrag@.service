@@ -1,9 +1,9 @@
 [Unit]
 Description               = Btrfs Defragment Service
 RequiresMountsFor         = %f
-ConditionFileIsExecutable = %E/local/btrfs/libexec/defrag.sh
+ConditionFileIsExecutable = %t/current-system/sw/lib/libexec/btrfs/defrag.sh
 
 [Service]
 Type                      = oneshot
 ExecSearchPath            = %t/current-system/sw/bin
-ExecStart                 = %E/local/btrfs/libexec/defrag.sh %f
+ExecStart                 = %t/current-system/sw/lib/libexec/btrfs/defrag.sh %f

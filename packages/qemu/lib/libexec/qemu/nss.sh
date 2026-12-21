@@ -10,10 +10,10 @@ DNSMASQ_CONF="$2"
 HOSTS="$3"
 DOMAIN="$4"
 
-LO64="$(/etc/local/vb/libexec/ip64alloc.sh <<< "$MACHINE")"
+LO64="$(/run/current-system/sw/lib/libexec/vb/ip64alloc.sh <<< "$MACHINE")"
 IPV6="$IPV6_NETWORK:$LO64"
 
-cp -v -- "${0%/*}/../dhcp.conf" "$DNSMASQ_CONF/dhcp.conf"
+cp -v -- /etc/local/qemu/dhcp.conf "$DNSMASQ_CONF/dhcp.conf"
 
 sponge -- "$HOSTS/qemu" <<- EOF
 $IPV6 _qemu.$DOMAIN

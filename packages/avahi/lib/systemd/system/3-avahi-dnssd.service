@@ -5,4 +5,4 @@ User                     = avahi
 Group                    = avahi
 RuntimeDirectory         = avahi/services
 RuntimeDirectoryPreserve = yes
-ExecStart                = %E/local/avahi/libexec/services.sh
+ExecStart                = %t/current-system/sw/lib/libexec/avahi/services.sh

@@ -2,7 +2,7 @@
 Description               = Reload nftables on dhcp lease changes
 StopWhenUnneeded          = yes
 
-ConditionFileIsExecutable = %E/local/router/libexec/port-fwd.sh
+ConditionFileIsExecutable = %t/current-system/sw/lib/libexec/router/port-fwd.sh
 
 PartOf                    = nftables@machine.service
 Requisite                 = nftables@machine.service
@@ -21,4 +21,4 @@ RuntimeDirectory          = local/port-fwd
 RuntimeDirectoryPreserve  = yes
 ExecSearchPath            = %t/current-system/sw/bin
 Environment               = HOSTNAME=%H
-ExecStart                 = %E/local/router/libexec/port-fwd.sh %t/local/port-fwd
+ExecStart                 = %t/current-system/sw/lib/libexec/router/port-fwd.sh %t/local/port-fwd

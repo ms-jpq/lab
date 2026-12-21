@@ -22,8 +22,8 @@ Environment         = FWMARK=0x0
 Environment         = CONF_DIR=%S/local/wg-netns/%I
 
 ExecSearchPath      = %t/current-system/sw/bin
-ExecStartPre        = %E/local/qbittorrent/libexec/netns.sh up     ${NETNS} ${CONF_DIR} ${FWMARK}
-ExecStart           = %E/local/qbittorrent/libexec/netns.sh reload ${NETNS} ${CONF_DIR} ${FWMARK}
-ExecReload          = %E/local/qbittorrent/libexec/netns.sh reload ${NETNS} ${CONF_DIR} ${FWMARK}
-ExecStop            = %E/local/qbittorrent/libexec/netns.sh down   ${NETNS} ${CONF_DIR} ${FWMARK}
-ExecStopPost        = -%E/local/qbittorrent/libexec/netns.sh down   ${NETNS} ${CONF_DIR} ${FWMARK}
+ExecStartPre        = %t/current-system/sw/lib/libexec/qbittorrent/netns.sh up     ${NETNS} ${CONF_DIR} ${FWMARK}
+ExecStart           = %t/current-system/sw/lib/libexec/qbittorrent/netns.sh reload ${NETNS} ${CONF_DIR} ${FWMARK}
+ExecReload          = %t/current-system/sw/lib/libexec/qbittorrent/netns.sh reload ${NETNS} ${CONF_DIR} ${FWMARK}
+ExecStop            = %t/current-system/sw/lib/libexec/qbittorrent/netns.sh down   ${NETNS} ${CONF_DIR} ${FWMARK}
+ExecStopPost        = -%t/current-system/sw/lib/libexec/qbittorrent/netns.sh down   ${NETNS} ${CONF_DIR} ${FWMARK}

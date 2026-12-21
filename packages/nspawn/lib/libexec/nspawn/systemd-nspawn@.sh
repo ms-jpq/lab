@@ -12,12 +12,12 @@ ROOT="$2"
 HOSTS="$3"
 DOMAIN="$4"
 
-BASE="${0%/*}/.."
+BASE='/etc/local/nspawn'
 CONF="$BASE/conf.d"
 SYSTEMD_NETWORK="$ROOT/etc/systemd/network"
 HOST0="$SYSTEMD_NETWORK/10-container-host0.network"
 MVLAN="$SYSTEMD_NETWORK/10-macvlan.network"
-LO64="$(/etc/local/vb/libexec/ip64alloc.sh <<< "$MACHINE.$HOSTNAME")"
+LO64="$(/run/current-system/sw/lib/libexec/vb/ip64alloc.sh <<< "$MACHINE.$HOSTNAME")"
 
 export -- IPV4="$IPV4_MINADDR" IPV6="$IPV6_NETWORK:$LO64" LO64
 

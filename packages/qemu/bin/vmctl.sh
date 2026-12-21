@@ -12,7 +12,7 @@ shift -- 2
 case "$ACTION" in
 ssh)
   NAME="$(systemd-escape -- "$MACHINE")"
-  CID="$(/etc/local/qemu/libexec/vsock-cid.sh "$NAME")"
+  CID="$(/run/current-system/sw/lib/libexec/qemu/vsock-cid.sh "$NAME")"
   exec -- ssh -- "root@vsock/$CID" "$@"
   ;;
 console)

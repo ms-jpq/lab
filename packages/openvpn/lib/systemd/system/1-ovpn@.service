@@ -21,5 +21,5 @@ Environment      = IFACE=o-%I0
 Environment      = PROTOCOL=%I
 Environment      = MARK=0x0
 
-ExecStartPre     = %E/local/openvpn/libexec/config.sh
+ExecStartPre     = %t/current-system/sw/lib/libexec/openvpn/config.sh
 ExecStart        = openvpn --config ${RUN}/server.ovpn

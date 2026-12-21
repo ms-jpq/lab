@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-for EXEC in "${0%/*}/../dhcp-script.d"/*; do
+for EXEC in /etc/local/dnsmasq/dhcp-script.d/*; do
   if [[ -x $EXEC ]]; then
     printf -- '%s\0' "$EXEC"
   fi

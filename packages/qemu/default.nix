@@ -5,7 +5,7 @@ let
     tracks [
       {
         inherit unit;
-        pattern = "etc/local/qemu/libexec/.*";
+        pattern = "lib/libexec/qemu/.*";
       }
       {
         inherit unit;

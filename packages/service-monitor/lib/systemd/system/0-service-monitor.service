@@ -1,6 +1,6 @@
 [Unit]
 Description               = Polling for failed services
-ConditionFileIsExecutable = %E/local/service-monitor/libexec/cron.sh
+ConditionFileIsExecutable = %t/current-system/sw/lib/libexec/service-monitor/cron.sh
 
 [Service]
 Type                      = oneshot
@@ -18,4 +18,4 @@ Environment               = HOSTNAME=%H
 LoadCredentialEncrypted   = service-monitor.remote:%t/local/credentials.sock
 ExecSearchPath            = %t/current-system/sw/bin
 
-ExecStart                 = %E/local/service-monitor/libexec/cron.sh ${RUN} %d/service-monitor.remote
+ExecStart                 = %t/current-system/sw/lib/libexec/service-monitor/cron.sh ${RUN} %d/service-monitor.remote

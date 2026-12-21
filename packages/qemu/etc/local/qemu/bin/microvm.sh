@@ -148,7 +148,7 @@ if [[ -n ${MONITOR:-} ]]; then
   ARGV+=(-monitor "unix:$MONITOR,server,nowait")
 fi
 
-CID="$("${0%/*}/../libexec/vsock-cid.sh" "$NAME")"
+CID="$(/run/current-system/sw/lib/libexec/qemu/vsock-cid.sh "$NAME")"
 ARGV+=(-device "vhost-vsock-device,guest-cid=$CID")
 
 if [[ -n ${BRIDGE:-} ]]; then

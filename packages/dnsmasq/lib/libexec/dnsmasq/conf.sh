@@ -5,4 +5,4 @@ shopt -s inherit_errexit
 
 CONF="$1"
 
-cat -- "${0%/*}/../conf.d"/* | envsubst | sponge -- "$CONF"
+cat -- /etc/local/dnsmasq/conf.d/* | envsubst | sponge -- "$CONF"

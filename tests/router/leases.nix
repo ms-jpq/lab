@@ -15,21 +15,25 @@ in
     imports = [ (package ../../packages/nftables).nixos ];
     systemd.packages = [ (pkgs.linkFarm "nftables-units" { lib = ../../packages/nftables/lib; }) ];
     systemd.targets.sysinit.wants = [ "nftables@machine.service" ];
+    environment.systemPackages = [
+      (pkgs.linkFarm "router-tools" {
+        "lib/libexec/router/port-fwd.sh" = ../../packages/router/lib/libexec/router/port-fwd.sh;
+        "lib/libexec/vb/resolv-ip.sh" = pkgs.writeShellScript "leases" ''
+          cat /run/leases
+        '';
+      })
+    ];
     environment.etc = {
       "local/nftables".source = ../../packages/nftables/etc/local/nftables;
-      "local/router/libexec/port-fwd.sh".source = router + "/libexec/port-fwd.sh";
       "local/router/forward.d/0-flush.nft".source = router + "/forward.d/0-flush.nft";
       "local/router/forward.d/1-elements.nft".source = elements;
-      "local/vb/libexec/resolv-ip.sh".source = pkgs.writeShellScript "leases" ''
-        cat /run/leases
-      '';
     };
   };
 
   testScript = ''
     machine.wait_for_unit("nftables@machine.service")
     machine.succeed("mkdir /run/forwards")
-    refresh = "/etc/local/router/libexec/port-fwd.sh /run/forwards"
+    refresh = "/run/current-system/sw/lib/libexec/router/port-fwd.sh /run/forwards"
     maps = "nft -n list map inet user fw_v4 && nft -n list map inet user fw_v6"
     passes = "nft -n list set inet user pass_v6"
 

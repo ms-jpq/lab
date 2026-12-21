@@ -1,6 +1,6 @@
 [Unit]
 Description               = SSH Forward -- %I
-ConditionFileIsExecutable = %E/local/ssh-fwd/libexec/connect.sh
+ConditionFileIsExecutable = %t/current-system/sw/lib/libexec/ssh-fwd/connect.sh
 
 After                     = network-online.target
 Wants                     = network-online.target
@@ -30,4 +30,4 @@ Environment               = ENV_SSHFWD_ARGV=
 ExecSearchPath            = %t/current-system/sw/bin
 ExecStartPre              = +chown -- ssh-fwd:ssh-fwd %S/local/ssh-fwd/${ENV_SSHFWD_IDENTITY}
 ExecStartPre              = +chmod -- 0400 %S/local/ssh-fwd/${ENV_SSHFWD_IDENTITY}
-ExecStart                 = %E/local/ssh-fwd/libexec/connect.sh ${ENV_SSHFWD_TARGET} ${ENV_SSHFWD_PORT} %S/local/ssh-fwd/${ENV_SSHFWD_IDENTITY} $ENV_SSHFWD_ARGV
+ExecStart                 = %t/current-system/sw/lib/libexec/ssh-fwd/connect.sh ${ENV_SSHFWD_TARGET} ${ENV_SSHFWD_PORT} %S/local/ssh-fwd/${ENV_SSHFWD_IDENTITY} $ENV_SSHFWD_ARGV

@@ -26,12 +26,13 @@ in
       (linkFarm "wg-tools" {
         "bin/read-list.sh" = "${../../packages/unix}/bin/read-list.sh";
         "bin/m4.sh" = "${../../packages/unix}/bin/m4.sh";
+        "lib/libexec/wireguard/alloc.sh" = wg + "/lib/libexec/wireguard/alloc.sh";
+        "lib/libexec/vb/ip64alloc.sh" = ../../packages/vb/lib/libexec/vb/ip64alloc.sh;
       })
     ];
     environment.etc = {
       "local/default/test.wg.env".text = "spot\n";
       "local/wireguard".source = wg + "/etc/local/wireguard";
-      "local/vb/libexec/ip64alloc.sh".source = ../../packages/vb/etc/local/vb/libexec/ip64alloc.sh;
     };
     systemd.units."0-wg-private-key.service".text = builtins.readFile (
       units + "/0-wg-private-key.service"

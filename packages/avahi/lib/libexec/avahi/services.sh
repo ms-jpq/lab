@@ -22,7 +22,7 @@ done
 for NAME in "${!SOURCES[@]}"; do
   CONF="${SOURCES[$NAME]}"
   if [[ -s $CONF ]]; then
-    XML="$(awk -f "${0%/*}/dnssd.awk" "${0%/*}/../service.xml" "$CONF")"
+    XML="$(awk -f "${0%/*}/dnssd.awk" /etc/local/avahi/service.xml "$CONF")"
     sponge -- "/run/avahi/services/dnssd-${NAME%.dnssd}.service" <<< "$XML"
   fi
 done

@@ -19,6 +19,6 @@ CacheDirectory    = local/%J
 
 Environment       = HOSTNAME=%H.home.arpa
 
-ExecStart         = %E/local/certbot/libexec/certonly.sh
+ExecStart         = %t/current-system/sw/lib/libexec/certbot/certonly.sh
 ExecSearchPath    = %t/current-system/sw/bin
 ExecStartPost     = +systemctl reload -- nginx.service

@@ -15,4 +15,4 @@ StateDirectory  = local/gh-mirror/%I
 Environment     = ENV_MIRROR_IGNORE=
 EnvironmentFile = %E/local/default/%I.gh-mirror.env
 ExecSearchPath  = %t/current-system/sw/bin
-ExecStart       = %E/local/gh-mirror/libexec/mirror.sh %S/local/gh-mirror %I
+ExecStart       = %t/current-system/sw/lib/libexec/gh-mirror/mirror.sh %S/local/gh-mirror %I

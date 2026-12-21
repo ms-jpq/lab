@@ -16,4 +16,4 @@ ExecSearchPath  = %t/current-system/sw/bin
 Environment     = PROXY_URL=socks5://127.0.0.1:40000
 Environment     = TEST_URI=
 
-ExecStart       = %E/local/warp/libexec/monitor.sh ${PROXY_URL} ${TEST_URI}
+ExecStart       = %t/current-system/sw/lib/libexec/warp/monitor.sh ${PROXY_URL} ${TEST_URI}

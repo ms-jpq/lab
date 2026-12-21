@@ -2,7 +2,7 @@
 Description               = Bing Wallpapers Service
 After                     = network-online.target
 RequiresMountsFor         = /media
-ConditionFileIsExecutable = %E/local/bing/libexec/pull.sh
+ConditionFileIsExecutable = %t/current-system/sw/lib/libexec/bing/pull.sh
 
 [[Service]]
 Type                      = oneshot
@@ -13,4 +13,4 @@ PrivateTmp                = yes
 ReadWritePaths            = %T %V /media/ENV_FS_WALLPAPER
 
 Environment               = DIR=/media/ENV_FS_WALLPAPER
-ExecStart                 = %E/local/bing/libexec/pull.sh ${DIR}
+ExecStart                 = %t/current-system/sw/lib/libexec/bing/pull.sh ${DIR}

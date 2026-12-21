@@ -12,10 +12,10 @@ in
     "root/.config/yazi/!yazi.toml" = posix + "/.config/yazi/yazi.toml";
     "root/.local/bin/!c.sh" = shellrc + "/zsh/iso/bin/c.sh";
 
-    "etc/local/qemu/!cloud-init" = posix + "/.local/opt/qemu/cloud-init";
-    "etc/local/qemu/libexec/!cloud-init.sh" = posix + "/.local/opt/qemu/libexec/cloud-init.sh";
-    "etc/local/qemu/libexec/!ip64alloc.sh" = posix + "/.local/opt/qemu/libexec/ip64alloc.sh";
-    "etc/local/qemu/libexec/!pprint.sh" = posix + "/.local/opt/qemu/libexec/pprint.sh";
+    "lib/libexec/qemu/!cloud-init" = posix + "/.local/opt/qemu/cloud-init";
+    "lib/libexec/qemu/libexec/!cloud-init.sh" = posix + "/.local/opt/qemu/libexec/cloud-init.sh";
+    "lib/libexec/qemu/libexec/!ip64alloc.sh" = posix + "/.local/opt/qemu/libexec/ip64alloc.sh";
+    "lib/libexec/qemu/libexec/!pprint.sh" = posix + "/.local/opt/qemu/libexec/pprint.sh";
 
     "etc/ssh/!sshd_config.d" = ubuntu + "/etc/ssh/sshd_config.d";
     "etc/sysctl.d/!50-tcp-congestion.conf" = ubuntu + "/usr/local/lib/sysctl.d/50-tcp-congestion.conf";

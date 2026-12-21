@@ -46,4 +46,4 @@ XARGS=(
   -- "$0" '%'
 )
 
-printf -- '%s\0' "$BASE/../stacks"/*/docker-compose.yml | UNDER=1 "${XARGS[@]}"
+printf -- '%s\0' /etc/local/docker-compose/stacks/*/docker-compose.yml | UNDER=1 "${XARGS[@]}"

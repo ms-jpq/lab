@@ -14,5 +14,5 @@ Content-Type: text/plain; charset=utf-8
 EOF
 
 hr.sh
-/etc/local/vb/libexec/resolv-ip.sh
+/run/current-system/sw/lib/libexec/vb/resolv-ip.sh
 hr.sh

@@ -28,5 +28,5 @@ ExecSearchPath      = %t/current-system/sw/bin
 Environment         = PGDATA=%S/local/%j/%i
 
 ExecStartPre        = mkdir -v -p -- %T/pgstats
-ExecStart           = %E/local/postgresql/libexec/pg-path.sh %i postgres
+ExecStart           = %t/current-system/sw/lib/libexec/postgresql/pg-path.sh %i postgres
 ExecReload          = kill -HUP -- $MAINPID

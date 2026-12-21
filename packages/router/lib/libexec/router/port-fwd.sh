@@ -3,14 +3,13 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-BASE="${0%/*}"
 RUN="$1"
-NFT="$BASE/../forward.d"
+NFT='/etc/local/router/forward.d'
 SCRIPT="$RUN/tr.sed"
 OLD="$RUN/old.nft"
 NEW="$RUN/new.nft"
 
-LS="$(/etc/local/vb/libexec/resolv-ip.sh)"
+LS="$(/run/current-system/sw/lib/libexec/vb/resolv-ip.sh)"
 readarray -t -- LINES <<< "$LS"
 SED=()
 declare -A -- SEEN=()

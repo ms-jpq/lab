@@ -15,4 +15,4 @@ ProtectHome    = yes
 PrivateTmp     = yes
 
 ExecSearchPath = %t/current-system/sw/bin
-ExecStart      = %E/local/age/libexec/decrypt.sh
+ExecStart      = %t/current-system/sw/lib/libexec/age/decrypt.sh

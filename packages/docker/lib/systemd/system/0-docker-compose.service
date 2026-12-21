@@ -21,4 +21,4 @@ PrivateTmp              = yes
 ReadWritePaths          = %t
 
 ExecSearchPath          = %t/current-system/sw/bin
-ExecStart               = %E/local/docker-compose/libexec/up.sh
+ExecStart               = %t/current-system/sw/lib/libexec/docker-compose/up.sh

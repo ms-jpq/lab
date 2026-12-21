@@ -4,7 +4,7 @@ set -Eeuo pipefail
 shopt -s inherit_errexit
 shopt -u failglob
 
-DNSSD_TEMPLATES="${0%/*}/../dnssd"
+DNSSD_TEMPLATES='/etc/local/nfs/dnssd'
 
 EXPORTS="$(awk -- 'NF && $1 !~ /^#/ { print $1 }' /etc/exports /etc/exports.d/*.exports)"
 

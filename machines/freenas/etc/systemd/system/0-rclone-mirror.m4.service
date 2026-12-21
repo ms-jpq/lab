@@ -4,7 +4,7 @@ After                     = network-online.target
 RequiresMountsFor         = /media %S/local/rclone
 
 ConditionPathExists       = %S/local/rclone/rclone.conf
-ConditionFileIsExecutable = %E/local/rclone/libexec/sync.sh
+ConditionFileIsExecutable = %t/current-system/sw/lib/libexec/rclone/sync.sh
 
 [[Service]]
 Type                      = oneshot
@@ -24,4 +24,4 @@ TemporaryFileSystem       = /media:ro
 BindReadOnlyPaths         = /media/PATH:/media/PATH
 # ], m5_assert([ENV_RCLONE_LOCAL]))
 
-ExecStart                 = %E/local/rclone/libexec/sync.sh
+ExecStart                 = %t/current-system/sw/lib/libexec/rclone/sync.sh

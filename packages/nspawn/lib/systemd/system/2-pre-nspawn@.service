@@ -20,4 +20,4 @@ PrivateTmp          = yes
 Environment         = SRC=%t/current-system/sw/share/nixos-guest/container
 Environment         = DST=%S/local/nspawn/%I/fs
 
-ExecStart           = %E/local/nspawn/libexec/systemd-pre-nspawn.sh ${SRC} ${DST}
+ExecStart           = %t/current-system/sw/lib/libexec/nspawn/systemd-pre-nspawn.sh ${SRC} ${DST}

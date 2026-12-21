@@ -34,4 +34,4 @@ if [[ -z ${ARGV:-} ]] && ((USAGE < (10 ** 8))); then
   done
 fi
 
-exec -- "${0%/*}/../bin/q35.sh" "${ARGZ[@]}"
+exec -- /etc/local/qemu/bin/q35.sh "${ARGZ[@]}"

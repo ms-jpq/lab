@@ -24,7 +24,7 @@ WG_PEERS="$(read-list.sh wg)"
 : "${IPV4_NET?}"
 
 SYSTEMD='/run/systemd/network'
-SELF="${0%/*}/.."
+SELF='/etc/local/wireguard'
 SERVER_PRIVATE_KEY="$VAR/self.key"
 
 mkdir -v --parents -- "$SYSTEMD" "$VAR" "$CACHE"
@@ -57,7 +57,7 @@ for PEER in "${PEERS[@]}"; do
     continue
   fi
 
-  IPV6="$IPV6_NETWORK:$(/etc/local/vb/libexec/ip64alloc.sh <<< "$PEER")/48"
+  IPV6="$IPV6_NETWORK:$(/run/current-system/sw/lib/libexec/vb/ip64alloc.sh <<< "$PEER")/48"
 
   for ((I = 0; ; I++)); do
     ID="$I-$PEER"

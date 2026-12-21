@@ -6,7 +6,7 @@ shopt -s inherit_errexit
 : "${RUN?}"
 : "${PROTOCOL?}"
 
-ROOT="${0%/*}/.."
+ROOT='/etc/local/openvpn'
 
 {
   envsubst < "$ROOT/server.ovpn"
