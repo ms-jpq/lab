@@ -19,6 +19,25 @@ in
     link("wan", 2)
     link("lan2", 3)
     link("guest", 4)
+    machine.wait_for_unit("nftables@machine.service")
+    machine.succeed("nft add element inet user masq_ifs '{ vb0 }'")
+
+    for stage in ["boot", "overlay", "base"]:
+        with subtest(f"router interfaces after {stage}"):
+            if stage != "boot":
+                # Remove only the LAN entries so stale membership cannot mask a missing registration.
+                for group in ["authorized_ifs", "masq_ifs"]:
+                    machine.succeed(f"nft delete element inet user {group} '{{ lan, lan2 }}'")
+                machine.succeed(f"systemctl restart nftables@{stage}.service")
+                machine.wait_for_unit("nftables@machine.service")
+
+            for group in ["authorized_ifs", "masq_ifs"]:
+                for interface in ["lan", "lan2"]:
+                    machine.succeed(f"nft get element inet user {group} '{{ {interface} }}'")
+                machine.fail(f"nft get element inet user {group} '{{ wan }}'")
+            machine.succeed("nft get element inet user masq_ifs '{ vb0 }'")
+            machine.fail("nft get element inet user authorized_ifs '{ vb0 }'")
+
     machine.succeed("nft add element inet user transit_ifs '{ guest }'")
     start_dnsmasq()
     machine.succeed("ip netns exec wan ping -c1 10.42.1.1")
