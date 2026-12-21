@@ -114,6 +114,7 @@ KERNEL_COMMANDS=(
   random.trust_cpu=on
   random.trust_bootloader=on
   console=hvc0
+  "systemd.hostname=$NAME"
   "root=$ROOT"
 )
 
