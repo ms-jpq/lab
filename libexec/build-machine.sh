@@ -8,8 +8,14 @@ DIR="$ROOT/var/gpg"
 LINK="$DIR/S.gpg-agent"
 SOCKET="${GPG_EXTRA_SOCKET:-$(gpgconf --list-dirs agent-extra-socket)}"
 
-mkdir -p -- "$DIR"
+if [[ -z ${GPG_LOCK:-} ]]; then
+  mkdir -p -- "$DIR"
+  trap 'GPG_LOCK=cleanup flock --nonblock --conflict-exit-code 0 "$DIR" "$0"' EXIT
+  GPG_LOCK=build flock --shared "$DIR" "$0" "$@"
+  exit
+fi
 
+ACL='group:nixbld allow read,write'
 ARGV=(
   nix build
   --impure
@@ -17,20 +23,24 @@ ARGV=(
   --include "gpg-home=$DIR"
 )
 
-case "$OSTYPE" in
-linux*)
+case "$OSTYPE:$GPG_LOCK" in
+linux*:build)
   ARGV+=(--option extra-sandbox-paths "$LINK=$SOCKET")
-
   setfacl -m g:nixbld:rw- -- "$SOCKET"
-  trap 'setfacl -x g:nixbld -- "$SOCKET"' EXIT
   ;;
-darwin*)
-  ACL='group:nixbld allow read,write'
-
-  ln -- "$SOCKET" "$LINK"
-  trap 'unlink -- "$LINK"' EXIT
+linux*:cleanup)
+  exec -- setfacl -x g:nixbld -- "$SOCKET"
+  ;;
+darwin*:build)
+  ln -f -- "$SOCKET" "$LINK"
   /bin/chmod +a "$ACL" "$LINK"
-  trap '/bin/chmod -a "$ACL" "$LINK"; unlink -- "$LINK"' EXIT
+  ;;
+darwin*:cleanup)
+  if [[ -S $LINK ]]; then
+    unlink -- "$LINK"
+    /bin/chmod -a "$ACL" "$SOCKET"
+  fi
+  exit
   ;;
 *)
   set -x
@@ -38,4 +48,4 @@ darwin*)
   ;;
 esac
 
-"${ARGV[@]}" "$@"
+exec -- "${ARGV[@]}" "$@"
