@@ -1,12 +1,8 @@
 {
   "ENV_DDNS_TYPE": "nat",
-  "ENV_HOST_ALLOW_LIST": [
+  "ENV_HOST_FORWARD_LIST": [
     "XBOX.enp1s0.opnsense.home.arpa@tcp*3074",
     "XBOX.enp1s0.opnsense.home.arpa@udp*3074"
-  ],
-  "ENV_HOST_FORWARD_LIST": [
-    "XBOX.enp1s0.opnsense.home.arpa@tcp*3074:3074",
-    "XBOX.enp1s0.opnsense.home.arpa@udp*3074:3074"
   ],
   "ENV_INDEX": [
     "freenas.enp1s0.pfsense",

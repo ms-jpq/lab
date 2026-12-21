@@ -3,47 +3,78 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-RUN="$1"
-NFT='/etc/local/router/forward.d'
-SCRIPT="$RUN/tr.sed"
-OLD="$RUN/old.nft"
-NEW="$RUN/new.nft"
+ACTION="$1"
+_MAC_OR_DUID="${2:-}"
+ADDRESS="${3:-}"
+NAME="${4:-}"
 
-LS="$(/run/current-system/sw/lib/libexec/vb/resolv-ip.sh)"
-readarray -t -- LINES <<< "$LS"
-SED=()
-declare -A -- SEEN=()
+if [[ -z $NAME ]]; then
+  exit 0
+fi
 
-for LINE in "${LINES[@]}"; do
-  DOMAIN="${LINE%% *}"
-  IP="${LINE##* }"
-  if [[ $DOMAIN =~ \* ]]; then
+case "$ACTION" in
+add | old)
+  if [[ -z ${DNSMASQ_TIME_REMAINING:-} ]]; then
+    exit 0
+  fi
+  ;;
+del)
+  ;;
+*)
+  exit 0
+  ;;
+esac
+
+HOST="$NAME.${DNSMASQ_DOMAIN:-$DOMAIN}"
+PORTS="$(awk -F@ -v "HOST=$HOST" 'tolower($1) == tolower(HOST) { print $2 }' < /etc/local/router/forward.conf)"
+if [[ -z $PORTS ]]; then
+  exit 0
+fi
+
+ADDRESSES=("$ADDRESS")
+if [[ $ACTION != del ]] && [[ $ADDRESS != *:* ]] && [[ -n ${IPV6_ADDR:-} ]]; then
+  ANSWERS="$(dig +short +tries=1 +time=1 "@$IPV6_ADDR" -q "$HOST." -t AAAA)" || ANSWERS=''
+  readarray -t -O 1 -- ADDRESSES <<< "$ANSWERS"
+fi
+
+RULES=()
+for IP in "${ADDRESSES[@]}"; do
+  if ! [[ $IP =~ ^[[:xdigit:].:]+$ ]]; then
     continue
   fi
 
-  TR="$DOMAIN"
-  TR="${TR//'.'/'\.'}"
-  if [[ $IP =~ : ]]; then
-    if [[ $IP =~ ^fd ]]; then
-      STAT='i'
+  case "$IP" in
+  *.*)
+    TABLE=fw_v4
+    ;;
+  f[cd]*:*)
+    TABLE=fw_v6
+    ;;
+  [23]*:*)
+    TABLE=pass_v6
+    ;;
+  *)
+    continue
+    ;;
+  esac
+
+  while IFS='*:' read -r -- PROTO FROM TO; do
+    TO="${TO:-$FROM}"
+    if [[ $TABLE == pass_v6 ]]; then
+      KEY="$PROTO . $TO . $IP"
+      VALUE=''
     else
-      N=$((SEEN["$DOMAIN"]++))
-      STAT="e$((N))"
+      KEY="$PROTO . $FROM"
+      VALUE=" : $IP . $TO"
     fi
-    SED+=("s/'$TR:6$STAT'/$IP/p")
-  else
-    SED+=("s/'$TR:4'/$IP/p")
-  fi
+
+    RULES+=("destroy element inet user $TABLE { $KEY }")
+    if [[ $ACTION != del ]]; then
+      RULES+=("add element inet user $TABLE { $KEY timeout ${DNSMASQ_TIME_REMAINING}s$VALUE }")
+    fi
+  done <<< "$PORTS"
 done
 
-printf -- '%s\n' "${SED[@]}" > "$SCRIPT"
-
-{
-  cat -- "$NFT/0-flush.nft"
-  sed --regexp-extended --quiet --file "$SCRIPT" "$NFT/1-elements.nft"
-} > "$NEW"
-
-if ! [[ -f $OLD ]] || ! diff --brief -- "$OLD" "$NEW"; then
-  nft --file "$NEW"
-  mv -v -f -- "$NEW" "$OLD"
+if ((${#RULES[@]})); then
+  printf -- '%s\n' "${RULES[@]}" | nft --file -
 fi

@@ -1,9 +1,6 @@
 {
   "ENV_DDNS_TYPE": "nat",
-  "ENV_HOST_ALLOW_LIST": ["freenas.enp1s0.pfsense.home.arpa@tcp*postgresql"],
-  "ENV_HOST_FORWARD_LIST": [
-    "freenas.enp1s0.pfsense.home.arpa@tcp*postgresql:postgresql"
-  ],
+  "ENV_HOST_FORWARD_LIST": ["freenas.enp1s0.pfsense.home.arpa@tcp*postgresql"],
   "ENV_INDEX": ["/die/die/die"],
   "ENV_MACHINES": ["freenas.enp1s0.pfsense", "pfsense.enp1s0.pfsense"],
   "ENV_MTLS_PORTALS": [

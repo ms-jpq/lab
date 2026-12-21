@@ -36,7 +36,6 @@ in
       systemd.packages = [ (pkgs.linkFarm "nftables-units" { lib = ../../packages/nftables/lib; }) ];
       systemd.targets.sysinit.wants = [ "nftables@machine.service" ];
       environment.etc = {
-        "flush.nft".source = ../../packages/router/etc/local/router/forward.d/0-flush.nft;
         "local/nftables/base.d".source = rules + "/base.d";
         "local/nftables/machine.d".source = rules + "/machine.d";
         "local/nftables/overlay.d/0-chains.nft".source = rules + "/overlay.d/0-chains.nft";
@@ -111,7 +110,7 @@ in
             wan.fail(direct)
             router.succeed(f"nft add element inet user pass_{family} '{{ tcp . 8080 . {host} }}'")
             assert wan.succeed(direct) == "lan"
-            router.succeed("nft -f /etc/flush.nft")
+            router.succeed(f"nft flush map inet user fw_{family}", f"nft flush set inet user pass_{family}")
             wan.fail(direct, forwarded)
   '';
 }

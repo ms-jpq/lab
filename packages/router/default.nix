@@ -22,6 +22,10 @@
     }
     // tracks [
       {
+        unit = "2-dnsmasq@";
+        pattern = "etc/local/router/forward[.]conf";
+      }
+      {
         unit = "1-tc@";
         pattern = "etc/local/default/([^/]+)[.]tc[.]env";
       }
