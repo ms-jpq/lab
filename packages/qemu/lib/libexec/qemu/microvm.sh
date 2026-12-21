@@ -91,6 +91,9 @@ ARGV=(
 
 if [[ -n ${CREDENTIALS_DIRECTORY:-} ]]; then
   ARGV+=(-fw_cfg "name=opt/io.systemd.credentials/ssh.authorized_keys.root,file=$CREDENTIALS_DIRECTORY/authorized_keys")
+  if [[ -f $CREDENTIALS_DIRECTORY/vmm.notify_socket ]]; then
+    ARGV+=(-fw_cfg "name=opt/io.systemd.credentials/vmm.notify_socket,file=$CREDENTIALS_DIRECTORY/vmm.notify_socket")
+  fi
 fi
 
 if [[ -n ${PIDFILE:-} ]]; then
