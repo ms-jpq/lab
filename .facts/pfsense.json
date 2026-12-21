@@ -1,8 +1,8 @@
 {
-  "ENV_AUTHORIZED_IFS": ["enp1s0"],
   "ENV_DDNS_TYPE": "nat",
   "ENV_HOST_FORWARD_LIST": ["freenas.enp1s0.pfsense.home.arpa@tcp*postgresql"],
   "ENV_INDEX": ["/die/die/die"],
+  "ENV_LAN_IFS": ["enp1s0"],
   "ENV_MACHINES": ["freenas.enp1s0.pfsense", "pfsense.enp1s0.pfsense"],
   "ENV_MTLS_PORTALS": [
     "m5_for([MACH], [MACH@MACH.home.arpa:8443,], ENV_MACHINES)"

@@ -1,5 +1,4 @@
 {
-  "ENV_AUTHORIZED_IFS": ["enp1s0"],
   "ENV_DDNS_TYPE": "nat",
   "ENV_HOST_FORWARD_LIST": [
     "XBOX.enp1s0.opnsense.home.arpa@tcp*3074",
@@ -20,6 +19,7 @@
     "freenas.enp1s0.pfsense/youtube-dl",
     "freenas.enp1s0.pfsense/zfs.sh"
   ],
+  "ENV_LAN_IFS": ["enp1s0"],
   "ENV_MACHINES": [
     "droplet.w-0.droplet",
     "esxi.enp1s0.opnsense",

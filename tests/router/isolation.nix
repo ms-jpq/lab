@@ -17,7 +17,7 @@ in
   testScript = network.links + ''
     link("lan", 1)
     link("wan", 2)
-    link("authorized", 3)
+    link("lan2", 3)
     link("guest", 4)
     machine.succeed("nft add element inet user internal_ifs '{ guest }'")
     start_dnsmasq()
@@ -29,22 +29,21 @@ in
         machine.fail("ip netns exec guest " + query)
 
     machine.succeed("systemctl stop fixture.target 2-dnsmasq@lan.service")
-    for protocol, port, allowed in [
-        ("UDP4", 67, "lan"),
-        ("UDP6", 547, "lan"),
-        ("UDP4", 5353, "lan"),
-        ("UDP4", 123, "lan"),
-        ("TCP4", 8443, "authorized"),
-        ("UDP4", 8443, "authorized"),
+    for protocol, port in [
+        ("UDP4", 67),
+        ("UDP6", 547),
+        ("UDP4", 5353),
+        ("UDP4", 123),
+        ("TCP4", 8443),
+        ("UDP4", 8443),
     ]:
         address = "[2001:db8:42:1::1]" if protocol == "UDP6" else "10.42.1.1"
         machine.succeed(f"socat {protocol}-LISTEN:{port},bind={address},reuseaddr,fork EXEC:cat >&/dev/null &")
         def probe(zone):
             return f"echo spot | ip netns exec {zone} socat -T2 - {protocol}:{address}:{port} | grep -qx spot"
-        machine.wait_until_succeeds(probe(allowed), timeout=10)
+        for interface in ["lan", "lan2"]:
+            machine.wait_until_succeeds(probe(interface), timeout=10)
         machine.fail(probe("wan"))
         machine.fail(probe("guest"))
-        if allowed == "authorized":
-            machine.fail(probe("lan"))
   '';
 }
