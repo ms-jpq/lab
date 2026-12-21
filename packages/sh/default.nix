@@ -7,10 +7,10 @@ in
 {
   out = pkgs.linkFarm "sh" {
     "!default.nix" = ./default.nix;
-    "root/.config/bat/!config" = posix + "/.config/bat/config";
-    "root/.config/bottom/!bottom.toml" = posix + "/.config/bottom/bottom.toml";
-    "root/.config/yazi/!yazi.toml" = posix + "/.config/yazi/yazi.toml";
-    "root/.local/bin/!c.sh" = shellrc + "/zsh/iso/bin/c.sh";
+    "bin/!c.sh" = shellrc + "/zsh/iso/bin/c.sh";
+    "etc/xdg/bat/!config" = posix + "/.config/bat/config";
+    "etc/xdg/bottom/!bottom.toml" = posix + "/.config/bottom/bottom.toml";
+    "etc/xdg/yazi/!yazi.toml" = posix + "/.config/yazi/yazi.toml";
 
     "lib/libexec/qemu/!cloud-init" = posix + "/.local/opt/qemu/cloud-init";
     "lib/libexec/qemu/libexec/!cloud-init.sh" = posix + "/.local/opt/qemu/libexec/cloud-init.sh";

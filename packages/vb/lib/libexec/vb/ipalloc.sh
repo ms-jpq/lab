@@ -10,6 +10,7 @@ IFACE="$3"
 IPV4_PREFIX="$4"
 IGNORE_EXTERNAL="$5"
 RECORD="$RUN/$IFACE.env"
+CACHE="$RUN/$IFACE.cache"
 
 if [[ -z ${LOCKED:-} ]]; then
   mkdir -v --parents -- "$RUN" >&2
@@ -46,7 +47,21 @@ for ROUTE in "${N[@]}"; do
   fi
 done
 
-IPV4_IF="$("${0%/*}/ip4alloc.py" --no "${NOPE[@]}" -- "$IPV4_PREFIX")"
+ALLOC=("${0%/*}/ip4alloc.py" --no "${NOPE[@]}")
+IPV4_IF=''
+if [[ -f $CACHE ]]; then
+  MTIME="$(stat --format=%Y -- "$CACHE")"
+  if ((EPOCHSECONDS - MTIME < 60)); then
+    NET="$(sed --quiet -- 's/^IPV4_NET=//p' "$CACHE")"
+    if [[ $NET == */"$IPV4_PREFIX" ]]; then
+      IPV4_IF="$("${ALLOC[@]}" --reservoir "$NET" -- "$IPV4_PREFIX")" || IPV4_IF=''
+    fi
+  fi
+fi
+
+if [[ -z $IPV4_IF ]]; then
+  IPV4_IF="$("${ALLOC[@]}" -- "$IPV4_PREFIX")"
+fi
 IPV4_ADDR="${IPV4_IF%%/*}"
 
 IPV6_ULA="$("${0%/*}/ula48.sh")"

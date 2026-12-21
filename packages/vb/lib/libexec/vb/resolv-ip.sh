@@ -26,10 +26,12 @@ for FILE in /run/local/dnsmasq/*/leases; do
   fi
 
   DOMAIN="$ETH.$HOSTNAME.home.arpa"
+
   unset -- IPV6_ADDR
   # shellcheck disable=SC1090
   source -- "$ALLOCATION"
   : "${IPV6_ADDR?}"
+
   LS="$(awk -- '$4 ~ /[^*]/ { print $4 }' "$FILE" | sort --unique)"
   awk -v "ETH=$ETH" -v "HOSTNAME=$HOSTNAME" -- "$A1" "$FILE" >> "$TMP"
   readarray -t -- LINES <<< "$LS"
