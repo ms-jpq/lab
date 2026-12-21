@@ -76,8 +76,7 @@ def _routes(patterns: tuple[str, ...]) -> Iterator[str]:
             seen.add(net)
 
 
-def _push(zone: str) -> Iterator[str]:
-    patterns = tuple(_interfaces(f"{zone}_ifs"))
+def _push(patterns: tuple[str, ...]) -> Iterator[str]:
     for domain in sorted(set(_domains(patterns))):
         yield f'push "dns server 0 resolve-domains {domain}"'
 
@@ -99,9 +98,14 @@ def _main() -> None:
     b.mkdir(exist_ok=True)
     pending = b if current.resolve() == a.resolve() else a
 
+    authorized = set(_interfaces("authorized_ifs"))
+    internal = set(_interfaces("internal_ifs")) | set(_interfaces("masq_ifs"))
     files = {
-        f"{zone}.conf": "".join(chain.from_iterable(zip(_push(zone), repeat(linesep))))
-        for zone in ("internal", "authorized")
+        name: "".join(chain.from_iterable(zip(_push(tuple(patterns)), repeat(linesep))))
+        for name, patterns in (
+            ("internal.conf", internal - authorized),
+            ("authorized.conf", authorized),
+        )
     }
     if current.exists() and all(
         (current / name).is_file() and (current / name).read_text() == data

@@ -60,7 +60,7 @@ in
             f"ip -n {interface} route add default via {network}.1",
         )
 
-    for port in [80, 8008, 9000, 29999, 30000, 32767, 32768]:
+    for port in [22, 80, 8008, 9000, 29999, 30000, 32767, 32768]:
         firewall.succeed(
             f"ip netns exec backend socat TCP-LISTEN:{port},reuseaddr,fork EXEC:cat >&/dev/null &"
         )
@@ -82,6 +82,15 @@ in
         firewall.fail(probe + "8008", probe + "9000")
         firewall.succeed("nft delete element inet user external_ifs '{ guest }'")
         firewall.succeed("nft flush set inet user pass_v4")
+
+    with subtest("managed interfaces can forward SSH and reach WAN"):
+        firewall.succeed("nft add element inet user masq_ifs '{ guest }'", probe + "22")
+        firewall.fail(probe + "29999")
+        firewall.succeed("nft add element inet user external_ifs '{ backend }'", probe + "29999")
+        firewall.succeed(
+            "nft delete element inet user external_ifs '{ backend }'",
+            "nft delete element inet user masq_ifs '{ guest }'",
+        )
 
     with subtest("LAN DNS and NTP are redirected to the local service"):
         firewall.succeed("nft add element inet user masq_ifs '{ guest }'")

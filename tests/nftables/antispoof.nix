@@ -14,11 +14,12 @@ in
       add element inet user internal_ifs { lan }
       add element inet user external_ifs { wan }
       add element inet user authorized_ifs { authorized }
+      add element inet user masq_ifs { authorized, vb }
       add element inet user restricted_ports { udp . 8443 }
     '';
   };
   testScript = network.links + ''
-    zones = {"lan": 1, "wan": 2, "authorized": 3}
+    zones = {"lan": 1, "wan": 2, "authorized": 3, "vb": 4}
     for zone, subnet in zones.items():
         link(zone, subnet)
         machine.succeed(f"ip netns exec {zone} ping -6 -c1 -W3 2001:db8:42:{subnet}::1")
