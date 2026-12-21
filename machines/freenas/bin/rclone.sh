@@ -3,4 +3,5 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
+install -d -m 0700 -- /var/lib/local/rclone
 exec -- rclone --config /var/lib/local/rclone/rclone.conf "$@"

@@ -14,6 +14,8 @@ Content-Type: text/plain; charset=utf-8
 
 EOF
 
-hr-run.sh tree --dirsfirst -F -a -L 3 -- /var/lib/local/qemu
+if [[ -d /var/lib/local/qemu ]]; then
+  hr-run.sh tree --dirsfirst -F -a -L 3 -- /var/lib/local/qemu
+fi
 hr-run.sh systemctl --no-pager status --lines 0 -- '2-qemu-microvm@*.service' || true
 hr-run.sh systemctl --no-pager status --lines 0 -- '2-qemu-q35@*.service' || true

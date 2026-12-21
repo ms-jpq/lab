@@ -11,6 +11,8 @@ ExecSearchPath      = %t/current-system/sw/bin
 Slice               = machine.slice
 Type                = oneshot
 RemainAfterExit     = yes
+StateDirectory      = local/%J
+CacheDirectory      = local/%J/services
 
 Environment         = ROOT=%S/local/%J/%I
 
