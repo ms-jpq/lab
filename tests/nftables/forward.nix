@@ -101,14 +101,14 @@ in
             echo = f"echo local | {guest}socat -T2 - {transport}:192.0.2.2:{port}"
             firewall.wait_until_succeeds(echo + " | grep -qx local", timeout=15)
         firewall.succeed("nft delete element inet user masq_ifs '{ guest }'")
-        for interfaces in ["internal_ifs", "authorized_ifs"]:
+        for interfaces in ["transit_ifs", "authorized_ifs"]:
             firewall.succeed(f"nft add element inet user {interfaces} '{{ guest }}'")
             firewall.fail(guest + "nc -zw2 192.0.2.2 53")
             firewall.succeed(f"nft delete element inet user {interfaces} '{{ guest }}'")
 
     with subtest("Squid may initiate connections only on WAN"):
         squid = "runuser -u squid -- nc -zw2 192.0.2.2 "
-        for interfaces in ["internal_ifs", "authorized_ifs"]:
+        for interfaces in ["transit_ifs", "authorized_ifs"]:
             firewall.succeed(f"nft add element inet user {interfaces} '{{ backend }}'")
             firewall.fail(squid + "80", squid + "8008")
             firewall.succeed(f"nft delete element inet user {interfaces} '{{ backend }}'")
@@ -128,7 +128,7 @@ in
             "nft delete element inet user authorized_ifs '{ guest }'",
         )
 
-    with subtest("Docker and K3s have internal access only"):
+    with subtest("Docker and K3s can forward traffic without accessing restricted services"):
         firewall.succeed("nft add element inet user forward_ports '{ tcp . 8008 }'")
         for port in [631, 10250]:
             firewall.succeed(f"socat TCP-LISTEN:{port},reuseaddr,fork EXEC:cat >&/dev/null &")

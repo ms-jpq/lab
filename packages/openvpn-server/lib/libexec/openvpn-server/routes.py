@@ -99,11 +99,11 @@ def _main() -> None:
     pending = b if current.resolve() == a.resolve() else a
 
     authorized = set(_interfaces("authorized_ifs"))
-    internal = set(_interfaces("internal_ifs")) | set(_interfaces("masq_ifs"))
+    transit = set(_interfaces("transit_ifs")) | set(_interfaces("masq_ifs"))
     files = {
         name: "".join(chain.from_iterable(zip(_push(tuple(patterns)), repeat(linesep))))
         for name, patterns in (
-            ("internal.conf", internal - authorized),
+            ("transit.conf", transit - authorized),
             ("authorized.conf", authorized),
         )
     }

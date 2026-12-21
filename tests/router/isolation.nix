@@ -19,7 +19,7 @@ in
     link("wan", 2)
     link("lan2", 3)
     link("guest", 4)
-    machine.succeed("nft add element inet user internal_ifs '{ guest }'")
+    machine.succeed("nft add element inet user transit_ifs '{ guest }'")
     start_dnsmasq()
     machine.succeed("ip netns exec wan ping -c1 10.42.1.1")
     for transport in ["+tcp", "+notcp"]:

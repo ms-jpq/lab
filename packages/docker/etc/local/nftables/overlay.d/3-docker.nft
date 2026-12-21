@@ -2,7 +2,7 @@
 
 define DOCKER_IFS = { "docker*", "br-*" }
 
-add element inet user internal_ifs $DOCKER_IFS
+add element inet user transit_ifs $DOCKER_IFS
 
 table inet user {
   chain forward_overlay {

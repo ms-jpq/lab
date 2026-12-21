@@ -56,7 +56,7 @@ in
     machine.succeed(
         "systemctl start resolver",
         "nft add table inet user",
-        "nft 'add set inet user internal_ifs { type ifname; flags interval; elements = { lan0 }; }'",
+        "nft 'add set inet user transit_ifs { type ifname; flags interval; elements = { lan0 }; }'",
         "nft 'add set inet user authorized_ifs { type ifname; flags interval; elements = { lan1 }; }'",
         "nft 'add set inet user masq_ifs { type ifname; elements = { lan1, o-udp0, o-tcp0 }; }'",
         "for dev in lan0 lan1 wan0 o-tcp0; do ip link add $dev type dummy && ip link set $dev up; done",
@@ -108,8 +108,8 @@ in
     assert "1-ovpn-routes.service" not in after
     query = "dig +short @127.0.0.1 -p 1053 "
     current = "/run/local/openvpn-server/routes/current"
-    machine.succeed(f"grep -F 'o-tcp0.machine.home.arpa' {current}/internal.conf")
-    machine.fail(f"grep -F 'fd42:1::/64' {current}/internal.conf")
+    machine.succeed(f"grep -F 'o-tcp0.machine.home.arpa' {current}/transit.conf")
+    machine.fail(f"grep -F 'fd42:1::/64' {current}/transit.conf")
     machine.fail(f"grep -E '192[.]168[.]42[.]0|lan0.machine.home.arpa' {current}/authorized.conf")
     host = "spot.o-udp0.machine.home.arpa"
     machine.wait_until_succeeds(f"{query}{host} A | grep '^10[.]42[.]0[.]'", timeout=30)

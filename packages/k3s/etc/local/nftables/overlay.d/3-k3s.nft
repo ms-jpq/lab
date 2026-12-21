@@ -2,7 +2,7 @@
 
 define K3S_IFS = { "veth*", "cni*", "flannel*" }
 
-add element inet user internal_ifs $K3S_IFS
+add element inet user transit_ifs $K3S_IFS
 add element inet user exposed_ports { tcp . 6443 }
 add element inet user restricted_ports { tcp . 10250 }
 

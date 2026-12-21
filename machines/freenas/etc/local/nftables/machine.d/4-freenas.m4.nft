@@ -3,7 +3,7 @@
 add element inet user authorized_ifs { m5_assert([ENV_MACVLAN_IFS]) }
 
 # m5_for([IF], [
-add element inet user internal_ifs { IF }
-# ], m5_or([ENV_INTERNAL_IFS], []))
+add element inet user transit_ifs { IF }
+# ], m5_assert([ENV_TRANSIT_IFS]))
 
 add element inet user restricted_ports { tcp . http }

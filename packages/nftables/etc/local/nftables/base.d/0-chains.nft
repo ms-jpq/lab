@@ -6,7 +6,7 @@ table inet user {
     flags interval
   }
 
-  set internal_ifs {
+  set transit_ifs {
     type  ifname
     flags interval
   }

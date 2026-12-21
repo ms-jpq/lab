@@ -5,7 +5,6 @@
   "ENV_FS_NTFS": "ntfs",
   "ENV_FS_TV": "media/TV",
   "ENV_FS_WALLPAPER": "wallpapers",
-  "ENV_INTERNAL_IFS": ["w-opnsense"],
   "ENV_JOURNAL_HOSTS": [
     "droplet.w-0.droplet.home.arpa",
     "esxi.enp1s0.opnsense.home.arpa",
@@ -27,6 +26,7 @@
   ],
   "ENV_PROMETHEUS_K3S_HOSTS": ["droplet.w-0.droplet.home.arpa"],
   "ENV_RCLONE_LOCAL": ["gray", "hao", "media", "wallpapers", "downloads/done"],
+  "ENV_TRANSIT_IFS": ["w-opnsense"],
   "ENV_WEB_EXPORTS": ["ENV_NFS_EXPORTS", "bt", "downloads", "media"],
   "ENV_WG_PEERS": [],
   "ENV_ZFS_MEM": 30,
