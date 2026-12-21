@@ -22,7 +22,7 @@
     "m5_for([MACH], [MACH.SEC_TLD,], ENV_MACHINES)"
   ],
   "SEC_CNAMES": [
-    "m5_for([MACH], [MACH.SEC_TLD=ENV_MACHINE.w-0.ENV_MACHINE.home.arpa,], ENV_MACHINES)"
+    "m5_for([MACH], [MACH.SEC_TLD=_gateway.home.arpa,], ENV_MACHINES)"
   ],
   "SEC_OVPN_SERVER_NAME": "SEC_WG_SERVER_NAME",
   "SEC_PUBLIC_SITES": ["otlp.*"],

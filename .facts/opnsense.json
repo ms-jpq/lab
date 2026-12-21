@@ -47,7 +47,7 @@
     "m5_for([MACH], [MACH.SEC_TLD,], ENV_MACHINES)"
   ],
   "SEC_CNAMES": [
-    "m5_for([SITE], [SITE=ENV_MACHINE.w-0.ENV_MACHINE.home.arpa,], SEC_CERTBOT_SITES)"
+    "m5_for([SITE], [SITE=_gateway.home.arpa,], SEC_CERTBOT_SITES)"
   ],
   "SEC_OVPN_SERVER_NAME": "SEC_WG_SERVER_NAME",
   "SEC_PUBLIC_SITES": [],
