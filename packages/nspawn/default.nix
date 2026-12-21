@@ -4,7 +4,7 @@
     ../btrfs
     ../dnsmasq
     ../nixos-guest
-    ../vb
+    ../vnet
   ];
 
   nixos = {

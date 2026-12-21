@@ -13,7 +13,7 @@ in
   imports = [
     ../dnsmasq
     ../mtls
-    ../vb
+    ../vnet
   ];
 
   nixos.environment.systemPackages = [ pkgs.openvpn ];

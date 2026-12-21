@@ -57,7 +57,7 @@ for PEER in "${PEERS[@]}"; do
     continue
   fi
 
-  IPV6="$IPV6_NETWORK:$(/run/current-system/sw/lib/libexec/vb/ip64alloc.sh <<< "$PEER")/48"
+  IPV6="$IPV6_NETWORK:$(/run/current-system/sw/lib/libexec/vnet/ip64alloc.sh <<< "$PEER")/48"
 
   for ((I = 0; ; I++)); do
     ID="$I-$PEER"

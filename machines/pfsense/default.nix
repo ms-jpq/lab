@@ -7,7 +7,7 @@
     ../../packages/openvpn-server
     ../../packages/router
     ../../packages/service-monitor
-    ../../packages/vb
+    ../../packages/vnet
     # ../../packages/wireguard-server
   ];
 

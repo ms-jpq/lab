@@ -2,7 +2,7 @@
 {
   imports = [
     ../dnsmasq
-    ../vb
+    ../vnet
   ];
 
   nixos = {

@@ -1,6 +1,6 @@
 { pkgs, tracks, ... }:
 {
-  imports = [ ../vb ];
+  imports = [ ../vnet ];
 
   nixos = {
     environment.systemPackages = [ pkgs.openvpn ];

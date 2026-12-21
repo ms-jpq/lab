@@ -5,7 +5,7 @@
     ../dnsmasq
     ../squid
     ../unbound
-    ../vb
+    ../vnet
   ];
 
   nixos = {

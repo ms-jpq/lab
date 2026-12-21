@@ -1,17 +1,17 @@
 { pkgs, ... }:
 let
-  vb = ../../packages/vb/lib;
+  vnet = ../../packages/vnet/lib;
 in
 {
   name = "router-ipalloc";
   requiredFeatures.kvm = false;
   nodes.machine = {
     systemd.units."1-ip-alloc@.service".text = builtins.readFile (
-      vb + "/systemd/system/1-ip-alloc@.service"
+      vnet + "/systemd/system/1-ip-alloc@.service"
     );
     systemd.targets.fixture.wants = [ "1-ip-alloc@lan.service" ];
     environment.systemPackages = with pkgs; [
-      (linkFarm "allocator" { "lib/libexec/vb" = vb + "/libexec/vb"; })
+      (linkFarm "allocator" { "lib/libexec/vnet" = vnet + "/libexec/vnet"; })
       b3sum
       ipcalc
       iproute2
@@ -62,7 +62,7 @@ in
         lan = allocation()
         machine.succeed("systemctl stop fixture.target")
         machine.wait_until_succeeds(f"test -f {cache} && test ! -e {record}")
-        allocate = "/run/current-system/sw/lib/libexec/vb/ipalloc.sh /run/local/ip /etc/local/default"
+        allocate = "/run/current-system/sw/lib/libexec/vnet/ipalloc.sh /run/local/ip /etc/local/default"
         machine.succeed(f"{allocate} o-udp0 24 1", "systemctl start fixture.target")
         assert allocation() == lan
   '';

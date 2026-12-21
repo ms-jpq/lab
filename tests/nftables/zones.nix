@@ -19,7 +19,7 @@ let
     "pgbouncer"
     "samba"
     "telemetry-collector"
-    "vb"
+    "vnet"
     "wireguard-server"
     "wsdd"
   ];

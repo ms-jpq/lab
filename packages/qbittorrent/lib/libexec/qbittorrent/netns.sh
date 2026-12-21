@@ -113,6 +113,6 @@ done
   if ((${#DNS_SERVERS[@]})); then
     printf -- 'nameserver %s\n' "${DNS_SERVERS[@]}"
   else
-    cat -- /etc/local/vb/netns/resolv.conf
+    cat -- /etc/local/vnet/netns/resolv.conf
   fi
 } > "/etc/netns/$NETNS/resolv.conf"

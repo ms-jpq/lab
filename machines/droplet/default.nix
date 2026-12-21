@@ -8,7 +8,7 @@
     ../../packages/k3s
     ../../packages/mail
     ../../packages/service-monitor
-    ../../packages/vb
+    ../../packages/vnet
     ../../packages/wireguard-server
     ../../packages/xray
   ];

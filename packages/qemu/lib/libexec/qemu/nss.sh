@@ -10,7 +10,7 @@ DNSMASQ_CONF="$2"
 HOSTS="$3"
 DOMAIN="$4"
 
-LO64="$(/run/current-system/sw/lib/libexec/vb/ip64alloc.sh <<< "$MACHINE")"
+LO64="$(/run/current-system/sw/lib/libexec/vnet/ip64alloc.sh <<< "$MACHINE")"
 IPV6="$IPV6_NETWORK:$LO64"
 
 cp -v -- /etc/local/qemu/dhcp.conf "$DNSMASQ_CONF/dhcp.conf"

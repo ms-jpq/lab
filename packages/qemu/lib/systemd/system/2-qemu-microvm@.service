@@ -3,8 +3,8 @@ Description         = Qemu -- %N
 
 ConditionPathExists = %S/local/qemu/%I/fs/raw
 
-BindsTo             = 1-vb@v\x2d%i.service
-After               = 1-vb@v\x2d%i.service
+BindsTo             = 1-vnet@v\x2d%i.service
+After               = 1-vnet@v\x2d%i.service
 
 BindsTo             = 2-dnsmasq@v\x2d%i.service
 

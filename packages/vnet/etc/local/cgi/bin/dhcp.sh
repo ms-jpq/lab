@@ -14,5 +14,5 @@ Content-Type: text/plain; charset=utf-8
 EOF
 
 hr.sh
-/run/current-system/sw/lib/libexec/vb/resolv-ip.sh
+/run/current-system/sw/lib/libexec/vnet/resolv-ip.sh
 hr.sh

@@ -10,7 +10,7 @@
     ../../packages/qemu
     ../../packages/samba
     ../../packages/service-monitor
-    ../../packages/vb
+    ../../packages/vnet
     ../../packages/vfio
     ../../packages/wsdd
     ../../packages/zfs

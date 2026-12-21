@@ -29,7 +29,7 @@ in
         "bin/read-list.sh" = "${../../packages/unix}/bin/read-list.sh";
         "bin/m4.sh" = "${../../packages/unix}/bin/m4.sh";
         "lib/libexec/wireguard-server/alloc.sh" = wg + "/lib/libexec/wireguard-server/alloc.sh";
-        "lib/libexec/vb/ip64alloc.sh" = ../../packages/vb/lib/libexec/vb/ip64alloc.sh;
+        "lib/libexec/vnet/ip64alloc.sh" = ../../packages/vnet/lib/libexec/vnet/ip64alloc.sh;
       })
     ];
     environment.etc = {

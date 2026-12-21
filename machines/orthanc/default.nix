@@ -7,7 +7,7 @@
     ../../packages/nspawn
     ../../packages/qemu
     ../../packages/service-monitor
-    ../../packages/vb
+    ../../packages/vnet
     ../../packages/zfs
   ];
 
