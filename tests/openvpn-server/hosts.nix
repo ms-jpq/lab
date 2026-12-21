@@ -17,7 +17,8 @@ in
       openvpn
       (linkFarm "vpn-tools" {
         bin = certs + "/bin";
-        "lib/libexec" = vpn + "/lib/libexec";
+        "lib/libexec/openvpn-server" = vpn + "/lib/libexec/openvpn-server";
+        "lib/libexec/local-certs" = certs + "/lib/libexec/local-certs";
       })
     ];
     environment.etc."local/openvpn-server".source = vpn + "/etc/local/openvpn-server";
@@ -53,10 +54,18 @@ in
     machine.succeed(
         "systemd-creds encrypt --with-key=host --name=mtls.pem /run/machine.pem /run/mtls.cred",
         "systemctl start 1-ovpn@udp",
-        "cat /etc/local/mtls/ca.crt /var/cache/local/local-certs/ovpn/ssl.crt | cmp - /run/local/openvpn-server/udp/ca.crt",
-        "local-cert.sh --mode client --name guest --in-ca-pem /var/cache/local/local-certs/ovpn/ssl.pem "
+        "cat /etc/local/mtls/ca.crt /var/cache/local/local-certs/ovpn/ssl.crt | cmp - /run/local/openvpn-server/udp/ca.bundle.crt",
+        "test ! -e /run/local/local-certs/ovpn",
+        "test -s /var/cache/local/local-certs/ovpn/ssl.pem.cred",
+        "test ! -e /var/cache/local/local-certs/ovpn/ssl.key",
+        "test ! -e /var/cache/local/local-certs/ovpn/ssl.pem",
+        "cp /var/cache/local/local-certs/ovpn/ssl.pem.cred /run/original.cred",
+        "systemctl restart 1-local-cert@ovpn.service",
+        "cmp /run/original.cred /var/cache/local/local-certs/ovpn/ssl.pem.cred",
+        "systemd-run --wait --unit=guest --property=LoadCredentialEncrypted=ssl.pem:/var/cache/local/local-certs/ovpn/ssl.pem.cred "
+        "local-cert.sh --mode client --name guest --in-ca-pem /run/credentials/guest.service/ssl.pem "
         "--out-cert /run/guest.crt --out-key /run/guest.key",
-        "openssl verify -purpose sslclient -CAfile /run/local/openvpn-server/udp/ca.crt /run/guest.crt",
+        "openssl verify -purpose sslclient -CAfile /run/local/openvpn-server/udp/ca.bundle.crt /run/guest.crt",
         "systemd-run --unit=spot openvpn --client --proto udp6 --remote ::1 1194 --nobind --dev tun "
         "--ifconfig-noexec --route-noexec --explicit-exit-notify --ca /etc/local/mtls/ca.crt "
         "--cert /run/spot.pem --key /run/spot.pem --remote-cert-tls server --verify-x509-name machine.home.arpa name",

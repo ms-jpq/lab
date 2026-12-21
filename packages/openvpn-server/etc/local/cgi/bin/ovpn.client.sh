@@ -26,10 +26,10 @@ trap 'rm -rf -- "$WORK"' EXIT
 CLIENT_TLS_CRYPT="$WORK/tls-crypt.key"
 
 CLIENT="$(uuidgen)"
-local-cert.sh --mode client --name "$CLIENT" --in-ca-pem "$SERVER_SSL/ssl.pem" --out-cert "$WORK/client.crt" --out-key "$WORK/client.key"
+local-cert.sh --mode client --name "$CLIENT" --in-ca-pem "${CREDENTIALS_DIRECTORY:?}/ssl.pem" --out-cert "$WORK/client.crt" --out-key "$WORK/client.key"
 openvpn --tls-crypt-v2 "$SERVER_TLS_CRYPT" --genkey tls-crypt-v2-client "$CLIENT_TLS_CRYPT"
 
-OVPN_SERVER_NAME="$(< "${CREDENTIALS_DIRECTORY:?}/o-0.ovpn-server")"
+OVPN_SERVER_NAME="$(< "$CREDENTIALS_DIRECTORY/openvpn-server.name")"
 
 CLIENT_CA="$(< "$SERVER_SSL/ssl.crt")"
 CLIENT_CRT="$(< "$WORK/client.crt")"

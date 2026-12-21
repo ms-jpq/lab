@@ -2,21 +2,19 @@
 Description         = Local certs for %H @ %C/local/local-certs/%I
 
 RequiresMountsFor   = %C/local/local-certs
-ConditionPathExists = !%C/local/local-certs/%I/fullchain.pem
+ConditionPathExists = !%C/local/local-certs/%I/ssl.pem.cred
 
 [Service]
 Type                = oneshot
-RemainAfterExit     = yes
 Restart             = on-failure
 
 ProtectSystem       = strict
 ProtectHome         = yes
 UMask               = 0077
 
-CacheDirectory      = local local/local-certs/%I
+CacheDirectory      = local/local-certs/%I
 WorkingDirectory    = %C/local/local-certs/%I
 
 ExecSearchPath      = /run/current-system/sw/bin
-ExecStart           = local-cert.sh --mode ca --name %H --out-cert ssl.crt --out-key ssl.key --out-pem ssl.pem
-ExecStart           = ln -sTnfv -- ssl.key privkey.pem
-ExecStart           = ln -sTnfv -- ssl.pem fullchain.pem
+ExecStartPre        = +systemd-creds setup
+ExecStart           = %t/current-system/sw/lib/libexec/local-certs/encrypt.sh %H

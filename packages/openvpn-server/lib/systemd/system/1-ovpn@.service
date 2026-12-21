@@ -24,8 +24,8 @@ Environment             = MARK=0x0
 
 ExecSearchPath          = %t/current-system/sw/bin
 
-ExecStartPre            = cp --no-preserve=mode -- %E/local/mtls/ca.crt ${RUN}/ca.crt
-ExecStartPre            = dd status=none if=%C/local/local-certs/ovpn/ssl.crt of=${RUN}/ca.crt oflag=append conv=notrunc
+ExecStartPre            = cp --no-preserve=mode -- %E/local/mtls/ca.crt ${RUN}/ca.bundle.crt
+ExecStartPre            = dd status=none if=%C/local/local-certs/ovpn/ssl.crt of=${RUN}/ca.bundle.crt oflag=append conv=notrunc
 
 ExecStartPre            = %t/current-system/sw/lib/libexec/openvpn-server/config.sh
 ExecStart               = openvpn --config ${RUN}/server.ovpn
