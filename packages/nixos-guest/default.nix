@@ -8,12 +8,17 @@ let
   common = {
     nix.daemon.enable = false;
     networking = {
+      firewall.allowedUDPPorts = [ 5353 ];
       hostName = "";
+      nftables.enable = true;
       useHostResolvConf = false;
       useNetworkd = true;
     };
     services.openssh.enable = true;
-    services.resolved.settings.Resolve.Cache = "no";
+    services.resolved.settings.Resolve = {
+      Cache = "no";
+      MulticastDNS = "yes";
+    };
     system.stateVersion = config.system.stateVersion;
     users.users.root.openssh.authorizedKeys = config.users.users.root.openssh.authorizedKeys;
   };
@@ -26,9 +31,6 @@ let
     ({ modulesPath, ... }: {
       imports = [ "${modulesPath}/profiles/qemu-guest.nix" ];
       services.qemuGuest.enable = true;
-      services.resolved.settings.Resolve.MulticastDNS = "yes";
-      networking.nftables.enable = true;
-      networking.firewall.allowedUDPPorts = [ 5353 ];
       boot.loader.grub.enable = false;
       boot.initrd.kernelModules = [
         "qemu_fw_cfg"
