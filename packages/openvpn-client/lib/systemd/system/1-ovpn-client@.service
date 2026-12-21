@@ -1,0 +1,15 @@
+[Unit]
+Description             = OpenVPN client -- %I
+BindsTo                 = 1-tun@%i.service
+After                   = 1-tun@%i.service
+
+[Service]
+Restart                 = on-failure
+ProtectSystem           = strict
+ProtectHome             = yes
+PrivateTmp              = yes
+
+LoadCredentialEncrypted = %I.ovpn:%t/local/credentials.sock
+
+ExecSearchPath          = %t/current-system/sw/bin
+ExecStart               = openvpn --config %d/%I.ovpn --dev-type tun --dev %I --disable-dco

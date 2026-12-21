@@ -1,0 +1,14 @@
+[Unit]
+Description      = TUN -- %I
+StopWhenUnneeded = yes
+
+[Service]
+Type             = oneshot
+RemainAfterExit  = yes
+ProtectSystem    = strict
+ProtectHome      = yes
+PrivateTmp       = yes
+ExecSearchPath   = %t/current-system/sw/bin
+
+ExecStart        = ip tuntap add dev %I mode tun
+ExecStop         = ip tuntap del dev %I mode tun
