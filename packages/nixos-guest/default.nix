@@ -25,6 +25,7 @@ let
     common
     ({ modulesPath, ... }: {
       imports = [ "${modulesPath}/profiles/qemu-guest.nix" ];
+      services.qemuGuest.enable = true;
       boot.loader.grub.enable = false;
       boot.initrd.kernelModules = [
         "qemu_fw_cfg"
