@@ -35,7 +35,6 @@ table inet user {
   set exposed_ports {
     type  inet_proto . inet_service
     flags interval
-    elements = { tcp . ssh }
   }
 
   set restricted_ports {

@@ -11,17 +11,7 @@ table inet user {
     elements = { tcp . 8008, tcp . 9000 }
   }
 
-  set k3s_nodeports {
-    type  inet_proto . inet_service
-    flags interval
-    elements = { tcp . 30000-32767, udp . 30000-32767 }
-  }
-
   chain preraw_overlay {
     iifname @external_ifs meta l4proto . th dport @k3s_lbs counter reject comment "Forbid k8s load balancers"
-  }
-
-  chain forward_overlay {
-    iifname @authorized_ifs ct original protocol . ct original proto-dst @k3s_nodeports mark set mark | 0xb00b0000 comment "Allow k3s nodeport traffic"
   }
 }
