@@ -26,6 +26,9 @@ let
     ({ modulesPath, ... }: {
       imports = [ "${modulesPath}/profiles/qemu-guest.nix" ];
       services.qemuGuest.enable = true;
+      services.resolved.settings.Resolve.MulticastDNS = "yes";
+      networking.nftables.enable = true;
+      networking.firewall.allowedUDPPorts = [ 5353 ];
       boot.loader.grub.enable = false;
       boot.initrd.kernelModules = [
         "qemu_fw_cfg"
@@ -45,6 +48,9 @@ let
         };
       };
       systemd = {
+        network.networks = {
+          "99-ethernet-default-dhcp".networkConfig.MulticastDNS = "yes";
+        };
         sockets.nix-host = {
           wantedBy = [ "sockets.target" ];
           socketConfig.ListenStream = "/run/nix-host.sock";
