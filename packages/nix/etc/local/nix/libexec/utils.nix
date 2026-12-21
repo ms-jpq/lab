@@ -2,12 +2,7 @@
 rec {
   entries = dir: if builtins.pathExists dir then builtins.readDir dir else { };
 
-  namesOfType =
-    type: dir:
-    let
-      files = entries dir;
-    in
-    builtins.filter (name: files.${name} == type) (builtins.attrNames files);
+  namesOfType = type: dir: builtins.attrNames (lib.filterAttrs (_: kind: kind == type) (entries dir));
 
   directories = namesOfType "directory";
   symlinks = namesOfType "symlink";
@@ -18,13 +13,52 @@ rec {
       map (name: dir + "/${name}") (builtins.attrNames (builtins.readDir dir))
     );
 
-  priority =
+  linkName =
+    path:
+    if builtins.match "(etc|lib)/systemd/(system|user)/[^/]+[.]d/[^/]+[.]conf" path != null then
+      "${dirOf path}/z-${baseNameOf path}"
+    else
+      path;
+
+  namedBySuffix =
+    suffix: names:
+    lib.genAttrs (map (lib.removeSuffix suffix) (lib.filter (lib.hasSuffix suffix) names));
+
+  systemdTargets =
+    dir:
+    namedBySuffix ".target.wants" (directories dir) (target: {
+      wants = symlinks (dir + "/${target}.target.wants");
+    });
+
+  systemdServices =
+    dir: namedBySuffix ".service" (map (lib.removeSuffix ".d") (builtins.attrNames (entries dir)));
+
+  isServiceInstance = name: builtins.match ".+@.+" name != null;
+
+  etcName =
+    path:
+    let
+      reserved = [
+        "etc/systemd/system/"
+        "etc/systemd/user/"
+        "etc/udev/rules.d/"
+      ];
+    in
+    if lib.hasPrefix "etc/" path && !lib.any (prefix: lib.hasPrefix prefix path) reserved then
+      lib.removePrefix "etc/" path
+    else
+      null;
+
+  hasTmpfiles =
+    src: lib.any (lib.hasSuffix ".conf") (builtins.attrNames (entries (src + "/lib/tmpfiles.d")));
+
+  profileDirs =
     src:
-    {
-      packages = lib.mkDefault;
-      machines = lib.mkForce;
-    }
-    .${baseNameOf (dirOf src)};
+    lib.filter (dir: builtins.pathExists (src + "/${dir}")) [
+      "bin"
+      "lib/libexec"
+      "share"
+    ];
 
   listRelativeFiles =
     src:

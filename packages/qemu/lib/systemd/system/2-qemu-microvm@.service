@@ -63,7 +63,7 @@ ExecStartPre        = touch -- "${ROOT}/.#fs.lck"
 ExecStopPost        = rm -v -rf -- "${ROOT}/.#fs.lck"
 
 # TODO: systemd-vmspawn does not support macvtap, https://github.com/systemd/systemd/issues/41781
-ExecStart           = %E/local/qemu/bin/%J.sh $MACVTAP_ARGV \
+ExecStart           = %t/current-system/sw/lib/libexec/qemu/%J.sh $MACVTAP_ARGV \
                       --name ${MACHINE} \
                       --cpu ${CPU} \
                       --mem ${MEMORY} \

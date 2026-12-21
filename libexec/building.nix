@@ -14,13 +14,13 @@ let
   gpgHome = lib.escapeShellArg (toString <gpg-home>);
   shellDecrypt = "gpg --homedir ${gpgHome} --no-permission-warning --batch --quiet --no-autostart --no-default-keyring --keyring ${publicKeyring} --decrypt";
   decryptFacts = "${shellDecrypt} < ${lib.escapeShellArg "${encrypted}/${machine}.env.asc"}";
-  readSSHKey = ''sed -n -E -e "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\1/p" | tail -n 1'';
+  onlySSHKey = ''sed -n -E -e "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\1/p" | tail -n 1'';
 
   vars = {
     inherit machine shellDecrypt shellrc;
     shellEncrypt = lib.trim ''
       {
-        SSH_PUBKEY="$(${decryptFacts} | ${readSSHKey})"
+        SSH_PUBKEY="$(${decryptFacts} | ${onlySSHKey})"
         age --armor --encrypt --recipient "$SSH_PUBKEY"
       }
     '';
@@ -38,13 +38,7 @@ let
       "${baseNameOf (dirOf src)}/${baseNameOf src}" = module.out or src;
     };
 
-  stage = pkgs.linkFarm "sources" (
-    collect src
-    // {
-      "var/nix" = tools;
-      ".encrypted" = encrypted;
-    }
-  );
+  stage = pkgs.linkFarm "sources" (collect src);
 
   renderer = lib.fileset.toSource {
     root = ../.;
@@ -68,25 +62,27 @@ pkgs.runCommand "machine-${machine}"
     cp --recursive -- ${renderer} ./renderer
     patchShebangs --build ./renderer
 
-    mkdir -p -- work/machines
-    cd -- work
+    mkdir -p -- ./work/{machines,var}
+    cd -- ./work
 
-    ln -snfr -- ${dirOf src}/*/ machines/
-    rsync --recursive --relative --links --perms --chmod=u+w -- ${stage}/./{var,.encrypted,machines/*/,packages/*/} .
+    ln -sTnfr -- ${tools} ./var/nix
+    ln -sTnfr -- ${encrypted} ./.encrypted
+    ln -snfr -- ${dirOf src}/*/ ./machines/
+    rsync --recursive --relative --links --perms --chmod=u+w -- ${stage}/./{machines,packages}/*/ ./
 
     shopt -u failglob
-    CREDENTIALS=machines/${machine}/etc/local/credentials
+    CREDENTIALS=./machines/${machine}/etc/local/credentials
     for LINK in "$CREDENTIALS"/'!'*.asc; do
       NAME="''${LINK##*/!}"
       ${shellDecrypt} < "$LINK" > "$CREDENTIALS/''${NAME%.asc}"
       rm -f -- "$LINK"
     done
 
-    SSH_PUBKEY="$(${decryptFacts} | tee -- ./mach.env | ${readSSHKey})"
+    SSH_PUBKEY="$(${decryptFacts} | tee -- ./mach.env | ${onlySSHKey})"
     ../renderer/libexec/render.sh . ./mach.env "$SSH_PUBKEY"
 
-    mv -- packages/nix/etc/local/nix "$out"
+    mv -- ./packages/nix/etc/local/nix "$out"
     mkdir -- "$out/machines"
-    mv -- packages "$out/"
-    mv -- machines/${machine} "$out/machines/"
+    mv -- ./packages "$out/"
+    mv -- ./machines/${machine} "$out/machines/"
   ''
