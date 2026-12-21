@@ -9,7 +9,7 @@ $(BIN) $(VAR)/nix/share/sh: | $(VAR)/nix
 $(DEV) $(VAR)/dev/share/sh: | $(VAR)/dev
 
 flake.lock: flake.nix
-	$(NIX) flake lock
+	$(NIX) flake lock --output-lock-file '$@'
 
 $(VAR)/nix $(VAR)/dev: flake.lock flake.nix | $(VAR)
 	$(NIX) build --impure --reference-lock-file '$<' --no-link --profile '$@' -- '$(if $(filter dev,$(@F)),.#dev,.)'
