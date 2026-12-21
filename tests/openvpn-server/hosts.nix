@@ -3,6 +3,24 @@ let
   vpn = ../../packages/openvpn-server;
   certs = ../../packages/local-certs;
   units = vpn + "/lib/systemd/system";
+  client = ../../packages/openvpn-client/lib/systemd/system;
+  profile = pkgs.writeText "spot.ovpn" ''
+    client
+    verb 4
+    tls-crypt-v2 /run/spot.tcv2
+    proto udp6
+    remote ::1 1194
+    nobind
+    dev tun
+    ifconfig-noexec
+    route-noexec
+    explicit-exit-notify
+    ca /etc/local/mtls/ca.crt
+    cert /run/spot.pem
+    key /run/spot.pem
+    remote-cert-tls server
+    verify-x509-name machine.home.arpa name
+  '';
 in
 {
   name = "openvpn-server-hosts";
@@ -27,6 +45,10 @@ in
     ];
     environment.etc."local/openvpn-server".source = vpn + "/etc/local/openvpn-server";
     systemd.units = {
+      "1-tun@.service".text = builtins.readFile (client + "/1-tun@.service");
+      "1-ovpn-client@.service".text =
+        builtins.replaceStrings [ "%t/local/credentials.sock" ] [ "/run/spot.cred" ]
+          (builtins.readFile (client + "/1-ovpn-client@.service"));
       "1-ovpn-reload.path".text = builtins.readFile (units + "/1-ovpn-reload.path");
       "1-ovpn-reload.service".text = builtins.readFile (units + "/1-ovpn-reload.service");
       "1-ovpn-routes.service".text = builtins.readFile (units + "/1-ovpn-routes.service");
@@ -101,9 +123,10 @@ in
         "systemd-run --wait --unit=spot-key "
         "--property=LoadCredentialEncrypted=tls-crypt-v2-server.key:/var/cache/local/openvpn/tls-crypt-v2-server.key.cred "
         "openvpn --tls-crypt-v2 /run/credentials/spot-key.service/tls-crypt-v2-server.key --genkey tls-crypt-v2-client /run/spot.tcv2",
-        "systemd-run --unit=spot openvpn --client --verb 4 --tls-crypt-v2 /run/spot.tcv2 --proto udp6 --remote ::1 1194 --nobind --dev tun "
-        "--ifconfig-noexec --route-noexec --explicit-exit-notify --ca /etc/local/mtls/ca.crt "
-        "--cert /run/spot.pem --key /run/spot.pem --remote-cert-tls server --verify-x509-name machine.home.arpa name",
+        "systemd-creds encrypt --with-key=host --name=spot.ovpn ${profile} /run/spot.cred",
+        "systemctl start 1-ovpn-client@spot",
+        "systemctl is-active 1-tun@spot",
+        "ip tuntap show dev spot | grep 'spot: tun'",
     )
     after = machine.succeed("systemctl show -p After --value 1-ovpn-reload.path").split()
     assert "1-ovpn-routes.service" not in after
@@ -115,7 +138,7 @@ in
     host = "spot.o-udp0.machine.home.arpa"
     machine.wait_until_succeeds(f"{query}{host} A | grep '^10[.]42[.]0[.]'", timeout=30)
     machine.wait_until_succeeds(f"{query}{host} AAAA | grep '^fd42:'")
-    push = "journalctl -u spot -o cat | grep PUSH_REPLY"
+    push = "journalctl -u 1-ovpn-client@spot.service -o cat | grep PUSH_REPLY"
     machine.wait_until_succeeds(push)
     reply = machine.succeed(push)
     assert "dns server 0 address fd42::1 10.42.0.1" in reply
@@ -150,7 +173,8 @@ in
     assert "route 192.168.42.0" not in machine.succeed(updated)
     assert machine.succeed(pid) == before
     machine.fail("systemctl is-active 1-ovpn@tcp.service")
-    machine.succeed("systemctl stop spot")
+    machine.succeed("systemctl stop 1-ovpn-client@spot")
+    machine.wait_until_succeeds("test ! -e /sys/class/net/spot")
     machine.wait_until_succeeds("test ! -e /run/local/openvpn-server/dnsmasq.d/o-udp0.spot")
     machine.wait_until_succeeds(f'test -z "$({query}{host} A)"')
     machine.succeed("systemctl is-active resolver 1-ovpn@udp")

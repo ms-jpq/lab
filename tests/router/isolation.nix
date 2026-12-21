@@ -57,7 +57,9 @@ in
         ("UDP4", 8443),
     ]:
         address = "[2001:db8:42:1::1]" if protocol == "UDP6" else "10.42.1.1"
-        machine.succeed(f"socat {protocol}-LISTEN:{port},bind={address},reuseaddr,fork EXEC:cat >&/dev/null &")
+        # NTP redirects to the ingress interface's address.
+        for bind in [address, "10.42.3.1"] if port == 123 else [address]:
+            machine.succeed(f"socat {protocol}-LISTEN:{port},bind={bind},reuseaddr,fork EXEC:cat >&/dev/null &")
         def probe(zone):
             return f"echo spot | ip netns exec {zone} socat -T2 - {protocol}:{address}:{port} | grep -qx spot"
         for interface in ["lan", "lan2"]:
