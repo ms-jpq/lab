@@ -18,4 +18,6 @@
     ../systemd-timesyncd
     ../unix
   ];
+
+  nixos.systemd.sysusers.enable = true;
 }
