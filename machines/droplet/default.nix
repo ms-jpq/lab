@@ -9,7 +9,7 @@
     ../../packages/mail
     ../../packages/service-monitor
     ../../packages/vb
-    ../../packages/wireguard
+    ../../packages/wireguard-server
     ../../packages/xray
   ];
 

@@ -12,7 +12,7 @@
     ../../packages/ssh-fwd
     ../../packages/telemetry-collector
     ../../packages/vb
-    ../../packages/wireguard
+    ../../packages/wireguard-server
     ../../packages/zfs
   ];
 

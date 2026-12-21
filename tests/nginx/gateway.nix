@@ -10,7 +10,7 @@ run "nginx-gateway"
     ../../package.json
     ../../packages/nginx/etc/local/nginx
     ../../packages/http-gateway/etc/local/nginx
-    ../../packages/openvpn/etc/local/nginx/njs/ssh_proxy.js
+    ../../packages/openvpn-server/etc/local/nginx/njs/ssh_proxy.js
     ./gateway.test.ts
   ]
   ''

@@ -1,7 +1,0 @@
-location = /wireguard {
-  return 307 /wireguard/;
-}
-
-location /wireguard/ {
-  alias /var/cache/local/wireguard/;
-}

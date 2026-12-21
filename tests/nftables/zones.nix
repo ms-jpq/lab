@@ -15,12 +15,12 @@ let
     "k3s"
     "mail"
     "nfs-server"
-    "openvpn"
+    "openvpn-server"
     "pgbouncer"
     "samba"
     "telemetry-collector"
     "vb"
-    "wireguard"
+    "wireguard-server"
     "wsdd"
   ];
   overlay =

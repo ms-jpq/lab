@@ -98,7 +98,7 @@ before(async () => {
     stream {
       error_log stderr error;
       include "${resolve(nginx, "stream.d/0-js.nginx")}";
-      js_import ssh_proxy from "${resolve("packages/openvpn/etc/local/nginx/njs/ssh_proxy.js")}";
+      js_import ssh_proxy from "${resolve("packages/openvpn-server/etc/local/nginx/njs/ssh_proxy.js")}";
       js_var $x_ssh_detect;
       server {
         listen unix:${dir}/stream;

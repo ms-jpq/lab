@@ -1,0 +1,24 @@
+[Unit]
+Description         = Wireguard -- %S/local/wireguard-server/self.key
+RequiresMountsFor   = %S/local/wireguard-server
+ConditionPathExists = !%S/local/wireguard-server/self.key
+
+[Service]
+Type                = oneshot
+RemainAfterExit     = yes
+Restart             = on-failure
+
+ProtectSystem       = strict
+ProtectHome         = yes
+PrivateTmp          = yes
+ReadWritePaths      = %T
+StateDirectory      = local/wireguard-server
+StateDirectoryMode  = 0700
+UMask               = 0077
+ExecSearchPath      = %t/current-system/sw/bin
+
+User                = systemd-network
+
+Environment         = KEY=%S/local/wireguard-server/self.key
+
+ExecStart           = bash -c 'wg genkey > "$$KEY"'
