@@ -3,26 +3,6 @@
 define MARK_TPROXY = 0xb00b0069
 
 table inet user {
-  map tproxy_ports {
-    type  inet_proto . inet_service : inet_service
-    flags interval
-  }
-
-  map hijack {
-    type  inet_proto . inet_service : inet_service
-    flags interval
-  }
-
-  map fw_v4 {
-    type  inet_proto . inet_service : ipv4_addr . inet_service
-    flags interval, timeout
-  }
-
-  map fw_v6 {
-    type  inet_proto . inet_service : ipv6_addr . inet_service
-    flags interval, timeout
-  }
-
   chain prerouting_base {
     iifname @internal_ifs meta l4proto { tcp, udp } ct original protocol . th dport @hijack ct mark set ct mark | $MARK_ACCEPT redirect to ct original protocol . th dport map @hijack comment "Hijack"
     iifname @trusted_ifs  meta l4proto { tcp, udp } ct original protocol . th dport @hijack ct mark set ct mark | $MARK_ACCEPT redirect to ct original protocol . th dport map @hijack comment "Hijack"

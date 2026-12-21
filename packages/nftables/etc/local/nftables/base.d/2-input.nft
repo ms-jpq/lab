@@ -1,22 +1,6 @@
 # NL
 
 table inet user {
-  set external_ports {
-    type  inet_proto . inet_service
-    flags interval
-    elements = { tcp . ssh }
-  }
-
-  set internal_ports {
-    type  inet_proto . inet_service
-    flags interval
-  }
-
-  set trusted_ports {
-    type  inet_proto . inet_service
-    flags interval
-  }
-
   chain input_base {
     iifname "lo" mark set mark | $MARK_ACCEPT comment "Allow local traffic"
 

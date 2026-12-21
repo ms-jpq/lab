@@ -14,9 +14,8 @@ Wants            = 2-dnsmasq@%i.service
 Before           = 1-powerdns@%i.service
 Wants            = 1-powerdns@%i.service
 
-BindsTo          = nftables@machine.service
-PartOf           = nftables@machine.service
-After            = nftables@machine.service
+Wants            = nftables@base.service
+After            = nftables@base.service
 
 [Service]
 Type             = oneshot
@@ -44,6 +43,7 @@ Environment      = NETWORK=%t/systemd/network/0-%I.network
 Environment      = NETDEV_TEMPLATE=%E/local/vb/@.netdev
 Environment      = NETWORK_TEMPLATE=%E/local/vb/@.network
 
+ExecStartPre     = systemctl is-active --quiet nftables@base.service
 ExecStartPre     = envsubst2.sh ${NETDEV_TEMPLATE} ${NETDEV}
 ExecStartPre     = envsubst2.sh ${NETWORK_TEMPLATE} ${NETWORK}
 

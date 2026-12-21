@@ -1,10 +1,6 @@
 # NL
 
 table inet user {
-  set masq_ifs {
-    type ifname
-  }
-
   chain forward_base {
     iifname @masq_ifs fib saddr . iif oif missing counter drop comment "Spoofed VB sources"
   }

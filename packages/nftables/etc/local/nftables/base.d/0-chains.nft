@@ -1,0 +1,90 @@
+# NL
+
+table inet user {
+  set external_ifs {
+    type  ifname
+    flags interval
+  }
+
+  set internal_ifs {
+    type  ifname
+    flags interval
+  }
+
+  set trusted_ifs {
+    type  ifname
+    flags interval
+  }
+
+  set forward_ports {
+    type  inet_proto . inet_service
+    flags interval
+    elements = { tcp . ssh }
+  }
+
+  set pass_v4 {
+    type  inet_proto . inet_service . ipv4_addr
+    flags interval, timeout
+  }
+
+  set pass_v6 {
+    type  inet_proto . inet_service . ipv6_addr
+    flags interval, timeout
+  }
+
+  set external_ports {
+    type  inet_proto . inet_service
+    flags interval
+    elements = { tcp . ssh }
+  }
+
+  set internal_ports {
+    type  inet_proto . inet_service
+    flags interval
+  }
+
+  set trusted_ports {
+    type  inet_proto . inet_service
+    flags interval
+  }
+
+  set masq_ifs {
+    type ifname
+  }
+
+  map tproxy_ports {
+    type  inet_proto . inet_service : inet_service
+    flags interval
+  }
+
+  map hijack {
+    type  inet_proto . inet_service : inet_service
+    flags interval
+  }
+
+  map fw_v4 {
+    type  inet_proto . inet_service : ipv4_addr . inet_service
+    flags interval, timeout
+  }
+
+  map fw_v6 {
+    type  inet_proto . inet_service : ipv6_addr . inet_service
+    flags interval, timeout
+  }
+
+  chain preraw_base       { type filter hook prerouting  priority raw; }
+  chain premangle_base    { type filter hook prerouting  priority mangle; }
+  chain prerouting_base   { type nat    hook prerouting  priority dstnat; }
+  chain input_base        { type filter hook input       priority filter; }
+  chain input_final       { type filter hook input       priority filter + 3; policy drop; }
+  chain forward_base      { type filter hook forward     priority filter; }
+  chain forward_final     { type filter hook forward     priority filter + 3; policy drop; }
+  chain output_base       { type filter hook output      priority filter; }
+  chain outmangle_base    { type route  hook output      priority mangle; }
+  chain postmangle_base   { type filter hook postrouting priority mangle; }
+  chain postrouting_base  { type nat    hook postrouting priority srcnat; }
+  chain spoofed           { }
+  chain antispoof         { }
+}
+
+flush table inet user
