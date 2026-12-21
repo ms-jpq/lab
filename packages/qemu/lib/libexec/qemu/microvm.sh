@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-LONG_OPTS='name:,cpu:,mem:,qmp:,monitor:,console:,bridge:,kernel:,initrd:,virtiofs:,drive:,root:,macvtap:'
+LONG_OPTS='name:,cpu:,mem:,qmp:,monitor:,console:,qga:,bridge:,kernel:,initrd:,virtiofs:,drive:,root:,macvtap:'
 GO="$(getopt --options='' --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
 eval -- set -- "$GO"
 
@@ -35,6 +35,10 @@ while (($#)); do
     ;;
   --console)
     CONSOLE="$2"
+    shift -- 2
+    ;;
+  --qga)
+    QGA="$2"
     shift -- 2
     ;;
   --bridge)
@@ -137,6 +141,14 @@ if [[ -n ${CONSOLE:-} ]]; then
   ARGV+=(-chardev "socket,server=on,wait=off,id=$CON,path=$CONSOLE")
 else
   ARGV+=(-chardev "stdio,id=$CON")
+fi
+
+if [[ -n ${QGA:-} ]]; then
+  ID='agent'
+  ARGV+=(
+    -chardev "socket,server=on,wait=off,id=$ID,path=$QGA"
+    -device "virtserialport,chardev=$ID,name=org.qemu.guest_agent.0"
+  )
 fi
 
 ARGV+=(-device virtio-rng-device)

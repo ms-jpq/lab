@@ -45,6 +45,7 @@ Environment         = MEMORY=8G
 Environment         = QMP=%t/local/qemu/%I/qmp.sock
 Environment         = MONITOR=%t/local/qemu/%I/mon.sock
 Environment         = CONSOLE=%t/local/qemu/%I/con.sock
+Environment         = QGA=%t/local/qemu/%I/agent.sock
 Environment         = VIRTIOFS_SOCK=%t/local/qemu/%I/virtiofsd.sock
 Environment         = BRIDGE=v-%I
 Environment         = KERNEL=%t/current-system/sw/share/nixos-guest/kernel
@@ -70,6 +71,7 @@ ExecStart           = %t/current-system/sw/lib/libexec/qemu/%J.sh $MACVTAP_ARGV 
                       --qmp ${QMP} \
                       --monitor ${MONITOR} \
                       --console ${CONSOLE} \
+                      --qga ${QGA} \
                       --bridge ${BRIDGE} \
                       --kernel ${KERNEL} \
                       --initrd ${INITRD} \
