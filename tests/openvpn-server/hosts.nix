@@ -103,6 +103,8 @@ in
         "--ifconfig-noexec --route-noexec --explicit-exit-notify --ca /etc/local/mtls/ca.crt "
         "--cert /run/spot.pem --key /run/spot.pem --remote-cert-tls server --verify-x509-name machine.home.arpa name",
     )
+    after = machine.succeed("systemctl show -p After --value 1-ovpn-reload.path").split()
+    assert "1-ovpn-routes.service" not in after
     query = "dig +short @127.0.0.1 -p 1053 "
     current = "/run/local/openvpn-server/routes/current"
     machine.fail(f"grep -E '10[.]43[.]0[.]0|o-tcp0.machine.home.arpa' {current}/internal.conf")

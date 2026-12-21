@@ -1,7 +1,5 @@
 [Unit]
 Description      = Watch OpenVPN route changes
-
-After            = 1-ovpn-routes.service
 StopWhenUnneeded = yes
 
 [Path]
