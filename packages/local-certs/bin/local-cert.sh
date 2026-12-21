@@ -47,23 +47,46 @@ done
 umask 077
 
 # TODO: Revisit hybrid certificate signatures when Prometheus and stock curl have support.
-REQ=(openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc -days 6969 -subj "/CN=$NAME" -keyout "$KEY" -out "$CERT")
+REQ=(
+  openssl req
+  -newkey ec
+  -pkeyopt ec_paramgen_curve:P-256
+  -noenc
+  -days 6969
+  -subj "/CN=$NAME"
+  -keyout "$KEY"
+  -out "$CERT"
+)
 
 case "$MODE" in
 ca)
   if [[ -e $KEY ]]; then
     test -s "$CERT"
   else
-    "${REQ[@]}" -x509 -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,digitalSignature,keyCertSign,cRLSign
+    REQ+=(
+      -x509
+      -addext "basicConstraints=critical,CA:TRUE"
+      -addext "keyUsage=critical,digitalSignature,keyCertSign,cRLSign"
+    )
+    "${REQ[@]}"
   fi
   ;;
 client | peer)
   test ! -e "$KEY"
-  REQ+=(-CA "$CA_PEM" -addext "basicConstraints=critical,CA:FALSE")
+  REQ+=(
+    -CA "$CA_PEM"
+    -addext "basicConstraints=critical,CA:FALSE"
+  )
   if [[ $MODE == peer ]]; then
-    REQ+=(-addext "extendedKeyUsage=clientAuth,serverAuth" -addext "subjectAltName=DNS:$NAME")
+    REQ+=(
+      -addext "keyUsage=critical,digitalSignature"
+      -addext "extendedKeyUsage=clientAuth,serverAuth"
+      -addext "subjectAltName=DNS:$NAME"
+    )
   else
-    REQ+=(-addext "extendedKeyUsage=clientAuth")
+    REQ+=(
+      -addext "extendedKeyUsage=clientAuth"
+    )
   fi
   "${REQ[@]}"
   if [[ -n $TRUST_ANCHOR ]]; then

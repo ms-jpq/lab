@@ -1,27 +1,25 @@
 [Unit]
-Description      = OpenVPN -- %I
-Requires         = 1-local-cert@ovpn.service 0-ovpn-gen-keys.service
-After            = 1-local-cert@ovpn.service 0-ovpn-gen-keys.service
+Description             = OpenVPN -- %I
 
 [Service]
-Restart          = on-failure
-ProtectSystem    = strict
-ProtectHome      = yes
-PrivateTmp       = yes
-UMask            = 0077
-RuntimeDirectory = local/openvpn-server/%I local/openvpn-server/dnsmasq.d
-ExecSearchPath   = %t/current-system/sw/bin
+Restart                 = on-failure
+ProtectSystem           = strict
+ProtectHome             = yes
+PrivateTmp              = yes
+UMask                   = 0077
+RuntimeDirectory        = local/openvpn-server/%I local/openvpn-server/dnsmasq.d
 
-EnvironmentFile  = %t/local/ip/o-%I0.env
-Environment      = HOSTNAME=%H
-Environment      = RUN=%t/local/openvpn-server/%I
-Environment      = DNSMASQD=%t/local/openvpn-server/dnsmasq.d
-Environment      = SSL=%C/local/local-certs/ovpn
-Environment      = TLS_CRYPT=%S/local/openvpn-server/tls-crypt-v2-server.key
-Environment      = IFACE=o-%I0
-Environment      = PROTOCOL=%I
-Environment      = MARK=0x0
+LoadCredentialEncrypted = mtls.pem:%t/local/credentials.sock
+EnvironmentFile         = %t/local/ip/o-%I0.env
 
-ExecStartPre     = %t/current-system/sw/lib/libexec/openvpn-server/config.sh
-ExecStart        = openvpn --config ${RUN}/server.ovpn
-ExecStopPost     = find ${DNSMASQD} -name '${IFACE}.*' -delete
+Environment             = HOSTNAME=%H
+Environment             = RUN=%t/local/openvpn-server/%I
+Environment             = DNSMASQD=%t/local/openvpn-server/dnsmasq.d
+Environment             = IFACE=o-%I0
+Environment             = PROTOCOL=%I
+Environment             = MARK=0x0
+
+ExecSearchPath          = %t/current-system/sw/bin
+ExecStartPre            = %t/current-system/sw/lib/libexec/openvpn-server/config.sh
+ExecStart               = openvpn --config ${RUN}/server.ovpn
+ExecStopPost            = find ${DNSMASQD} -name '${IFACE}.*' -delete

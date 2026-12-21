@@ -22,11 +22,10 @@ in
     ];
     environment.etc."local/openvpn-server".source = vpn + "/etc/local/openvpn-server";
     systemd.units = {
-      "1-local-cert@.service".text = builtins.readFile (
-        certs + "/lib/systemd/system/1-local-cert@.service"
-      );
-      "0-ovpn-gen-keys.service".text = builtins.readFile (units + "/0-ovpn-gen-keys.service");
-      "1-ovpn@.service".text = builtins.readFile (units + "/1-ovpn@.service");
+      "1-ovpn@.service".text = builtins.readFile (units + "/1-ovpn@.service") + ''
+        LoadCredentialEncrypted=
+        LoadCredentialEncrypted=mtls.pem:/run/mtls.cred
+      '';
       "resolver.service".text = ''
         [Service]
         ExecStart=${pkgs.dnsmasq}/bin/dnsmasq --keep-in-foreground --no-resolv --port=1053 --conf-file=${vpn}/etc/local/dnsmasq/conf.d/1-ovpn-hosts.conf
@@ -38,16 +37,22 @@ in
     machine.wait_for_unit("multi-user.target")
     machine.succeed(
         "systemctl start resolver",
-        "mkdir -p /run/local/ip",
+        "mkdir -p /run/local/ip /etc/local/mtls",
+        "local-cert.sh --mode ca --name lab --out-cert /etc/local/mtls/ca.crt --out-key /run/ca.key --out-pem /run/ca.pem",
         "printf '%s\\n' IPV4_NETWORK=10.42.0.0 IPV4_NETMASK=255.255.255.0 IPV4_ADDR=10.42.0.1 "
         "IPV6_NET=fd42::/64 IPV48_NET=fd42::/48 IPV6_ADDR=fd42::1 > /run/local/ip/o-udp0.env",
+    )
+    for peer in ["machine", "spot"]:
+        machine.succeed(
+            f"local-cert.sh --mode peer --name {peer}.home.arpa --in-ca-pem /run/ca.pem "
+            f"--out-cert /run/{peer}.crt --out-key /run/{peer}.key --out-pem /run/{peer}.pem"
+        )
+    machine.succeed(
+        "systemd-creds encrypt --with-key=host --name=mtls.pem /run/machine.pem /run/mtls.cred",
         "systemctl start 1-ovpn@udp",
-        "local-cert.sh --mode client --name spot.home.arpa --in-ca-pem /var/cache/local/local-certs/ovpn/ssl.pem "
-        "--out-cert /run/spot.crt --out-key /run/spot.key",
-        "openvpn --tls-crypt-v2 /var/lib/local/openvpn-server/tls-crypt-v2-server.key --genkey tls-crypt-v2-client /run/spot.tls",
         "systemd-run --unit=spot openvpn --client --proto udp6 --remote ::1 1194 --nobind --dev tun "
-        "--ifconfig-noexec --route-noexec --explicit-exit-notify --ca /var/cache/local/local-certs/ovpn/ssl.crt "
-        "--cert /run/spot.crt --key /run/spot.key --tls-crypt-v2 /run/spot.tls",
+        "--ifconfig-noexec --route-noexec --explicit-exit-notify --ca /etc/local/mtls/ca.crt "
+        "--cert /run/spot.pem --key /run/spot.pem --remote-cert-tls server --verify-x509-name machine.home.arpa name",
     )
     query = "dig +short @127.0.0.1 -p 1053 "
     host = "spot.o-udp0.machine.home.arpa"
