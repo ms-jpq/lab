@@ -39,6 +39,8 @@
     assert client.succeed(probe) == "ok"
     firewall.succeed("systemctl restart nftables@base.service")
     firewall.wait_for_unit("nftables@machine.service")
+    assert client.succeed(probe) == "ok"
+    firewall.succeed("nft delete element inet user exposed_ports '{ tcp . 80 }'")
     client.fail(probe)
 
     overlay = "/etc/local/nftables/overlay.d/9-test.nft"
