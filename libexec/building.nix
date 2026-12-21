@@ -12,26 +12,35 @@ let
   encrypted = <encrypted>;
   publicKeyring = lib.escapeShellArg "${encrypted}/${machine}.public.gpg";
   gpgHome = lib.escapeShellArg (toString <gpg-home>);
-  shellDecrypt = "gpg --homedir ${gpgHome} --no-permission-warning --batch --quiet --no-autostart --no-default-keyring --keyring ${publicKeyring} --decrypt";
-  decryptFacts = "${shellDecrypt} < ${lib.escapeShellArg "${encrypted}/${machine}.env.asc"}";
+
+  gpgDecrypt = "gpg --homedir ${gpgHome} --no-permission-warning --batch --quiet --no-autostart --no-default-keyring --keyring ${publicKeyring} --decrypt";
+  decryptFacts = "${gpgDecrypt} < ${lib.escapeShellArg "${encrypted}/${machine}.env.asc"}";
   onlySSHKey = ''sed -n -E -e "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\1/p" | tail -n 1'';
 
   vars = {
-    inherit machine shellDecrypt shellrc;
-    shellEncrypt = lib.trim ''
-      {
-        SSH_PUBKEY="$(${decryptFacts} | ${onlySSHKey})"
-        age --armor --encrypt --recipient "$SSH_PUBKEY"
-      }
-    '';
+    inherit machine shellrc;
+    shell = {
+      inherit gpgDecrypt;
+      gpgEncrypt = "gpg --batch --default-recipient-self --armor --encrypt";
+      ageEncrypt = lib.trim ''
+        {
+          SSH_PUBKEY="$(${decryptFacts} | ${onlySSHKey})"
+          age --armor --encrypt --recipient "$SSH_PUBKEY"
+        }
+      '';
+    };
   };
+
+  package =
+    src:
+    import src (buildInputs {
+      inherit pkgs src vars;
+    });
 
   collect =
     src:
     let
-      module = import src (buildInputs {
-        inherit pkgs src vars;
-      });
+      module = package src;
     in
     lib.mergeAttrsList (map collect (module.imports or [ ]))
     // {
@@ -51,38 +60,42 @@ let
   };
 
 in
-pkgs.runCommand "machine-${machine}"
-  {
-    nativeBuildInputs = [ tools ];
-  }
-  ''
-    set -Eeuo pipefail
-    shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
+{
+  package = package src;
+  build =
+    pkgs.runCommand "machine-${machine}"
+      {
+        nativeBuildInputs = [ tools ];
+      }
+      ''
+        set -Eeuo pipefail
+        shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-    cp --recursive -- ${renderer} ./renderer
-    patchShebangs --build ./renderer
+        cp --recursive -- ${renderer} ./renderer
+        patchShebangs --build ./renderer
 
-    mkdir -p -- ./work/{machines,var}
-    cd -- ./work
+        mkdir -p -- ./work/{machines,var}
+        cd -- ./work
 
-    ln -sTnfr -- ${tools} ./var/nix
-    ln -sTnfr -- ${encrypted} ./.encrypted
-    ln -snfr -- ${dirOf src}/*/ ./machines/
-    rsync --recursive --relative --links --perms --chmod=u+w -- ${stage}/./{machines,packages}/*/ ./
+        ln -sTnfr -- ${tools} ./var/nix
+        ln -sTnfr -- ${encrypted} ./.encrypted
+        ln -snfr -- ${dirOf src}/*/ ./machines/
+        rsync --recursive --relative --links --perms --chmod=u+w -- ${stage}/./{machines,packages}/*/ ./
 
-    shopt -u failglob
-    CREDENTIALS=./machines/${machine}/etc/local/credentials
-    for LINK in "$CREDENTIALS"/'!'*.asc; do
-      NAME="''${LINK##*/!}"
-      ${shellDecrypt} < "$LINK" > "$CREDENTIALS/''${NAME%.asc}"
-      rm -f -- "$LINK"
-    done
+        shopt -u failglob
+        CREDENTIALS=./machines/${machine}/etc/local/credentials
+        for LINK in "$CREDENTIALS"/'!'*.asc; do
+          NAME="''${LINK##*/!}"
+          ${gpgDecrypt} < "$LINK" > "$CREDENTIALS/''${NAME%.asc}"
+          rm -f -- "$LINK"
+        done
 
-    SSH_PUBKEY="$(${decryptFacts} | tee -- ./mach.env | ${onlySSHKey})"
-    ../renderer/libexec/render.sh . ./mach.env "$SSH_PUBKEY"
+        SSH_PUBKEY="$(${decryptFacts} | tee -- ./mach.env | ${onlySSHKey})"
+        ../renderer/libexec/render.sh . ./mach.env "$SSH_PUBKEY"
 
-    mv -- ./packages/nix/etc/local/nix "$out"
-    mkdir -- "$out/machines"
-    mv -- ./packages "$out/"
-    mv -- ./machines/${machine} "$out/machines/"
-  ''
+        mv -- ./packages/nix/etc/local/nix "$out"
+        mkdir -- "$out/machines"
+        mv -- ./packages "$out/"
+        mv -- ./machines/${machine} "$out/machines/"
+      '';
+}

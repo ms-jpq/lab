@@ -13,13 +13,14 @@
       inherit (import shellrc { }) channels toolchains;
       inherit (channels) stable;
       inherit (stable) lib;
-      buildInputs = import ./packages/nix/etc/local/nix/libexec/build-inputs.nix;
-      package =
+      building =
         src:
-        import src (buildInputs {
-          inherit src;
+        import ./libexec/building.nix {
+          inherit src tools;
           pkgs = stable;
-        });
+          shellrc = shellrc.outPath;
+        };
+      package = src: (building src).package;
       inherit (import ./packages/nix/etc/local/nix/libexec/utils.nix { inherit lib; }) listModules;
       machineNames = map baseNameOf (listModules ./machines);
       shell = stable.linkFarm "shell-rc" { "share/sh" = shellrc; };
@@ -28,7 +29,8 @@
         name = "lab-tools";
         paths = [
           shell
-          (package ./packages/mtls).passthru.init-ca
+          (package ./packages/mtls).passthru.init-mtls-ca
+          (package ./packages/openvpn-server).passthru.init-tls-crypt
         ]
         ++ (with toolchains; conv ++ crypto ++ m4 ++ s3 ++ unix)
         ++ (with stable; [
@@ -111,14 +113,6 @@
           ];
         }
       );
-      machines = lib.genAttrs machineNames (
-        machine:
-        import ./libexec/building.nix {
-          src = ./machines/${machine};
-          pkgs = stable;
-          inherit tools;
-          shellrc = shellrc.outPath;
-        }
-      );
+      machines = lib.genAttrs machineNames (machine: (building ./machines/${machine}).build);
     };
 }

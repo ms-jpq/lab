@@ -16,20 +16,23 @@ in
       openssl
       openvpn
       (linkFarm "vpn-tools" {
-        bin = certs + "/bin";
+        "bin/local-cert.sh" = certs + "/bin/local-cert.sh";
+        "bin/envsubst2.sh" = ../../packages/unix/bin/envsubst2.sh;
         "lib/libexec/openvpn-server" = vpn + "/lib/libexec/openvpn-server";
         "lib/libexec/local-certs" = certs + "/lib/libexec/local-certs";
       })
     ];
     environment.etc."local/openvpn-server".source = vpn + "/etc/local/openvpn-server";
     systemd.units = {
+      "0-ovpn-tls-cryptv2.service".text = builtins.readFile (units + "/0-ovpn-tls-cryptv2.service");
       "1-local-cert@.service".text = builtins.readFile (
         certs + "/lib/systemd/system/1-local-cert@.service"
       );
-      "1-ovpn@.service".text = builtins.readFile (units + "/1-ovpn@.service") + ''
-        LoadCredentialEncrypted=
-        LoadCredentialEncrypted=mtls.pem:/run/mtls.cred
-      '';
+      "1-ovpn@.service".text =
+        builtins.replaceStrings
+          [ "mtls.pem:%t/local/credentials.sock" "tls-crypt-v1-server.key:%t/local/credentials.sock" ]
+          [ "mtls.pem:/run/mtls.cred" "tls-crypt-v1-server.key:/run/tls-crypt.cred" ]
+          (builtins.readFile (units + "/1-ovpn@.service"));
       "resolver.service".text = ''
         [Service]
         ExecStart=${pkgs.dnsmasq}/bin/dnsmasq --keep-in-foreground --no-resolv --port=1053 --conf-file=${vpn}/etc/local/dnsmasq/conf.d/1-ovpn-hosts.conf
@@ -53,6 +56,7 @@ in
         )
     machine.succeed(
         "systemd-creds encrypt --with-key=host --name=mtls.pem /run/machine.pem /run/mtls.cred",
+        "openvpn --genkey tls-crypt | systemd-creds encrypt --with-key=host --name=tls-crypt-v1-server.key - /run/tls-crypt.cred",
         "systemctl start 1-ovpn@udp",
         "cat /etc/local/mtls/ca.crt /var/cache/local/local-certs/ovpn/ssl.crt | cmp - /run/local/openvpn-server/udp/ca.bundle.crt",
         "test ! -e /run/local/local-certs/ovpn",
@@ -66,7 +70,10 @@ in
         "local-cert.sh --mode client --name guest --in-ca-pem /run/credentials/guest.service/ssl.pem "
         "--out-cert /run/guest.crt --out-key /run/guest.key",
         "openssl verify -purpose sslclient -CAfile /run/local/openvpn-server/udp/ca.bundle.crt /run/guest.crt",
-        "systemd-run --unit=spot openvpn --client --proto udp6 --remote ::1 1194 --nobind --dev tun "
+        "systemd-run --wait --unit=spot-key "
+        "--property=LoadCredentialEncrypted=tls-crypt-v2-server.key:/var/cache/local/openvpn/tls-crypt-v2-server.key.cred "
+        "openvpn --tls-crypt-v2 /run/credentials/spot-key.service/tls-crypt-v2-server.key --genkey tls-crypt-v2-client /run/spot.tcv2",
+        "systemd-run --unit=spot openvpn --client --tls-crypt-v2 /run/spot.tcv2 --proto udp6 --remote ::1 1194 --nobind --dev tun "
         "--ifconfig-noexec --route-noexec --explicit-exit-notify --ca /etc/local/mtls/ca.crt "
         "--cert /run/spot.pem --key /run/spot.pem --remote-cert-tls server --verify-x509-name machine.home.arpa name",
     )

@@ -1,0 +1,17 @@
+[Unit]
+Description         = OpenVPN tls-crypt-v2 server key
+RequiresMountsFor   = %C/local/openvpn
+ConditionPathExists = !%C/local/openvpn/tls-crypt-v2-server.key.cred
+
+[Service]
+Type                = oneshot
+Restart             = on-failure
+
+ProtectSystem       = strict
+ProtectHome         = yes
+CacheDirectory      = local/openvpn
+WorkingDirectory    = %C/local/openvpn
+
+ExecSearchPath      = %t/current-system/sw/bin
+ExecStartPre        = +systemd-creds setup
+ExecStart           = %t/current-system/sw/lib/libexec/openvpn-server/tls-cryptv2.sh

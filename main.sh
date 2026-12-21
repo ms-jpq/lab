@@ -54,6 +54,7 @@ fi
 if ((SECRETS)); then
   export -- PATH="$PWD/var/nix/bin:$PATH"
   ./var/nix/bin/mtls-ca
+  ./var/nix/bin/ovpn-tls-crypt
   for MACHINE in "${MACHINES[@]}"; do
     ./libexec/discover.sh "$MACHINE"
   done

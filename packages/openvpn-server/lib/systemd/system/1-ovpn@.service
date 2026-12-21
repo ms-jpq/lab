@@ -1,6 +1,9 @@
 [Unit]
 Description             = OpenVPN -- %I
 
+Requires                = 0-ovpn-tls-cryptv2.service
+After                   = 0-ovpn-tls-cryptv2.service
+
 Requires                = 1-local-cert@ovpn.service
 After                   = 1-local-cert@ovpn.service
 
@@ -13,8 +16,10 @@ UMask                   = 0077
 RuntimeDirectory        = local/openvpn-server/%I local/openvpn-server/dnsmasq.d
 
 LoadCredentialEncrypted = mtls.pem:%t/local/credentials.sock
-EnvironmentFile         = %t/local/ip/o-%I0.env
+LoadCredentialEncrypted = tls-crypt-v1-server.key:%t/local/credentials.sock
+LoadCredentialEncrypted = tls-crypt-v2-server.key:%C/local/openvpn/tls-crypt-v2-server.key.cred
 
+EnvironmentFile         = %t/local/ip/o-%I0.env
 Environment             = HOSTNAME=%H
 Environment             = RUN=%t/local/openvpn-server/%I
 Environment             = DNSMASQD=%t/local/openvpn-server/dnsmasq.d

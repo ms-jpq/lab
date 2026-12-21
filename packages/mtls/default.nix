@@ -1,11 +1,12 @@
 {
   pkgs,
   src,
-  vars,
   tracks,
+  vars,
   ...
 }:
 let
+  utils = import ../utils.nix;
   localCert = pkgs.writeShellScript "local-cert.sh" (
     builtins.readFile ../local-certs/bin/local-cert.sh
   );
@@ -21,71 +22,41 @@ in
     }
   ];
 
-  out =
-    let
-      inherit (vars) machine shellDecrypt shellEncrypt;
-      peerName = pkgs.lib.escapeShellArg "${machine}.home.arpa";
-    in
-    pkgs.runCommand "mtls-${machine}"
-      {
-        nativeBuildInputs = with pkgs; [
-          age
-          b3sum
-          gnupg
-          openssl
-          util-linux
-        ];
-      }
-      ''
-        set -Eeuo pipefail
-        shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
-
-        mkdir -p -- "$out/etc/local/"{mtls,credentials}
-
-        ${shellDecrypt} < ${<encrypted>}/mtls.ca.pem.asc > ./ca.pem
-
-        ISSUE=(
-          ${localCert}
-          --mode peer
-          --name ${peerName}
-          --in-ca-pem ./ca.pem
-          --out-trust-anchor "$out/etc/local/mtls/ca.crt"
-          --out-cert ./peer.crt
-          --out-key ./peer.key
-          --out-pem ./peer.pem
-        )
-        "''${ISSUE[@]}"
-
-        DST="$out/etc/local/credentials/mtls.pem.age"
-        ${shellEncrypt} < ./peer.pem > "$DST"
-        b3sum --no-names < ./peer.pem > "$DST.hash"
-
-        cp -r -- ${src}/. "$out/"
-      '';
-
-  passthru.init-ca = pkgs.writeShellApplication {
+  passthru.init-mtls-ca = utils.gpgEncrypt {
+    inherit pkgs vars;
     name = "mtls-ca";
-    runtimeInputs = with pkgs; [
-      coreutils
-      gnupg
+    file = "mtls.ca.pem";
+    inputs = with pkgs; [
       openssl
       util-linux
     ];
-    text = ''
-      set -Eeuo pipefail
-      shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
+    command =
+      { out }:
+      ''${localCert} --mode ca --name lab --out-cert "${out}/ca.crt" --out-key "${out}/ca.key" --out-pem /dev/stdout'';
+  };
 
-      CA=.encrypted/mtls.ca.pem.asc
-      if [[ -f $CA ]]; then
-        exit 0
-      fi
+  out = utils.ageEncrypt {
+    inherit pkgs src vars;
+    file = "mtls.pem";
+    inputs = with pkgs; [
+      openssl
+      util-linux
+    ];
+    command = { out }: ''
+      mkdir -p -- "${out}/etc/local/mtls"
+      ${vars.shell.gpgDecrypt} < ${<encrypted>}/mtls.ca.pem.asc > ./ca.pem
 
-      WORK="$(mktemp -d)"
-      trap 'rm -fr -- "$WORK"' EXIT
-
-      ${localCert} --mode ca --name lab --out-cert "$WORK/ca.crt" --out-key "$WORK/ca.key" --out-pem /dev/stdout | gpg --batch --default-recipient-self --armor --encrypt > "$WORK/ca.asc"
-
-      mv --no-clobber -- "$WORK/ca.asc" "$CA"
+      ISSUE=(
+        ${localCert}
+        --mode peer
+        --name ${pkgs.lib.escapeShellArg "${vars.machine}.home.arpa"}
+        --in-ca-pem ./ca.pem
+        --out-trust-anchor "${out}/etc/local/mtls/ca.crt"
+        --out-cert ./peer.crt
+        --out-key ./peer.key
+        --out-pem /dev/stdout
+      )
+      "''${ISSUE[@]}"
     '';
   };
 }

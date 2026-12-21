@@ -2,7 +2,7 @@
 pkgs.runCommand "test-mtls-ca"
   {
     nativeBuildInputs = [
-      (package ../../packages/mtls).passthru.init-ca
+      (package ../../packages/mtls).passthru.init-mtls-ca
       pkgs.gnupg
       pkgs.openssl
     ];
