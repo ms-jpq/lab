@@ -5,6 +5,7 @@
     ../../packages/gh-mirror
     ../../packages/journal-remote
     ../../packages/media-player
+    ../../packages/media-user
     ../../packages/postgresql
     ../../packages/qbittorrent
     ../../packages/service-monitor

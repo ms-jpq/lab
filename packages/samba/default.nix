@@ -5,6 +5,8 @@
   ...
 }:
 {
+  imports = [ ../media-user ];
+
   nixos = {
     services.samba = {
       enable = true;

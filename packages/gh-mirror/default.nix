@@ -1,5 +1,7 @@
 { pkgs, ... }:
 {
+  imports = [ ../media-user ];
+
   nixos.environment.systemPackages = with pkgs; [
     git
     rclone

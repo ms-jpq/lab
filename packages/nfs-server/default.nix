@@ -1,5 +1,7 @@
 { tracks, ... }:
 {
+  imports = [ ../media-user ];
+
   nixos = {
     services.nfs.server.enable = true;
     systemd.services = tracks [

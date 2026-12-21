@@ -18,6 +18,8 @@ let
   };
 in
 {
+  imports = [ ../media-user ];
+
   out = pkgs.runCommand "media-player" { nativeBuildInputs = [ pkgs.typescript ]; } ''
     set -Eeuo pipefail
     shopt -s inherit_errexit dotglob nullglob extglob failglob globstar

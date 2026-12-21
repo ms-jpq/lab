@@ -1,5 +1,7 @@
 { pkgs, tracks, ... }:
 {
+  imports = [ ../media-user ];
+
   nixos = {
     environment.systemPackages = with pkgs; [
       rclone
