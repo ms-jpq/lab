@@ -14,8 +14,6 @@ ExecSearchPath      = %t/current-system/sw/bin
 Slice               = machine.slice
 Type                = oneshot
 RemainAfterExit     = yes
-ProtectHome         = yes
-PrivateTmp          = yes
 
 Environment         = SRC=%t/current-system/sw/share/nixos-guest/container
 Environment         = DST=%S/local/nspawn/%I/fs
