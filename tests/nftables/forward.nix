@@ -36,6 +36,8 @@ in
       "local/nftables/overlay.d/0-chains.nft".source = rules + "/overlay.d/0-chains.nft";
       "local/nftables/overlay.d/3-docker.nft".source =
         ../../packages/docker/etc/local/nftables/overlay.d/3-docker.nft;
+      "local/nftables/overlay.d/3-ipp.nft".source =
+        ../../packages/cups/etc/local/nftables/overlay.d/3-ipp.nft;
       "local/nftables/overlay.d/3-k3s.nft".source =
         ../../packages/k3s/etc/local/nftables/overlay.d/3-k3s.nft;
       "local/nftables/overlay.d/3-squid.nft".source =
@@ -119,15 +121,14 @@ in
 
     with subtest("Docker and K3s have internal access only"):
         firewall.succeed("nft add element inet user forward_ports '{ tcp . 8008 }'")
-        firewall.succeed("nft add element inet user internal_ports '{ tcp . 8080 }'")
-        for port in [8080, 10250]:
+        for port in [631, 10250]:
             firewall.succeed(f"socat TCP-LISTEN:{port},reuseaddr,fork EXEC:cat >&/dev/null &")
             firewall.wait_until_succeeds(f"nc -zw2 10.42.0.1 {port}", timeout=15)
-        internal = guest + "nc -zw2 10.42.0.1 8080"
+        ipp = guest + "nc -zw2 10.42.0.1 631"
         kubelet = guest + "nc -zw2 10.42.0.1 10250"
-        firewall.succeed("nft add element inet user trusted_ifs '{ guest }'", kubelet)
+        firewall.succeed("nft add element inet user trusted_ifs '{ guest }'", ipp, kubelet)
         firewall.succeed("nft delete element inet user trusted_ifs '{ guest }'")
-        firewall.fail(internal, kubelet)
+        firewall.fail(ipp, kubelet)
         current = "guest"
         for name in ["docker0", "br-test", "cni0", "veth0", "flannel.1"]:
             with subtest(name):
@@ -137,8 +138,8 @@ in
                     f"ip link set {name} up",
                 )
                 current = name
-                firewall.succeed(internal, probe + "8008")
-                firewall.fail(kubelet, probe + "29999", probe + "30000")
+                firewall.succeed(probe + "8008")
+                firewall.fail(ipp, kubelet, probe + "29999", probe + "30000")
                 firewall.succeed("nft add element inet user external_ifs '{ backend }'")
                 firewall.succeed(probe + "29999")
                 firewall.succeed("nft delete element inet user external_ifs '{ backend }'")

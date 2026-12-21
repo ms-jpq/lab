@@ -32,15 +32,10 @@ table inet user {
     flags interval, timeout
   }
 
-  set external_ports {
+  set exposed_ports {
     type  inet_proto . inet_service
     flags interval
     elements = { tcp . ssh }
-  }
-
-  set internal_ports {
-    type  inet_proto . inet_service
-    flags interval
   }
 
   set trusted_ports {

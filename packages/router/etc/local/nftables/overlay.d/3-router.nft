@@ -3,7 +3,7 @@
 add element inet user hijack { tcp . domain: domain, udp . domain: domain, udp . ntp: ntp }
 
 add element inet user trusted_ports { tcp . socks }
-add element inet user external_ports { tcp . http }
+add element inet user exposed_ports { tcp . http }
 
 table inet user {
   chain forward_overlay {

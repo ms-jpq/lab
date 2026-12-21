@@ -7,10 +7,8 @@ table inet user {
     meta nfproto ipv4 udp sport bootps        udp dport bootpc        mark set mark | $MARK_ACCEPT comment "Allow DHCPv4 replies"
     meta nfproto ipv6 udp sport dhcpv6-server udp dport dhcpv6-client mark set mark | $MARK_ACCEPT comment "Allow DHCPv6 replies"
 
-                          ct original protocol . th dport @external_ports mark set mark | $MARK_ACCEPT comment "Allow whitelisted external ports"
+                          ct original protocol . th dport @exposed_ports  mark set mark | $MARK_ACCEPT comment "Allow exposed ports"
     iifname @masq_ifs     ct original protocol . th dport @masq_ports     mark set mark | $MARK_ACCEPT comment "Allow services on masqueraded interfaces"
-    iifname @internal_ifs ct original protocol . th dport @internal_ports mark set mark | $MARK_ACCEPT comment "Allow whitelisted internal ports"
-    iifname @trusted_ifs  ct original protocol . th dport @internal_ports mark set mark | $MARK_ACCEPT comment "Allow whitelisted internal ports"
     iifname @trusted_ifs  ct original protocol . th dport @trusted_ports  mark set mark | $MARK_ACCEPT comment "Allow whitelisted trusted ports"
   }
 }
