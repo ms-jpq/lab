@@ -54,6 +54,7 @@ RSY=(
   # TODO: --executability https://github.com/RsyncProject/rsync/pull/1148
   --perms
   --checksum
+  --filter='protect /flake.lock'
   --delete
 )
 
