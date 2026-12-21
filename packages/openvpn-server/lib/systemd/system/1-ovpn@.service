@@ -19,7 +19,6 @@ Environment             = HOSTNAME=%H
 Environment             = RUN=%t/local/openvpn-server/%I
 Environment             = DNSMASQD=%t/local/openvpn-server/dnsmasq.d
 Environment             = IFACE=o-%I0
-Environment             = PROTOCOL=%I
 Environment             = MARK=0x0
 
 ExecSearchPath          = %t/current-system/sw/bin
@@ -27,6 +26,9 @@ ExecSearchPath          = %t/current-system/sw/bin
 ExecStartPre            = cp --no-preserve=mode -- %E/local/mtls/ca.crt ${RUN}/ca.bundle.crt
 ExecStartPre            = dd status=none if=%C/local/local-certs/ovpn/ssl.crt of=${RUN}/ca.bundle.crt oflag=append conv=notrunc
 
-ExecStartPre            = %t/current-system/sw/lib/libexec/openvpn-server/config.sh
+ExecStartPre            = envsubst2.sh %E/local/openvpn-server/server.ovpn ${RUN}/server.ovpn
+ExecStartPre            = dd status=none if=%E/local/openvpn-server/common.ovpn of=${RUN}/server.ovpn oflag=append conv=notrunc
+ExecStartPre            = dd status=none if=%E/local/openvpn-server/%I.server.ovpn of=${RUN}/server.ovpn oflag=append conv=notrunc
+
 ExecStart               = openvpn --config ${RUN}/server.ovpn
 ExecStopPost            = find ${DNSMASQD} -name '${IFACE}.*' -delete
