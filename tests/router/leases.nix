@@ -38,6 +38,7 @@ in
     ipv6 = "nft -n list map inet user fw_v6"
     passes = "nft -n list set inet user pass_v6"
     hook = "DNSMASQ_DOMAIN=lan.home.arpa /run/current-system/sw/lib/libexec/router/port-fwd.sh"
+    empty = " | awk '/elements/ { exit 1 }'"
 
     with subtest("dnsmasq installs and renews IPv4 forwards"):
         machine.succeed(
@@ -58,7 +59,7 @@ in
 
     with subtest("DHCP release removes both forwards before timeout"):
         machine.succeed("kill -USR2 $(cat /run/client.pid)")
-        machine.wait_until_succeeds(ipv4 + " | grep -c elements | grep -x 0", timeout=10)
+        machine.wait_until_succeeds(ipv4 + empty, timeout=10)
 
     with subtest("renewal replaces the target and unrelated events leave it alone"):
         machine.succeed(
@@ -90,7 +91,7 @@ in
         assert "18080" not in allowed, allowed
         assert "fd42::4" not in allowed and "2001:db8::4" in allowed and "2001:db8::5" in allowed, allowed
         for query in [ipv6, passes]:
-            machine.wait_until_succeeds(query + " | grep -c elements | grep -x 0", timeout=15)
+            machine.wait_until_succeeds(query + empty, timeout=15)
         assert "192.0.2.6" in machine.succeed(ipv4)
   '';
 }
