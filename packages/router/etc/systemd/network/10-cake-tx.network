@@ -7,7 +7,8 @@ LinkLocalAddressing                = yes
 IPv6LinkLocalAddressGenerationMode = random
 DHCP                               = yes
 IPv6AcceptRA                       = yes
-DHCPPrefixDelegation               = yes
+# TODO: doesn't work with current ISP's /64 only
+# DHCPPrefixDelegation               = yes
 MulticastDNS                       = no
 DNSOverTLS                         = opportunistic
 
@@ -23,8 +24,8 @@ WithoutRA                          = solicit
 DHCPv6Client                       = always
 Token                              = static:::69:420:420:69
 
-[DHCPPrefixDelegation]
-Token                              = static:::69:420:420:69
+# [DHCPPrefixDelegation]
+# Token                              = static:::69:420:420:69
 
 [QDisc]
 Parent                             = ingress
