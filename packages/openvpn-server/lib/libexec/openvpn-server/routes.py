@@ -1,13 +1,15 @@
 #!/usr/bin/env -S -- PYTHONSAFEPATH= python3
 
+from argparse import ArgumentParser, Namespace
 from collections.abc import Iterator
 from fnmatch import fnmatchcase
+from functools import cache
 from ipaddress import IPv4Network, IPv6Network, ip_network
 from itertools import chain, repeat
 from json import loads
 from os import linesep
+from pathlib import Path
 from subprocess import check_output
-from sys import argv, stdout
 from typing import assert_never
 
 _ULA = IPv6Network("fc00::/7")
@@ -19,10 +21,11 @@ _RFC1918 = (
 )
 
 
-def _records(cmd: tuple[str, ...]) -> Iterator[object]:
+@cache
+def _records(cmd: tuple[str, ...]) -> list[object]:
     match loads(check_output(cmd)):
         case {"nftables": list(items)} | list(items):
-            yield from items
+            return items
         case data:
             assert_never(data)
 
@@ -48,7 +51,7 @@ def _domains(patterns: tuple[str, ...]) -> Iterator[str]:
                             yield domain
 
 
-def _routes(patterns: tuple[str, ...], *, tunnel: str) -> Iterator[str]:
+def _routes(patterns: tuple[str, ...]) -> Iterator[str]:
     seen = set[IPv6Network | IPv4Network]()
     for family in ("-6", "-4"):
         cmd = ("ip", "-j", family, "route", "show", "type", "unicast")
@@ -56,10 +59,8 @@ def _routes(patterns: tuple[str, ...], *, tunnel: str) -> Iterator[str]:
             match route:
                 case {"flags": flags} if "linkdown" in flags:
                     continue
-                case {"dev": str(dev), "dst": str(dst)} if (
-                    dev != tunnel
-                    and dst != "default"
-                    and any(fnmatchcase(dev, pattern) for pattern in patterns)
+                case {"dev": str(dev), "dst": str(dst)} if dst != "default" and any(
+                    fnmatchcase(dev, pattern) for pattern in patterns
                 ):
                     net = ip_network(dst)
                 case _:
@@ -75,14 +76,33 @@ def _routes(patterns: tuple[str, ...], *, tunnel: str) -> Iterator[str]:
             seen.add(net)
 
 
-def _push(tunnel: str) -> Iterator[str]:
-    patterns = (*_interfaces("internal_ifs"), *_interfaces("trusted_ifs"))
+def _push(zone: str) -> Iterator[str]:
+    patterns = tuple(_interfaces(f"{zone}_ifs"))
     for domain in sorted(set(_domains(patterns))):
         yield f'push "dns server 0 resolve-domains {domain}"'
 
-    yield from _routes(patterns, tunnel=tunnel)
+    yield from _routes(patterns)
+
+
+def _parse_args() -> Namespace:
+    parser = ArgumentParser()
+    parser.add_argument("runtime_directory", type=Path)
+    return parser.parse_args()
+
+
+def _main() -> None:
+    args = _parse_args()
+    zones = ("internal", "trusted")
+
+    for zone in zones:
+        tmp = args.runtime_directory / f"{zone}.tmp"
+        with tmp.open("w") as stream:
+            stream.writelines(chain.from_iterable(zip(_push(zone), repeat(linesep))))
+
+    for zone in zones:
+        tmp = args.runtime_directory / f"{zone}.tmp"
+        tmp.replace(tmp.with_suffix(".conf"))
 
 
 if __name__ == "__main__":
-    tunnel = argv[1]
-    stdout.writelines(chain.from_iterable(zip(_push(tunnel), repeat(linesep))))
+    _main()

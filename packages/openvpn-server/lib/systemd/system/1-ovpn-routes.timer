@@ -1,0 +1,5 @@
+[Unit]
+Description     = Refresh OpenVPN routes
+
+[Timer]
+OnUnitActiveSec = 1min

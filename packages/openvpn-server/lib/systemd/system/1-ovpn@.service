@@ -1,6 +1,9 @@
 [Unit]
 Description             = OpenVPN -- %I
 
+Requires                = 1-ovpn-routes.service
+After                   = 1-ovpn-routes.service
+
 Requires                = 0-ovpn-tls-cryptv2.service
 After                   = 0-ovpn-tls-cryptv2.service
 

@@ -1,0 +1,14 @@
+[Unit]
+Description              = Publish OpenVPN routes
+
+After                    = nftables@machine.service
+After                    = systemd-resolved.service
+
+[Service]
+Type                     = oneshot
+
+RuntimeDirectory         = local/openvpn-server/routes
+RuntimeDirectoryPreserve = yes
+
+ExecSearchPath           = %t/current-system/sw/bin
+ExecStart                = %t/current-system/sw/lib/libexec/openvpn-server/routes.py ${RUNTIME_DIRECTORY}

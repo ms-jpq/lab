@@ -27,6 +27,11 @@ in
     ];
     environment.etc."local/openvpn-server".source = vpn + "/etc/local/openvpn-server";
     systemd.units = {
+      "1-ovpn-routes.service".text = builtins.readFile (units + "/1-ovpn-routes.service");
+      "1-ovpn-routes.timer" = {
+        text = builtins.readFile (units + "/1-ovpn-routes.timer");
+        wantedBy = [ "timers.target" ];
+      };
       "0-ovpn-tls-cryptv2.service".text = builtins.readFile (units + "/0-ovpn-tls-cryptv2.service");
       "1-local-cert@.service".text = builtins.readFile (
         certs + "/lib/systemd/system/1-local-cert@.service"
@@ -45,12 +50,16 @@ in
   };
   testScript = ''
     machine.wait_for_unit("multi-user.target")
+    machine.wait_for_unit("1-ovpn-routes.timer")
     machine.succeed(
         "systemctl start resolver",
         "nft add table inet user",
         "nft 'add set inet user internal_ifs { type ifname; flags interval; elements = { lan0 }; }'",
-        "nft 'add set inet user trusted_ifs { type ifname; flags interval; elements = { lan1, o-udp0 }; }'",
-        "for dev in lan0 lan1 wan0; do ip link add $dev type dummy && ip link set $dev up; done",
+        "nft 'add set inet user trusted_ifs { type ifname; flags interval; elements = { lan1, o-udp0, o-tcp0 }; }'",
+        "for dev in lan0 lan1 wan0 o-tcp0; do ip link add $dev type dummy && ip link set $dev up; done",
+        "ip address add 10.43.0.1/24 dev o-tcp0",
+        "ip address add fd43::1/64 dev o-tcp0 nodad",
+        "resolvectl domain o-tcp0 '~o-tcp0.machine.home.arpa'",
         "ip address add 192.168.42.1/24 dev lan0",
         "ip address add fd42:1::1/64 dev lan1 nodad",
         "ip address add 192.0.2.1/24 dev lan0",
@@ -72,6 +81,8 @@ in
         "systemd-creds encrypt --with-key=host --name=mtls.pem /run/machine.pem /run/mtls.cred",
         "openvpn --genkey tls-crypt | systemd-creds encrypt --with-key=host --name=tls-crypt-v1-server.key - /run/tls-crypt.cred",
         "systemctl start 1-ovpn@udp",
+        "grep -F 'route 192.168.42.0' /run/local/openvpn-server/routes/internal.conf",
+        "grep -F 'route 10.43.0.0' /run/local/openvpn-server/routes/trusted.conf",
         "cat /etc/local/mtls/ca.crt /var/cache/local/local-certs/ovpn/ssl.crt | cmp - /run/local/openvpn-server/udp/ca.bundle.crt",
         "test ! -e /run/local/local-certs/ovpn",
         "test -s /var/cache/local/local-certs/ovpn/ssl.pem.cred",
@@ -92,6 +103,8 @@ in
         "--cert /run/spot.pem --key /run/spot.pem --remote-cert-tls server --verify-x509-name machine.home.arpa name",
     )
     query = "dig +short @127.0.0.1 -p 1053 "
+    machine.fail("grep -E '10[.]43[.]0[.]0|o-tcp0.machine.home.arpa' /run/local/openvpn-server/routes/internal.conf")
+    machine.fail("grep -E '192[.]168[.]42[.]0|lan0.machine.home.arpa' /run/local/openvpn-server/routes/trusted.conf")
     host = "spot.o-udp0.machine.home.arpa"
     machine.wait_until_succeeds(f"{query}{host} A | grep '^10[.]42[.]0[.]'", timeout=30)
     machine.wait_until_succeeds(f"{query}{host} AAAA | grep '^fd42:'")
@@ -100,6 +113,9 @@ in
     reply = machine.succeed(push)
     assert "dns server 0 address fd42::1 10.42.0.1" in reply
     assert "dns server 0 resolve-domains lan0.machine.home.arpa" in reply
+    assert "dns server 0 resolve-domains o-tcp0.machine.home.arpa" in reply
+    assert "route 10.43.0.0 255.255.255.0" in reply
+    assert "route-ipv6 fd43::/64" in reply
     assert "dns server 0 resolve-domains home.arpa" not in reply
     assert "wan0.machine.home.arpa" not in reply
     assert "route 192.168.42.0 255.255.255.0" in reply
@@ -111,6 +127,12 @@ in
     for record in ["A", "AAAA"]:
         assert not machine.succeed(f"{query}spot.home.arpa {record}").strip()
     machine.succeed("systemctl stop spot")
+    machine.succeed(
+        "ip address del 192.168.42.1/24 dev lan0",
+        "systemctl start 1-ovpn-routes.service",
+        "grep -F 'route-ipv6 fd42:1::/64' /run/local/openvpn-server/routes/trusted.conf",
+    )
+    machine.fail("grep -F 'route 192.168.42.0' /run/local/openvpn-server/routes/internal.conf")
     machine.wait_until_succeeds("test ! -e /run/local/openvpn-server/dnsmasq.d/o-udp0.spot")
     machine.wait_until_succeeds(f'test -z "$({query}{host} A)"')
     machine.succeed("systemctl is-active resolver 1-ovpn@udp")
