@@ -26,6 +26,8 @@ in
   name = "openvpn-server-hosts";
   requiredFeatures.kvm = false;
   nodes.machine = {
+    networking.useNetworkd = true;
+    systemd.tmpfiles.rules = [ "d /run/systemd/network 0755 systemd-network systemd-network -" ];
     services.resolved.enable = true;
     environment.pathsToLink = [ "/lib/libexec" ];
     environment.systemPackages = with pkgs; [
@@ -44,6 +46,7 @@ in
       })
     ];
     environment.etc."local/openvpn-server".source = vpn + "/etc/local/openvpn-server";
+    environment.etc."local/openvpn-client/@.netdev".source = "${vpn}/etc/local/openvpn-server/@.netdev";
     systemd.units = {
       "1-tun@.service".text = builtins.readFile (client + "/1-tun@.service");
       "1-ovpn-client@.service".text =
@@ -126,6 +129,8 @@ in
         "systemd-creds encrypt --with-key=host --name=spot.ovpn ${profile} /run/spot.cred",
         "systemctl start 1-ovpn-client@spot",
         "systemctl is-active 1-tun@spot",
+        "test -f /run/systemd/network/0-spot.netdev",
+        "test $(cat /sys/class/net/spot/group) = $(id -g systemd-network)",
         "ip tuntap show dev spot | grep 'spot: tun'",
     )
     after = machine.succeed("systemctl show -p After --value 1-ovpn-reload.path").split()
@@ -175,6 +180,7 @@ in
     machine.fail("systemctl is-active 1-ovpn@tcp.service")
     machine.succeed("systemctl stop 1-ovpn-client@spot")
     machine.wait_until_succeeds("test ! -e /sys/class/net/spot")
+    machine.wait_until_succeeds("test ! -e /run/systemd/network/0-spot.netdev")
     machine.wait_until_succeeds("test ! -e /run/local/openvpn-server/dnsmasq.d/o-udp0.spot")
     machine.wait_until_succeeds(f'test -z "$({query}{host} A)"')
     machine.succeed("systemctl is-active resolver 1-ovpn@udp")

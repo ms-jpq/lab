@@ -2,13 +2,30 @@
 Description      = TUN -- %I
 StopWhenUnneeded = yes
 
+AssertPathExists = !/sys/class/net/%I
+AssertPathExists = !%t/systemd/network/0-%I.netdev
+
+BindsTo          = systemd-networkd.service
+After            = systemd-networkd.service
+
 [Service]
 Type             = oneshot
 RemainAfterExit  = yes
+
 ProtectSystem    = strict
 ProtectHome      = yes
 PrivateTmp       = yes
-ExecSearchPath   = %t/current-system/sw/bin
+ReadWritePaths   = %t/systemd/network %T
 
-ExecStart        = ip tuntap add dev %I mode tun
-ExecStop         = ip tuntap del dev %I mode tun
+User             = systemd-network
+
+Environment      = IFACE=%I
+Environment      = NETDEV=%t/systemd/network/0-%I.netdev
+
+ExecSearchPath   = %t/current-system/sw/bin
+ExecStartPre     = envsubst2.sh %E/local/openvpn-client/@.netdev ${NETDEV}
+ExecStart        = flock -- %t/systemd/network networkctl reload
+ExecStart        = udevadm wait --timeout=15 /sys/class/net/%I
+
+ExecStop         = !-networkctl delete -- ${IFACE}
+ExecStopPost     = rm -fr -- ${NETDEV}
