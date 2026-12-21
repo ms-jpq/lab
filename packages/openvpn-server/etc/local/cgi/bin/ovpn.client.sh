@@ -19,7 +19,6 @@ EOF
 ROOT=/etc/local/openvpn-server
 
 SERVER_TLS_CRYPT="${CREDENTIALS_DIRECTORY:?}/tls-crypt-v2-server.key"
-SERVER_SSL=/var/cache/local/local-certs/ovpn
 
 WORK="$(mktemp -d)"
 trap 'rm -rf -- "$WORK"' EXIT
@@ -31,12 +30,12 @@ openvpn --tls-crypt-v2 "$SERVER_TLS_CRYPT" --genkey tls-crypt-v2-client "$CLIENT
 
 OVPN_SERVER_NAME="$(< "$CREDENTIALS_DIRECTORY/openvpn-server.name")"
 
-CLIENT_CA="$(< "$SERVER_SSL/ssl.crt")"
+SERVER_CA="$(< /etc/local/mtls/ca.crt)"
 CLIENT_CRT="$(< "$WORK/client.crt")"
 CLIENT_KEY="$(< "$WORK/client.key")"
 CLIENT_TLS_CRYPT="$(< "$CLIENT_TLS_CRYPT")"
 
-export -- OVPN_SERVER_NAME CLIENT_CA CLIENT_CRT CLIENT_KEY CLIENT_TLS_CRYPT
+export -- OVPN_SERVER_NAME SERVER_CA CLIENT_CRT CLIENT_KEY CLIENT_TLS_CRYPT
 
 cat -- "$ROOT/common.ovpn"
 envsubst < "$ROOT/client.ovpn"

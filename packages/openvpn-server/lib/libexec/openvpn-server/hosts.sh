@@ -18,6 +18,10 @@ HOST="$NAME.$dev.$SERVER.home.arpa"
 case "$script_type" in
 client-connect)
   : "${ifconfig_pool_remote_ip:?}"
+  CLIENT_CONFIG="$3"
+
+  "${0%/*}/routes.py" "$dev" > "$CLIENT_CONFIG"
+
   umask 0022
   {
     printf -- '%s %s\n' "$ifconfig_pool_remote_ip" "$HOST"

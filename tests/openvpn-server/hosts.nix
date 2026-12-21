@@ -8,13 +8,16 @@ in
   name = "openvpn-server-hosts";
   requiredFeatures.kvm = false;
   nodes.machine = {
+    services.resolved.enable = true;
     environment.pathsToLink = [ "/lib/libexec" ];
     environment.systemPackages = with pkgs; [
       dig
       gettext
       moreutils
+      nftables
       openssl
       openvpn
+      python3
       (linkFarm "vpn-tools" {
         "bin/local-cert.sh" = certs + "/bin/local-cert.sh";
         "bin/envsubst2.sh" = ../../packages/unix/bin/envsubst2.sh;
@@ -44,6 +47,15 @@ in
     machine.wait_for_unit("multi-user.target")
     machine.succeed(
         "systemctl start resolver",
+        "nft add table inet user",
+        "nft 'add set inet user internal_ifs { type ifname; flags interval; elements = { lan0 }; }'",
+        "nft 'add set inet user trusted_ifs { type ifname; flags interval; elements = { lan1, o-udp0 }; }'",
+        "for dev in lan0 lan1 wan0; do ip link add $dev type dummy && ip link set $dev up; done",
+        "ip address add 192.168.42.1/24 dev lan0",
+        "ip address add fd42:1::1/64 dev lan1 nodad",
+        "ip address add 192.0.2.1/24 dev wan0",
+        "resolvectl domain lan0 '~lan0.machine.home.arpa' '~home.arpa'",
+        "resolvectl domain wan0 '~wan0.machine.home.arpa'",
         "mkdir -p /run/local/ip /etc/local/mtls",
         "local-cert.sh --mode ca --name lab --out-cert /etc/local/mtls/ca.crt --out-key /run/ca.key --out-pem /run/ca.pem",
         "printf '%s\\n' IPV4_NETWORK=10.42.0.0 IPV4_NETMASK=255.255.255.0 IPV4_ADDR=10.42.0.1 "
@@ -73,7 +85,7 @@ in
         "systemd-run --wait --unit=spot-key "
         "--property=LoadCredentialEncrypted=tls-crypt-v2-server.key:/var/cache/local/openvpn/tls-crypt-v2-server.key.cred "
         "openvpn --tls-crypt-v2 /run/credentials/spot-key.service/tls-crypt-v2-server.key --genkey tls-crypt-v2-client /run/spot.tcv2",
-        "systemd-run --unit=spot openvpn --client --tls-crypt-v2 /run/spot.tcv2 --proto udp6 --remote ::1 1194 --nobind --dev tun "
+        "systemd-run --unit=spot openvpn --client --verb 4 --tls-crypt-v2 /run/spot.tcv2 --proto udp6 --remote ::1 1194 --nobind --dev tun "
         "--ifconfig-noexec --route-noexec --explicit-exit-notify --ca /etc/local/mtls/ca.crt "
         "--cert /run/spot.pem --key /run/spot.pem --remote-cert-tls server --verify-x509-name machine.home.arpa name",
     )
@@ -81,6 +93,17 @@ in
     host = "spot.o-udp0.machine.home.arpa"
     machine.wait_until_succeeds(f"{query}{host} A | grep '^10[.]42[.]0[.]'", timeout=30)
     machine.wait_until_succeeds(f"{query}{host} AAAA | grep '^fd42:'")
+    push = "journalctl -u spot -o cat | grep PUSH_REPLY"
+    machine.wait_until_succeeds(push)
+    reply = machine.succeed(push)
+    assert "dns server 0 address fd42::1 10.42.0.1" in reply
+    assert "dns server 0 resolve-domains lan0.machine.home.arpa" in reply
+    assert "dns server 0 resolve-domains home.arpa" not in reply
+    assert "wan0.machine.home.arpa" not in reply
+    assert "route 192.168.42.0 255.255.255.0" in reply
+    assert "route-ipv6 fd42:1::/64" in reply
+    assert "192.0.2.0" not in reply
+    assert "fe80:" not in reply
     for record in ["A", "AAAA"]:
         assert not machine.succeed(f"{query}spot.home.arpa {record}").strip()
     machine.succeed("systemctl stop spot")
