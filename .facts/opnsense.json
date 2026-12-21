@@ -10,7 +10,7 @@
   ],
   "ENV_INDEX": [
     "freenas.enp1s0.pfsense",
-    "pfsense.w-0.pfsense",
+    "pfsense.enp1s0.pfsense",
     "/die/die/die",
     "droplet.w-0.droplet/mail.html",
     "esxi.enp1s0.opnsense/vm.html",
@@ -26,7 +26,7 @@
   "ENV_MACHINES": [
     "droplet.w-0.droplet",
     "esxi.enp1s0.opnsense",
-    "opnsense.w-0.opnsense",
+    "opnsense.enp1s0.opnsense",
     "orthanc.enp1s0.opnsense",
     "roku.enp1s0.opnsense"
   ],
