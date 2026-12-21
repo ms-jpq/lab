@@ -21,6 +21,7 @@ in
 
   nixos = {
     environment.systemPackages = with pkgs; [
+      e2fsprogs
       OVMF.fd
       qemu
       swtpm
