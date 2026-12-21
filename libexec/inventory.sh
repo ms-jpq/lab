@@ -46,13 +46,15 @@ CONN=(
   -o 'ControlPersist=60'
 )
 RSY=(
-  rsync
+  ./var/nix/bin/rsync
   --links
   --keep-dirlinks
   --recursive
+  --mkpath
   # TODO: --executability https://github.com/RsyncProject/rsync/pull/1148
   --perms
-  --times
+  --checksum
+  --delete
 )
 
 conn() {
@@ -119,7 +121,7 @@ env)
   ;;
 sync)
   SRC="$1"
-  DST="/"
+  DST="/etc/local/nix/"
   if [[ -n ${LOCAL:-} ]]; then
     if ((EUID)); then
       RSY=(sudo -- "${RSY[@]}")
@@ -151,7 +153,7 @@ deploy)
       --hostname "$HOST"
       --ssh-user "$USER"
       --ssh-opts "-o ControlPath=none ${CONN[*]:1}"
-      "path:$DIR/result/etc/local/nix#$MACHINE.system"
+      "path:$(realpath -- "$DIR/result")#$MACHINE.system"
       "$@" --
       --override-input hardware "path:$DIR/mach.nix"
     )
