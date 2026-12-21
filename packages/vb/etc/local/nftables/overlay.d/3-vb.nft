@@ -1,3 +1,3 @@
 #
 
-add element inet user internal_ports { udp . mdns }
+add element inet user masq_ports { udp . mdns }

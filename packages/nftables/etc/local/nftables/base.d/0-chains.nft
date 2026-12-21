@@ -52,6 +52,11 @@ table inet user {
     type ifname
   }
 
+  set masq_ports {
+    type  inet_proto . inet_service
+    flags interval
+  }
+
   map tproxy_ports {
     type  inet_proto . inet_service : inet_service
     flags interval

@@ -82,15 +82,18 @@ in
         firewall.succeed("nft flush set inet user pass_v4")
 
     with subtest("LAN DNS and NTP are redirected to the local service"):
-        firewall.succeed("nft add element inet user internal_ifs '{ guest }'")
+        firewall.succeed("nft add element inet user masq_ifs '{ guest }'")
         for transport, port in [("TCP", 53), ("UDP", 53), ("UDP", 123)]:
             firewall.succeed(
                 f"socat {transport}-LISTEN:{port},bind=10.42.0.1,reuseaddr,fork EXEC:cat >&/dev/null &"
             )
             echo = f"echo local | {guest}socat -T2 - {transport}:192.0.2.2:{port}"
             firewall.wait_until_succeeds(echo + " | grep -qx local", timeout=15)
-        firewall.succeed("nft delete element inet user internal_ifs '{ guest }'")
-        firewall.fail(guest + "nc -zw2 192.0.2.2 53")
+        firewall.succeed("nft delete element inet user masq_ifs '{ guest }'")
+        for interfaces in ["internal_ifs", "trusted_ifs"]:
+            firewall.succeed(f"nft add element inet user {interfaces} '{{ guest }}'")
+            firewall.fail(guest + "nc -zw2 192.0.2.2 53")
+            firewall.succeed(f"nft delete element inet user {interfaces} '{{ guest }}'")
 
     with subtest("Squid may initiate connections only on WAN"):
         squid = "runuser -u squid -- nc -zw2 192.0.2.2 "
