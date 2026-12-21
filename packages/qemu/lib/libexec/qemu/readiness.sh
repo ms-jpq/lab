@@ -5,6 +5,7 @@ shopt -s inherit_errexit
 
 DIR=/run/local/qemu
 
+# TODO: remove this when we have systemd-vmspawn
 if [[ $1 == receive ]]; then
   : "${REMOTE_ADDR:?}"
 
