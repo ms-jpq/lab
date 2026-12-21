@@ -9,12 +9,13 @@ ProtectSystem    = strict
 ProtectHome      = yes
 PrivateTmp       = yes
 UMask            = 0077
-RuntimeDirectory = local/openvpn-server/%I
+RuntimeDirectory = local/openvpn-server/%I local/openvpn-server/dnsmasq.d
 ExecSearchPath   = %t/current-system/sw/bin
 
 EnvironmentFile  = %t/local/ip/o-%I0.env
 Environment      = HOSTNAME=%H
 Environment      = RUN=%t/local/openvpn-server/%I
+Environment      = DNSMASQD=%t/local/openvpn-server/dnsmasq.d
 Environment      = SSL=%C/local/local-certs/ovpn
 Environment      = TLS_CRYPT=%S/local/openvpn-server/tls-crypt-v2-server.key
 Environment      = IFACE=o-%I0
@@ -23,3 +24,4 @@ Environment      = MARK=0x0
 
 ExecStartPre     = %t/current-system/sw/lib/libexec/openvpn-server/config.sh
 ExecStart        = openvpn --config ${RUN}/server.ovpn
+ExecStopPost     = find ${DNSMASQD} -name '${IFACE}.*' -delete
