@@ -2,6 +2,10 @@
 Description      = Virtual Bridge -- %I
 StopWhenUnneeded = yes
 
+AssertPathExists = !/sys/class/net/%I
+AssertPathExists = !%t/systemd/network/0-%I.netdev
+AssertPathExists = !%t/systemd/network/0-%I.network
+
 BindsTo          = 1-ip-alloc@%i.service
 After            = 1-ip-alloc@%i.service
 

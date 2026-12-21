@@ -12,6 +12,7 @@ in
       network.firewall
     ];
     systemd.network.enable = true;
+    networking.useDHCP = false;
     networking.extraHosts = "10.42.2.1 wg.example.test";
     networking.dhcpcd.denyInterfaces = [
       "wan"

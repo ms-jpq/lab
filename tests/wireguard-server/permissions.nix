@@ -11,7 +11,9 @@ in
       (package wg).nixos
       (package ../../packages/dnsmasq).nixos
     ];
-    systemd.tmpfiles.packages = [ (pkgs.linkFarm "vb-tmpfiles" { lib = ../../packages/vb/lib; }) ];
+    systemd.tmpfiles.packages = [
+      (pkgs.linkFarm "networkd-tmpfiles" { lib = ../../packages/systemd-networkd/lib; })
+    ];
     services.nginx.enable = true;
     services.nginx.virtualHosts.localhost.extraConfig = builtins.readFile (
       wg + "/etc/local/nginx/server.d/1-wireguard-server.nginx"
@@ -75,5 +77,6 @@ in
         for user in ["dnsmasq", "nobody"]:
             machine.fail(f"runuser -u {user} -- test -w {hosts}", f"runuser -u {user} -- test -w {hostsdir}")
         machine.succeed(f"curl -fsS http://localhost/wireguard/0-spot.txt | cmp - {cache}/0-spot.txt")
+    machine.succeed("systemctl stop fixture@test.service", f"test ! -e {netdev}")
   '';
 }

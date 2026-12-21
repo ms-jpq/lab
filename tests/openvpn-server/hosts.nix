@@ -46,9 +46,11 @@ in
       })
     ];
     environment.etc."local/openvpn-server".source = vpn + "/etc/local/openvpn-server";
-    environment.etc."local/openvpn-client/@.netdev".source = "${vpn}/etc/local/openvpn-server/@.netdev";
+    environment.etc."local/vb".source = ../../packages/vb/etc/local/vb;
     systemd.units = {
-      "1-tun@.service".text = builtins.readFile (client + "/1-tun@.service");
+      "1-vtun@.service".text = builtins.readFile (
+        ../../packages/vb + "/lib/systemd/system/1-vtun@.service"
+      );
       "1-ovpn-client@.service".text =
         builtins.replaceStrings [ "%t/local/credentials.sock" ] [ "/run/spot.cred" ]
           (builtins.readFile (client + "/1-ovpn-client@.service"));
@@ -128,7 +130,7 @@ in
         "openvpn --tls-crypt-v2 /run/credentials/spot-key.service/tls-crypt-v2-server.key --genkey tls-crypt-v2-client /run/spot.tcv2",
         "systemd-creds encrypt --with-key=host --name=spot.ovpn ${profile} /run/spot.cred",
         "systemctl start 1-ovpn-client@spot",
-        "systemctl is-active 1-tun@spot",
+        "systemctl is-active 1-vtun@spot",
         "test -f /run/systemd/network/0-spot.netdev",
         "test $(cat /sys/class/net/spot/group) = $(id -g systemd-network)",
         "ip tuntap show dev spot | grep 'spot: tun'",

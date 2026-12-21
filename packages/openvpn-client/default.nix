@@ -1,8 +1,9 @@
 { pkgs, tracks, ... }:
 {
+  imports = [ ../vb ];
+
   nixos = {
     environment.systemPackages = [ pkgs.openvpn ];
-    systemd.network.enable = true;
     systemd.services = tracks [
       {
         unit = "1-ovpn-client@";

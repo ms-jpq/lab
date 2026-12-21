@@ -1,7 +1,7 @@
 [Unit]
 Description             = OpenVPN client -- %I
-BindsTo                 = 1-tun@%i.service
-After                   = 1-tun@%i.service
+BindsTo                 = 1-vtun@%i.service
+After                   = 1-vtun@%i.service
 
 [Service]
 Restart                 = on-failure

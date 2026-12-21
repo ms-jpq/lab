@@ -23,9 +23,8 @@ Environment      = IFACE=%I
 Environment      = NETDEV=%t/systemd/network/0-%I.netdev
 
 ExecSearchPath   = %t/current-system/sw/bin
-ExecStartPre     = envsubst2.sh %E/local/openvpn-client/@.netdev ${NETDEV}
+ExecStartPre     = envsubst2.sh %E/local/vb/@TUN.netdev ${NETDEV}
 ExecStart        = flock -- %t/systemd/network networkctl reload
-ExecStart        = udevadm wait --timeout=15 /sys/class/net/%I
 
 ExecStop         = !-networkctl delete -- ${IFACE}
 ExecStopPost     = rm -fr -- ${NETDEV}
