@@ -9,11 +9,7 @@ in
   nodes.machine = {
     boot.kernelModules = [ "vsock_loopback" ];
     nix.enable = true;
-    environment.systemPackages = [
-      pkgs.socat
-      (pkgs.linkFarm "guest-init" { "share/nixos-guest/container/init" = "${pkgs.coreutils}/bin/true"; })
-    ];
-    environment.pathsToLink = [ "/share/nixos-guest" ];
+    environment.systemPackages = [ pkgs.socat ];
     systemd.units = {
       "2-nix-vsock.socket".text = builtins.readFile (units + "/2-nix-vsock.socket");
       "2-nix-vsock.service".text = builtins.readFile (units + "/2-nix-vsock.service");

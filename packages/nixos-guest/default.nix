@@ -58,7 +58,14 @@ let
   hasQemu = builtins.elem "qemu" packageNames;
 
   nspawn = {
-    "share/nixos-guest/container" = container.config.system.build.toplevel;
+    "share/nixos-guest/container" = pkgs.runCommand "nspawn-root" { } ''
+      set -Eeuo pipefail
+      shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
+
+      mkdir -p -- "$out/sbin" "$out/usr/lib"
+      ln -sT -- ${container.config.system.build.toplevel}/init "$out/sbin/init"
+      cp -- ${container.config.environment.etc."os-release".source} "$out/usr/lib/os-release"
+    '';
   };
   qemu = {
     "share/nixos-guest/initrd" = "${vm.initialRamdisk}/initrd";
