@@ -29,5 +29,5 @@ ln -sTnfr -- "$GPG_EXTRA_SOCKET" ./var/gpg/S.gpg-agent
 make test.setup-crypto
 
 ./main.sh -s -m -
-./main.sh -m - -- --impure --override-input hardware "path:$PWD/machines/-/hardware.nix"
+./main.sh -m -
 EOF

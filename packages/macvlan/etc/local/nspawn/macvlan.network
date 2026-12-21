@@ -8,6 +8,8 @@ RequiredForOnline   = no
 [Network]
 DNSSEC              = no
 DHCP                = yes
+IPv4Forwarding      = yes
+IPv6Forwarding      = yes
 IPv6AcceptRA        = yes
 LinkLocalAddressing = yes
 LLDP                = yes

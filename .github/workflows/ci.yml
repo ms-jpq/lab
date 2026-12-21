@@ -55,7 +55,6 @@ jobs:
 
           make test.setup-crypto
           LOCAL=1 ./main.sh -s -m -
-          cp -- machines/-/hardware.nix var/machines/-/hardware-configuration.copy.nix
 
       - run: |-
           make --debug

@@ -23,7 +23,11 @@ LINE="$(./libexec/facts.sh "$MACHINE" | sed -n '/^ENV_HARDWARE_NIX=/p' | tail -n
 # shellcheck source=/dev/null
 source -- /dev/stdin <<< "$LINE"
 install -d -m 0700 -- "$DIR"
-printf -- '%s\n' "${ENV_HARDWARE_NIX:-}" > "$DIR/hardware-configuration.copy.nix"
+if [[ $MACHINE == - ]]; then
+  cp -- machines/-/hardware.nix "$DIR/hardware-configuration.copy.nix"
+else
+  printf -- '%s\n' "${ENV_HARDWARE_NIX:-}" > "$DIR/hardware-configuration.copy.nix"
+fi
 
 shopt -u failglob
 for LINK in machines/"$MACHINE"/etc/local/credentials/'!'*.asc; do
