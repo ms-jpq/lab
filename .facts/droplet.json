@@ -5,11 +5,6 @@
   "ENV_K3S_DATASTORE_ENDPOINT": "",
   "ENV_MACHINES": [],
   "ENV_MTLS_CLIENTS": [],
-  "ENV_MTLS_SERVERS": [
-    "console:unix:/run/local/nginx/console.sock",
-    "journal:unix:/run/local/nginx/journal.sock",
-    "metrics:unix:/run/local/nginx/node-exporter.sock"
-  ],
   "ENV_PRIVATE_SITES": [
     "bazarr.servarr",
     "claw",

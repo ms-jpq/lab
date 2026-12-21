@@ -14,7 +14,7 @@ server {
   proxy_pass  TARGET;
 }
 # m4_popdef([TARGET], [SERVICE])
-# ], m5_assert([ENV_MTLS_SERVERS]))
+# ], m5_esyscmd([awk -F= '$1 == "ENV_MTLS_SERVERS" { printf "%s,", $2 }' packages/*/etc/local/default/*.mtls.env]))
 
 # m5_for([CLIENT], [
 # m4_pushdef([DOMAIN], m4_patsubst(CLIENT, [^[^.]+\.], []))

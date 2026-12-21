@@ -3,17 +3,20 @@ let
   mtls = ../../packages/mtls/etc/local/nginx/include;
   nginx = ../../packages/nginx/etc/local/nginx;
   console = ../../packages/console/etc/local/nginx/http.d;
-  servers = pkgs.lib.concatStringsSep "," [
-    "console:unix:/run/local/nginx/console.sock"
-    "journal:unix:/run/local/nginx/journal.sock"
-    "llama:unix:/run/local/llama/server.sock"
-    "metrics:unix:/run/local/nginx/node-exporter.sock"
-    "otlp:127.0.0.53:4318"
-  ];
+  servers = pkgs.lib.fileset.toSource {
+    root = ../..;
+    fileset = pkgs.lib.fileset.unions [
+      ../../packages/console/etc/local/default/console.mtls.env
+      ../../packages/journald/etc/local/default/journald.mtls.env
+      ../../packages/llama-cpp/etc/local/default/llama-cpp.mtls.env
+      ../../packages/node-exporter/etc/local/default/node-exporter.mtls.env
+      ../../packages/telemetry-collector/etc/local/default/telemetry-collector.mtls.env
+    ];
+  };
   portals = pkgs.runCommand "portals.nginx" { nativeBuildInputs = [ pkgs.gnum4 ]; } ''
+    ln -s ${servers}/packages packages
     m4 --prefix-builtins --fatal-warnings \
       -DENV_MTLS_CLIENTS=llama.peer.example.net \
-      -DENV_MTLS_SERVERS=${servers} \
       ${../../packages/unix/share/m4}/prelude.m4 \
       ${../../packages/mtls/etc/local/nginx/stream.d/1-mtls.m4.nginx} > "$out"
     substituteInPlace "$out" --replace-fail 'peer.example.net:8443' '127.0.0.1:8443'

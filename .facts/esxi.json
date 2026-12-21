@@ -1,11 +1,6 @@
 {
   "ENV_MACVLAN_IFS": ["enp7s0"],
   "ENV_MTLS_CLIENTS": [],
-  "ENV_MTLS_SERVERS": [
-    "console:unix:/run/local/nginx/console.sock",
-    "journal:unix:/run/local/nginx/journal.sock",
-    "metrics:unix:/run/local/nginx/node-exporter.sock"
-  ],
   "ENV_NFS_EXPORTS": [],
   "ENV_NFS_MNTS": [],
   "ENV_SMB_EXPORTS": [

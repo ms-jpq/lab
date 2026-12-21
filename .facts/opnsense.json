@@ -31,11 +31,6 @@
     "llama.orthanc.enp1s0.opnsense.home.arpa",
     "m5_for([MACH], [console.MACH.home.arpa,], ENV_MACHINES)"
   ],
-  "ENV_MTLS_SERVERS": [
-    "console:unix:/run/local/nginx/console.sock",
-    "journal:unix:/run/local/nginx/journal.sock",
-    "metrics:unix:/run/local/nginx/node-exporter.sock"
-  ],
   "ENV_OVPN_TCP_CLIENT_PORT": 1194,
   "ENV_WAN_IF": "enp2s0",
   "ENV_WAN_RX_BANDWIDTH": "300M",
