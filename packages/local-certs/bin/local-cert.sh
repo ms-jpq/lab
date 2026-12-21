@@ -76,10 +76,10 @@ client | peer)
   REQ+=(
     -CA "$CA_PEM"
     -addext "basicConstraints=critical,CA:FALSE"
+    -addext "keyUsage=critical,digitalSignature"
   )
   if [[ $MODE == peer ]]; then
     REQ+=(
-      -addext "keyUsage=critical,digitalSignature"
       -addext "extendedKeyUsage=clientAuth,serverAuth"
       -addext "subjectAltName=DNS:$NAME"
     )
