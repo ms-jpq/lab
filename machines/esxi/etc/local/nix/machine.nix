@@ -1,4 +1,10 @@
 { ... }:
 {
-  boot.kernelParams = [ "intel_iommu=on" ];
+  boot = {
+    kernelParams = [ "intel_iommu=on" ];
+    zfs.extraPools = [
+      "orange"
+      "purple"
+    ];
+  };
 }

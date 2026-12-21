@@ -3,6 +3,12 @@
   boot = {
     kernelParams = [ "intel_iommu=on" ];
     zfs = {
+      extraPools = [
+        "black"
+        "gold"
+        "green"
+        "red"
+      ];
       requestEncryptionCredentials = false;
     };
   };

@@ -11,6 +11,7 @@
     set -Eeuo pipefail
     shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
+    export -- NIX_CONFIG+=$'\nextra-experimental-features = nix-command'
     ${config.nix.package}/bin/nix store diff-closures /run/current-system "$1"
   '';
 
