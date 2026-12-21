@@ -3,10 +3,12 @@ let
   mtls = ../../packages/mtls/etc/local/nginx/include;
   nginx = ../../packages/nginx/etc/local/nginx;
   console = ../../packages/console/etc/local/nginx/http.d;
-  servers = pkgs.lib.fileset.toSource {
+  declarations = pkgs.lib.fileset.toSource {
     root = ../..;
     fileset = pkgs.lib.fileset.unions [
       ../../packages/console/etc/local/default/console.mtls.env
+      ../../packages/http-gateway/etc/local/default/http-gateway.mtls.env
+      ../../packages/journal-remote/etc/local/default/journal-remote.mtls.env
       ../../packages/journald/etc/local/default/journald.mtls.env
       ../../packages/llama-cpp/etc/local/default/llama-cpp.mtls.env
       ../../packages/node-exporter/etc/local/default/node-exporter.mtls.env
@@ -14,12 +16,14 @@ let
     ];
   };
   portals = pkgs.runCommand "portals.nginx" { nativeBuildInputs = [ pkgs.gnum4 ]; } ''
-    ln -s ${servers}/packages packages
+    ln -s ${declarations}/packages packages
     m4 --prefix-builtins --fatal-warnings \
-      -DENV_MTLS_CLIENTS=llama.peer.example.net \
+      -DENV_MACHINES=peer.lan.router \
+      -DENV_JOURNAL_HOSTS=peer.example.net \
+      -DENV_PROMETHEUS_HOSTS=ENV_JOURNAL_HOSTS \
+      -DENV_MTLS_CLIENTS=llama:peer.home.arpa@127.0.0.1 \
       ${../../packages/unix/share/m4}/prelude.m4 \
       ${../../packages/mtls/etc/local/nginx/stream.d/1-mtls.m4.nginx} > "$out"
-    substituteInPlace "$out" --replace-fail 'peer.example.net:8443' '127.0.0.1:8443'
   '';
 in
 {
@@ -133,15 +137,9 @@ in
         machine.succeed(verify + "sslserver -verify_hostname peer.home.arpa /run/peer.crt")
         machine.fail(verify + "sslserver /run/client.crt")
 
-    def portal_cert(ca):
-        machine.succeed(
-            f"openssl req -new -x509 -key /run/peer.key -subj /CN=peer.home.arpa "
-            f"-CA /run/{ca}.crt -CAkey /run/{ca}.key -addext 'subjectAltName=DNS:peer.home.arpa,DNS:*.peer.example.net' "
-            "-out /run/portal.crt",
-            "cat /run/portal.crt /run/peer.key > /run/peer.pem",
-        )
+        machine.succeed(verify + "sslserver -verify_hostname llama.peer.home.arpa /run/peer.crt")
+        machine.fail(verify + "sslserver -verify_hostname llama.peer.example.net /run/peer.crt")
 
-    portal_cert("lab")
     machine.succeed("chmod 0644 /etc/local/mtls/ca.crt", "systemctl start nginx.service")
     machine.wait_for_open_port(8444)
     direct = (
@@ -163,7 +161,7 @@ in
     def portal(name, uri):
         return f"curl -fsS --max-time 5 --resolve {name}:8443:127.0.0.1 https://{name}:8443{uri}"
 
-    console = portal("console.peer.example.net", "/admin")
+    console = portal("console.peer.home.arpa", "/admin")
     with subtest("unauthenticated requests never reach the console socket"):
         original = console + " --cacert /run/lab.crt"
         machine.fail(original, original + " --cert /run/other.pem")
@@ -171,24 +169,29 @@ in
         assert machine.succeed(original + " --cert /run/client.pem") == "admin"
         machine.succeed("test -s /var/log/nginx/admin.log")
 
-    with subtest("the listener sends the full service name as SNI"):
+    with subtest("package and machine clients share the same listener template"):
+        for name in ["console.peer.lan.router.home.arpa", "journal.peer.example.net", "metrics.peer.example.net"]:
+            machine.succeed(f"test -S /run/local/nginx/mtls/{name}.sock")
+
+    with subtest("the listener verifies the service independently of its routing domain"):
         assert machine.succeed(
-            "curl -fsS --max-time 5 --unix-socket /run/local/nginx/mtls/llama.peer.example.net.sock http://localhost/v1/models"
+            "curl -fsS --max-time 5 --unix-socket /run/local/nginx/mtls/llama.127.0.0.1.sock http://localhost/v1/models"
         ) == "llama/v1/models"
 
     with subtest("SNI selects the service independently of HTTP Host"):
         for service, uri in [("llama", "/v1/models?q=1"), ("otlp", "/v1/traces"), ("metrics", "/metrics"), ("journal", "/entries?follow")]:
-            request = portal(service + ".peer.example.net", uri) + " --cacert /run/lab.crt -H 'Host: console.dogs.test'"
+            request = portal(service + ".peer.home.arpa", uri) + " --cacert /run/lab.crt -H 'Host: console.dogs.test'"
             machine.fail(request)
             assert machine.succeed(request + " --cert /run/client.pem") == service + uri
-        metrics = portal("metrics.peer.example.net", "/admin") + " --cacert /run/lab.crt --cert /run/client.pem"
+        metrics = portal("metrics.peer.home.arpa", "/admin") + " --cacert /run/lab.crt --cert /run/client.pem"
         assert machine.succeed(metrics) == "metrics/admin"
-        for name in ["peer.home.arpa", "unknown.peer.example.net", "journal.peer.example.net"]:
+        for name in ["peer.home.arpa", "unknown.peer.home.arpa", "journal.peer.home.arpa"]:
             machine.fail(portal(name, "/admin") + " --cacert /run/lab.crt --cert /run/client.pem")
 
     with subtest("replacing the CA and server credential revokes the old client"):
-        portal_cert("foreign")
         machine.succeed(
+            "local-cert --mode peer --name peer.home.arpa --in-ca-pem /run/foreign.pem "
+            "--out-cert /run/rotated.crt --out-key /run/rotated.key --out-pem /run/peer.pem",
             "install -m 0644 /run/foreign.crt /etc/local/mtls/ca.crt",
             "systemctl restart nginx.service",
         )

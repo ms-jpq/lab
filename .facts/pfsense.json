@@ -5,8 +5,7 @@
   "ENV_LAN_IFS": ["enp1s0"],
   "ENV_MACHINES": ["freenas.enp1s0.pfsense", "pfsense.enp1s0.pfsense"],
   "ENV_MTLS_CLIENTS": [
-    "otlp.freenas.enp1s0.pfsense.home.arpa",
-    "m5_for([MACH], [console.MACH.home.arpa,], ENV_MACHINES)"
+    "otlp:freenas.home.arpa@freenas.enp1s0.pfsense.home.arpa"
   ],
   "ENV_OVPN_TCP_CLIENT_PORT": 1194,
   "ENV_WAN_IF": "enp2s0",

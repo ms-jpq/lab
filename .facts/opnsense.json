@@ -28,8 +28,7 @@
     "roku.enp1s0.opnsense"
   ],
   "ENV_MTLS_CLIENTS": [
-    "llama.orthanc.enp1s0.opnsense.home.arpa",
-    "m5_for([MACH], [console.MACH.home.arpa,], ENV_MACHINES)"
+    "llama:orthanc.home.arpa@orthanc.enp1s0.opnsense.home.arpa"
   ],
   "ENV_OVPN_TCP_CLIENT_PORT": 1194,
   "ENV_WAN_IF": "enp2s0",

@@ -81,7 +81,7 @@ client | peer)
   if [[ $MODE == peer ]]; then
     REQ+=(
       -addext "extendedKeyUsage=clientAuth,serverAuth"
-      -addext "subjectAltName=DNS:$NAME"
+      -addext "subjectAltName=DNS:$NAME,DNS:*.$NAME"
     )
   else
     REQ+=(

@@ -15,9 +15,7 @@
   ],
   "ENV_MACVLAN_IFS": ["enp109s0", "eno1"],
   "ENV_MEDIA_EXPORTS": ["media", "downloads"],
-  "ENV_MTLS_CLIENTS": [
-    "m5_for([HOST], [journal.HOST,], ENV_JOURNAL_HOSTS)m5_for([HOST], [metrics.HOST,], ENV_PROMETHEUS_HOSTS)"
-  ],
+  "ENV_MTLS_CLIENTS": [],
   "ENV_NFS_EXPORTS": ["downloads", "media", "wallpapers"],
   "ENV_PG_CLUSTERS": ["18-miniflux", "18-wallabag"],
   "ENV_PROMETHEUS_HOSTS": [
