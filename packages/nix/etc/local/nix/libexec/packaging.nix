@@ -89,9 +89,10 @@ let
       });
       nixos = definition.nixos or { };
 
-      paths = fn.listRelativeFiles src;
+      paths = fn.packageFiles src;
+      contents = fn.packageSource src;
       tree = pkgs.linkFarm name (
-        lib.genAttrs' paths (path: lib.nameValuePair (fn.linkName path) "${src}/${path}")
+        lib.genAttrs' paths.tracked (path: lib.nameValuePair (fn.linkName path) "${contents}/${path}")
       );
       profileDirs = fn.profileDirs src;
       profile = pkgs.linkFarm name (lib.genAttrs profileDirs (dir: src + "/${dir}"));
@@ -114,7 +115,10 @@ let
           etc.${etcName}.source = priority source;
           triggers = lib.optional selected "${path}=${builtins.hashFile "sha256" original}";
         };
-      files = map file paths;
+      files = map file paths.tracked;
+      credentials = lib.genAttrs' paths.credentials (
+        path: lib.nameValuePair (fn.etcName path) { source = priority (src + "/${path}"); }
+      );
     in
     {
       inherit files;
@@ -124,7 +128,7 @@ let
           (units (src + "/lib") ([ tree ] ++ (nixos.environment.systemPackages or [ ])))
           nixos
         ];
-        environment.etc = lib.mergeAttrsList (map (f: f.etc) files);
+        environment.etc = lib.mergeAttrsList (map (f: f.etc) files) // credentials;
         environment.systemPackages = lib.optional (profileDirs != [ ]) profile;
         systemd.packages = [ tree ];
         systemd.tmpfiles.packages = lib.optional (fn.hasTmpfiles src) tree;

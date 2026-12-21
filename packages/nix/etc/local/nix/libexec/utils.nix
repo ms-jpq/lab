@@ -60,10 +60,25 @@ rec {
       "share"
     ];
 
-  listRelativeFiles =
+  isEncryptedCredential =
+    path: lib.hasSuffix "/etc/local/credentials" (dirOf "/${path}") && lib.hasSuffix ".age" path;
+
+  packageSource =
+    src:
+    builtins.path {
+      path = src;
+      filter = path: _: !isEncryptedCredential path;
+    };
+
+  packageFiles =
     src:
     let
       relative = file: lib.removePrefix "${toString src}/" (toString file);
+      paths = map relative (lib.filesystem.listFilesRecursive src);
+      groups = lib.partition isEncryptedCredential paths;
     in
-    map relative (lib.filesystem.listFilesRecursive src);
+    {
+      tracked = groups.wrong;
+      credentials = groups.right;
+    };
 }

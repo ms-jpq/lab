@@ -23,7 +23,7 @@ run "bootstrap-script" [ curl pkgs.jq pkgs.openssh pkgs.diffutils ] [ ../../mach
     ln -sT -- ${installer} ./var/nix/bin/nixos-anywhere
     printf '%s\n' '{"spot":null,"lil":{"host":"192.0.2.2","user":"admin"}}' > ./inventory.json
 
-    for ANSWER in no y YES ""; do
+    for ANSWER in no y yes YES ""; do
       STATUS=0
       bash ./machines/bootstrap.sh spot <<< "$ANSWER" || STATUS=$?
       [[ $STATUS == 130 && ! -e ./var/bootstrap && ! -e ./install ]]
@@ -31,7 +31,7 @@ run "bootstrap-script" [ curl pkgs.jq pkgs.openssh pkgs.diffutils ] [ ../../mach
 
     for KEYS in "" invalid; do
       printf '%s\n' "$KEYS" > ./keys
-      if bash ./machines/bootstrap.sh spot <<< yes; then
+      if bash ./machines/bootstrap.sh spot <<< ✅; then
         exit 1
       fi
       [[ ! -e ./install ]]
@@ -40,7 +40,7 @@ run "bootstrap-script" [ curl pkgs.jq pkgs.openssh pkgs.diffutils ] [ ../../mach
     ssh-keygen -q -t ed25519 -N "" -f ./key
     cp -- ./key.pub ./keys
     STATUS=0
-    INSTALL_STATUS=1 bash ./machines/bootstrap.sh spot <<< yes > ./log || STATUS=$?
+    INSTALL_STATUS=1 bash ./machines/bootstrap.sh spot <<< ✅ > ./log || STATUS=$?
     [[ $STATUS == 1 ]]
     ! grep -Fq './main.sh --secrets' ./log || exit 1
     for MACHINE in spot lil; do
@@ -50,7 +50,7 @@ run "bootstrap-script" [ curl pkgs.jq pkgs.openssh pkgs.diffutils ] [ ../../mach
       fi
       DIR="$PWD/var/bootstrap/$MACHINE"
       HARDWARE="$DIR/hardware-configuration.nix"
-      bash ./machines/bootstrap.sh "$MACHINE" <<< yes > ./log
+      bash ./machines/bootstrap.sh "$MACHINE" <<< ✅ > ./log
       grep -Fxq "./main.sh --secrets --machine ''${MACHINE@Q}" ./log
       cmp -- ./keys "$DIR/extra/root/.ssh/authorized_keys"
       EXPECTED=(
