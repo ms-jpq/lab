@@ -32,9 +32,9 @@ done
 
 N=("${IPV4_ALLOC[@]}")
 if ! ((IGNORE_EXTERNAL)); then
-  RS="$(ip --json -4 route | jq --raw-output '.[] | select(.dst | match("^\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}")) | .dst')"
+  RS="$(ip --json -4 route | jq --raw-output --arg iface "$IFACE" '.[] | select(.dev != $iface) | .dst | select(test("^[0-9]"))')"
   readarray -t -- ROUTES <<< "$RS"
-  IS="$(ip --json -4 addr show | jq --raw-output '.[].addr_info[] | "\(.local)/\(.prefixlen)"')"
+  IS="$(ip --json -4 addr show | jq --raw-output --arg iface "$IFACE" '.[] | select(.ifname != $iface) | .addr_info[] | "\(.local)/\(.prefixlen)"')"
   readarray -t -- INETS <<< "$IS"
   N+=("${ROUTES[@]}" "${INETS[@]}")
 fi

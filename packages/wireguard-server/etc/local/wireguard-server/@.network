@@ -5,7 +5,8 @@ Name              = ${IFACE}
 RequiredForOnline = no
 
 [Network]
-IPForward         = yes
+IPv4Forwarding    = yes
+IPv6Forwarding    = yes
 
 Address           = ${IPV6_IF}
 Address           = ${IPV4_IF}

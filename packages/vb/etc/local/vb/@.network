@@ -6,7 +6,8 @@ RequiredForOnline       = no
 
 [Network]
 ConfigureWithoutCarrier = yes
-IPForward               = yes
+IPv4Forwarding          = yes
+IPv6Forwarding          = yes
 
 LinkLocalAddressing     = yes
 LLDP                    = yes

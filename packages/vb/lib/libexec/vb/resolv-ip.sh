@@ -20,9 +20,15 @@ TMP="$(mktemp)"
 for FILE in /run/local/dnsmasq/*/leases; do
   ETH="${FILE%/*}"
   ETH="${ETH##*/}"
+  ALLOCATION="/run/local/ip/$ETH.env"
+  if ! [[ -f $ALLOCATION ]]; then
+    continue
+  fi
+
   DOMAIN="$ETH.$HOSTNAME.home.arpa"
+  unset -- IPV6_ADDR
   # shellcheck disable=SC1090
-  source -- "/run/local/ip/$ETH.env"
+  source -- "$ALLOCATION"
   : "${IPV6_ADDR?}"
   LS="$(awk -- '$4 ~ /[^*]/ { print $4 }' "$FILE" | sort --unique)"
   awk -v "ETH=$ETH" -v "HOSTNAME=$HOSTNAME" -- "$A1" "$FILE" >> "$TMP"
@@ -32,7 +38,7 @@ for FILE in /run/local/dnsmasq/*/leases; do
       printf -- '%s\0' "@$IPV6_ADDR" +short "$LINE.$DOMAIN" AAAA
     fi
   done
-done | RECURSION=1 HOME=/tmp parallel -0 --max-replace-args 4 --tag dig | awk -- '{ print $3 " " $5 }' >> "$TMP"
+done | RECURSION=1 HOME=/tmp parallel -0 --no-run-if-empty --max-replace-args 4 --tag dig | awk -- '{ print $3 " " $5 }' >> "$TMP"
 
 awk -- "$A2" "$TMP" | sort --key 1,3 | cut --delimiter ' ' --fields 2- | column --table
 rm -fr -- "$TMP"

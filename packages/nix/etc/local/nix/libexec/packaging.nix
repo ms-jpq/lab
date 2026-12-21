@@ -95,7 +95,7 @@ let
         lib.genAttrs' paths.tracked (path: lib.nameValuePair (fn.linkName path) "${contents}/${path}")
       );
       profileDirs = fn.profileDirs src;
-      profile = pkgs.linkFarm name (lib.genAttrs profileDirs (dir: src + "/${dir}"));
+      profile = pkgs.linkFarm name (lib.genAttrs profileDirs (dir: "${contents}/${dir}"));
 
       file =
         path:

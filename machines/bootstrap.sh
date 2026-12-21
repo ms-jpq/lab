@@ -35,7 +35,12 @@ INSTALL=(
   --generate-hardware-config nixos-generate-config "$HARDWARE"
   --option nix-path "bootstrap-hardware=$HARDWARE"
   --option pure-eval false
+  # --option tarball-ttl 31536000
 )
+
+if [[ $OSTYPE == darwin ]]; then
+  INSTALL+=(--build-on remote)
+fi
 
 GIT_CEILING_DIRECTORIES="$PWD/var" "${INSTALL[@]}"
 
