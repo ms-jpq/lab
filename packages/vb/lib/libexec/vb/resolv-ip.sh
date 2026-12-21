@@ -17,23 +17,27 @@ read -r -d '' -- A2 <<- 'AWK' || true
 AWK
 
 TMP="$(mktemp)"
+trap 'rm -f -- "$TMP"' EXIT
+
 for FILE in /run/local/dnsmasq/*/leases; do
   ETH="${FILE%/*}"
   ETH="${ETH##*/}"
   ALLOCATION="/run/local/ip/$ETH.env"
-  if ! [[ -f $ALLOCATION ]]; then
-    continue
-  fi
-
   DOMAIN="$ETH.$HOSTNAME.home.arpa"
 
-  unset -- IPV6_ADDR
-  # shellcheck disable=SC1090
-  source -- "$ALLOCATION"
-  : "${IPV6_ADDR?}"
+  if ! {
+    IPV6_ADDR="$(sed -n 's/^IPV6_ADDR=//p' "$ALLOCATION")" && LEASES="$(< "$FILE")"
+  } 2> /dev/null; then
+    if [[ -e $ALLOCATION ]] && [[ -e $FILE ]]; then
+      set -x
+      exit 1
+    fi
+    continue
+  fi
+  : "${IPV6_ADDR:?}"
 
-  LS="$(awk -- '$4 ~ /[^*]/ { print $4 }' "$FILE" | sort --unique)"
-  awk -v "ETH=$ETH" -v "HOSTNAME=$HOSTNAME" -- "$A1" "$FILE" >> "$TMP"
+  LS="$(awk -- '$4 ~ /[^*]/ { print $4 }' <<< "$LEASES" | sort --unique)"
+  awk -v "ETH=$ETH" -v "HOSTNAME=$HOSTNAME" -- "$A1" <<< "$LEASES" >> "$TMP"
   readarray -t -- LINES <<< "$LS"
   for LINE in "${LINES[@]}"; do
     if [[ -n $LINE ]]; then
@@ -43,4 +47,3 @@ for FILE in /run/local/dnsmasq/*/leases; do
 done | RECURSION=1 HOME=/tmp parallel -0 --no-run-if-empty --max-replace-args 4 --tag dig | awk -- '{ print $3 " " $5 }' >> "$TMP"
 
 awk -- "$A2" "$TMP" | sort --key 1,3 | cut --delimiter ' ' --fields 2- | column --table
-rm -fr -- "$TMP"
