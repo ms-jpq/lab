@@ -1,9 +1,4 @@
 server {
-  listen     [::]:80 ipv6only=off reuseport;
-  proxy_pass unix:/run/local/nginx/gateway-http.sock;
-}
-
-server {
   listen     [::]:6379 ipv6only=off reuseport;
   proxy_pass 127.0.0.1:30001;
 }

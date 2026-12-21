@@ -1,6 +1,6 @@
 server {
   listen unix:/run/local/nginx/gateway-http.sock;
-  listen 127.0.0.53:8000 reuseport;
+  listen [::]:80 ipv6only=off reuseport;
 
   location / {
     return 307 https://$host$request_uri;
