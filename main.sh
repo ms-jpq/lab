@@ -80,7 +80,7 @@ if [[ -z ${UNDER:-} ]]; then
     for MACHINE in "${MACHINES[@]}"; do
       DIR="$ROOT/$MACHINE"
       mkdir -p -- "$DIR"
-      ./libexec/build-machine.sh --out-link "$DIR/result" -- ".#machines.$MACHINE"
+      ./libexec/build-machine.sh "$MACHINE" --out-link "$DIR/result"
     done
   fi
 

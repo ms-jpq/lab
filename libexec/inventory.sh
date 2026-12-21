@@ -148,6 +148,7 @@ deploy)
   else
     conn
     DIR="$PWD/var/machines/$MACHINE"
+    LOCK="$DIR/flake.lock"
 
     CMD=(
       ./var/nix/bin/deploy
@@ -156,8 +157,8 @@ deploy)
       --ssh-opts "-o ControlPath=none ${CONN[*]:1}"
       "path:$(realpath -- "$DIR/result")#$MACHINE.system"
       "$@" --
-      --override-input hardware "path:$DIR/mach.nix"
-      --reference-lock-file ./flake.lock
+      --reference-lock-file "$LOCK"
+      --output-lock-file "$LOCK"
     )
   fi
   exec -- "${CMD[@]}"

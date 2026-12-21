@@ -3,6 +3,9 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
+MACHINE="$1"
+shift -- 1
+
 ROOT="$(realpath -- "${0%/*}/..")"
 DIR="$ROOT/var/gpg"
 LINK="$DIR/S.gpg-agent"
@@ -10,8 +13,8 @@ SOCKET="${GPG_EXTRA_SOCKET:-$(gpgconf --list-dirs agent-extra-socket)}"
 
 if [[ -z ${GPG_LOCK:-} ]]; then
   mkdir -p -- "$DIR"
-  trap 'GPG_LOCK=cleanup flock --nonblock --conflict-exit-code 0 "$DIR" "$0"' EXIT
-  GPG_LOCK=build flock --shared "$DIR" "$0" "$@"
+  trap 'GPG_LOCK=cleanup flock --nonblock --conflict-exit-code 0 "$DIR" "$0" "$MACHINE"' EXIT
+  GPG_LOCK=build flock --shared "$DIR" "$0" "$MACHINE" "$@"
   exit
 fi
 
@@ -22,6 +25,7 @@ ARGV=(
   --reference-lock-file "$ROOT/flake.lock"
   --include "encrypted=$ROOT/.encrypted"
   --include "gpg-home=$DIR"
+  --include "hardware=$ROOT/var/machines/$MACHINE/hardware-configuration.copy.nix"
 )
 
 case "$OSTYPE:$GPG_LOCK" in
@@ -49,4 +53,4 @@ darwin*:cleanup)
   ;;
 esac
 
-exec -- "${ARGV[@]}" "$@"
+exec -- "${ARGV[@]}" "$@" -- "$ROOT#machines.$MACHINE"

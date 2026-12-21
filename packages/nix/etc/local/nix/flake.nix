@@ -1,18 +1,8 @@
 {
-  inputs = {
-    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
-    hardware = {
-      url = "path:/etc/nixos/hardware-configuration.nix";
-      flake = false;
-    };
-  };
+  inputs.nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
 
   outputs =
-    {
-      nixpkgs,
-      hardware,
-      ...
-    }:
+    { nixpkgs, ... }:
     let
       hostName = import ./host.nix;
       configuration =
@@ -60,7 +50,7 @@
 
       host = nixpkgs.lib.nixosSystem {
         modules = [
-          (import hardware)
+          ./hardware-configuration.nix
           ./libexec/packaging.nix
           configuration
         ];

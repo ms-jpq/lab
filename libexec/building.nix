@@ -94,6 +94,7 @@ in
         ../renderer/libexec/render.sh . ./mach.env "$SSH_PUBKEY"
 
         mv -- ./packages/nix/etc/local/nix "$out"
+        cp -- ${<hardware>} "$out/hardware-configuration.nix"
         mkdir -- "$out/machines"
         mv -- ./packages "$out/"
         mv -- ./machines/${machine} "$out/machines/"

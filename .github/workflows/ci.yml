@@ -30,7 +30,7 @@ jobs:
         run: |-
           nix shell --impure .#gnumake .#bash --command make init
           mkdir -p -- var/gpg
-          nix eval --impure --include "encrypted=$PWD/.encrypted" --include "gpg-home=$PWD/var/gpg" --json --apply 'builtins.mapAttrs (_: machine: machine.drvPath)' .#machines
+          nix eval --impure --include "encrypted=$PWD/.encrypted" --include "gpg-home=$PWD/var/gpg" --include "hardware=$PWD/machines/-/hardware.nix" --json --apply 'builtins.mapAttrs (_: machine: machine.drvPath)' .#machines
 
   install:
     runs-on: ubuntu-latest
@@ -55,15 +55,16 @@ jobs:
 
           make test.setup-crypto
           LOCAL=1 ./main.sh -s -m -
+          cp -- machines/-/hardware.nix var/machines/-/hardware-configuration.copy.nix
 
       - run: |-
           make --debug
 
       - run: |-
-          ./libexec/build-machine.sh --debug --no-link '.#machines.-'
+          ./libexec/build-machine.sh - --debug --no-link
 
       - run: |-
-          LOCAL=1 ./main.sh -m - -- --override-input hardware "path:$PWD/machines/-/hardware.nix"
+          LOCAL=1 ./main.sh -m -
 
   test:
     runs-on: ubuntu-latest
