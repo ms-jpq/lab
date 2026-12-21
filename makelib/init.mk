@@ -1,6 +1,6 @@
 .PHONY: init init.dev
 
-NIX := $(if $(filter linux%,$(shell printf -- '%s' "$$OSTYPE")),sudo -- )nix
+NIX := nix --extra-experimental-features 'nix-command flakes'
 
 init: $(VAR)/nix
 init.dev: $(VAR)/dev
@@ -8,9 +8,12 @@ init.dev: $(VAR)/dev
 $(BIN) $(VAR)/nix/share/sh: | $(VAR)/nix
 $(DEV) $(VAR)/dev/share/sh: | $(VAR)/dev
 
-$(VAR)/nix $(VAR)/dev: flake.nix | $(VAR)
-	$(NIX) build --extra-experimental-features 'nix-command flakes' --impure --no-write-lock-file --no-link --profile '$@' -- '$(if $(filter dev,$(@F)),.#dev,.)'
-	$(NIX)-env --profile '$@' --delete-generations +2
+flake.lock: flake.nix
+	$(NIX) flake lock
+
+$(VAR)/nix $(VAR)/dev: flake.lock flake.nix | $(VAR)
+	$(NIX) build --impure --reference-lock-file '$<' --no-link --profile '$@' -- '$(if $(filter dev,$(@F)),.#dev,.)'
+	nix-env --profile '$@' --delete-generations +2
 
 ./.venv/bin: pyproject.toml | $(DEV)
 	'$|/python3' -m venv -- './.venv'

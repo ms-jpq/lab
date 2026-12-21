@@ -19,6 +19,7 @@ ACL='group:nixbld allow read,write'
 ARGV=(
   nix build
   --impure
+  --reference-lock-file "$ROOT/flake.lock"
   --include "encrypted=$ROOT/.encrypted"
   --include "gpg-home=$DIR"
 )

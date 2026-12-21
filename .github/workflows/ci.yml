@@ -28,7 +28,7 @@ jobs:
 
       - shell: bash
         run: |-
-          nix shell --impure .#gnumake .#bash --command make init NIX=nix
+          nix shell --impure .#gnumake .#bash --command make init
           mkdir -p -- var/gpg
           nix eval --impure --include "encrypted=$PWD/.encrypted" --include "gpg-home=$PWD/var/gpg" --json --apply 'builtins.mapAttrs (_: machine: machine.drvPath)' .#machines
 
@@ -41,7 +41,7 @@ jobs:
       - uses: cachix/install-nix-action@master
 
       - run: |-
-          make init NIX=nix
+          make init
           printf -- '%s\n' "$PWD/var/nix/bin" >> "$GITHUB_PATH"
 
       - run: |-
@@ -74,7 +74,7 @@ jobs:
       - uses: cachix/install-nix-action@master
 
       - run: |-
-          make init.dev NIX=nix
+          make init.dev
           printf -- '%s\n' "$PWD/var/dev/bin" >> "$GITHUB_PATH"
 
       - run: |-
