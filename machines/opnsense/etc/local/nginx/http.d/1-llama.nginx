@@ -1,6 +1,6 @@
 server {
   server_name llama.*;
-  listen      [::]:443 ssl;
+  listen      unix:/run/local/nginx/gateway-https.sock;
 
   location = /-_-llama-auth {
     internal;

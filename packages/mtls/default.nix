@@ -17,6 +17,11 @@ in
   nixos.systemd.services = tracks [
     {
       unit = "nginx";
+      pattern = "etc/local/credentials/mtls[.]pem[.]age[.]hash";
+      priority = pkgs.lib.mkForce;
+    }
+    {
+      unit = "nginx";
       pattern = "etc/local/mtls/.*";
       reload = true;
     }
