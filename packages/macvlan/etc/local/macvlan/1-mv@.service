@@ -15,8 +15,7 @@ ProtectHome      = yes
 PrivateTmp       = yes
 ReadWritePaths   = %t/systemd %T
 
-EnvironmentFile  = -%E/local/default/%I.%J.env
-
+Environment      = LINK=%J
 Environment      = IFACE=%I
 
 ExecStartPre     = -ip link del dev ${IFACE}

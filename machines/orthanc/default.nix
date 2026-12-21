@@ -3,6 +3,7 @@
   imports = [
     ../../packages/_
     ../../packages/llama-cpp
+    ../../packages/macvlan
     ../../packages/nspawn
     ../../packages/qemu
     ../../packages/service-monitor

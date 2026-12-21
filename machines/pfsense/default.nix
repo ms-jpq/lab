@@ -12,6 +12,6 @@
   ];
 
   bootstrap = {
-    disko.devices.disk.main.device = "/dev/disk/by-id/scsi-SATA_FORESEE_128GB_SS_K25263J022235";
+    disko.devices.disk.main.device = "/dev/disk/by-id/ata-FORESEE_128GB_SSD_K25263J022235";
   };
 }

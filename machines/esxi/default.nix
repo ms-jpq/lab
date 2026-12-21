@@ -4,6 +4,7 @@
     ../../packages/_
     ../../packages/avahi
     ../../packages/iscsi-server
+    ../../packages/macvlan
     ../../packages/nfs-server
     ../../packages/nspawn
     ../../packages/qemu
