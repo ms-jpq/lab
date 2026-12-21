@@ -3,8 +3,7 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-SRC="$1"
-DST="$2"
-shift -- 2
+DST="$1"
+shift -- 1
 
-envsubst "$@" < "$SRC" | sponge -- "$DST"
+cat -- /dev/null "$@" | envsubst | sponge -- "$DST"

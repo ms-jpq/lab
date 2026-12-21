@@ -16,8 +16,6 @@ Content-Disposition: attachment; filename="$NAME"
 
 EOF
 
-ROOT=/etc/local/openvpn
-
 SERVER_TLS_CRYPT="${CREDENTIALS_DIRECTORY:?}/tls-crypt-v2-server.key"
 
 WORK="$(mktemp -d)"
@@ -38,4 +36,5 @@ CLIENT_TLS_CRYPT="$(< "$CLIENT_TLS_CRYPT")"
 
 export -- REMOTE SERVER SERVER_CA CLIENT_CRT CLIENT_KEY CLIENT_TLS_CRYPT
 
-IFACE=tun /run/current-system/sw/lib/libexec/openvpn/client.sh "$ROOT/guest-client.ovpn"
+cd -- /etc/local/openvpn
+cat -- common.ovpn common-client.ovpn guest-client.ovpn | IFACE=tun envsubst

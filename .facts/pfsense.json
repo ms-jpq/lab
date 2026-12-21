@@ -7,6 +7,7 @@
   "ENV_MTLS_CLIENTS": [
     "otlp:freenas.home.arpa@freenas.enp1s0.pfsense.home.arpa"
   ],
+  "ENV_OPENVPN_REMOTES": [],
   "ENV_OVPN_TCP_CLIENT_PORT": 1194,
   "ENV_WAN_IF": "enp2s0",
   "ENV_WAN_RX_BANDWIDTH": "10M",

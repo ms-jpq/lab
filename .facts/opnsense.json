@@ -30,6 +30,7 @@
   "ENV_MTLS_CLIENTS": [
     "llama:orthanc.home.arpa@orthanc.enp1s0.opnsense.home.arpa"
   ],
+  "ENV_OPENVPN_REMOTES": [],
   "ENV_OVPN_TCP_CLIENT_PORT": 1194,
   "ENV_WAN_IF": "enp2s0",
   "ENV_WAN_RX_BANDWIDTH": "300M",

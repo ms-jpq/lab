@@ -14,6 +14,7 @@ ProtectHome             = yes
 PrivateTmp              = yes
 
 LoadCredentialEncrypted = %I.ovpn:%t/local/credentials.sock
+Environment             = PROFILE=%d/%I.ovpn
 
 ExecSearchPath          = %t/current-system/sw/bin
-ExecStart               = openvpn --config %d/%I.ovpn
+ExecStart               = openvpn --config ${PROFILE}

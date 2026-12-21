@@ -4,6 +4,7 @@
     ../../packages/_
     ../../packages/ddclient
     ../../packages/http-gateway
+    ../../packages/openvpn-client
     ../../packages/openvpn-server
     ../../packages/router
     ../../packages/service-monitor

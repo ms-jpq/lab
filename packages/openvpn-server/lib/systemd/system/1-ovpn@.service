@@ -35,12 +35,8 @@ Environment             = MARK=0x0
 
 ExecSearchPath          = %t/current-system/sw/bin
 
-ExecStartPre            = cp --no-preserve=mode -- %E/local/mtls/ca.crt ${RUN}/ca.bundle.crt
-ExecStartPre            = dd status=none if=%C/local/local-certs/ovpn/ssl.crt of=${RUN}/ca.bundle.crt oflag=append conv=notrunc
-
-ExecStartPre            = envsubst2.sh %E/local/openvpn/server.ovpn ${RUN}/server.ovpn
-ExecStartPre            = dd status=none if=%E/local/openvpn/common.ovpn of=${RUN}/server.ovpn oflag=append conv=notrunc
-ExecStartPre            = dd status=none if=%E/local/openvpn/%I.server.ovpn of=${RUN}/server.ovpn oflag=append conv=notrunc
+ExecStartPre            = sponge2.sh ${RUN}/ca.bundle.crt cat -- %E/local/mtls/ca.crt %C/local/local-certs/ovpn/ssl.crt
+ExecStartPre            = envsubst2.sh ${RUN}/server.ovpn %E/local/openvpn/common.ovpn %E/local/openvpn/server.ovpn %E/local/openvpn/%I.server.ovpn
 
 ExecStart               = openvpn --config ${RUN}/server.ovpn
 ExecReload              = kill -s SIGUSR1 -- ${MAINPID}

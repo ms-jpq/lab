@@ -23,7 +23,7 @@ Environment      = IFACE=%I
 Environment      = NETDEV=%t/systemd/network/0-%I.netdev
 
 ExecSearchPath   = %t/current-system/sw/bin
-ExecStartPre     = envsubst2.sh %E/local/vnet/@TUN.netdev ${NETDEV}
+ExecStartPre     = envsubst2.sh ${NETDEV} %E/local/vnet/@TUN.netdev
 ExecStart        = flock -- %t/systemd/network networkctl reload
 
 ExecStop         = !-networkctl delete -- ${IFACE}

@@ -6,6 +6,7 @@
     ../../packages/journal-remote
     ../../packages/media-player
     ../../packages/media-user
+    ../../packages/openvpn-client
     ../../packages/postgresql
     ../../packages/qbittorrent
     ../../packages/service-monitor

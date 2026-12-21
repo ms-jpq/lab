@@ -47,8 +47,8 @@ Environment      = NETDEV_TEMPLATE=%E/local/vnet/@.netdev
 Environment      = NETWORK_TEMPLATE=%E/local/vnet/@.network
 
 ExecStartPre     = systemctl is-active --quiet nftables@base.service
-ExecStartPre     = envsubst2.sh ${NETDEV_TEMPLATE} ${NETDEV}
-ExecStartPre     = envsubst2.sh ${NETWORK_TEMPLATE} ${NETWORK}
+ExecStartPre     = envsubst2.sh ${NETDEV} ${NETDEV_TEMPLATE}
+ExecStartPre     = envsubst2.sh ${NETWORK} ${NETWORK_TEMPLATE}
 
 ExecStart        = flock -- %t/systemd/network networkctl reload
 ExecReload       = networkctl reconfigure -- ${IFACE}

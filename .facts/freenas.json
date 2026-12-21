@@ -17,6 +17,7 @@
   "ENV_MEDIA_EXPORTS": ["media", "downloads"],
   "ENV_MTLS_CLIENTS": [],
   "ENV_NFS_EXPORTS": ["downloads", "media", "wallpapers"],
+  "ENV_OPENVPN_REMOTES": [],
   "ENV_PG_CLUSTERS": ["18-miniflux", "18-wallabag"],
   "ENV_PROMETHEUS_HOSTS": [
     "freenas.enp1s0.pfsense.home.arpa",

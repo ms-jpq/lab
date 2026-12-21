@@ -47,7 +47,6 @@ in
         "bin/read-list.sh" = ../../packages/unix/bin/read-list.sh;
         "bin/envsubst2.sh" = ../../packages/unix/bin/envsubst2.sh;
         "bin/sponge2.sh" = ../../packages/unix/bin/sponge2.sh;
-        "lib/libexec/openvpn" = ../../packages/openvpn/lib/libexec/openvpn;
         "lib/libexec/openvpn-server" = vpn + "/lib/libexec/openvpn-server";
         "lib/libexec/local-certs" = certs + "/lib/libexec/local-certs";
       })
