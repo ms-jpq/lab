@@ -16,7 +16,7 @@ Content-Disposition: attachment; filename="$NAME"
 
 EOF
 
-ROOT=/etc/local/openvpn-server
+ROOT=/etc/local/openvpn
 
 SERVER_TLS_CRYPT="${CREDENTIALS_DIRECTORY:?}/tls-crypt-v2-server.key"
 
@@ -28,14 +28,14 @@ CLIENT="$(uuidgen)"
 local-cert.sh --mode client --name "$CLIENT" --in-ca-pem "$CREDENTIALS_DIRECTORY/ssl.pem" --out-cert "$WORK/client.crt" --out-key "$WORK/client.key"
 openvpn --tls-crypt-v2 "$SERVER_TLS_CRYPT" --genkey tls-crypt-v2-client "$CLIENT_TLS_CRYPT"
 
-OVPN_SERVER_NAME="$(< "$CREDENTIALS_DIRECTORY/openvpn-server.name")"
+REMOTE="$(< "$CREDENTIALS_DIRECTORY/openvpn-server.name")"
+SERVER="${HOSTNAME}.home.arpa"
 
 SERVER_CA="$(< /etc/local/mtls/ca.crt)"
 CLIENT_CRT="$(< "$WORK/client.crt")"
 CLIENT_KEY="$(< "$WORK/client.key")"
 CLIENT_TLS_CRYPT="$(< "$CLIENT_TLS_CRYPT")"
 
-export -- OVPN_SERVER_NAME SERVER_CA CLIENT_CRT CLIENT_KEY CLIENT_TLS_CRYPT
+export -- REMOTE SERVER SERVER_CA CLIENT_CRT CLIENT_KEY CLIENT_TLS_CRYPT
 
-cat -- "$ROOT/common.ovpn"
-envsubst < "$ROOT/client.ovpn"
+IFACE=tun /run/current-system/sw/lib/libexec/openvpn/client.sh "$ROOT/guest-client.ovpn"

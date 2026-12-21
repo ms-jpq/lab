@@ -4,6 +4,7 @@ let
   certs = ../../packages/local-certs;
   units = vpn + "/lib/systemd/system";
   client = ../../packages/openvpn-client/lib/systemd/system;
+  generator = ../../packages/openvpn-client/lib/systemd/system-generators/openvpn-client.sh;
   profile = pkgs.writeText "spot.ovpn" ''
     client
     verb 4
@@ -11,7 +12,9 @@ let
     proto udp6
     remote ::1 1194
     nobind
-    dev tun
+    dev spot
+    dev-type tun
+    disable-dco
     ifconfig-noexec
     route-noexec
     explicit-exit-notify
@@ -41,12 +44,30 @@ in
       python3
       (linkFarm "vpn-tools" {
         "bin/local-cert.sh" = certs + "/bin/local-cert.sh";
+        "bin/read-list.sh" = ../../packages/unix/bin/read-list.sh;
         "bin/envsubst2.sh" = ../../packages/unix/bin/envsubst2.sh;
+        "bin/sponge2.sh" = ../../packages/unix/bin/sponge2.sh;
+        "lib/libexec/openvpn" = ../../packages/openvpn/lib/libexec/openvpn;
         "lib/libexec/openvpn-server" = vpn + "/lib/libexec/openvpn-server";
         "lib/libexec/local-certs" = certs + "/lib/libexec/local-certs";
       })
     ];
-    environment.etc."local/openvpn-server".source = vpn + "/etc/local/openvpn-server";
+    environment.etc."local/openvpn".source = pkgs.runCommand "openvpn-profiles" { } ''
+      mkdir -p "$out"
+      cp -- ${../../packages/openvpn/etc/local/openvpn}/*.ovpn "$out/"
+      chmod u+w "$out/mtls-client.ovpn"
+      printf -- '%s\n' ifconfig-noexec route-noexec >> "$out/mtls-client.ovpn"
+    '';
+    environment.etc."local/openvpn-client".source =
+      ../../packages/openvpn-client/etc/local/openvpn-client;
+    environment.etc."local/default/remotes.openvpn-client.env".source =
+      pkgs.runCommand "remotes.openvpn-client.env" { nativeBuildInputs = [ pkgs.gnum4 ]; }
+        ''
+            set -Eeuo pipefail
+            shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
+
+          m4 --prefix-builtins --fatal-warnings --define=ENV_OPENVPN_REMOTES='machine.home.arpa@::1, spot-1.example.org@spot.example.com' ${../../packages/unix/share/m4}/prelude.m4 ${../../packages/openvpn-client/etc/local/default/remotes.openvpn-client.m4.env} > "$out"
+        '';
     environment.etc."local/vnet".source = ../../packages/vnet/etc/local/vnet;
     systemd.units = {
       "1-tun@.service".text = builtins.readFile (
@@ -55,6 +76,13 @@ in
       "1-ovpn-client@.service".text =
         builtins.replaceStrings [ "%t/local/credentials.sock" ] [ "/run/spot.cred" ]
           (builtins.readFile (client + "/1-ovpn-client@.service"));
+      "2-ovpn-client@.service".text =
+        builtins.readFile (client + "/!2-ovpn-client@.service")
+        +
+          builtins.replaceStrings
+            [ "mtls.pem:%t/local/credentials.sock" "tls-crypt-v1-server.key:%t/local/credentials.sock" ]
+            [ "mtls.pem:/run/spot-mtls.cred" "tls-crypt-v1-server.key:/run/tls-crypt.cred" ]
+            (builtins.readFile (client + "/2-ovpn-client@.service.d/1-overrides.conf"));
       "1-ovpn-reload.path".text = builtins.readFile (units + "/1-ovpn-reload.path");
       "1-ovpn-reload.service".text = builtins.readFile (units + "/1-ovpn-reload.service");
       "1-ovpn-routes.service".text = builtins.readFile (units + "/1-ovpn-routes.service");
@@ -188,6 +216,26 @@ in
     machine.wait_until_succeeds("test ! -e /run/systemd/network/0-spot.netdev")
     machine.wait_until_succeeds("test ! -e /run/local/openvpn-server/dnsmasq.d/o-udp0.spot")
     machine.wait_until_succeeds(f'test -z "$({query}{host} A)"')
+    with subtest("machine client uses the peer certificate and shared TLS Crypt key"):
+        machine.succeed(
+            "systemd-creds encrypt --with-key=host --name=mtls.pem /run/spot.pem /run/spot-mtls.cred",
+            "${generator} /run/systemd/system",
+            r"test -L '/run/systemd/system/multi-user.target.wants/2-ovpn-client@spot\x2d1.service'",
+            "test -L /run/systemd/system/multi-user.target.wants/2-ovpn-client@machine.service",
+            "test ! -e /run/systemd/system/multi-user.target.wants/1-ovpn-client@machine.service",
+            "systemctl daemon-reload",
+            "systemctl start 2-ovpn-client@machine",
+        )
+        machine.wait_until_succeeds(f"{query}{host} A | grep '^10[.]42[.]0[.]'", timeout=30)
+        machine.succeed(
+            "systemctl is-active 2-ovpn-client@machine",
+            "systemctl is-active 1-tun@machine",
+            "grep -Fx 'dev machine' /run/local/openvpn-client/machine/mtls-client.ovpn",
+            "systemctl stop 2-ovpn-client@machine",
+        )
+        machine.wait_until_succeeds("test ! -e /sys/class/net/machine")
+        machine.fail("systemctl is-active 2-ovpn-client@machine")
+        machine.succeed("test ! -e /run/local/openvpn-client/machine/mtls-client.ovpn")
     machine.succeed("systemctl is-active resolver 1-ovpn@udp")
   '';
 }

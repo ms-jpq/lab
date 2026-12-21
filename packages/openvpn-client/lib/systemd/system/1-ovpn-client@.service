@@ -1,7 +1,11 @@
 [Unit]
 Description             = OpenVPN client -- %I
+
 BindsTo                 = 1-tun@%i.service
 After                   = 1-tun@%i.service
+
+Wants                   = network-online.target
+After                   = network-online.target
 
 [Service]
 Restart                 = on-failure
@@ -12,4 +16,4 @@ PrivateTmp              = yes
 LoadCredentialEncrypted = %I.ovpn:%t/local/credentials.sock
 
 ExecSearchPath          = %t/current-system/sw/bin
-ExecStart               = openvpn --config %d/%I.ovpn --dev-type tun --dev %I --disable-dco
+ExecStart               = openvpn --config %d/%I.ovpn

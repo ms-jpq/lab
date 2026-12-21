@@ -4,21 +4,21 @@ set -Eeuo pipefail
 shopt -s inherit_errexit
 
 : "${common_name:?}"
-: "${dev:?}"
 : "${script_type:?}"
 
-DIR="$1"
-SERVER="$2"
+IFACE="$1"
+DIR="$2"
+SERVER="$3"
 
 NAME="${common_name%.home.arpa}"
 
-FILE="$DIR/$dev.$NAME"
-HOST="$NAME.$dev.$SERVER.home.arpa"
+FILE="$DIR/$IFACE.$NAME"
+HOST="$NAME.$IFACE.$SERVER.home.arpa"
 
 case "$script_type" in
 client-connect)
   : "${ifconfig_pool_remote_ip:?}"
-  CLIENT_CONFIG="$3"
+  CLIENT_CONFIG="$4"
 
   (
     cd -- /run/local/openvpn-server/routes/current
