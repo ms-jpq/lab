@@ -53,7 +53,9 @@ in
         "for dev in lan0 lan1 wan0; do ip link add $dev type dummy && ip link set $dev up; done",
         "ip address add 192.168.42.1/24 dev lan0",
         "ip address add fd42:1::1/64 dev lan1 nodad",
-        "ip address add 192.0.2.1/24 dev wan0",
+        "ip address add 192.0.2.1/24 dev lan0",
+        "ip address add 2001:db8::1/64 dev lan1 nodad",
+        "ip address add 172.16.42.1/24 dev wan0",
         "resolvectl domain lan0 '~lan0.machine.home.arpa' '~home.arpa'",
         "resolvectl domain wan0 '~wan0.machine.home.arpa'",
         "mkdir -p /run/local/ip /etc/local/mtls",
@@ -103,6 +105,8 @@ in
     assert "route 192.168.42.0 255.255.255.0" in reply
     assert "route-ipv6 fd42:1::/64" in reply
     assert "192.0.2.0" not in reply
+    assert "2001:db8:" not in reply
+    assert "172.16.42.0" not in reply
     assert "fe80:" not in reply
     for record in ["A", "AAAA"]:
         assert not machine.succeed(f"{query}spot.home.arpa {record}").strip()
