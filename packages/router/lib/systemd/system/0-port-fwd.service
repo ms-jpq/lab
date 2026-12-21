@@ -19,6 +19,7 @@ PrivateTmp                = yes
 
 RuntimeDirectory          = local/port-fwd
 RuntimeDirectoryPreserve  = yes
-ExecSearchPath            = %t/current-system/sw/bin
 Environment               = HOSTNAME=%H
+
+ExecSearchPath            = %t/current-system/sw/bin
 ExecStart                 = %t/current-system/sw/lib/libexec/router/port-fwd.sh %t/local/port-fwd
