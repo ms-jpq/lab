@@ -1,19 +1,29 @@
-# m5_for([PORTAL], [
-# m4_define([NAME], [m4_regexp(PORTAL, [^[^@]+], [\&])])
-# m4_define([REMOTE], [m4_regexp(PORTAL, [@\([^*]+\)], [\1])])
-# m4_define([LOCAL], [m4_regexp(PORTAL, [\*\(.+\)$], [\1])])
-# m4_define([PEER], [m4_regexp(REMOTE, [^[^.:]+], [\&]).home.arpa])
-
 server {
-  include        /etc/local/nginx/include/mtls-client.nginx;
-  listen         unix:/run/local/nginx/mtls/NAME.sock;
-  # m4_ifelse(LOCAL, [], [], [
-  listen         LOCAL;
-  # ])
-  proxy_ssl      on;
-  proxy_ssl_name PEER;
-  set            $remote REMOTE;
-  proxy_pass     $remote;
+  listen               [[::]]:8443 ipv6only=off ssl default_server reuseport;
+  ssl_reject_handshake on;
+  return               "";
 }
 
-# ], m5_assert([ENV_MTLS_PORTALS]))
+# m5_for([SERVER], [
+# m4_pushdef([SERVICE], m4_regexp(SERVER, [^[^:]+], [\&]))
+# m4_pushdef([TARGET], m4_patsubst(SERVER, [^[^:]+:], []))
+server {
+  listen      [[::]]:8443 ssl;
+  server_name SERVICE.*;
+  include     /etc/local/nginx/include/mtls-server.nginx;
+  proxy_pass  TARGET;
+}
+# m4_popdef([TARGET], [SERVICE])
+# ], m5_assert([ENV_MTLS_SERVERS]))
+
+# m5_for([CLIENT], [
+# m4_pushdef([DOMAIN], m4_patsubst(CLIENT, [^[^.]+\.], []))
+server {
+  include        /etc/local/nginx/include/mtls-client.nginx;
+  listen         unix:/run/local/nginx/mtls/CLIENT.sock;
+  proxy_ssl_name CLIENT;
+  set            $remote DOMAIN:8443;
+  proxy_pass     $remote;
+}
+# m4_popdef([DOMAIN])
+# ], m5_assert([ENV_MTLS_CLIENTS]))

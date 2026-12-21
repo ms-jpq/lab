@@ -1,7 +1,13 @@
 {
   "ENV_CUDA_VERSION": "13-4",
   "ENV_MACVLAN_IFS": ["enp12s0"],
-  "ENV_MTLS_PORTALS": [],
+  "ENV_MTLS_CLIENTS": [],
+  "ENV_MTLS_SERVERS": [
+    "console:unix:/run/local/nginx/console.sock",
+    "journal:unix:/run/local/nginx/journal.sock",
+    "llama:unix:/run/local/llama/server.sock",
+    "metrics:unix:/run/local/nginx/node-exporter.sock"
+  ],
   "ENV_NFS_MNTS": [],
   "ENV_NVIDIA_VERSION": "615",
   "ENV_ZFS_MEM": 30,

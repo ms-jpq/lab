@@ -10,8 +10,8 @@ server {
   }
 
   location / {
-    auth_request /-_-otlp-auth;
-    include      /etc/local/nginx/include/proxy-mtls.nginx;
-    proxy_pass   http://unix:/run/local/nginx/mtls/freenas.enp1s0.pfsense.sock:/otlp$request_uri;
+    auth_request       /-_-otlp-auth;
+    proxy_http_version 1.1;
+    proxy_pass         http://unix:/run/local/nginx/mtls/otlp.freenas.enp1s0.pfsense.home.arpa.sock;
   }
 }

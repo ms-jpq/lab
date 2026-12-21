@@ -3,6 +3,21 @@ let
   mtls = ../../packages/mtls/etc/local/nginx/include;
   nginx = ../../packages/nginx/etc/local/nginx;
   console = ../../packages/console/etc/local/nginx/http.d;
+  servers = pkgs.lib.concatStringsSep "," [
+    "console:unix:/run/local/nginx/console.sock"
+    "journal:unix:/run/local/nginx/journal.sock"
+    "llama:unix:/run/local/llama/server.sock"
+    "metrics:unix:/run/local/nginx/node-exporter.sock"
+    "otlp:127.0.0.53:4318"
+  ];
+  portals = pkgs.runCommand "portals.nginx" { nativeBuildInputs = [ pkgs.gnum4 ]; } ''
+    m4 --prefix-builtins --fatal-warnings \
+      -DENV_MTLS_CLIENTS=llama.peer.example.net \
+      -DENV_MTLS_SERVERS=${servers} \
+      ${../../packages/unix/share/m4}/prelude.m4 \
+      ${../../packages/mtls/etc/local/nginx/stream.d/1-mtls.m4.nginx} > "$out"
+    substituteInPlace "$out" --replace-fail 'peer.example.net:8443' '127.0.0.1:8443'
+  '';
 in
 {
   name = "mtls-handshake";
@@ -19,9 +34,8 @@ in
       ))
     ];
     environment.etc = {
-      "local/nginx/http.d/0-proxy-headers.nginx".source = nginx + "/http.d/0-proxy-headers.nginx";
+      "local/nginx/include/mtls-client.nginx".source = mtls + "/mtls-client.nginx";
       "local/nginx/include/mtls-server.nginx".source = mtls + "/mtls-server.nginx";
-      "local/nginx/include/proxy-nginx.nginx".source = nginx + "/include/proxy-nginx.nginx";
       "local/nginx/server.d/admin.nginx".text = ''
         location /admin {
           access_log /var/log/nginx/admin.log combined;
@@ -29,31 +43,60 @@ in
         }
       '';
     };
-    systemd.tmpfiles.rules = [ "d /run/local/nginx 0700 nginx nginx -" ];
+    systemd.tmpfiles.rules = [
+      "d /run/local 0755 nginx nginx -"
+      "d /run/local/llama 0700 nginx nginx -"
+      "d /run/local/nginx 0700 nginx nginx -"
+      "d /run/local/nginx/mtls 0700 nginx nginx -"
+    ];
     systemd.services.nginx = {
       wantedBy = pkgs.lib.mkForce [ ];
       serviceConfig.LoadCredential = "mtls.pem:/run/peer.pem";
     };
     services.nginx = {
       validateConfigFile = false;
+      streamConfig = ''
+        include ${nginx}/stream.d/0-proxy-ssl.nginx;
+        include ${portals};
+        ${pkgs.lib.concatMapStrings
+          (peer: ''
+            server {
+              listen unix:/run/local/nginx/${peer}.home.arpa.sock;
+              include ${mtls}/mtls-client.nginx;
+              proxy_ssl_name ${peer}.home.arpa;
+              proxy_pass 127.0.0.1:8444;
+            }
+          '')
+          [
+            "peer"
+            "wrong"
+          ]
+        }
+      '';
       commonHttpConfig = ''
-        include ${nginx}/http.d/0-proxy-ssl.nginx;
         include ${console}/1-console.nginx;
-        include ${console}/1-https-alt.nginx;
+        include ${../../packages/node-exporter/etc/local/nginx/http.d/1-metrics.nginx};
+        include ${../../packages/journald/etc/local/nginx/http.d/1-systemd-journal-gatewayd.nginx};
+        server {
+          listen unix:/run/local/llama/server.sock;
+          return 200 "llama$request_uri";
+        }
+        server {
+          listen 127.0.0.53:4318;
+          return 200 "otlp$request_uri";
+        }
+        server {
+          listen 127.0.0.53:9100;
+          return 200 "metrics$request_uri";
+        }
+        server {
+          listen unix:/run/local/systemd-journal-gatewayd.sock;
+          return 200 "journal$request_uri";
+        }
         server {
           listen 127.0.0.1:8444 ssl;
           include ${mtls}/mtls-server.nginx;
-          add_header Alt-Svc "h3";
           return 200 "$ssl_client_verify|$ssl_client_s_dn|$http_authorization";
-        }
-        server {
-          listen 127.0.0.1:8080;
-          location / {
-            include ${mtls}/mtls-client.nginx;
-            include ${mtls}/proxy-mtls.nginx;
-            proxy_ssl_name $host;
-            proxy_pass https://127.0.0.1:8444;
-          }
         }
       '';
     };
@@ -87,6 +130,15 @@ in
         machine.succeed(verify + "sslserver -verify_hostname peer.home.arpa /run/peer.crt")
         machine.fail(verify + "sslserver /run/client.crt")
 
+    def portal_cert(ca):
+        machine.succeed(
+            f"openssl req -new -x509 -key /run/peer.key -subj /CN=peer.home.arpa "
+            f"-CA /run/{ca}.crt -CAkey /run/{ca}.key -addext 'subjectAltName=DNS:peer.home.arpa,DNS:*.peer.example.net' "
+            "-out /run/portal.crt",
+            "cat /run/portal.crt /run/peer.key > /run/peer.pem",
+        )
+
+    portal_cert("lab")
     machine.succeed("chmod 0644 /etc/local/mtls/ca.crt", "systemctl start nginx.service")
     machine.wait_for_open_port(8444)
     direct = (
@@ -97,20 +149,18 @@ in
         machine.fail(direct, direct + " --cert /run/other.pem")
         assert machine.succeed(direct + " --cert /run/client.pem") == "SUCCESS|CN=client.home.arpa|"
 
-    with subtest("proxy verifies the peer name and removes HTTP credentials"):
-        proxy = "curl -sS --max-time 5 http://127.0.0.1:8080/ "
-        response = machine.succeed(
-            proxy + "-H 'Host: peer.home.arpa' -H 'Authorization: Bearer fixture' -i"
-        )
-        assert response.endswith("SUCCESS|CN=peer.home.arpa|"), response
-        assert "alt-svc:" not in response.lower(), response
-        status = machine.succeed(proxy + "-H 'Host: wrong.home.arpa' -o /dev/null -w '%{http_code}'")
-        assert status == "502", status
+    with subtest("the stream verifies the peer and passes the request unchanged"):
+        def tunnel(peer):
+            return f"curl -fsS --max-time 5 --unix-socket /run/local/nginx/{peer}.home.arpa.sock http://localhost/"
 
-    console = (
-        "curl -fsS --max-time 5 --resolve peer.home.arpa:8443:127.0.0.1 "
-        "https://peer.home.arpa:8443/admin"
-    )
+        response = machine.succeed(tunnel("peer") + " -H 'Authorization: Bearer fixture'")
+        assert response == "SUCCESS|CN=peer.home.arpa|Bearer fixture", response
+        machine.fail(tunnel("wrong"))
+
+    def portal(name, uri):
+        return f"curl -fsS --max-time 5 --resolve {name}:8443:127.0.0.1 https://{name}:8443{uri}"
+
+    console = portal("console.peer.example.net", "/admin")
     with subtest("unauthenticated requests never reach the console socket"):
         original = console + " --cacert /run/lab.crt"
         machine.fail(original, original + " --cert /run/other.pem")
@@ -118,11 +168,24 @@ in
         assert machine.succeed(original + " --cert /run/client.pem") == "admin"
         machine.succeed("test -s /var/log/nginx/admin.log")
 
+    with subtest("the listener sends the full service name as SNI"):
+        assert machine.succeed(
+            "curl -fsS --max-time 5 --unix-socket /run/local/nginx/mtls/llama.peer.example.net.sock http://localhost/v1/models"
+        ) == "llama/v1/models"
+
+    with subtest("SNI selects the service independently of HTTP Host"):
+        for service, uri in [("llama", "/v1/models?q=1"), ("otlp", "/v1/traces"), ("metrics", "/metrics"), ("journal", "/entries?follow")]:
+            request = portal(service + ".peer.example.net", uri) + " --cacert /run/lab.crt -H 'Host: console.dogs.test'"
+            machine.fail(request)
+            assert machine.succeed(request + " --cert /run/client.pem") == service + uri
+        metrics = portal("metrics.peer.example.net", "/admin") + " --cacert /run/lab.crt --cert /run/client.pem"
+        assert machine.succeed(metrics) == "metrics/admin"
+        for name in ["peer.home.arpa", "unknown.peer.example.net", "journal.peer.example.net"]:
+            machine.fail(portal(name, "/admin") + " --cacert /run/lab.crt --cert /run/client.pem")
+
     with subtest("replacing the CA and server credential revokes the old client"):
+        portal_cert("foreign")
         machine.succeed(
-            "local-cert --mode peer --name peer.home.arpa --in-ca-pem /run/foreign.pem "
-            "--out-cert /run/next.crt --out-key /run/next.key --out-pem /run/next.pem",
-            "mv /run/next.pem /run/peer.pem",
             "install -m 0644 /run/foreign.crt /etc/local/mtls/ca.crt",
             "systemctl restart nginx.service",
         )

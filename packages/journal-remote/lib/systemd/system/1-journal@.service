@@ -15,4 +15,4 @@ SuccessExitStatus       = 1 6
 
 Environment             = TIMEOUT=60
 ExecSearchPath          = %t/current-system/sw/bin
-ExecStart               = %t/current-system/sw/lib/libexec/journal-remote/remote-journal.sh %t/local/nginx/mtls/%I.sock %S/local/%J/%I.journal ${TIMEOUT}
+ExecStart               = %t/current-system/sw/lib/libexec/journal-remote/remote-journal.sh %I %S/local/%J/%I.journal ${TIMEOUT}

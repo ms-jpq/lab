@@ -1,0 +1,22 @@
+server {
+  listen unix:/run/local/nginx/journal.sock;
+
+  location /entries {
+    proxy_http_version 1.1;
+    proxy_pass         http://unix:/run/local/systemd-journal-gatewayd.sock:;
+  }
+
+  location /machine {
+    proxy_http_version 1.1;
+    proxy_pass         http://unix:/run/local/systemd-journal-gatewayd.sock:;
+  }
+
+  location /fields {
+    proxy_http_version 1.1;
+    proxy_pass         http://unix:/run/local/systemd-journal-gatewayd.sock:;
+  }
+
+  location / {
+    return 404;
+  }
+}
