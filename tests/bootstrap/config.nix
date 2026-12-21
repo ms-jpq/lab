@@ -18,7 +18,7 @@ let
           stateVersion = "26.11";
           hardwareFile = hardware;
         })
-        { disko.devices.disk.main.device = "/dev/vdb"; }
+        (import ../../machines/- { inherit pkgs; }).bootstrap
       ];
     })
     config

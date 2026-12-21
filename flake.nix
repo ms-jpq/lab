@@ -106,7 +106,7 @@
               stateVersion = "26.11";
               hardwareFile = <bootstrap-hardware>;
             })
-            ./machines/${name}/disko.nix
+            (package ./machines/${name}).bootstrap
             { networking.hostName = name; }
           ];
         }

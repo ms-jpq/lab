@@ -5,4 +5,9 @@ let
 in
 {
   imports = lib.remove ../../packages/nvidia (listModules ../../packages);
+
+  bootstrap = {
+    networking.hostName = lib.mkForce "lab";
+    disko.devices.disk.main.device = "/dev/vdb";
+  };
 }

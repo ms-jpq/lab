@@ -5,7 +5,7 @@
 ## Upgrade
 
 ```bash
-zpool upgrade
+zpool upgrade '<pool>'
 ```
 
 ## Add to Vdev

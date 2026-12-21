@@ -85,10 +85,8 @@ pkgs.runCommand "machine-${machine}"
     SSH_PUBKEY="$(${decryptFacts} | tee -- ./mach.env | ${readSSHKey})"
     ../renderer/libexec/render.sh . ./mach.env "$SSH_PUBKEY"
 
-    FLAKE="$out/etc/local/nix"
-    mkdir -p -- "$FLAKE/machines"
-    rsync --relative --recursive --links --ignore-missing-args --remove-source-files -- {machines/${machine},packages/*}/./{etc/local/nix,media} "$out/"
-
-    mv -- packages "$FLAKE/"
-    mv -- machines/${machine} "$FLAKE/machines/"
+    mv -- packages/nix/etc/local/nix "$out"
+    mkdir -- "$out/machines"
+    mv -- packages "$out/"
+    mv -- machines/${machine} "$out/machines/"
   ''

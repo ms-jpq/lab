@@ -19,7 +19,7 @@ JQ
 
 TARGET="$(jq -er --arg name "$MACHINE" "$JQ" < ./inventory.json)"
 
-if ! IFS= read -r -p "Erase the configured disk on $TARGET (yes/no)? " -- CONFIRM || [[ $CONFIRM != yes ]]; then
+if ! read -r -p "Enter ✅ to erase the configured disk on $TARGET: " -- CONFIRM || [[ $CONFIRM != ✅ ]]; then
   exit 130
 fi
 
@@ -42,10 +42,8 @@ GIT_CEILING_DIRECTORIES="$PWD/var" "${INSTALL[@]}"
 tee <<- EOF
 
 ########################################################################
-###  BOOTSTRAP COMPLETE — $MACHINE
+###  ✅ — $MACHINE
 ########################################################################
-
-###  After verifying the new SSH host key, refresh the machine facts.
 
 ./main.sh --secrets --machine ${MACHINE@Q}
 

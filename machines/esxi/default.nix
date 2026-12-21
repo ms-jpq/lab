@@ -14,4 +14,18 @@
     ../../packages/wsdd
     ../../packages/zfs
   ];
+
+  bootstrap = {
+    disko.devices.disk.main.device = "/dev/disk/by-id/nvme-WD_BLACK_SN770_500GB_223821805689";
+  };
+
+  nixos = {
+    boot = {
+      kernelParams = [ "intel_iommu=on" ];
+      zfs.extraPools = [
+        "orange"
+        "purple"
+      ];
+    };
+  };
 }

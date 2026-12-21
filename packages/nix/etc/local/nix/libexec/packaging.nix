@@ -53,7 +53,13 @@ let
     });
   };
 
-  selected = file: !file.isEtcFile || config.environment.etc.${file.etcName}.source == file.source;
+  selected =
+    file:
+    !file.isEtcFile
+    || builtins.elem config.environment.etc.${file.etcName}.source [
+      file.source
+      file.original
+    ];
   triggers = files: map (file: "${file.path}=${file.hash}") (lib.filter selected files);
 
   tracks =
@@ -133,12 +139,13 @@ let
       activeMappings = lib.filterAttrs (path: _: exists path) mappings;
       mappedDirs = lib.attrNames mappings;
 
-      files = map (path: {
+      files = map (path: rec {
         inherit path;
         etcName = lib.removePrefix "etc/" path;
         isEtcFile = lib.hasPrefix "etc/" path && !lib.any (dir: lib.hasPrefix "${dir}/" path) mappedDirs;
         source = "${tree}/${path}";
-        hash = builtins.hashFile "sha256" (src + "/${path}");
+        original = src + "/${path}";
+        hash = builtins.hashFile "sha256" original;
       }) paths;
       etcFiles = lib.filter (file: file.isEtcFile) files;
     in

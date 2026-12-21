@@ -1,8 +1,4 @@
-{
-  pkgs,
-  src,
-  ...
-}:
+{ pkgs, ... }:
 let
   digits = map toString (pkgs.lib.range 0 9);
   prefixes = digits ++ map (n: "z${n}") digits;
@@ -11,9 +7,7 @@ in
 {
   nixos = {
     systemd.packages = [
-      (pkgs.linkFarm "journald" (
-        pkgs.lib.genAttrs dropins (_: src + "/etc/local/journald/overrides.conf")
-      ))
+      (pkgs.linkFarm "journald" (pkgs.lib.genAttrs dropins (_: ./overrides.conf)))
     ];
     services.journald.gateway = {
       enable = true;

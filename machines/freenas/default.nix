@@ -1,4 +1,4 @@
-{ ... }:
+{ pkgs, ... }:
 {
   imports = [
     ../../packages/_
@@ -14,4 +14,30 @@
     ../../packages/wireguard
     ../../packages/zfs
   ];
+
+  bootstrap = {
+    disko.devices.disk.main.device = "/dev/disk/by-id/nvme-Patriot_M.2_P310_240GB_P310DCBA25120591886";
+  };
+
+  nixos = {
+    boot = {
+      kernelParams = [ "intel_iommu=on" ];
+      zfs = {
+        extraPools = [
+          "black"
+          "gold"
+          "green"
+          "red"
+        ];
+        requestEncryptionCredentials = false;
+      };
+    };
+    environment.systemPackages = with pkgs; [
+      figlet
+      intel-media-driver
+      rclone
+      wireguard-tools
+      yt-dlp
+    ];
+  };
 }
