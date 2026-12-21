@@ -52,6 +52,11 @@ if [[ ${MACHINES[*]} != '*' ]]; then
 fi
 
 if ((SECRETS)); then
+  if (($#)); then
+    set -x
+    exit 2
+  fi
+
   export -- PATH="$PWD/var/nix/bin:$PATH"
   ./var/nix/bin/mtls-ca
   ./var/nix/bin/ovpn-tls-crypt
