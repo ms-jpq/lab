@@ -9,7 +9,7 @@ table inet user {
     elements = { tcp . http }
   }
 
-  chain postmangle_machine {
+  chain postmangle_overlay {
     meta l4proto . th sport @bulk_ports mark set mark | $BULK comment "Mark bulk ports"
 
     mark & $BULK == $BULK ip  dscp set cs1

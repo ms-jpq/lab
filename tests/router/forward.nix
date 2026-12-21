@@ -34,10 +34,9 @@ in
       boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
       boot.kernel.sysctl."net.ipv6.conf.all.forwarding" = 1;
       systemd.packages = [ (pkgs.linkFarm "nftables-units" { lib = ../../packages/nftables/lib; }) ];
-      systemd.targets.sysinit.wants = [ "nftables@machine.service" ];
+      systemd.targets.sysinit.wants = [ "nftables@overlay.service" ];
       environment.etc = {
         "local/nftables/base.d".source = rules + "/base.d";
-        "local/nftables/machine.d".source = rules + "/machine.d";
         "local/nftables/overlay.d/0-chains.nft".source = rules + "/overlay.d/0-chains.nft";
         "local/nftables/overlay.d/3-dnsmasq.nft".source = overlay + "/3-dnsmasq.nft";
         "local/nftables/overlay.d/3-router.nft".source = overlay + "/3-router.nft";
@@ -74,7 +73,7 @@ in
     start_all()
     for node in [lan, router, wan]:
         node.wait_for_unit("network.target")
-    router.wait_for_unit("nftables@machine.service")
+    router.wait_for_unit("nftables@overlay.service")
     for node in [lan, wan]:
         node.wait_for_unit("nginx.service")
     lan.succeed("ip route add 192.168.2.0/24 via 192.168.1.2")

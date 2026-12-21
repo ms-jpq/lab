@@ -52,10 +52,15 @@ in
     };
   };
   testScript = ''
+    from shlex import quote
+
     machine.wait_for_unit("multi-user.target")
     for host in machine.succeed("ls /etc/rules").split():
         with subtest(host):
-            rules = " ".join(f'include "/etc/rules/{host}/{layer}.d/*.nft";' for layer in ["base", "overlay", "machine"])
-            machine.succeed(f"unshare --net nft --check --optimize '{rules}'")
+            commands = [
+                f"nft --optimize -- 'include \"/etc/rules/{host}/{layer}.d/*.nft\";'"
+                for layer in ["base", "overlay", "overlay", "base", "overlay"]
+            ]
+            machine.succeed("unshare --net sh -ec " + quote("\n".join(commands)))
   '';
 }

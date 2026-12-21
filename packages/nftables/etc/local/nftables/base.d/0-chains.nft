@@ -84,4 +84,17 @@ table inet user {
   chain postrouting_base  { type nat    hook postrouting priority srcnat; }
 }
 
-flush table inet user
+flush chain inet user preraw_base
+flush chain inet user premangle_base
+flush chain inet user prerouting_base
+
+flush chain inet user input_base
+flush chain inet user input_final
+
+flush chain inet user forward_base
+flush chain inet user forward_final
+
+flush chain inet user output_base
+flush chain inet user outmangle_base
+flush chain inet user postmangle_base
+flush chain inet user postrouting_base

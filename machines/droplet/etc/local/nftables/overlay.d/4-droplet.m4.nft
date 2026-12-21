@@ -5,14 +5,11 @@ add element inet user restricted_ports {
 }
 
 add element inet user exposed_ports {
-  tcp . http,
-  tcp . https,
   tcp . imap,
   tcp . ircs-u,
   tcp . smtp,
   tcp . 8888,
   udp . 60000-61000, # mosh
-  udp . https,
 }
 
 add element inet user external_ifs { m5_assert([ENV_WAN_IF]) }

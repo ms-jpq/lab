@@ -93,7 +93,8 @@ in
         "cp /var/cache/local/local-certs/ovpn/ssl.pem.cred /run/original.cred",
         "systemctl restart 1-local-cert@ovpn.service",
         "cmp /run/original.cred /var/cache/local/local-certs/ovpn/ssl.pem.cred",
-        "systemd-run --wait --unit=guest --property=LoadCredentialEncrypted=ssl.pem:/var/cache/local/local-certs/ovpn/ssl.pem.cred "
+        "systemd-run --wait --unit=guest --setenv=PATH=/run/current-system/sw/bin "
+        "--property=LoadCredentialEncrypted=ssl.pem:/var/cache/local/local-certs/ovpn/ssl.pem.cred "
         "local-cert.sh --mode client --name guest --in-ca-pem /run/credentials/guest.service/ssl.pem "
         "--out-cert /run/guest.crt --out-key /run/guest.key",
         "openssl verify -purpose sslclient -CAfile /run/local/openvpn-server/udp/ca.bundle.crt /run/guest.crt",

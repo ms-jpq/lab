@@ -1,7 +1,7 @@
 [Unit]
 Description              = Publish OpenVPN routes
 
-After                    = nftables@machine.service
+After                    = nftables@overlay.service
 After                    = systemd-resolved.service
 
 [Service]

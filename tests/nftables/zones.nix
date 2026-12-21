@@ -37,11 +37,10 @@ in
     networking.useDHCP = false;
     imports = [ (package ../../packages/nftables).nixos ];
     systemd.packages = [ (pkgs.linkFarm "nftables-units" { lib = ../../packages/nftables/lib; }) ];
-    systemd.targets.sysinit.wants = [ "nftables@machine.service" ];
+    systemd.targets.sysinit.wants = [ "nftables@overlay.service" ];
     environment.systemPackages = [ pkgs.python3 ];
     environment.etc = {
       "local/nftables/base.d".source = rules + "/base.d";
-      "local/nftables/machine.d".source = rules + "/machine.d";
       "local/nftables/overlay.d".source = pkgs.linkFarm "overlays" (
         lib.mergeAttrsList (map overlay ([ "nftables" ] ++ overlays))
       );
@@ -50,7 +49,7 @@ in
   };
 
   testScript = ''
-    firewall.wait_for_unit("nftables@machine.service")
+    firewall.wait_for_unit("nftables@overlay.service")
     firewall.wait_for_unit("multi-user.target")
     firewall.succeed(
         "ip netns add client",

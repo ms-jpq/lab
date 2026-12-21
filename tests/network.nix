@@ -37,10 +37,9 @@ rec {
   firewall = {
     imports = [ (package nft).nixos ];
     systemd.packages = [ (pkgs.linkFarm "nftables-units" { lib = nft + "/lib"; }) ];
-    systemd.targets.sysinit.wants = [ "nftables@machine.service" ];
+    systemd.targets.sysinit.wants = [ "nftables@overlay.service" ];
     environment.etc = {
       "local/nftables/base.d".source = nft + "/etc/local/nftables/base.d";
-      "local/nftables/machine.d".source = nft + "/etc/local/nftables/machine.d";
       "local/nftables/overlay.d/0-chains.nft".source = nft + "/etc/local/nftables/overlay.d/0-chains.nft";
     };
     environment.systemPackages = [

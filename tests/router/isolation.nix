@@ -19,7 +19,7 @@ in
     link("wan", 2)
     link("lan2", 3)
     link("guest", 4)
-    machine.wait_for_unit("nftables@machine.service")
+    machine.wait_for_unit("nftables@overlay.service")
     machine.succeed("nft add element inet user masq_ifs '{ vb0 }'")
 
     for stage in ["boot", "overlay", "base"]:
@@ -29,7 +29,7 @@ in
                 for group in ["authorized_ifs", "masq_ifs"]:
                     machine.succeed(f"nft delete element inet user {group} '{{ lan, lan2 }}'")
                 machine.succeed(f"systemctl restart nftables@{stage}.service")
-                machine.wait_for_unit("nftables@machine.service")
+                machine.wait_for_unit("nftables@overlay.service")
 
             for group in ["authorized_ifs", "masq_ifs"]:
                 for interface in ["lan", "lan2"]:

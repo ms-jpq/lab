@@ -29,10 +29,9 @@ in
       group = "squid";
     };
     systemd.packages = [ (pkgs.linkFarm "nftables-units" { lib = ../../packages/nftables/lib; }) ];
-    systemd.targets.sysinit.wants = [ "nftables@machine.service" ];
+    systemd.targets.sysinit.wants = [ "nftables@overlay.service" ];
     environment.etc = {
       "local/nftables/base.d".source = rules + "/base.d";
-      "local/nftables/machine.d".source = rules + "/machine.d";
       "local/nftables/overlay.d/0-chains.nft".source = rules + "/overlay.d/0-chains.nft";
       "local/nftables/overlay.d/3-docker.nft".source =
         ../../packages/docker/etc/local/nftables/overlay.d/3-docker.nft;
@@ -47,7 +46,7 @@ in
     };
   };
   testScript = ''
-    firewall.wait_for_unit("nftables@machine.service")
+    firewall.wait_for_unit("nftables@overlay.service")
     firewall.wait_for_unit("multi-user.target")
     for interface, network in [("guest", "10.42.0"), ("backend", "192.0.2")]:
         firewall.succeed(
