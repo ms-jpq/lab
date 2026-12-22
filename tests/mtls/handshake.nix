@@ -53,6 +53,7 @@ in
     systemd.tmpfiles.rules = [
       "d /run/local 0755 nginx nginx -"
       "d /run/local/llama 0700 nginx nginx -"
+      "d /run/local/otelcol-contrib 0700 nginx nginx -"
       "d /run/local/nginx 0700 nginx nginx -"
       "d /run/local/nginx/mtls 0700 nginx nginx -"
     ];
@@ -88,7 +89,7 @@ in
           return 200 "llama$request_uri";
         }
         server {
-          listen 127.0.0.53:4318;
+          listen unix:/run/local/otelcol-contrib/otlp.sock;
           return 200 "otlp$request_uri";
         }
         server {
@@ -100,7 +101,7 @@ in
           return 200 "journal$request_uri";
         }
         server {
-          listen 127.0.0.1:8444 ssl;
+          listen 127.0.0.1:8444 ssl proxy_protocol;
           include ${mtls}/mtls-server.nginx;
           return 200 "$ssl_client_verify|$ssl_client_s_dn|$http_authorization";
         }
@@ -142,7 +143,7 @@ in
     machine.succeed("chmod 0644 /etc/local/mtls/ca.crt", "systemctl start nginx.service")
     machine.wait_for_open_port(8444)
     direct = (
-        "curl -fsS --max-time 5 --cacert /run/lab.crt "
+        "curl -fsS --max-time 5 --haproxy-protocol --cacert /run/lab.crt "
         "--resolve peer.home.arpa:8444:127.0.0.1 https://peer.home.arpa:8444/"
     )
     with subtest("only clients issued by the trusted CA can connect"):
@@ -158,7 +159,7 @@ in
         machine.fail(tunnel("wrong"))
 
     def portal(name, uri):
-        return f"curl -fsS --max-time 5 --resolve {name}:8443:127.0.0.1 https://{name}:8443{uri}"
+        return f"curl -fsS --max-time 5 --haproxy-protocol --resolve {name}:8443:127.0.0.1 https://{name}:8443{uri}"
 
     console = portal("console.peer.home.arpa", "/admin")
     with subtest("unauthenticated requests never reach the console socket"):
