@@ -1,0 +1,10 @@
+[Unit]
+Description         = Initialize the guest Nix system profile
+ConditionPathExists = !/nix/var/nix/profiles/system
+
+Wants               = network-online.target
+After               = network-online.target
+
+[Service]
+Type                = oneshot
+ExecStart           = /usr/bin/nix --extra-experimental-features "nix-command flakes" build --no-link --profile /nix/var/nix/profiles/system path:/etc/nix

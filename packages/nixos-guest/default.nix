@@ -13,8 +13,11 @@ let
     system.stateVersion = config.system.stateVersion;
     users.users.root.openssh.authorizedKeys = config.users.users.root.openssh.authorizedKeys;
   };
-  common = {
-    imports = [ passthru ];
+  common = { modulesPath, ... }: {
+    imports = [
+      "${modulesPath}/profiles/minimal.nix"
+      passthru
+    ];
     nix.daemon.enable = false;
     networking = {
       firewall.allowedUDPPorts = [ 5353 ];
