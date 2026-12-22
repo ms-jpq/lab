@@ -8,6 +8,7 @@
       configuration =
         { config, ... }:
         {
+          system.stateVersion = config.system.nixos.release;
           networking.hostName = hostName;
 
           i18n.extraLocales = [

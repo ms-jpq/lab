@@ -10,6 +10,7 @@ let
     nix.settings.experimental-features = config.nix.settings.experimental-features;
     nixpkgs.flake.source = config.nixpkgs.flake.source;
     security.pki.certificateFiles = config.security.pki.certificateFiles;
+    system.stateVersion = config.system.stateVersion;
     users.users.root.openssh.authorizedKeys = config.users.users.root.openssh.authorizedKeys;
   };
   common = {

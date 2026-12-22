@@ -60,6 +60,7 @@ let
 in
 {
   imports = [ hardwareFile ];
+  system.stateVersion = config.system.nixos.release;
   systemd.tmpfiles.rules = [ "f /.die" ];
 
   boot.initrd.allowMissingModules = true;
