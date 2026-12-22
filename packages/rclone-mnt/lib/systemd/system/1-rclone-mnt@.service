@@ -19,7 +19,7 @@ ExecSearchPath  = %t/current-system/sw/bin
 
 Environment     = ENV_RCLONE_MNT_WHAT=
 Environment     = ENV_RCLONE_MNT_ARGV=
-Environment     = WHERE=/media/%I
+Environment     = WHERE=/home/mnt/%I
 Environment     = DIR_CACHE_TIME=0
 Environment     = POLL_INTERVAL=0
 Environment     = TRANSFERS=88
@@ -28,8 +28,8 @@ Environment     = WEBDAV="--webdav-vendor nginx --webdav-pacer-min-sleep 0"
 Environment     = READONLY="--read-only --vfs-fast-fingerprint"
 
 ExecStartPre    = -!umount --force --lazy -- ${WHERE}
-ExecStartPre    = !mkdir -v -p -- /media/%I
-ExecStartPre    = !chown -v -- 1000:1000 /media/%I
+ExecStartPre    = !mkdir -v -p -- ${WHERE}
+ExecStartPre    = !chown -v -- 1000:1000 ${WHERE}
 ExecStart       = rclone mount \
                     --allow-non-empty \
                     --allow-other \

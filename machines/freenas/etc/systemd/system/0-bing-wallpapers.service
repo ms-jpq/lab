@@ -1,0 +1,10 @@
+[Unit]
+Description               = Bing Wallpapers Service
+After                     = network-online.target
+ConditionFileIsExecutable = %t/current-system/sw/lib/libexec/bing/pull.sh
+
+[Service]
+Type                      = oneshot
+StateDirectory            = local/bing-wallpapers
+ReadWritePaths            = %T %V
+ExecStart                 = %t/current-system/sw/lib/libexec/bing/pull.sh ${STATE_DIRECTORY}

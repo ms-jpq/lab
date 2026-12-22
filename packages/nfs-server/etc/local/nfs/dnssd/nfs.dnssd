@@ -3,4 +3,4 @@ Name    = %H:${EXPORT}
 Type    = _nfs._tcp
 Port    = 2049
 
-TxtText = path=/media${EXPORT}
+TxtText = path=${EXPORT}

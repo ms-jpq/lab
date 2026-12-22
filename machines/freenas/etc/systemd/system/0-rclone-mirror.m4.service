@@ -1,7 +1,6 @@
 [[Unit]]
 Description               = Rclone Mirror Service
 After                     = network-online.target
-RequiresMountsFor         = /media
 
 ConditionPathExists       = %S/local/rclone/rclone.conf
 ConditionFileIsExecutable = %t/current-system/sw/lib/libexec/rclone/sync.sh
@@ -15,10 +14,8 @@ ReadWritePaths            = %T %V
 StateDirectory            = local/rclone
 StateDirectoryMode        = 0700
 
-TemporaryFileSystem       = /media:ro
-
 # m5_for([PATH], [
-BindReadOnlyPaths         = /media/PATH:/media/PATH
+BindReadOnlyPaths         = /home/mnt/PATH
 # ], m5_assert([ENV_RCLONE_LOCAL]))
 
 ExecStart                 = %t/current-system/sw/lib/libexec/rclone/sync.sh

@@ -6,6 +6,9 @@
       isSystemUser = true;
       uid = 1000;
       group = "media";
+      home = "/home/mnt";
+      createHome = true;
+      homeMode = "0700";
     };
   };
 }

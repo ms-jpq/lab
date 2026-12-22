@@ -1,4 +1,3 @@
 [Files]
-# Bind = /media/downloads:/media/downloads
-# TODO: idmap
-Bind = /media/shared:/media/shared
+# Bind = /home/mnt/downloads:/home/mnt/downloads:idmap
+Bind = /home/mnt/shared:/home/mnt/shared:idmap

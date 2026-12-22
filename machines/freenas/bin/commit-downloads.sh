@@ -10,12 +10,16 @@ if [[ -z ${INVOCATION_ID:-} ]]; then
   if systemctl list-units --all --output json -- "$SVC" | jq --exit-status 'any(.sub == "start" or .sub == "running")' > /dev/null; then
     exec -- journalctl --boot --follow --unit "$SVC"
   else
-    exec -- systemd-run --service-type oneshot --no-block --unit "$UNIT" -- "$0" "$@"
+    PROPERTIES=(
+      --property=BindReadOnlyPaths=/home/mnt/downloads
+      --property=BindPaths=/home/mnt/media/_tmp_
+    )
+    exec -- systemd-run --service-type oneshot --no-block --unit "$UNIT" "${PROPERTIES[@]}" -- "$0" "$@"
   fi
 fi
 
-SRC="/media/${1:-downloads/done}"
-DST='/media/media/_tmp_/'
+SRC="/home/mnt/${1:-downloads/done}"
+DST='/home/mnt/media/_tmp_/'
 
 RSYNC=(
   rsync

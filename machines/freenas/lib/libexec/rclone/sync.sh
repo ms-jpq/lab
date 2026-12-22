@@ -19,7 +19,7 @@ ARGV=(
   --create-empty-src-dirs
   --exclude '.Trash-0/*'
   --
-  /media
+  /home/mnt
   jotta-crypt:
 )
 

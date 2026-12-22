@@ -6,7 +6,7 @@ smbctl.sh smbd reload-config
 ```
 
 ```bash
-find /media -type f -name '.DS_Store' -delete
+find /home/mnt -type f -name '.DS_Store' -delete
 ```
 
 ```bash
