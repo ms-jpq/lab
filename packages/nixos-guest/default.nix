@@ -5,8 +5,16 @@
   ...
 }:
 let
+  passthru = {
+    i18n = { inherit (config.i18n) defaultLocale extraLocales; };
+    nix.settings.experimental-features = config.nix.settings.experimental-features;
+    nixpkgs.flake.source = config.nixpkgs.flake.source;
+    security.pki.certificateFiles = config.security.pki.certificateFiles;
+    system.stateVersion = config.system.stateVersion;
+    users.users.root.openssh.authorizedKeys = config.users.users.root.openssh.authorizedKeys;
+  };
   common = {
-    i18n.extraLocales = config.i18n.extraLocales;
+    imports = [ passthru ];
     nix.daemon.enable = false;
     networking = {
       firewall.allowedUDPPorts = [ 5353 ];
@@ -20,8 +28,6 @@ let
       Cache = "no";
       MulticastDNS = "yes";
     };
-    system.stateVersion = config.system.stateVersion;
-    users.users.root.openssh.authorizedKeys = config.users.users.root.openssh.authorizedKeys;
   };
   container = pkgs.nixos [
     common
