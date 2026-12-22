@@ -4,6 +4,7 @@ add_header_inherit        merge;
 charset                   "UTF-8";
 client_body_temp_path     /var/tmp/client_body;
 client_max_body_size      0;
+fastcgi_socket_keepalive  on;
 fastcgi_temp_path         /var/tmp/fastcgi;
 http2                     on;
 log_not_found             off;

@@ -10,3 +10,4 @@ proxy_busy_buffers_size 512k;
 proxy_http_version      2;
 proxy_read_timeout      28d;
 proxy_request_buffering off;
+proxy_socket_keepalive  on;
