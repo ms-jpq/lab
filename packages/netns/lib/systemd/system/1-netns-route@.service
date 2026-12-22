@@ -1,0 +1,24 @@
+[Unit]
+Description          = Default routes -- %I
+StopWhenUnneeded     = yes
+
+BindsTo              = 1-netns@%i.service
+After                = 1-netns@%i.service
+
+[Service]
+Type                 = oneshot
+RemainAfterExit      = yes
+
+NetworkNamespacePath = %t/netns/%I
+Environment          = ENV_NETDEV=
+EnvironmentFile      = %E/local/default/%I.netns.env
+
+ExecSearchPath       = %t/current-system/sw/bin
+ExecStartPre         = test -n ${ENV_NETDEV}
+
+ExecStart            = ip -4 route replace default dev ${ENV_NETDEV}
+ExecStart            = ip -6 route replace default dev ${ENV_NETDEV}
+ExecReload           = ip -4 route replace default dev ${ENV_NETDEV}
+ExecReload           = ip -6 route replace default dev ${ENV_NETDEV}
+ExecStopPost         = -ip -4 route del default dev ${ENV_NETDEV}
+ExecStopPost         = -ip -6 route del default dev ${ENV_NETDEV}

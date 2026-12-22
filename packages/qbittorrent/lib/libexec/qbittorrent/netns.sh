@@ -8,12 +8,22 @@ ACTION="$1"
 NETNS="$2"
 CONFS=("$3/"*.conf)
 FWMARK="$4"
+: "${ENV_NETDEV:?}"
+
+[[ /proc/self/ns/net -ef /run/netns/$NETNS ]]
+if [[ /proc/self/ns/net -ef /proc/1/ns/net ]]; then
+  set -x
+  exit 1
+fi
 
 case "$ACTION" in
 up)
   ((${#CONFS[@]}))
   ;;
-reload | down)
+reload)
+  ;;
+down)
+  CONFS=()
   ;;
 *)
   set -x
@@ -23,50 +33,29 @@ esac
 
 INTERFACES=()
 declare -A -- WANTED=()
-for CONF in "${CONFS[@]}"; do
-  WG="w-$(b3sum --no-names --length 8 <<< "$NETNS$CONF")"
-  WG="${WG::15}"
+for INDEX in "${!CONFS[@]}"; do
+  WG="$ENV_NETDEV"
+  if ((INDEX)); then
+    WG="$ENV_NETDEV-$INDEX"
+  fi
   INTERFACES+=("$WG")
   WANTED["$WG"]=1
 done
 
-if [[ $ACTION != reload ]] || [[ ${RECUR:-} != 1 ]]; then
-  LINKS="$(ip --netns "$NETNS" --json link show type wireguard | jq --raw-output '.[].ifname')"
-  if [[ $ACTION != down ]]; then
-    for WG in "${INTERFACES[@]}"; do
-      if ! grep --fixed-strings --line-regexp --quiet -- "$WG" <<< "$LINKS"; then
-        ip link add dev "$WG" type wireguard
-        ip link set dev "$WG" netns "$NETNS"
-      fi
-    done
+LINKS="$(ip --json link show type wireguard | jq --raw-output '.[].ifname')"
+while read -r WG; do
+  if [[ -n $WG ]] && [[ -z ${WANTED["$WG"]:-} ]]; then
+    ip link del dev "$WG"
   fi
-  while read -r WG; do
-    if [[ -z $WG ]]; then
-      continue
-    fi
-    if [[ $ACTION == down ]] || [[ -z ${WANTED["$WG"]:-} ]]; then
-      ip --netns "$NETNS" link del dev "$WG"
-    fi
-  done <<< "$LINKS"
-
-  if [[ $ACTION == down ]]; then
-    LINKS="$(ip --json link show type wireguard | jq --raw-output '.[].ifname')"
-    for WG in "${INTERFACES[@]}"; do
-      if grep --fixed-strings --line-regexp --quiet -- "$WG" <<< "$LINKS"; then
-        ip link del dev "$WG"
-      fi
-    done
-  elif [[ $ACTION == reload ]]; then
-    exec -- env RECUR=1 ip netns exec "$NETNS" "$0" "$@"
-  fi
-  exit 0
-fi
+done <<< "$LINKS"
 
 for INDEX in "${!CONFS[@]}"; do
   CONF="${CONFS[$INDEX]}"
   WG="${INTERFACES[$INDEX]}"
   WGC="$(wg-quick strip "$CONF")"
-  ip link set dev "$WG" up
+  if ! grep --fixed-strings --line-regexp --quiet -- "$WG" <<< "$LINKS"; then
+    ip link add dev "$WG" link-netns /proc/1/ns/net type wireguard
+  fi
   wg syncconf "$WG" /dev/stdin <<< "$WGC"
   wg set "$WG" fwmark "$FWMARK"
 
@@ -89,9 +78,5 @@ for INDEX in "${!CONFS[@]}"; do
     ip addr replace "$ADDR" dev "$WG"
   done
 
-  if ((INDEX == 0)); then
-    for FAMILY in 4 6; do
-      ip "-$FAMILY" route replace default dev "$WG"
-    done
-  fi
+  ip link set dev "$WG" up
 done
