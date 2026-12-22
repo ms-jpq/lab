@@ -11,6 +11,11 @@ table inet user {
     flags interval
   }
 
+  set quarantined_ifs {
+    type  ifname
+    flags interval
+  }
+
   set authorized_input_ifs {
     type  ifname
     flags interval

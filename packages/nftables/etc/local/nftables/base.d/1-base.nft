@@ -15,8 +15,11 @@ table inet user {
   }
 
   chain premangle_base {
-    ct state invalid icmpv6 type echo-reply return comment "Multicast ping replies can appear invalid"
-    ct state invalid counter drop
+    iifname @quarantined_ifs ct state != established counter drop comment "Quarantine requires an established flow"
+    iifname @quarantined_ifs ct direction != reply   counter drop comment "Block even established flows initiated inside quarantine"
+
+    ct state invalid meta nfproto . meta l4proto != { ipv6 . ipv6-icmp } counter drop comment "Only ICMPv6 can qualify for the multicast ping exception"
+    ct state invalid icmpv6 type != { echo-reply }                       counter drop comment "Multicast ping replies can appear invalid"
   }
 
   chain input_base {
@@ -27,7 +30,7 @@ table inet user {
 
   chain input_final {
     mark & $MARK_ACCEPT == $MARK_ACCEPT accept
-    counter reject with icmpx type admin-prohibited
+    counter reject with icmpx type admin-prohibited comment "Reject host traffic without the accept mark"
   }
 
   chain forward_base {
@@ -38,6 +41,6 @@ table inet user {
 
   chain forward_final {
     mark & $MARK_ACCEPT == $MARK_ACCEPT accept
-    counter reject with icmpx type admin-prohibited
+    counter reject with icmpx type admin-prohibited comment "Reject forwarded traffic without the accept mark"
   }
 }
