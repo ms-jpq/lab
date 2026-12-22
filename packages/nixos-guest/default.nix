@@ -6,6 +6,7 @@
 }:
 let
   common = {
+    i18n.extraLocales = config.i18n.extraLocales;
     nix.daemon.enable = false;
     networking = {
       firewall.allowedUDPPorts = [ 5353 ];
