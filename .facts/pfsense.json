@@ -5,7 +5,8 @@
   "ENV_LAN_IFS": ["enp1s0"],
   "ENV_MACHINES": ["freenas.enp1s0.pfsense", "pfsense.enp1s0.pfsense"],
   "ENV_MTLS_CLIENTS": [
-    "otlp:freenas.home.arpa@freenas.enp1s0.pfsense.home.arpa"
+    "otlp:freenas.home.arpa@freenas.enp1s0.pfsense.home.arpa",
+    "s3:freenas.home.arpa@freenas.enp1s0.pfsense.home.arpa"
   ],
   "ENV_OPENVPN_REMOTES": [],
   "ENV_OVPN_TCP_CLIENT_PORT": 1194,
@@ -17,9 +18,11 @@
   "ENV_WG_PEERS": ["opnsense"],
   "SEC_CERTBOT_SITES": [
     "otlp.SEC_TLD",
+    "s3.SEC_TLD",
     "m5_for([MACH], [MACH.SEC_TLD,], ENV_MACHINES)"
   ],
   "SEC_CNAMES": [
+    "s3.SEC_TLD=_gateway.home.arpa",
     "m5_for([MACH], [MACH.SEC_TLD=_gateway.home.arpa,], ENV_MACHINES)"
   ],
   "SEC_OVPN_SERVER_NAME": "SEC_WG_SERVER_NAME",

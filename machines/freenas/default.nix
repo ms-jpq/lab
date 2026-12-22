@@ -12,6 +12,7 @@
     ../../packages/service-monitor
     ../../packages/ssh-fwd
     ../../packages/telemetry-collector
+    ../../packages/versitygw
     ../../packages/vnet
     ../../packages/wireguard-server
     ../../packages/zfs
