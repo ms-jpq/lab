@@ -13,7 +13,6 @@
     "pfsense.enp1s0.pfsense.home.arpa",
     "roku.enp1s0.opnsense.home.arpa"
   ],
-  "ENV_MACVLAN_IFS": ["enp109s0", "eno1"],
   "ENV_MEDIA_EXPORTS": ["media", "downloads"],
   "ENV_MTLS_CLIENTS": [],
   "ENV_NFS_EXPORTS": ["downloads", "media", "wallpapers"],

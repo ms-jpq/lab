@@ -1,7 +1,5 @@
 #
 
-add element inet user restricted_ports { tcp . 4317, tcp . 4318 }
-
 table inet user {
   chain output_overlay {
     meta skgid "telemetry" ct direction reply counter return

@@ -1,3 +1,0 @@
-#
-
-add element inet user restricted_ports { tcp . 8443, udp . 8443 }

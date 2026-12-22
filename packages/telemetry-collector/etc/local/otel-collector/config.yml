@@ -35,10 +35,9 @@ receivers:
         field: body.MESSAGE
   &recv otlp:
     protocols:
-      grpc:
-        endpoint: "[::]:4317"
       http:
-        endpoint: "[::]:4318"
+        transport: unix
+        endpoint: /run/local/otelcol-contrib/otlp.sock
 processors:
   &batch batch:
   # https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/transformprocessor

@@ -1,5 +1,4 @@
 {
-  "ENV_MACVLAN_IFS": ["eno1"],
   "ENV_MTLS_CLIENTS": [],
   "ENV_NFS_EXPORTS": [],
   "ENV_NFS_MNTS": [],
