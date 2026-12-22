@@ -1,5 +1,7 @@
 { pkgs, ... }:
 {
+  imports = [ ../netns ];
+
   nixos.environment.systemPackages = with pkgs; [
     qbittorrent-nox
     wireguard-tools

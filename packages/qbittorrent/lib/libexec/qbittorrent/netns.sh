@@ -4,10 +4,10 @@ set -Eeuo pipefail
 shopt -s inherit_errexit
 shopt -u failglob dotglob
 
-ACTION="${1:?}"
-NETNS="${2:?}"
-CONFS=("${3:?}/"*.conf)
-FWMARK="${4:?}"
+ACTION="$1"
+NETNS="$2"
+CONFS=("$3/"*.conf)
+FWMARK="$4"
 
 case "$ACTION" in
 up)
@@ -113,6 +113,6 @@ done
   if ((${#DNS_SERVERS[@]})); then
     printf -- 'nameserver %s\n' "${DNS_SERVERS[@]}"
   else
-    cat -- /etc/local/vnet/netns/resolv.conf
+    cat -- /etc/local/netns/resolv.conf
   fi
 } > "/etc/netns/$NETNS/resolv.conf"

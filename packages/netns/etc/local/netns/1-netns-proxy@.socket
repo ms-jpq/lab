@@ -1,0 +1,10 @@
+[Unit]
+Description  = NetNS Proxy -- %t/local/netns/%I/%j.sock
+PartOf       = 1-netns@%i.service
+After        = 1-netns@%i.service
+
+[Socket]
+RemoveOnStop = yes
+ListenStream = %t/local/netns/%I/%j.sock
+SocketUser   = nginx
+SocketGroup  = nginx
