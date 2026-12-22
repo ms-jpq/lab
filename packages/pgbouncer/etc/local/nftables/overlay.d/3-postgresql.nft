@@ -1,5 +1,5 @@
 #
 
-add element inet user restricted_ports {
+add element inet user restricted_input_ports {
   tcp . postgresql
 }

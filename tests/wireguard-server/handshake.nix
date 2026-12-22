@@ -23,8 +23,8 @@ in
         ../../packages/wireguard-server/etc/local/nftables/overlay.d/3-wireguard-server.nft;
       "local/nftables/overlay.d/4-interfaces.nft".text = ''
         add element inet user external_ifs { wan }
-        add element inet user authorized_ifs { test }
-        add element inet user restricted_ports { tcp . 80 }
+        add element inet user authorized_input_ifs { test }
+        add element inet user restricted_input_ports { tcp . 80 }
       '';
     };
   };
@@ -49,7 +49,7 @@ in
     machine.succeed("wg show test latest-handshakes | grep -E '[[:space:]][1-9][0-9]*$'")
     machine.succeed(peer + "nc -zw2 10.1.0.1 80")
     machine.fail(peer + "nc -zw2 10.42.2.1 80")
-    machine.succeed("nft delete element inet user authorized_ifs '{ test }'")
+    machine.succeed("nft delete element inet user authorized_input_ifs '{ test }'")
     machine.fail(peer + "nc -zw2 10.1.0.1 80")
     machine.succeed(peer + "ping -c1 -W1 10.1.0.1")
   '';

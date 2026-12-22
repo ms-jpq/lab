@@ -6,7 +6,6 @@ let
     "avahi"
     "chrony"
     "cloudflare-warp"
-    "console"
     "cups"
     "dnsmasq"
     "docker"
@@ -14,6 +13,7 @@ let
     "iscsi-server"
     "k3s"
     "mail"
+    "mtls"
     "nfs-server"
     "openvpn-server"
     "pgbouncer"
@@ -67,7 +67,7 @@ in
         "ip netns exec client ping -c1 192.0.2.1",
         "ip netns exec client ping -c1 fd42::1",
     )
-    for zone in ["external", "transit", "masq", "authorized"]:
+    for zone in ["external", "transit", "masq", "authorized_input"]:
         with subtest(zone):
             firewall.succeed(
                 f"nft add element inet user {zone}_ifs '{{ zone }}'",

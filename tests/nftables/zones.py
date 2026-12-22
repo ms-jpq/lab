@@ -14,7 +14,7 @@ from sys import argv
 
 _PORTS = {
     SOCK_STREAM: {
-        "exposed": [22, 80, 443, 465, 587, 993, 1194, 6443],
+        "exposed": [22, 80, 443, 465, 587, 993, 1194, 6443, 8443],
         "masq": [53],
         "restricted": [
             25,
@@ -24,20 +24,17 @@ _PORTS = {
             1080,
             2049,
             3260,
-            4317,
-            4318,
             5357,
             5432,
-            8443,
             10250,
         ],
-        "closed": [123, 51820, 30000],
+        "closed": [123, 4317, 4318, 51820, 30000],
     },
     SOCK_DGRAM: {
         "exposed": [443, 1194, 51820],
         "masq": [53, 67, 123, 547, 5353],
-        "restricted": [3702, 8443],
-        "closed": [22, 80, 5432, 6443, 10250],
+        "restricted": [3702],
+        "closed": [22, 80, 5432, 6443, 8443, 10250],
     },
 }
 
@@ -72,7 +69,7 @@ if __name__ == "__main__":
         "external": {"exposed"},
         "transit": {"exposed"},
         "masq": {"exposed", "masq"},
-        "authorized": {"exposed", "restricted"},
+        "authorized_input": {"exposed", "restricted"},
     }[zone]
     for protocol, ports in _PORTS.items():
         for scope, numbers in ports.items():

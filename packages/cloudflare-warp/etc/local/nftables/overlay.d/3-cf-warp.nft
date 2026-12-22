@@ -1,3 +1,3 @@
 # NL
 
-add element inet user restricted_ports { tcp . socks }
+add element inet user restricted_input_ports { tcp . socks }

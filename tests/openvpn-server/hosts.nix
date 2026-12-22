@@ -113,7 +113,7 @@ in
         f"touch {hostsdir}/.watch",
         "nft add table inet user",
         "nft 'add set inet user transit_ifs { type ifname; flags interval; elements = { lan0 }; }'",
-        "nft 'add set inet user authorized_ifs { type ifname; flags interval; elements = { lan1 }; }'",
+        "nft 'add set inet user authorized_input_ifs { type ifname; flags interval; elements = { lan1 }; }'",
         "nft 'add set inet user masq_ifs { type ifname; elements = { lan1, o-udp0, o-tcp0 }; }'",
         "for dev in lan0 lan1 wan0 o-tcp0; do ip link add $dev type dummy && ip link set $dev up; done",
         "ip address add 10.43.0.1/24 dev o-tcp0",

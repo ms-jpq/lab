@@ -4,4 +4,4 @@
 add element inet user transit_ifs { IF }
 # ], m5_assert([ENV_TRANSIT_IFS]))
 
-add element inet user restricted_ports { tcp . http }
+add element inet user restricted_input_ports { tcp . http }

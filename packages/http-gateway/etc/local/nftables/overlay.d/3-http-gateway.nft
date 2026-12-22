@@ -1,6 +1,6 @@
 #
 
-add element inet user exposed_ports {
+add element inet user exposed_input_ports {
   tcp . http,
   tcp . https,
   udp . https

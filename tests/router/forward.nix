@@ -41,7 +41,7 @@ in
         "local/nftables/overlay.d/3-dnsmasq.nft".source = overlay + "/3-dnsmasq.nft";
         "local/nftables/overlay.d/3-router.nft".source = overlay + "/3-router.nft";
         "local/nftables/overlay.d/4-interfaces.nft".text = ''
-          add element inet user authorized_ifs { eth1 }
+          add element inet user authorized_input_ifs { eth1 }
           add element inet user external_ifs { eth2 }
           add element inet user masq_ifs { eth1 }
         '';

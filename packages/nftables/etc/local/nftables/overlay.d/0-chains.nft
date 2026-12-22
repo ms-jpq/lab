@@ -25,10 +25,10 @@ flush chain inet user postrouting_overlay
 flush map inet user hijack
 flush map inet user tproxy_ports
 
-flush set inet user authorized_ifs
+flush set inet user authorized_input_ifs
 flush set inet user external_ifs
 flush set inet user transit_ifs
 
-flush set inet user exposed_ports
-flush set inet user masq_ports
-flush set inet user restricted_ports
+flush set inet user exposed_input_ports
+flush set inet user masq_input_ports
+flush set inet user restricted_input_ports

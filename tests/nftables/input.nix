@@ -33,7 +33,7 @@
 
     probe = "curl -4fsS --max-time 5 http://firewall/"
     client.fail(probe)
-    firewall.succeed("nft add element inet user exposed_ports '{ tcp . 80 }'")
+    firewall.succeed("nft add element inet user exposed_input_ports '{ tcp . 80 }'")
     assert client.succeed(probe) == "ok"
     firewall.succeed("systemctl restart nftables@base.service")
     firewall.wait_for_unit("nftables@overlay.service")
@@ -41,9 +41,19 @@
 
     overlay = "/etc/local/nftables/overlay.d/9-test.nft"
     restriction = "/etc/local/nftables/overlay.d/9-restrict.nft"
-    allow = "add element inet user exposed_ports { tcp . 80 }"
+    allow = "add element inet user exposed_input_ports { tcp . 80 }"
     deny = "add rule inet user input_overlay tcp dport 80 reject"
     probes = [probe, "curl -6fsS --max-time 5 http://[2001:db8:1::2]/"]
+
+    with subtest("a base restart revokes stale input rules"):
+        firewall.succeed(
+            "nft 'add set inet user exposed_ports { type inet_proto . inet_service; flags interval; }'",
+            "nft add element inet user exposed_ports '{ tcp . 80 }'",
+            "nft 'add rule inet user input_base meta l4proto . th dport @exposed_ports accept'",
+            "systemctl restart nftables@base",
+        )
+        firewall.wait_for_unit("nftables@overlay.service")
+        client.fail(probe)
 
     with subtest("host restrictions survive overlay and base restarts"):
         firewall.succeed(f"echo '{allow}' > {overlay}", "systemctl restart nftables@overlay")
@@ -58,7 +68,7 @@
     with subtest("an invalid replacement cannot partially flush a live restriction"):
         firewall.succeed(f"echo 'add rule inet user nonexistent tcp dport 80 accept' > {restriction}")
         firewall.fail("systemctl restart nftables@overlay")
-        firewall.succeed("systemctl is-active nftables@base", "nft get element inet user exposed_ports '{ tcp . 80 }'")
+        firewall.succeed("systemctl is-active nftables@base", "nft get element inet user exposed_input_ports '{ tcp . 80 }'")
         client.fail(*probes)
         firewall.succeed(f"truncate -s0 {restriction}", "systemctl restart nftables@overlay")
         for request in probes:

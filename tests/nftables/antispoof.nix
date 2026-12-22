@@ -13,9 +13,9 @@ in
     environment.etc."local/nftables/overlay.d/4-interfaces.nft".text = ''
       add element inet user transit_ifs { lan }
       add element inet user external_ifs { wan }
-      add element inet user authorized_ifs { authorized }
+      add element inet user authorized_input_ifs { authorized }
       add element inet user masq_ifs { authorized, vb, vb2 }
-      add element inet user restricted_ports { udp . 8443 }
+      add element inet user restricted_input_ports { udp . 8443 }
     '';
   };
   testScript = network.links + ''

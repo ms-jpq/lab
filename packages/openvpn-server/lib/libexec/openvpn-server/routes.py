@@ -98,7 +98,7 @@ def _main() -> None:
     b.mkdir(exist_ok=True)
     pending = b if current.resolve() == a.resolve() else a
 
-    authorized = set(_interfaces("authorized_ifs"))
+    authorized = set(_interfaces("authorized_input_ifs"))
     transit = set(_interfaces("transit_ifs")) | set(_interfaces("masq_ifs"))
     files = {
         name: "".join(chain.from_iterable(zip(_push(tuple(patterns)), repeat(linesep))))

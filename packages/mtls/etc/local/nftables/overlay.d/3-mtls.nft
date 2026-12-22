@@ -1,3 +1,3 @@
 #
 
-add element inet user exposed_ports { tcp . 8443 }
+add element inet user exposed_input_ports { tcp . 8443 }

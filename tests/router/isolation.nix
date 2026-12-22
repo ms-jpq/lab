@@ -11,8 +11,8 @@ in
       ../../packages/avahi/etc/local/nftables/overlay.d/3-avahi.nft;
     environment.etc."local/nftables/overlay.d/3-chrony.nft".source =
       ../../packages/chrony/etc/local/nftables/overlay.d/3-chrony.nft;
-    environment.etc."local/nftables/overlay.d/3-console.nft".source =
-      ../../packages/console/etc/local/nftables/overlay.d/3-console.nft;
+    environment.etc."local/nftables/overlay.d/3-mtls.nft".source =
+      ../../packages/mtls/etc/local/nftables/overlay.d/3-mtls.nft;
   };
   testScript = network.links + ''
     link("lan", 1)
@@ -26,17 +26,17 @@ in
         with subtest(f"router interfaces after {stage}"):
             if stage != "boot":
                 # Remove only the LAN entries so stale membership cannot mask a missing registration.
-                for group in ["authorized_ifs", "masq_ifs"]:
+                for group in ["authorized_input_ifs", "masq_ifs"]:
                     machine.succeed(f"nft delete element inet user {group} '{{ lan, lan2 }}'")
                 machine.succeed(f"systemctl restart nftables@{stage}.service")
                 machine.wait_for_unit("nftables@overlay.service")
 
-            for group in ["authorized_ifs", "masq_ifs"]:
+            for group in ["authorized_input_ifs", "masq_ifs"]:
                 for interface in ["lan", "lan2"]:
                     machine.succeed(f"nft get element inet user {group} '{{ {interface} }}'")
                 machine.fail(f"nft get element inet user {group} '{{ wan }}'")
             machine.succeed("nft get element inet user masq_ifs '{ vb0 }'")
-            machine.fail("nft get element inet user authorized_ifs '{ vb0 }'")
+            machine.fail("nft get element inet user authorized_input_ifs '{ vb0 }'")
 
     machine.succeed("nft add element inet user transit_ifs '{ guest }'")
     start_dnsmasq()
@@ -62,9 +62,11 @@ in
             machine.succeed(f"socat {protocol}-LISTEN:{port},bind={bind},reuseaddr,fork EXEC:cat >&/dev/null &")
         def probe(zone):
             return f"echo spot | ip netns exec {zone} socat -T2 - {protocol}:{address}:{port} | grep -qx spot"
-        for interface in ["lan", "lan2"]:
-            machine.wait_until_succeeds(probe(interface), timeout=10)
-        machine.fail(probe("wan"))
-        machine.fail(probe("guest"))
+        for interface in ["lan", "lan2", "wan", "guest"]:
+            allowed = protocol == "TCP4" if port == 8443 else interface in ["lan", "lan2"]
+            if allowed:
+                machine.wait_until_succeeds(probe(interface), timeout=10)
+            else:
+                machine.fail(probe(interface))
   '';
 }

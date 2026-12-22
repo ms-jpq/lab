@@ -67,12 +67,10 @@ in
 
     guest = "ip netns exec guest "
     probe = guest + "nc -zw2 192.0.2.2 "
-    with subtest("authorized interfaces may forward beyond the NodePort range"):
+    with subtest("input authorization grants no forwarding"):
+        firewall.succeed("nft add element inet user authorized_input_ifs '{ guest }'")
         firewall.fail(probe + "29999", probe + "30000", probe + "32767", probe + "32768")
-        firewall.succeed("nft add element inet user authorized_ifs '{ guest }'")
-        firewall.succeed(probe + "30000", probe + "32767")
-        firewall.succeed(probe + "29999", probe + "32768")
-        firewall.succeed("nft delete element inet user authorized_ifs '{ guest }'")
+        firewall.succeed("nft delete element inet user authorized_input_ifs '{ guest }'")
 
     with subtest("WAN load balancer exclusions take precedence over forwarding permissions"):
         firewall.succeed("nft add element inet user pass_v4 '{ tcp . 8008 . 192.0.2.2, tcp . 9000 . 192.0.2.2 }'")
@@ -100,7 +98,7 @@ in
             echo = f"echo local | {guest}socat -T2 - {transport}:192.0.2.2:{port}"
             firewall.wait_until_succeeds(echo + " | grep -qx local", timeout=15)
         firewall.succeed("nft delete element inet user masq_ifs '{ guest }'")
-        for interfaces in ["transit_ifs", "authorized_ifs"]:
+        for interfaces in ["transit_ifs", "authorized_input_ifs"]:
             firewall.succeed(f"nft add element inet user {interfaces} '{{ guest }}'")
             firewall.fail(guest + "nc -zw2 192.0.2.2 53")
             firewall.succeed(f"nft delete element inet user {interfaces} '{{ guest }}'")
@@ -116,7 +114,7 @@ in
 
     with subtest("Squid may initiate HTTP connections only on WAN"):
         squid = "runuser -u squid -- nc -zw2 192.0.2.2 "
-        for interfaces in ["transit_ifs", "authorized_ifs"]:
+        for interfaces in ["transit_ifs", "authorized_input_ifs"]:
             firewall.succeed(f"nft add element inet user {interfaces} '{{ backend }}'")
             firewall.fail(squid + "80", squid + "8008")
             firewall.succeed(f"nft delete element inet user {interfaces} '{{ backend }}'")
@@ -126,14 +124,14 @@ in
 
     with subtest("Squid can reply to LAN clients"):
         firewall.succeed(
-            "nft add element inet user authorized_ifs '{ guest }'",
-            "nft add element inet user restricted_ports '{ tcp . 3129 }'",
+            "nft add element inet user authorized_input_ifs '{ guest }'",
+            "nft add element inet user restricted_input_ports '{ tcp . 3129 }'",
             "runuser -u squid -- socat TCP-LISTEN:3129,bind=10.42.0.1,reuseaddr,fork EXEC:cat >&/dev/null &",
         )
         firewall.wait_until_succeeds(f"echo reply | {guest}socat -T2 - TCP:10.42.0.1:3129 | grep -qx reply")
         firewall.succeed(
-            "nft delete element inet user restricted_ports '{ tcp . 3129 }'",
-            "nft delete element inet user authorized_ifs '{ guest }'",
+            "nft delete element inet user restricted_input_ports '{ tcp . 3129 }'",
+            "nft delete element inet user authorized_input_ifs '{ guest }'",
         )
 
     with subtest("Docker and K3s can forward traffic without accessing restricted services"):
@@ -143,8 +141,8 @@ in
             firewall.wait_until_succeeds(f"nc -zw2 10.42.0.1 {port}", timeout=15)
         ipp = guest + "nc -zw2 10.42.0.1 631"
         kubelet = guest + "nc -zw2 10.42.0.1 10250"
-        firewall.succeed("nft add element inet user authorized_ifs '{ guest }'", ipp, kubelet)
-        firewall.succeed("nft delete element inet user authorized_ifs '{ guest }'")
+        firewall.succeed("nft add element inet user authorized_input_ifs '{ guest }'", ipp, kubelet)
+        firewall.succeed("nft delete element inet user authorized_input_ifs '{ guest }'")
         firewall.fail(ipp, kubelet)
         current = "guest"
         for name in ["docker0", "br-test", "cni0", "veth0", "flannel.1"]:

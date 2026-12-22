@@ -1,4 +1,4 @@
 # NL
 
-add element inet user restricted_ports { tcp . smtp, tcp . imap }
-add element inet user exposed_ports { tcp . submission, tcp . submissions, tcp . imaps }
+add element inet user restricted_input_ports { tcp . smtp, tcp . imap }
+add element inet user exposed_input_ports { tcp . submission, tcp . submissions, tcp . imaps }

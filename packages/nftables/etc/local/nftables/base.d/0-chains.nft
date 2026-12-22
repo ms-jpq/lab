@@ -11,7 +11,7 @@ table inet user {
     flags interval
   }
 
-  set authorized_ifs {
+  set authorized_input_ifs {
     type  ifname
     flags interval
   }
@@ -32,12 +32,12 @@ table inet user {
     flags interval, timeout
   }
 
-  set exposed_ports {
+  set exposed_input_ports {
     type  inet_proto . inet_service
     flags interval
   }
 
-  set restricted_ports {
+  set restricted_input_ports {
     type  inet_proto . inet_service
     flags interval
   }
@@ -46,7 +46,7 @@ table inet user {
     type ifname
   }
 
-  set masq_ports {
+  set masq_input_ports {
     type  inet_proto . inet_service
     flags interval
   }
