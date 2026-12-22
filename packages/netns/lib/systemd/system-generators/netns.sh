@@ -7,10 +7,22 @@ shopt -u failglob
 RUN="$1"
 for CONF in /etc/local/default/*.netns.env; do
   NAME="${CONF##*/}"
-  NS="$(systemd-escape -- "${NAME%.netns.env}")"
+  NAME="${NAME%.netns.env}"
+  NS="$(systemd-escape -- "$NAME")"
+  export -- NAME NS
+
+  SERVICES="$(sed -E -n -e 's/^ENV_NETNS_SERVICES=//p' -- "$CONF")"
+  IFS=, read -r -a SERVICES <<< "$SERVICES"
+  for SERVICE in "${SERVICES[@]}"; do
+    DIR="$RUN/$SERVICE.d"
+    mkdir -p -- "$DIR"
+    envsubst < /etc/local/netns/1-netns.conf > "$DIR/1-netns.conf"
+  done
+
   WANTS="$RUN/1-netns@$NS.service.wants"
   mkdir -p -- "$WANTS"
-  PORTS="$(sed -n 's/^ENV_NETNS_PORTS=//p' -- "$CONF")"
+  PORTS="$(sed -E -n -e 's/^ENV_NETNS_PORTS=//p' -- "$CONF")"
+
   IFS=, read -r -a PORTS <<< "$PORTS"
   for PORT in "${PORTS[@]}"; do
     UNIT="1-netns-proxy-$PORT@$NS"

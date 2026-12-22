@@ -62,7 +62,6 @@ if [[ $ACTION != reload ]] || [[ ${RECUR:-} != 1 ]]; then
   exit 0
 fi
 
-DNS_SERVERS=()
 for INDEX in "${!CONFS[@]}"; do
   CONF="${CONFS[$INDEX]}"
   WG="${INTERFACES[$INDEX]}"
@@ -71,25 +70,13 @@ for INDEX in "${!CONFS[@]}"; do
   wg syncconf "$WG" /dev/stdin <<< "$WGC"
   wg set "$WG" fwmark "$FWMARK"
 
-  SETTINGS="$(sed -E --quiet -e 's/[[:space:]]*#.*$//' -e '/^[[:space:]]*(Address|DNS)[[:space:]]*=/p' -- "$CONF")"
+  SETTINGS="$(sed -E --quiet -e 's/[[:space:]]*#.*$//' -e 's/^[[:space:]]*Address[[:space:]]*=//p' -- "$CONF")"
   declare -A -- ADDRESSES=()
-  while IFS='=' read -r KEY VALUE; do
+  while read -r VALUE; do
     read -r -a VALUES <<< "${VALUE//,/ }"
-    case "${KEY//[[:space:]]/}" in
-    Address)
-      for ADDR in "${VALUES[@]}"; do
-        ADDRESSES["$ADDR"]=1
-      done
-      ;;
-    DNS)
-      DNS_SERVERS+=("${VALUES[@]}")
-      ;;
-    '') ;;
-    *)
-      set -x
-      exit 2
-      ;;
-    esac
+    for ADDR in "${VALUES[@]}"; do
+      ADDRESSES["$ADDR"]=1
+    done
   done <<< "$SETTINGS"
 
   CURRENT="$(ip --json addr show dev "$WG" | jq --raw-output '.[].addr_info[] | "\(.local)/\(.prefixlen)"')"
@@ -108,11 +95,3 @@ for INDEX in "${!CONFS[@]}"; do
     done
   fi
 done
-
-{
-  if ((${#DNS_SERVERS[@]})); then
-    printf -- 'nameserver %s\n' "${DNS_SERVERS[@]}"
-  else
-    cat -- /etc/local/netns/resolv.conf
-  fi
-} > "/etc/netns/$NETNS/resolv.conf"

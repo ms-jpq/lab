@@ -1,5 +1,8 @@
 { pkgs, ... }:
 {
-  imports = [ ../nginx ];
+  imports = [
+    ../nginx
+    ../unix
+  ];
   nixos.environment.systemPackages = [ pkgs.socat ];
 }
