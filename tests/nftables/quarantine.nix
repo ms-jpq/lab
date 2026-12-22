@@ -7,6 +7,10 @@ in
   requiredFeatures.kvm = false;
   nodes.machine = {
     imports = [ network.firewall ];
+    environment.etc."local/nftables/overlay.d/3-qbittorrent.nft".source =
+      ../../packages/qbittorrent/etc/local/nftables/overlay.d/3-qbittorrent.nft;
+    environment.etc."local/default/qbt.netns.env".source =
+      ../../packages/qbittorrent/etc/local/default/qbt.netns.env;
     networking.useDHCP = false;
     boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
     boot.kernel.sysctl."net.ipv6.conf.all.forwarding" = 1;
@@ -54,5 +58,9 @@ in
         machine.fail(ping + "10.42.1.2")
     with subtest("overlay reload clears stale membership"):
         machine.succeed("systemctl restart nftables@overlay", jail + ping + "10.42.1.1")
+    with subtest("only qBittorrent's configured interface is quarantined after reload"):
+        device = machine.succeed("sed -n 's/^ENV_NETDEV=//p' /etc/local/default/qbt.netns.env").strip()
+        machine.succeed(f"""nft get element inet user quarantined_ifs '{{ "{device}" }}'""")
+        machine.fail("nft get element inet user quarantined_ifs '{ wg0 }'")
   '';
 }
