@@ -4,6 +4,7 @@ add element inet user tproxy_ports { tcp . http : 3129 }
 
 table inet user {
   chain output_overlay {
+    meta skuid "squid" oifname "lo" ip daddr 127.0.0.53 meta l4proto { tcp, udp } th dport 53 counter return comment "Allow Squid DNS via systemd-resolved"
     meta skuid "squid" ct direction original oifname != @external_ifs counter reject with icmpx type admin-prohibited comment "Restrict Squid to WAN"
   }
 }

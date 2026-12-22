@@ -8,8 +8,8 @@
     ../journald
     ../mtls
     ../nftables
-    ../nix
     ../nginx
+    ../nix
     ../node-exporter
     ../openssh
     ../sh
