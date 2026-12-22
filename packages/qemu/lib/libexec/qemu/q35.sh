@@ -252,15 +252,16 @@ printf -v BLKOPTS -- '%s,' "${BLKDEV_OPTIONS[@]}"
 for IDX in "${!DRIVES[@]}"; do
   DRIVE="${DRIVES[$IDX]}"
   ID="blk$IDX"
+  IOTHREAD="io$IDX"
   if [[ -b $DRIVE ]]; then
     DRIVER='host_device'
   else
     DRIVER='file'
   fi
   ARGV+=(
-    -object "iothread,id=io$IDX"
+    -object "iothread,id=$IOTHREAD"
     -blockdev "${BLKOPTS}file.driver=$DRIVER,node-name=$ID,file.filename=$DRIVE"
-    -device "virtio-blk-pci-non-transitional,drive=$ID,iothread=io$IDX"
+    -device "virtio-blk-pci-non-transitional,drive=$ID,iothread=$IOTHREAD"
   )
 done
 
