@@ -11,9 +11,6 @@ Type                      = oneshot
 IOAccounting              = yes
 IPAccounting              = yes
 
-ProtectSystem             = strict
-ProtectHome               = yes
-PrivateTmp                = yes
 ReadWritePaths            = %T %V
 StateDirectory            = local/rclone
 StateDirectoryMode        = 0700
