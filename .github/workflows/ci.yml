@@ -63,7 +63,7 @@ jobs:
           ./libexec/build-machine.sh - --debug --no-link
 
       - run: |-
-          LOCAL=1 ./main.sh -m -
+          LOCAL=1 ./main.sh -m - -- --no-write-lock-file
 
   test:
     runs-on: ubuntu-latest
