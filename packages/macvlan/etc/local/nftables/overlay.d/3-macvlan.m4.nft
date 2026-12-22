@@ -12,4 +12,4 @@ table inet user {
 }
 
 flush set inet user macvlan_ifs
-add element inet user macvlan_ifs { m5_assert([ENV_MACVLAN_IFS]) }
+add element inet user macvlan_ifs { m5_literal([ENV_MACVLAN_IFS]) }

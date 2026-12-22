@@ -12,4 +12,4 @@ add element inet user exposed_input_ports {
   udp . 60000-61000, # mosh
 }
 
-add element inet user external_ifs { m5_assert([ENV_WAN_IF]) }
+add element inet user external_ifs { m5_literal([ENV_WAN_IF]) }

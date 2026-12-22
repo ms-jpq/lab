@@ -12,10 +12,10 @@ db:
 # signature_server: invidious-sig-helper:12999
 invidious_companion:
   - private_url: http://invidious-companion:8282/companion
-    public_url: https://youku.m5_assert([SEC_DOMAIN])/companion
-invidious_companion_key: m4_substr(m5_assert([SEC_RAND_HEX]), 0, 16)
+    public_url: https://youku.m5_literal([SEC_DOMAIN])/companion
+invidious_companion_key: m4_substr(m5_literal([SEC_RAND_HEX]), 0, 16)
 
-domain: youku.m5_assert([SEC_DOMAIN])
+domain: youku.m5_literal([SEC_DOMAIN])
 external_port: 443
 https_only: true
 statistics_enabled: true
@@ -23,8 +23,8 @@ statistics_enabled: true
 login_enabled: false
 registration_enabled: false
 
-channel_threads: m5_assert([ENV_NPROC])
-feed_threads: m5_assert([ENV_NPROC])
+channel_threads: m5_literal([ENV_NPROC])
+feed_threads: m5_literal([ENV_NPROC])
 
 default_user_preferences:
   # local: true
@@ -46,4 +46,4 @@ http_proxy:
   port: 1080
   user:
 
-hmac_key: m5_assert([SEC_RAND_HEX])
+hmac_key: m5_literal([SEC_RAND_HEX])

@@ -1,3 +1,3 @@
 # NL
 
-add element inet user authorized_input_ifs { m5_assert([ENV_AUTHORIZED_INPUT_IFS]) }
+add element inet user authorized_input_ifs { m5_literal([ENV_AUTHORIZED_INPUT_IFS]) }

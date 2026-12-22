@@ -29,14 +29,14 @@ x-k8s:
         - name: traefik-gateway
           namespace: kube-system
       hostnames:
-        - claw.m5_assert([SEC_DOMAIN])
+        - claw.m5_literal([SEC_DOMAIN])
       rules:
         - filters:
             - type: RequestHeaderModifier
               requestHeaderModifier:
                 set:
                   - name: Authorization
-                    value: Bearer m5_assert([SEC_RAND_HEX])
+                    value: Bearer m5_literal([SEC_RAND_HEX])
           backendRefs:
             - name: *svc
               port: *port
