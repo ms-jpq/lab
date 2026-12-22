@@ -3,12 +3,15 @@ Description      = netns -- %E/netns/%I
 StopWhenUnneeded = yes
 
 BindsTo          = %p-ns@%i.service
+PropagatesStopTo = %p-ns@%i.service
 After            = %p-ns@%i.service
 
-BindsTo          = %p-dns-tcp@%i.service
+Upholds          = %p-dns-tcp@%i.service
+PropagatesStopTo = %p-dns-tcp@%i.service
 After            = %p-dns-tcp@%i.service
 
-BindsTo          = %p-dns-udp@%i.service
+Upholds          = %p-dns-udp@%i.service
+PropagatesStopTo = %p-dns-udp@%i.service
 After            = %p-dns-udp@%i.service
 
 [Service]

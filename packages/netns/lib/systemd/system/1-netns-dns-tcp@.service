@@ -11,6 +11,7 @@ After                = nginx.service
 
 [Service]
 Restart              = on-failure
+RestartSec           = 2s
 
 User                 = nginx
 AmbientCapabilities  = CAP_NET_BIND_SERVICE
