@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<Server port="-1">
+  <Service name="Catalina">
+    <Connector unixDomainSocketPath="${catalina.base}/guacamole.sock" unixDomainSocketPathPermissions="rw-rw----" unixDomainSocketParentPermissions="rwx--x---"/>
+    <Engine name="Catalina" defaultHost="localhost">
+      <Host name="localhost" autoDeploy="false"/>
+    </Engine>
+  </Service>
+</Server>
