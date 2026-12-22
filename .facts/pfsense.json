@@ -2,6 +2,7 @@
   "ENV_DDNS_TYPE": "nat",
   "ENV_HOST_FORWARD_LIST": [],
   "ENV_INDEX": ["/die/die/die"],
+  "ENV_IP_RESERVE": ["10.0.0.0/8", "172.17.0.0/16"],
   "ENV_LAN_IFS": ["enp1s0"],
   "ENV_MACHINES": ["freenas.enp1s0.pfsense", "pfsense.enp1s0.pfsense"],
   "ENV_MTLS_CLIENTS": [
