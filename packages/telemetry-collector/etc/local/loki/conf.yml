@@ -13,6 +13,7 @@ server:
   # http_path_prefix: /loki
 
 common:
+  instance_addr: 127.0.0.53
   replication_factor: 1
   path_prefix: /tmp
   ring:

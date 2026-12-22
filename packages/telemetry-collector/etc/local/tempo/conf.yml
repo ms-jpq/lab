@@ -25,7 +25,18 @@ storage:
     local:
       path: /var/lib/local/tempo/blocks
 
+querier:
+  frontend_worker:
+    frontend_address: 127.0.0.53:9096
+
+backend_worker:
+  backend_scheduler_addr: 127.0.0.53:9096
+  ring:
+    instance_addr: 127.0.0.53
+
 live_store:
+  ring:
+    instance_addr: 127.0.0.53
   shutdown_marker_dir: /var/lib/local/tempo/live-store/shutdown-marker
   wal:
     path: /var/lib/local/tempo/live-store/traces
