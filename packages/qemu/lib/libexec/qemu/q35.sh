@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-LONG_OPTS='name:,cpu:,cpu-flags:,mem:,qmp:,monitor:,qga:,boot:,tpm:,vnc:,bridge:,iscsi:,drive:,macvtap:,vfio:,mdev:,usb:,disc:'
+LONG_OPTS='name:,cpu:,cpu-flags:,mem:,qmp:,monitor:,qga:,boot:,tpm:,vnc:,tap:,iscsi:,drive:,macvtap:,vfio:,mdev:,usb:,disc:'
 GO="$(getopt --options='' --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
 eval -- set -- "$GO"
 
@@ -73,8 +73,8 @@ while (($#)); do
     VNC="$2"
     shift -- 2
     ;;
-  --bridge)
-    BRIDGE="$2"
+  --tap)
+    TAP="$2"
     shift -- 2
     ;;
   --iscsi)
@@ -218,10 +218,10 @@ else
 fi
 
 NIC='virtio-net-pci-non-transitional'
-if [[ -n ${BRIDGE:-} ]]; then
+if [[ -n ${TAP:-} ]]; then
   ID="br0"
   ARGV+=(
-    -netdev "bridge,id=$ID,br=$BRIDGE"
+    -netdev "tap,id=$ID,ifname=$TAP,script=no,downscript=no"
     -device "$NIC,netdev=$ID"
   )
 fi

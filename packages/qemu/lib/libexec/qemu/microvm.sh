@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-LONG_OPTS='name:,cpu:,mem:,qmp:,monitor:,console:,qga:,bridge:,kernel:,initrd:,virtiofs:,drive:,root:,macvtap:'
+LONG_OPTS='name:,cpu:,mem:,qmp:,monitor:,console:,qga:,tap:,kernel:,initrd:,virtiofs:,drive:,root:,macvtap:'
 GO="$(getopt --options='' --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
 eval -- set -- "$GO"
 
@@ -41,8 +41,8 @@ while (($#)); do
     QGA="$2"
     shift -- 2
     ;;
-  --bridge)
-    BRIDGE="$2"
+  --tap)
+    TAP="$2"
     shift -- 2
     ;;
   --kernel)
@@ -167,10 +167,10 @@ fi
 CID="$(/run/current-system/sw/lib/libexec/qemu/vsock-cid.sh "$NAME")"
 ARGV+=(-device "vhost-vsock-device,guest-cid=$CID")
 
-if [[ -n ${BRIDGE:-} ]]; then
+if [[ -n ${TAP:-} ]]; then
   ID='br0'
   ARGV+=(
-    -netdev "bridge,id=$ID,br=$BRIDGE"
+    -netdev "tap,id=$ID,ifname=$TAP,script=no,downscript=no"
     -device "virtio-net-device,netdev=$ID"
   )
 fi
