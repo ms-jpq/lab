@@ -20,4 +20,6 @@
   ];
 
   nixos.systemd.sysusers.enable = true;
+  # TODO: https://github.com/NixOS/nixpkgs/issues/449092
+  nixos.systemd.services.systemd-hostnamed.stopIfChanged = false;
 }
