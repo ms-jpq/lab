@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 {
   imports = [ ../mtls ];
 
@@ -12,6 +12,9 @@
       opentelemetry-collector-contrib
       prometheus
     ];
+
+    systemd.services.grafana.environment.GF_PATHS_PLUGINS =
+      config.services.grafana.settings.paths.plugins;
 
     services = {
       prometheus.enable = true;
@@ -30,6 +33,11 @@
       };
       grafana = {
         enable = true;
+        declarativePlugins = with pkgs.grafanaPlugins; [
+          prometheus
+          loki
+          tempo
+        ];
         settings.security.secret_key = "";
       };
     };

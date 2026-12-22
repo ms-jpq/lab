@@ -1,4 +1,7 @@
 # https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/
+[paths]
+provisioning = "/etc/local/grafana/provisioning"
+
 [server]
 protocol            = "socket"
 root_url            = "http://localhost/grafana"
