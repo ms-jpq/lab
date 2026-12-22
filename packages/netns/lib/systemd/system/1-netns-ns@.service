@@ -15,4 +15,4 @@ ExecSearchPath      = %t/current-system/sw/bin
 ExecStart           = ip netns add ${NETNS}
 ExecStart           = ip --netns ${NETNS} link set dev lo up
 ExecStart           = ln -v -sTnfr -- %E/local/netns/resolv.conf %t/local/netns/%I/resolv.conf
-ExecStopPost        = -ip netns del ${NETNS}
+ExecStop            = -ip netns del ${NETNS}

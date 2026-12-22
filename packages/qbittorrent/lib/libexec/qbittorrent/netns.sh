@@ -42,7 +42,8 @@ for INDEX in "${!CONFS[@]}"; do
   WANTED["$WG"]=1
 done
 
-LINKS="$(ip --json link show type wireguard | jq --raw-output '.[].ifname')"
+OWNER="1-wg-netns:${INVOCATION_ID:?}"
+LINKS="$(ip --json --details link show type wireguard | jq --raw-output --arg owner "$OWNER" '.[] | select(.ifalias == $owner) | .ifname')"
 while read -r WG; do
   if [[ -n $WG ]] && [[ -z ${WANTED["$WG"]:-} ]]; then
     ip link del dev "$WG"
@@ -55,6 +56,7 @@ for INDEX in "${!CONFS[@]}"; do
   WGC="$(wg-quick strip "$CONF")"
   if ! grep --fixed-strings --line-regexp --quiet -- "$WG" <<< "$LINKS"; then
     ip link add dev "$WG" link-netns /proc/1/ns/net type wireguard
+    ip link set dev "$WG" alias "$OWNER"
   fi
   wg syncconf "$WG" /dev/stdin <<< "$WGC"
   wg set "$WG" fwmark "$FWMARK"

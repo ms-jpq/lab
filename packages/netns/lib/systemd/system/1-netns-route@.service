@@ -2,9 +2,9 @@
 Description          = Default routes -- %I
 StopWhenUnneeded     = yes
 
-BindsTo              = 1-netns-link@%i.service
-After                = 1-netns-link@%i.service
-ReloadPropagatedFrom = 1-netns-link@%i.service
+BindsTo              = 1-netns-up@%i.service
+After                = 1-netns-up@%i.service
+ReloadPropagatedFrom = 1-netns-up@%i.service
 
 [Service]
 Type                 = oneshot
