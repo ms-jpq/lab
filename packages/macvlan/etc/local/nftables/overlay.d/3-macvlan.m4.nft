@@ -1,0 +1,15 @@
+# NL
+
+table inet user {
+  set macvlan_ifs {
+    type  ifname
+    flags interval
+  }
+
+  chain forward_overlay {
+    iifname @masq_ifs oifname @macvlan_ifs mark set mark | 0xb00b0000 comment "Allow managed traffic through macvlan uplinks"
+  }
+}
+
+flush set inet user macvlan_ifs
+add element inet user macvlan_ifs { m5_assert([ENV_MACVLAN_IFS]) }
