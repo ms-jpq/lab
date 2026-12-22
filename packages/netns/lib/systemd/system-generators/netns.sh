@@ -19,12 +19,12 @@ for CONF in /etc/local/default/*.netns.env; do
     envsubst < /etc/local/netns/1-netns.conf > "$DIR/1-netns.conf"
   done
 
-  UP="1-netns-up@$NS.service"
+  MOVE="1-netns-move@$NS.service"
   PROVIDER="$(sed -E -n -e 's/^ENV_NETNS_PROVIDER=//p' -- "$CONF")"
   PROVIDER_UNIT="$(systemd-escape --template="$PROVIDER" -- "$NAME")"
   export -- PROVIDER_UNIT
-  mkdir -p -- "$RUN/$UP.d" "$RUN/$PROVIDER_UNIT.d"
-  envsubst < /etc/local/netns/1-netns-provider.conf > "$RUN/$UP.d/1-netns-provider.conf"
+  mkdir -p -- "$RUN/$MOVE.d" "$RUN/$PROVIDER_UNIT.d"
+  envsubst < /etc/local/netns/1-netns-provider.conf > "$RUN/$MOVE.d/1-netns-provider.conf"
   cp -f -- /etc/local/netns/1-netns-lifecycle.conf "$RUN/$PROVIDER_UNIT.d/1-netns-lifecycle.conf"
 
   WANTS="$RUN/1-netns@$NS.service.wants"

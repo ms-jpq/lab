@@ -7,5 +7,5 @@ location /bt/ {
   include            /etc/local/nginx/http.d/0-proxy-headers.nginx;
   proxy_set_header   Origin "";
   proxy_set_header   Referer "";
-  proxy_pass         http://unix:/run/local/netns/qbt/8080.sock:/;
+  proxy_pass         http://unix:/run/local/netns/ns/qbt/8080.sock:/;
 }

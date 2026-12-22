@@ -10,9 +10,10 @@ Type              = oneshot
 RemainAfterExit   = yes
 
 Environment       = ENV_NETDEV=
-EnvironmentFile   = %E/local/default/%I.netns.env
+EnvironmentFile   = %t/local/netns/ns/%I/provider.env
 ExecSearchPath    = %t/current-system/sw/bin
 
 ExecStartPre      = test -n ${ENV_NETDEV}
+ExecStartPre      = test -n ${ENV_NETNS_ADDRS}
 ExecStart         = ip link set dev ${ENV_NETDEV} netns %I
 ExecStop          = ip --netns %I link set dev ${ENV_NETDEV} netns 1

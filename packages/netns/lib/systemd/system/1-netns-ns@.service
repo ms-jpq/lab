@@ -8,11 +8,11 @@ After               = network.target
 Type                = oneshot
 RemainAfterExit     = yes
 
-RuntimeDirectory    = local/netns/%I
+RuntimeDirectory    = local/netns/etc/%I local/netns/ns/%I
 Environment         = NETNS=%I
 ExecSearchPath      = %t/current-system/sw/bin
 
 ExecStart           = ip netns add ${NETNS}
 ExecStart           = ip --netns ${NETNS} link set dev lo up
-ExecStart           = ln -v -sTnfr -- %E/local/netns/resolv.conf %t/local/netns/%I/resolv.conf
+ExecStart           = ln -v -sTnfr -- %E/local/netns/resolv.conf %t/local/netns/etc/%I/resolv.conf
 ExecStop            = -ip netns del ${NETNS}

@@ -1,16 +1,10 @@
 [Unit]
-Description          = WireGuard netns -- %E/netns/%I
+Description          = WireGuard -- %I
 After                = network-online.target
-After                = 1-netns@%i.service
-
-ConditionPathExists  = %t/netns/%I
 
 [Service]
 Type                 = oneshot
 RemainAfterExit      = yes
-
-NetworkNamespacePath = %t/netns/%I
-BindReadOnlyPaths    = %E/local/netns/resolv.conf:%E/resolv.conf
 
 StateDirectory       = local/wg-netns/%I
 
@@ -18,11 +12,10 @@ EnvironmentFile      = -%E/local/default/%I.wgns.env
 EnvironmentFile      = %E/local/default/%I.netns.env
 
 Environment          = ENV_NETDEV=
-Environment          = NETNS=%I
-Environment          = FWMARK=0x0
+Environment          = FWMARK=0x0bb00000
 Environment          = CONF_DIR=%S/local/wg-netns/%I
 
 ExecSearchPath       = %t/current-system/sw/bin
-ExecStart            = %t/current-system/sw/lib/libexec/qbittorrent/netns.sh up     ${NETNS} ${CONF_DIR} ${FWMARK}
-ExecReload           = %t/current-system/sw/lib/libexec/qbittorrent/netns.sh reload ${NETNS} ${CONF_DIR} ${FWMARK}
-ExecStopPost         = -%t/current-system/sw/lib/libexec/qbittorrent/netns.sh down   ${NETNS} ${CONF_DIR} ${FWMARK}
+ExecStart            = %t/current-system/sw/lib/libexec/qbittorrent/wg.sh up
+ExecReload           = ip netns exec %I %t/current-system/sw/lib/libexec/qbittorrent/wg.sh reload
+ExecStopPost         = -%t/current-system/sw/lib/libexec/qbittorrent/wg.sh down

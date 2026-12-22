@@ -2,8 +2,9 @@
 Description          = Bring up network link -- %I
 StopWhenUnneeded     = yes
 
-BindsTo              = 1-netns@%i.service
-After                = 1-netns@%i.service
+BindsTo              = 1-netns-address@%i.service
+After                = 1-netns-address@%i.service
+ReloadPropagatedFrom = 1-netns-address@%i.service
 
 [Service]
 Type                 = oneshot
@@ -11,7 +12,7 @@ RemainAfterExit      = yes
 
 NetworkNamespacePath = %t/netns/%I
 Environment          = ENV_NETDEV=
-EnvironmentFile      = %E/local/default/%I.netns.env
+EnvironmentFile      = %t/local/netns/ns/%I/provider.env
 
 ExecSearchPath       = %t/current-system/sw/bin
 ExecStart            = ip link set dev ${ENV_NETDEV} up

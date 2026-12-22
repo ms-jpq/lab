@@ -12,7 +12,7 @@ RemainAfterExit      = yes
 
 NetworkNamespacePath = %t/netns/%I
 Environment          = ENV_NETDEV=
-EnvironmentFile      = %E/local/default/%I.netns.env
+EnvironmentFile      = %t/local/netns/ns/%I/provider.env
 
 ExecSearchPath       = %t/current-system/sw/bin
 ExecStart            = ip -4 route replace default dev ${ENV_NETDEV}
