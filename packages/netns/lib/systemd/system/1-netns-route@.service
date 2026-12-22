@@ -1,10 +1,12 @@
 [Unit]
-Description          = Default routes -- %I
+Description          = Configure network link and default routes -- %I
 StopWhenUnneeded     = yes
 
-BindsTo              = 1-netns-up@%i.service
-After                = 1-netns-up@%i.service
-ReloadPropagatedFrom = 1-netns-up@%i.service
+BindsTo              = 1-netns-move@%i.service
+After                = 1-netns-move@%i.service
+
+After                = 1-netns-dns-tcp@%i.service
+After                = 1-netns-dns-udp@%i.service
 
 [Service]
 Type                 = oneshot
@@ -15,9 +17,18 @@ Environment          = ENV_NETDEV=
 EnvironmentFile      = %t/local/netns/ns/%I/provider.env
 
 ExecSearchPath       = %t/current-system/sw/bin
+
+ExecStart            = %t/current-system/sw/lib/libexec/netns/address.sh
+ExecStart            = ip link set dev ${ENV_NETDEV} up
 ExecStart            = ip -4 route replace default dev ${ENV_NETDEV}
 ExecStart            = ip -6 route replace default dev ${ENV_NETDEV}
+
+ExecReload           = %t/current-system/sw/lib/libexec/netns/address.sh
+ExecReload           = ip link set dev ${ENV_NETDEV} up
 ExecReload           = ip -4 route replace default dev ${ENV_NETDEV}
 ExecReload           = ip -6 route replace default dev ${ENV_NETDEV}
-ExecStopPost         = -ip -4 route del default dev ${ENV_NETDEV}
+
 ExecStopPost         = -ip -6 route del default dev ${ENV_NETDEV}
+ExecStopPost         = -ip -4 route del default dev ${ENV_NETDEV}
+ExecStopPost         = -ip link set dev ${ENV_NETDEV} down
+ExecStopPost         = ip address flush dev ${ENV_NETDEV} proto 99

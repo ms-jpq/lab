@@ -3,8 +3,7 @@ Description          = NetNS DNS -- %I
 StopWhenUnneeded     = yes
 ConditionPathExists  = %t/netns/%I
 
-BindsTo              = 1-netns-ns@%i.service
-After                = 1-netns-ns@%i.service
+After                = 1-netns@%i.service
 
 Wants                = nginx.service
 After                = nginx.service

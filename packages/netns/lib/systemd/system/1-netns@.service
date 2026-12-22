@@ -2,20 +2,22 @@
 Description      = netns -- %E/netns/%I
 StopWhenUnneeded = yes
 
-BindsTo          = %p-ns@%i.service
-PropagatesStopTo = %p-ns@%i.service
-After            = %p-ns@%i.service
+After            = network.target
 
 Upholds          = %p-dns-tcp@%i.service
 PropagatesStopTo = %p-dns-tcp@%i.service
-After            = %p-dns-tcp@%i.service
 
 Upholds          = %p-dns-udp@%i.service
 PropagatesStopTo = %p-dns-udp@%i.service
-After            = %p-dns-udp@%i.service
 
 [Service]
 Type             = oneshot
 RemainAfterExit  = yes
+
+RuntimeDirectory = local/netns/etc/%I local/netns/ns/%I
 ExecSearchPath   = %t/current-system/sw/bin
-ExecStart        = true
+
+ExecStart        = ip netns add %I
+ExecStart        = ln -v -sTnfr -- %E/local/netns/resolv.conf %t/local/netns/etc/%I/resolv.conf
+ExecStart        = ip --netns %I link set dev lo up
+ExecStop         = -ip netns del %I
