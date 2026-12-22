@@ -3,13 +3,10 @@
   imports = [ ../mtls ];
 
   nixos = {
-    users.groups = {
-      grafana-http.members = [
-        "nginx"
-        "prometheus"
-      ];
-      tempo-otlp = { };
-    };
+    users.groups.telemetry.members = [
+      "nginx"
+      "prometheus"
+    ];
 
     environment.systemPackages = with pkgs; [
       opentelemetry-collector-contrib
