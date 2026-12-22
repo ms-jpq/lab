@@ -1,3 +1,4 @@
+proxy_protocol                on;
 proxy_ssl                     on;
 proxy_ssl_trusted_certificate /etc/local/mtls/ca.crt;
 proxy_ssl_certificate         /run/credentials/nginx.service/mtls.pem;

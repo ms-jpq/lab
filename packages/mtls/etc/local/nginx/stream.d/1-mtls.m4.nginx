@@ -1,5 +1,6 @@
 server {
-  listen               [[::]]:8443 ipv6only=off ssl default_server reuseport;
+  listen               [[::]]:8443 ipv6only=off ssl proxy_protocol
+    default_server reuseport;
   ssl_reject_handshake on;
   return               "";
 }
@@ -8,7 +9,7 @@ server {
 # m4_pushdef([SERVICE], m4_regexp(SERVER, [^[^:]+], [\&]))
 # m4_pushdef([TARGET], m4_patsubst(SERVER, [^[^:]+:], []))
 server {
-  listen      [[::]]:8443 ssl;
+  listen      [[::]]:8443 ssl proxy_protocol;
   server_name SERVICE.*;
   include     /etc/local/nginx/include/mtls-server.nginx;
   proxy_pass  TARGET;
