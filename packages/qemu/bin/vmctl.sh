@@ -16,10 +16,7 @@ ssh)
   exec -- ssh -i "$KEY" -- "root@$ADDRESS" "$@"
   ;;
 monitor)
-  SOCK='mon'
-  ;;
-qmp)
-  SOCK='qmp'
+  SOCKET="$RUN/$MACHINE/mon.sock"
   ;;
 *)
   set -x
@@ -27,7 +24,6 @@ qmp)
   ;;
 esac
 
-SOCKET="$RUN/$MACHINE/$SOCK.sock"
 if (($#)); then
   exec -- nc -U -- "$SOCKET" <<< "$*"
 else

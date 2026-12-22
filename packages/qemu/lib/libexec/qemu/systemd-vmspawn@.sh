@@ -18,7 +18,6 @@ if [[ -z ${CPUS:-} ]]; then
 fi
 
 EXTRA=(
-  -qmp "unix:$RUNTIME_DIRECTORY/qmp.sock,server=on,wait=off"
   -monitor "unix:$RUNTIME_DIRECTORY/mon.sock,server=on,wait=off"
 )
 
@@ -33,10 +32,7 @@ EXTRA=(
   )
 }
 
-QEMU_EXTRAS=(
-  -compat 'deprecated-input=crash'
-  -cpu 'host,migratable=off'
-)
+QEMU_EXTRAS=(-compat 'deprecated-input=crash')
 
 ARGV=(
   systemd-vmspawn
