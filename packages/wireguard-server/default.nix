@@ -25,6 +25,14 @@
     boot.kernelModules = [ "wireguard" ];
     systemd.services = tracks [
       {
+        unit = "3-wireguard";
+        replace = true;
+      }
+      {
+        unit = "1-ip-alloc@w\\x2d0";
+        replace = true;
+      }
+      {
         unit = "0-wg-private-key";
         nixValues = [ pkgs.wireguard-tools ];
         replace = true;

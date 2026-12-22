@@ -7,6 +7,14 @@
 
   nixos.systemd.services = tracks [
     {
+      unit = "1-ip-alloc@o\\x2dtcp0";
+      replace = true;
+    }
+    {
+      unit = "1-ip-alloc@o\\x2dudp0";
+      replace = true;
+    }
+    {
       unit = "1-ovpn@";
       patterns = [
         "etc/local/openvpn/common[.]ovpn"

@@ -19,6 +19,10 @@ in
 
     systemd.services = tracks [
       {
+        unit = "1-ip-alloc@k3s";
+        replace = true;
+      }
+      {
         patterns = [
           "etc/local/credentials/otel-collector[.]yml[.]age[.]hash"
           "etc/local/default/k3s[.]env"

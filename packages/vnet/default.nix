@@ -1,4 +1,9 @@
-{ pkgs, tracks, ... }:
+{
+  config,
+  pkgs,
+  tracks,
+  ...
+}:
 {
   imports = [ ../powerdns ];
 
@@ -23,6 +28,8 @@
       {
         unit = "1-ip-alloc@";
         patterns = [ "etc/local/default/([^/]+)[.]ip[.]env" ];
+        nixValues = config.systemd.services."1-ip-alloc@".restartTriggers;
+        replace = true;
       }
       {
         unit = "1-vnet@";
