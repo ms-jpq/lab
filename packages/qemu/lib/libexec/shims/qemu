@@ -21,4 +21,9 @@ while ((IDX < ${#TAPS[@]})); do
   ((++IDX))
 done
 
-exec -- qemu-kvm "${ARGV[@]}"
+BIN=/run/current-system/sw/bin
+QEMU="${0##*/}"
+if [[ $QEMU == qemu && ! -x $BIN/qemu ]]; then
+  QEMU=qemu-kvm
+fi
+exec -- "$BIN/$QEMU" "${ARGV[@]}"

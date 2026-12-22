@@ -26,5 +26,5 @@ if ((${#UNITS[@]})); then
 
   DIR="$RUN/systemd-winspawn@.service.d"
   mkdir -p -- "$DIR"
-  envsubst < /etc/local/macvlan/1-macvlan.conf > "$DIR/1-macvlan.conf"
+  envsubst < /etc/local/macvlan/1-macvlan.conf > "$DIR/z-2-macvtap.conf"
 fi
