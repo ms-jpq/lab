@@ -26,9 +26,6 @@ After            = nftables@base.service
 Type             = oneshot
 RemainAfterExit  = yes
 
-ProtectSystem    = strict
-ProtectHome      = yes
-PrivateTmp       = yes
 ReadWritePaths   = %t/systemd/network %T
 
 User             = systemd-network

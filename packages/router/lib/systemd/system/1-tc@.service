@@ -7,9 +7,6 @@ After           = sys-subsystem-net-devices-%i-rx.device
 Type            = oneshot
 RemainAfterExit = yes
 
-ProtectSystem   = strict
-ProtectHome     = yes
-
 EnvironmentFile = %E/local/default/%I.tc.env
 
 Environment     = WAN_IF=

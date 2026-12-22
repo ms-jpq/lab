@@ -7,8 +7,6 @@ ConditionPathExists = !%C/local/local-certs/%I/ssl.pem.cred
 Type                = oneshot
 Restart             = on-failure
 
-ProtectSystem       = strict
-ProtectHome         = yes
 PrivateNetwork      = yes
 UMask               = 0077
 

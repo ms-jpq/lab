@@ -7,9 +7,6 @@ After             = network-online.target
 [Service]
 Restart           = on-failure
 
-ProtectSystem     = strict
-ProtectHome       = yes
-PrivateTmp        = yes
 RuntimeDirectory  = local/dns
 ReadWritePaths    = %t/local/dns %T
 ExecSearchPath    = %t/current-system/sw/bin

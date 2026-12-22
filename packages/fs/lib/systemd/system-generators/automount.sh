@@ -16,7 +16,7 @@ for MOUNT in /etc/systemd/system/*.mount; do
   NAME="${MOUNT##*/}"
   NAME="${NAME%.mount}"
   AUTO="$NAME.automount"
-  if [[ -e /etc/systemd/system/$AUTO ]]; then
+  if [[ $AUTO == sys-*.automount ]] || [[ -e /etc/systemd/system/$AUTO ]]; then
     continue
   fi
   cp -v -f -- /etc/local/automount/mount.automount "$RUN/$AUTO"

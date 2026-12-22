@@ -10,9 +10,6 @@ Type           = oneshot
 StandardInput  = socket
 StandardOutput = socket
 StandardError  = journal
-ProtectSystem  = strict
-ProtectHome    = yes
-PrivateTmp     = yes
 PrivateNetwork = yes
 
 ExecSearchPath = %t/current-system/sw/bin

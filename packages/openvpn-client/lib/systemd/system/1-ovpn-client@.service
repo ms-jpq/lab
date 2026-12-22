@@ -9,9 +9,6 @@ After                   = network-online.target
 
 [Service]
 Restart                 = on-failure
-ProtectSystem           = strict
-ProtectHome             = yes
-PrivateTmp              = yes
 
 LoadCredentialEncrypted = %I.ovpn:%t/local/credentials.sock
 Environment             = PROFILE=%d/%I.ovpn

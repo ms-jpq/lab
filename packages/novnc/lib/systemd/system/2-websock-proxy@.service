@@ -6,10 +6,7 @@ After           = %N.socket
 
 [Service]
 Restart         = on-failure
-ProtectSystem   = strict
-ProtectHome     = yes
 PrivateNetwork  = yes
-PrivateTmp      = yes
 StandardInput   = socket
 StandardOutput  = journal
 

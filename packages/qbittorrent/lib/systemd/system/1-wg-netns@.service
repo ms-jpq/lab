@@ -12,7 +12,6 @@ ConditionPathExists = %t/netns/%I
 [Service]
 Type                = oneshot
 RemainAfterExit     = yes
-PrivateTmp          = yes
 
 StateDirectory      = local/wg-netns/%I
 

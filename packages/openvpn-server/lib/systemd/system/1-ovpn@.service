@@ -15,9 +15,6 @@ After                   = 1-local-cert@ovpn.service
 
 [Service]
 Restart                 = on-failure
-ProtectSystem           = strict
-ProtectHome             = yes
-PrivateTmp              = yes
 UMask                   = 0077
 RuntimeDirectory        = local/openvpn-server/%I
 ReadWritePaths          = %t/local/openvpn-server/dnsmasq.d

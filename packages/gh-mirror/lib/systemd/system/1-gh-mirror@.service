@@ -3,9 +3,6 @@ Description     = Github Mirror Service -- %I
 
 [Service]
 Type            = oneshot
-ProtectSystem   = strict
-ProtectHome     = tmpfs
-PrivateTmp      = yes
 ReadWritePaths  = %T
 
 User            = 1000

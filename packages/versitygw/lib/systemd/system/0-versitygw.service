@@ -5,9 +5,6 @@ Description        = VersityGW S3 gateway
 Restart            = on-failure
 RestartSec         = 5s
 
-ProtectSystem      = strict
-ProtectHome        = yes
-PrivateTmp         = yes
 PrivateNetwork     = yes
 
 User               = versitygw

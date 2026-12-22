@@ -4,9 +4,6 @@ StopWhenUnneeded     = yes
 
 [Service]
 Restart              = on-failure
-ProtectSystem        = strict
-ProtectHome          = yes
-PrivateTmp           = yes
 ReadWritePaths       = %t/local/%J
 RuntimeDirectory     = local/%J/%I/conf.d local/%J/%I/hosts.d local/%J/%I/dhcp.hosts.d local/%J/%I/dhcp.opts.d
 

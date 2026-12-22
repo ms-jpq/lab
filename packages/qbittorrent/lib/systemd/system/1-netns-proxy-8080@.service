@@ -7,7 +7,5 @@ After                = %N.socket
 
 [Service]
 Restart              = on-failure
-ProtectSystem        = strict
-ProtectHome          = yes
 NetworkNamespacePath = %t/netns/%I
 ExecStart            = %t/current-system/sw/lib/systemd/systemd-socket-proxyd -- 127.0.0.1:%j

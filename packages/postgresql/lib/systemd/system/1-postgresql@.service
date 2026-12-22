@@ -9,9 +9,6 @@ Type                = notify
 PIDFile             = %t/local/%j/%i/%j.pid
 RuntimeDirectory    = local/%j/%i
 
-ProtectSystem       = strict
-ProtectHome         = yes
-PrivateTmp          = yes
 PrivateNetwork      = yes
 StateDirectory      = local/%j/%i
 StateDirectoryMode  = 0750

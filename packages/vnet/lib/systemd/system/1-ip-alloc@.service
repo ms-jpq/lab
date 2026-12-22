@@ -8,9 +8,6 @@ After                    = network-online.target
 Type                     = oneshot
 RemainAfterExit          = yes
 
-ProtectSystem            = strict
-ProtectHome              = yes
-PrivateTmp               = yes
 RuntimeDirectory         = local/ip
 RuntimeDirectoryPreserve = yes
 ReadWritePaths           = %t/local/ip %T

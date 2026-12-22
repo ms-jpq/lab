@@ -4,9 +4,6 @@ Description      = llama.cpp
 [Service]
 Restart          = on-failure
 RestartSec       = 5s
-ProtectSystem    = strict
-ProtectHome      = yes
-PrivateTmp       = yes
 
 RuntimeDirectory = local/%J
 CacheDirectory   = local/%J

@@ -1,5 +1,9 @@
 [Unit]
 Description               = Polling for failed services
+
+Wants                     = network-online.target
+After                     = network-online.target
+
 ConditionFileIsExecutable = %t/current-system/sw/lib/libexec/service-monitor/cron.sh
 
 [Service]
@@ -7,9 +11,6 @@ Type                      = oneshot
 TimeoutStartSec           = 1m
 LogLevelMax               = notice
 SyslogLevel               = notice
-ProtectSystem             = strict
-ProtectHome               = yes
-PrivateTmp                = yes
 
 CacheDirectory            = local/%J
 

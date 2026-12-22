@@ -11,11 +11,7 @@ After               = systemd-networkd.service
 [Service]
 Type                = oneshot
 
-ProtectSystem       = strict
-ProtectHome         = yes
-PrivateTmp          = yes
 ReadWritePaths      = %t %T
-
 
 ExecSearchPath      = %t/current-system/sw/bin
 ExecStart           = %t/current-system/sw/lib/libexec/router/wg-ddns.sh %f

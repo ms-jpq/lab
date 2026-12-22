@@ -5,5 +5,6 @@ ConditionFileIsExecutable = %t/current-system/sw/lib/libexec/btrfs/defrag.sh
 
 [Service]
 Type                      = oneshot
+ReadWritePaths            = %f
 ExecSearchPath            = %t/current-system/sw/bin
 ExecStart                 = %t/current-system/sw/lib/libexec/btrfs/defrag.sh %f

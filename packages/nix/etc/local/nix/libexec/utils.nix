@@ -31,7 +31,14 @@ rec {
     });
 
   systemdServices =
-    dir: namedBySuffix ".service" (map (lib.removeSuffix ".d") (builtins.attrNames (entries dir)));
+    dir: mkService:
+    let
+      services = builtins.attrNames (entries dir);
+      dropins = lib.filter (lib.hasSuffix ".service.d") (directories dir);
+      hasConfig = name: namesOfType "regular" (dir + "/${name}") != [ ];
+    in
+    namedBySuffix ".service" services mkService
+    // namedBySuffix ".service.d" (lib.filter hasConfig dropins) mkService;
 
   isServiceInstance = name: builtins.match ".+@.+" name != null;
 

@@ -7,9 +7,6 @@ After           = %N.socket
 [Service]
 ExecSearchPath  = %t/current-system/sw/bin
 Slice           = machine.slice
-ProtectSystem   = strict
-ProtectHome     = yes
-PrivateTmp      = yes
 PrivateNetwork  = yes
 ReadWritePaths  = %T
 

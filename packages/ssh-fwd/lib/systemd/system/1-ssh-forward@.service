@@ -9,10 +9,6 @@ Wants                     = network-online.target
 Restart                   = on-failure
 RestartSec                = 9
 
-ProtectSystem             = strict
-ProtectHome               = yes
-PrivateTmp                = yes
-
 User                      = ssh-fwd
 Group                     = ssh-fwd
 

@@ -2,8 +2,6 @@
 Description    = MicroVM readiness notification %I
 
 [Service]
-ProtectSystem  = strict
-ProtectHome    = yes
 PrivateNetwork = yes
 
 StandardInput  = socket

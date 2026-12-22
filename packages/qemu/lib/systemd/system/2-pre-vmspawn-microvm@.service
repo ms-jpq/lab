@@ -14,8 +14,7 @@ ExecSearchPath      = %t/current-system/sw/bin
 Slice               = machine.slice
 Type                = oneshot
 RemainAfterExit     = yes
-ProtectHome         = yes
-PrivateTmp          = yes
+ReadWritePaths      = %S/local/qemu/%I
 
 Environment         = SRC=%t/current-system/sw/share/nixos-guest/vm
 Environment         = DST=%S/local/qemu/%I/fs

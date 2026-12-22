@@ -15,9 +15,6 @@ Slice                   = docker.slice
 Type                    = oneshot
 RemainAfterExit         = yes
 
-ProtectSystem           = strict
-ProtectHome             = yes
-PrivateTmp              = yes
 PrivateNetwork          = yes
 ReadWritePaths          = %t
 
