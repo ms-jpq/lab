@@ -7,6 +7,7 @@ in
   name = "netns-lifecycle";
   requiredFeatures.kvm = false;
   nodes.machine = {
+    networking.dhcpcd.denyInterfaces = [ "dog0" ];
     services.nginx.enable = true;
     systemd.packages = [ units ];
     systemd.tmpfiles.packages = [ units ];

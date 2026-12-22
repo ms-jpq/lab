@@ -13,6 +13,7 @@ if [[ ${RECUR:-} != 1 ]]; then
     -or '(' -type f -and "${PLAIN[@]}" ')'
   )
   find "$1" '(' "${MATCH[@]}" ')' -print0 | RECUR=1 xargs --null --no-run-if-empty --max-args=1 --max-procs=0 -- "$0" "${@:2}"
+  find "$1" -type f -name '*.m4.*' -delete
   exit 0
 fi
 
@@ -51,4 +52,6 @@ if [[ $DST == */"$CREDENTIALS"/* ]]; then
   rm -f -- "$DST"
 fi
 
-rm -fr -- "$FILE"
+if [[ -L $FILE ]]; then
+  rm -fr -- "$FILE"
+fi
