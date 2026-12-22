@@ -5,4 +5,5 @@ Description    = Microsocks
 ReadWritePaths = %T %V
 
 ExecSearchPath = %t/current-system/sw/bin
+# TODO: unix socket - https://github.com/rofl0r/microsocks/releases/tag/v1.0.5
 ExecStart      = microsocks -q -i 127.0.0.53 -p 40000

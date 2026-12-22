@@ -2,8 +2,6 @@
 
 add element inet user hijack { tcp . domain: domain, udp . domain: domain, udp . ntp: ntp }
 
-add element inet user restricted_input_ports { tcp . socks }
-
 table inet user {
   chain forward_overlay {
     ct original proto-dst domain-s counter reject with icmpx admin-prohibited comment "Reject DO{T,Q}"
