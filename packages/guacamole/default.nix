@@ -6,15 +6,11 @@ in
   tracks = [
     {
       unit = "tomcat";
-      patterns = [
-        "etc/local/credentials/logins[.]guac[.]env[.]age[.]hash"
-        "etc/local/credentials/connections[.]xml[.]age[.]hash"
-      ];
+      patterns = [ "etc/local/credentials/user-mapping[.]xml[.]age[.]hash" ];
     }
   ];
 
   nixos.users.groups.nginx = { };
-  nixos.environment.systemPackages = [ pkgs.xmlstarlet ];
 
   nixos.services = {
     guacamole-server = {
@@ -24,7 +20,7 @@ in
     guacamole-client = {
       enable = true;
       settings.guacd-hostname = host;
-      userMappingXml = "/run/tomcat/user-mapping.xml";
+      userMappingXml = "/run/credentials/tomcat.service/user-mapping.xml";
     };
     tomcat = {
       jdk = pkgs.jre_headless;

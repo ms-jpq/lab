@@ -3,6 +3,7 @@
   imports = [
     ../../packages/_
     ../../packages/avahi
+    ../../packages/guacamole
     ../../packages/iscsi-server
     ../../packages/macvlan
     ../../packages/nfs-server

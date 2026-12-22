@@ -1,7 +1,3 @@
-location = / {
-  rewrite ^ /cgi/index.sh last;
-}
-
 location = /mail.html {
   root      /etc/local/nginx/www;
   try_files $uri =404;

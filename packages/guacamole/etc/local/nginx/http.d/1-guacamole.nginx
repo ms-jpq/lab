@@ -1,0 +1,4 @@
+map $request_body $guacamole_token {
+  default                             "";
+  ~(?:^|&)token=([a-zA-Z0-9]+)(?:&|$) "&token=$1";
+}

@@ -28,7 +28,7 @@ EOF
   for SOCK in /run/local/cgi/*.sock; do
     if [[ -S $SOCK ]] && [[ ${SOCK##*/} != index.sh.sock ]]; then
       NAME="${SOCK##*/}"
-      printf -- 'cgi/%s\n' "${NAME%.sock}"
+      printf -- 'cgi/%s/\n' "${NAME%.sock}"
     fi
   done
 

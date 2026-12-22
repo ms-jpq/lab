@@ -1,0 +1,17 @@
+location = /guacamole/api/tokens {
+  proxy_http_version         1.1;
+  proxy_request_buffering    on;
+  proxy_pass_request_headers off;
+  proxy_set_header           Content-Type application/x-www-form-urlencoded;
+  proxy_set_body             "username=shared&password=shared$guacamole_token";
+  proxy_pass                 http://unix:/run/tomcat/guacamole.sock:/guacamole/api/tokens?;
+}
+
+location /guacamole {
+  return 307 /guacamole/;
+}
+
+location /guacamole/ {
+  proxy_http_version 1.1;
+  proxy_pass         http://unix:/run/tomcat/guacamole.sock;
+}
