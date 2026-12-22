@@ -34,8 +34,7 @@ EXTRA=(
 
 QEMU_EXTRAS=(
   -compat 'deprecated-input=crash'
-  -nodefaults
-  -no-user-config
+  -cpu 'host,migratable=off'
 )
 
 ARGV=(
