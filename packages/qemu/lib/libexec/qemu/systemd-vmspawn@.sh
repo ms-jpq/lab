@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-LONG_OPTS='vnc-dir:,iscsi:,drive:,usb:,disc:'
+LONG_OPTS='vnc-dir:,iscsi:,drive:,vfio:,usb:,disc:'
 GO="$(getopt --options='' --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
 eval -- set -- "$GO"
 
@@ -13,6 +13,7 @@ eval -- set -- "$GO"
 RUNTIME_DIRECTORY="${RUNTIME_DIRECTORY%%:*}"
 
 DRIVES=()
+VFIO=()
 USBS=()
 CDS=()
 while (($#)); do
@@ -27,6 +28,10 @@ while (($#)); do
     ;;
   --drive)
     DRIVES+=("$2")
+    shift -- 2
+    ;;
+  --vfio)
+    VFIO+=("$2")
     shift -- 2
     ;;
   --usb)
@@ -110,6 +115,10 @@ for IDX in "${!DRIVES[@]}"; do
     -blockdev "${BLKOPTS}file.driver=$DRIVER,node-name=$ID,file.filename=$DRIVE"
     -device "virtio-blk-pci-non-transitional,drive=$ID"
   )
+done
+
+for VF in "${VFIO[@]}"; do
+  ARGV+=(-device "vfio-pci-nohotplug,host=$VF")
 done
 
 if ((${#USBS[@]})); then
