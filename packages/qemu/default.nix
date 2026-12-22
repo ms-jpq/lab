@@ -50,12 +50,12 @@ in
         replace = true;
       }
       {
-        unit = "2-pre-vmspawn-q35@";
+        unit = "2-pre-winspawn@";
         patterns = [ "lib/libexec/qemu/systemd-pre-vmspawn[.]sh" ];
         replace = true;
       }
       {
-        unit = "2-pre-vmspawn-microvm@";
+        unit = "2-pre-vmspawn@";
         patterns = [ "lib/libexec/qemu/systemd-pre-vmspawn[.]sh" ];
         nixValues = [ pkgs.e2fsprogs ];
         replace = true;

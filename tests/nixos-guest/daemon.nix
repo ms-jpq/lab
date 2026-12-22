@@ -26,7 +26,7 @@ in
     info = "${pkgs.nix}/bin/nix --extra-experimental-features nix-command store info --json"
     assert json.loads(machine.succeed(info + " --store daemon"))["trusted"] is True
 
-    with subtest("microVM root reaches the daemon through the untrusted VSOCK proxy"):
+    with subtest("guest root reaches the daemon through the untrusted VSOCK proxy"):
         machine.wait_for_unit("2-nix-vsock.socket")
         machine.succeed("socat UNIX-LISTEN:/run/nix-host.sock,fork VSOCK-CONNECT:1:0 >&/dev/null &")
         machine.wait_until_succeeds("test -S /run/nix-host.sock")
