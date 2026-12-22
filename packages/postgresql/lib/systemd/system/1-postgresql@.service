@@ -23,7 +23,9 @@ TimeoutStartSec     = infinity
 ExecSearchPath      = %t/current-system/sw/bin
 
 Environment         = PGDATA=%S/local/%j/%i
+Environment         = CONFIG_FILE=%t/local/%j/%i/postgresql.conf
 
 ExecStartPre        = mkdir -v -p -- %T/pgstats
-ExecStart           = %t/current-system/sw/lib/libexec/postgresql/pg-path.sh %i postgres
+ExecStartPre        = envsubst2.sh ${CONFIG_FILE} %E/local/%j/postgresql.conf
+ExecStart           = %t/current-system/sw/lib/libexec/postgresql/pg-path.sh %i postgres -c config_file=${CONFIG_FILE}
 ExecReload          = kill -HUP -- $MAINPID
