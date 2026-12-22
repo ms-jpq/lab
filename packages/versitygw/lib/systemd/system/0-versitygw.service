@@ -18,5 +18,4 @@ Environment        = VGW_IAM_DIR=%S/local/%J/iam
 Environment        = VGW_WEBUI_S3_PREFIX=/ui
 
 ExecSearchPath     = %t/current-system/sw/bin
-ExecStartPre       = %t/current-system/sw/lib/libexec/versitygw/init-root.sh
 ExecStart          = versitygw --port %t/local/%J/server.sock posix %S/local/%J/buckets
