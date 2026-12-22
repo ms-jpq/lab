@@ -8,7 +8,6 @@ let
     );
 
   userServices = [
-    "dbus"
     "dbus-broker"
     "nixos-activation"
   ];
@@ -32,7 +31,6 @@ let
     "generate-shutdown-ramfs"
     "kmod-static-nodes"
     "logrotate"
-    "nixos-activation"
     "post-boot"
     "prepare-kexec"
     "sshd-keygen"
