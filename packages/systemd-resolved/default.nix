@@ -4,15 +4,14 @@
     services.resolved.enable = true;
     systemd.services = tracks [
       {
-        pattern = "etc/systemd/resolved[.]conf[.]d/.*";
-        reload = true;
+        replace = true;
       }
       {
-        pattern = "etc/systemd/dns-delegate[.]d/.*";
-        reload = true;
-      }
-      {
-        pattern = "etc/systemd/dnssd/.*";
+        patterns = [
+          "etc/systemd/resolved[.]conf[.]d/.*"
+          "etc/systemd/dns-delegate[.]d/.*"
+          "etc/systemd/dnssd/.*"
+        ];
         reload = true;
       }
     ];

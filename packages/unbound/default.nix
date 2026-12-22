@@ -15,7 +15,7 @@
     );
     systemd.services = tracks [
       {
-        pattern = "etc/local/unbound/.*";
+        patterns = [ "etc/local/unbound/.*" ];
         reload = true;
       }
     ];

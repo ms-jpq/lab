@@ -17,17 +17,16 @@
     systemd.services = tracks [
       {
         unit = "samba-smbd";
-        pattern = "etc/samba/smb[.]conf";
-        priority = pkgs.lib.mkForce;
+        patterns = [ "etc/samba/smb[.]conf" ];
+        replace = true;
       }
       {
         unit = "samba-smbd";
-        pattern = "etc/local/samba/conf[.]d/.*[.]conf|lib/libexec/samba/conf[.]sh";
-        reload = true;
-      }
-      {
-        unit = "samba-smbd";
-        pattern = "etc/local/default/shares[.]smb[.]conf";
+        patterns = [
+          "etc/local/default/shares[.]smb[.]conf"
+          "etc/local/samba/conf[.]d/.*[.]conf"
+          "lib/libexec/samba/conf[.]sh"
+        ];
         reload = true;
       }
     ];

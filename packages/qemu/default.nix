@@ -13,11 +13,23 @@ let
     tracks [
       {
         inherit unit;
-        pattern = "lib/libexec/qemu/.*";
+        patterns = [
+          "lib/libexec/qemu/systemd-vmspawn@[.]sh"
+          "lib/libexec/qemu/nss[.]sh"
+          "lib/libexec/vnet/ip64alloc[.]sh"
+          "etc/local/qemu/dhcp[.]conf"
+        ];
+        nixValues = with pkgs; [
+          qemu
+          OVMF.fd
+          swtpm
+          virtiofsd
+        ];
+        replace = true;
       }
       {
         inherit unit;
-        pattern = "etc/local/default/([^/]+)[.]${suffix}[.]env";
+        patterns = [ "etc/local/default/([^/]+)[.]${suffix}[.]env" ];
       }
     ];
 in
@@ -47,6 +59,30 @@ in
           "${config.systemd.package}/example/systemd/system/systemd-vmspawn@.service";
       })
     ];
-    systemd.services = guests "vmspawn" // guests "winspawn";
+    systemd.services =
+      guests "vmspawn"
+      // guests "winspawn"
+      // tracks [
+        {
+          unit = "2-fs-alloc-qemu@";
+          patterns = [ "bin/fs-alloc[.]sh" ];
+          replace = true;
+        }
+        {
+          unit = "2-pre-vmspawn-q35@";
+          patterns = [ "lib/libexec/qemu/systemd-pre-vmspawn[.]sh" ];
+          replace = true;
+        }
+        {
+          unit = "2-pre-vmspawn-microvm@";
+          patterns = [ "lib/libexec/qemu/systemd-pre-vmspawn[.]sh" ];
+          nixValues = [ pkgs.e2fsprogs ];
+          replace = true;
+        }
+        {
+          unit = "2-nix-vsock";
+          replace = true;
+        }
+      ];
   };
 }

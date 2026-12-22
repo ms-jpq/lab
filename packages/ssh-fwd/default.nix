@@ -4,7 +4,7 @@
     systemd.services = tracks [
       {
         unit = "1-ssh-forward@";
-        pattern = "etc/local/default/([^/]+)[.]sshfwd[.]env";
+        patterns = [ "etc/local/default/([^/]+)[.]sshfwd[.]env" ];
       }
     ];
     users = {

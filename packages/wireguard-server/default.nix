@@ -25,12 +25,32 @@
     boot.kernelModules = [ "wireguard" ];
     systemd.services = tracks [
       {
-        unit = "1-wg@";
-        pattern = "etc/local/credentials/([^/]+)[.]wg-server[.]age[.]hash";
+        unit = "0-wg-private-key";
+        nixValues = [ pkgs.wireguard-tools ];
+        replace = true;
       }
       {
         unit = "1-wg@";
-        pattern = "etc/local/default/.*[.]wg[.]env";
+        patterns = [
+          "etc/local/vnet/@[.]network"
+          "etc/local/vnet/@[.]netdev"
+        ];
+        nixValues = [ pkgs.wireguard-tools ];
+        replace = true;
+      }
+      {
+        unit = "1-wg@";
+        patterns = [ "etc/local/credentials/([^/]+)[.]wg-server[.]age[.]hash" ];
+      }
+      {
+        unit = "1-wg@";
+        patterns = [
+          "etc/local/default/.*[.]wg[.]env"
+          "etc/local/wireguard-server/.*"
+          "lib/libexec/wireguard-server/alloc[.]sh"
+          "lib/libexec/vnet/ip64alloc[.]sh"
+        ];
+        nixValues = [ pkgs.qrencode ];
         reload = true;
       }
     ];

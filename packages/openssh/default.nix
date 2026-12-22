@@ -8,7 +8,7 @@
     systemd.services = tracks [
       {
         unit = "sshd";
-        pattern = "etc/ssh/sshd_config[.]d/.*[.]conf";
+        patterns = [ "etc/ssh/sshd_config[.]d/.*[.]conf" ];
         reload = true;
       }
     ];

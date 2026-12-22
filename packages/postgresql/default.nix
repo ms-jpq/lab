@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, tracks, ... }:
 {
   imports = [
     ../btrfs
@@ -16,6 +16,26 @@
     ];
 
     environment.pathsToLink = [ "/lib/postgresql" ];
+    systemd.services = tracks [
+      {
+        unit = "1-postgresql@";
+        patterns = [
+          "etc/local/postgresql/postgresql[.]conf"
+          "etc/local/postgresql/conf[.]d/.*[.]conf"
+          "lib/libexec/postgresql/pg-path[.]sh"
+        ];
+        nixValues = [ pkgs.postgresql_18 ];
+        replace = true;
+      }
+      {
+        unit = "1-postgresql@";
+        patterns = [
+          "etc/local/postgresql/pg_hba[.]conf"
+          "etc/local/postgresql/pg_ident[.]conf"
+        ];
+        reload = true;
+      }
+    ];
     users = {
       users.postgres = {
         isSystemUser = true;

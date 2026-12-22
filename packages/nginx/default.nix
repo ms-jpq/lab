@@ -19,14 +19,18 @@ in
       package = nginx;
     };
     environment.etc."local/nginx/http.d/0-mime.nginx".source = "${nginx}/conf/mime.types";
-    systemd.services = pkgs.lib.mkMerge [
-      { nginx.restartTriggers = pkgs.lib.mkForce [ nginx ]; }
-      (tracks [
-        {
-          pattern = "etc/local/nginx/.*[.](nginx|js)";
-          reload = true;
-        }
-      ])
+    systemd.services = tracks [
+      {
+        nixValues = [ nginx ];
+        replace = true;
+      }
+      {
+        patterns = [
+          "etc/local/nginx/.*[.]nginx"
+          "etc/local/nginx/.*[.]js"
+        ];
+        reload = true;
+      }
     ];
   };
 }

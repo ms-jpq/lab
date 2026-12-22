@@ -11,8 +11,12 @@
   nixos.systemd.services = tracks [
     {
       unit = "nginx";
-      pattern = "etc/local/credentials/(allowlist[.]nginx[.]js|htpasswd[.]secret|.*[.]htpasswd)[.]age[.]hash";
-      priority = pkgs.lib.mkForce;
+      patterns = [
+        "etc/local/credentials/allowlist[.]nginx[.]js[.]age[.]hash"
+        "etc/local/credentials/htpasswd[.]secret[.]age[.]hash"
+        "etc/local/credentials/.*[.]htpasswd[.]age[.]hash"
+      ];
+      replace = true;
     }
   ];
 }

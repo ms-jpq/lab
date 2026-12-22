@@ -4,14 +4,16 @@
     environment.systemPackages = with pkgs; [ nftables ];
 
     networking.firewall.enable = false;
-    systemd.services = pkgs.lib.mkMerge [
-      { "nftables@".restartTriggers = pkgs.lib.mkForce [ pkgs.nftables ]; }
-      (tracks [
-        {
-          unit = "nftables@";
-          pattern = "etc/local/nftables/([^/]+)[.]d/.*[.]nft";
-        }
-      ])
+    systemd.services = tracks [
+      {
+        unit = "nftables@";
+        nixValues = [ pkgs.nftables ];
+        replace = true;
+      }
+      {
+        unit = "nftables@";
+        patterns = [ "etc/local/nftables/([^/]+)[.]d/.*[.]nft" ];
+      }
     ];
   };
 }

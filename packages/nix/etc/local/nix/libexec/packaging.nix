@@ -36,15 +36,16 @@ let
   track =
     packageName:
     {
-      pattern,
+      patterns ? [ ],
       unit ? packageName,
       reload ? false,
-      priority ? lib.id,
+      replace ? false,
+      nixValues ? [ ],
     }:
     let
       trigger = if reload then "reloadTriggers" else "restartTriggers";
       match =
-        file:
+        file: pattern:
         let
           captures = builtins.match pattern file.path;
           name =
@@ -58,21 +59,32 @@ let
         {
           ${name} = file.triggers;
         };
+      matches =
+        if patterns == [ ] then
+          [ { ${unit} = [ ]; } ]
+        else
+          map (file: lib.mergeAttrsList (map (match file) patterns)) allFiles;
       settings =
         name: values:
         let
-          triggers = lib.concatLists values;
+          instance = name != unit;
+          triggers = nixValues ++ lib.concatLists values;
         in
-        if name == unit then
-          { ${trigger} = priority triggers; }
-        else
-          {
-            overrideStrategy = "asDropin";
-            enableDefaultPath = false;
-            ${trigger} = config.systemd.services.${unit}.${trigger} ++ triggers;
-          };
+        lib.optionalAttrs instance {
+          overrideStrategy = "asDropin";
+          enableDefaultPath = false;
+        }
+        // {
+          ${trigger} =
+            if replace then
+              lib.mkForce triggers
+            else if instance then
+              config.systemd.services.${unit}.${trigger} ++ triggers
+            else
+              triggers;
+        };
     in
-    lib.zipAttrsWith settings (map match allFiles);
+    lib.zipAttrsWith settings matches;
 
   install =
     priority: src:

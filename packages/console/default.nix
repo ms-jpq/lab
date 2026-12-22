@@ -10,7 +10,9 @@
     systemd.services = tracks [
       {
         unit = "ttyd";
-        pattern = "etc/local/default/ttyd[.]env";
+        patterns = [ "etc/local/default/ttyd[.]env" ];
+        nixValues = [ pkgs.ttyd ];
+        replace = true;
       }
     ];
   };

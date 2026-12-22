@@ -35,7 +35,7 @@
   nixos.systemd.services = tracks [
     {
       unit = "systemd-sysctl";
-      pattern = "etc/sysctl[.]d/.*[.]conf";
+      patterns = [ "etc/sysctl[.]d/.*[.]conf" ];
     }
   ];
 }

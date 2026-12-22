@@ -11,7 +11,7 @@
     systemd.services = tracks [
       {
         unit = "1-rclone-mnt@";
-        pattern = "etc/local/default/([^/]+)[.]rclone-mnt[.]env";
+        patterns = [ "etc/local/default/([^/]+)[.]rclone-mnt[.]env" ];
       }
     ];
   };

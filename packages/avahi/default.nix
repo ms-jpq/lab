@@ -5,7 +5,7 @@
     systemd.services = tracks [
       {
         unit = "avahi-daemon";
-        pattern = "etc/avahi/services/.*[.]service";
+        patterns = [ "etc/avahi/services/.*[.]service" ];
       }
     ];
   };

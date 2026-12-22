@@ -15,12 +15,17 @@
     // tracks [
       {
         unit = "2-dnsmasq@";
-        pattern = "etc/local/dnsmasq/.*[.]conf|lib/libexec/dnsmasq/.*[.]sh|etc/local/credentials/1-cname[.]conf[.]age[.]hash";
-        priority = files: pkgs.lib.mkForce ([ pkgs.dnsmasq ] ++ files);
+        patterns = [
+          "etc/local/dnsmasq/.*[.]conf"
+          "lib/libexec/dnsmasq/.*[.]sh"
+          "etc/local/credentials/1-cname[.]conf[.]age[.]hash"
+        ];
+        replace = true;
+        nixValues = [ pkgs.dnsmasq ];
       }
       {
         unit = "2-dnsmasq@";
-        pattern = "etc/local/default/([^/]+)[.]dnsmasq[.]env";
+        patterns = [ "etc/local/default/([^/]+)[.]dnsmasq[.]env" ];
       }
     ];
   };

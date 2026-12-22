@@ -7,8 +7,9 @@
 let
   service = unit: directory: {
     inherit unit;
-    pattern = "etc/local/${directory}/.*";
-    priority = files: pkgs.lib.mkForce ([ (config.services.${unit}.package or pkgs.${unit}) ] ++ files);
+    patterns = [ "etc/local/${directory}/.*" ];
+    replace = true;
+    nixValues = [ (config.services.${unit}.package or pkgs.${unit}) ];
   };
 in
 {

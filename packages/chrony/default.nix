@@ -1,4 +1,4 @@
-{ src, ... }:
+{ src, tracks, ... }:
 {
   nixos = { lib, ... }: {
     services = {
@@ -9,11 +9,14 @@
         extraConfig = "confdir /etc/local/chrony";
       };
     };
-    systemd.services = {
-      chronyd = {
-        conflicts = lib.mkForce [ "ntpd.service" ];
-        restartTriggers = [ (src + "/etc/local/chrony") ];
-      };
-    };
+    systemd.services = lib.mkMerge [
+      { chronyd.conflicts = lib.mkForce [ "ntpd.service" ]; }
+      (tracks [
+        {
+          unit = "chronyd";
+          nixValues = [ (src + "/etc/local/chrony") ];
+        }
+      ])
+    ];
   };
 }

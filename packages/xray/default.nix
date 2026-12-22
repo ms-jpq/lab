@@ -2,11 +2,15 @@
 {
   nixos.environment.systemPackages = with pkgs; [ xray ];
   nixos.systemd.services = tracks [
-    { pattern = "etc/local/credentials/xray[.]json[.]age[.]hash"; }
+    {
+      patterns = [ "etc/local/credentials/xray[.]json[.]age[.]hash" ];
+      nixValues = [ pkgs.xray ];
+      replace = true;
+    }
     {
       unit = "nginx";
-      pattern = "etc/local/credentials/1-xray[.]nginx[.]age[.]hash";
-      priority = pkgs.lib.mkForce;
+      patterns = [ "etc/local/credentials/1-xray[.]nginx[.]age[.]hash" ];
+      replace = true;
     }
   ];
   nixos.services.xray = {

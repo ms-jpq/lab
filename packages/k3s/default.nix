@@ -18,9 +18,17 @@ in
     };
 
     systemd.services = tracks [
-      { pattern = "etc/local/credentials/otel-collector[.]yml[.]age[.]hash"; }
       {
-        pattern = "etc/local/default/k3s[.]env";
+        patterns = [
+          "etc/local/credentials/otel-collector[.]yml[.]age[.]hash"
+          "etc/local/default/k3s[.]env"
+          "etc/local/k3s/conf[.]yml"
+          "etc/local/k3s/conf[.]yml[.]d/.*"
+          "etc/local/k3s/manifests/.*"
+          "lib/libexec/k3s/down[.]nft"
+        ];
+        nixValues = [ pkgs.nftables ];
+        replace = true;
       }
     ];
   };

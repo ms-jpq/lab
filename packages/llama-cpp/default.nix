@@ -1,19 +1,21 @@
 { pkgs, tracks, ... }:
+let
+  llama = pkgs.llama-cpp.override { vulkanSupport = true; };
+in
 {
   nixos = {
-    environment.systemPackages = with pkgs; [
-      (llama-cpp.override { vulkanSupport = true; })
-    ];
+    environment.systemPackages = [ llama ];
 
     users.groups.nginx = { };
     systemd.services = tracks [
       {
         unit = "0-llama";
-        pattern = "etc/local/default/llama[.]env";
-      }
-      {
-        unit = "0-llama";
-        pattern = "etc/local/default/model[.]llama[.]ini";
+        patterns = [
+          "etc/local/default/llama[.]env"
+          "etc/local/default/model[.]llama[.]ini"
+        ];
+        nixValues = [ llama ];
+        replace = true;
       }
     ];
   };
