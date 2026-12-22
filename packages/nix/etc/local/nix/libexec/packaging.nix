@@ -97,7 +97,6 @@ let
           config
           packageNames
           ;
-        tracks = specs: lib.zipAttrsWith (_: lib.mkMerge) (map (track name) specs);
       });
       nixos = definition.nixos or { };
 
@@ -142,6 +141,7 @@ let
         ];
         environment.etc = lib.mergeAttrsList (map (f: f.etc) files) // credentials;
         environment.systemPackages = lib.optional (profileDirs != [ ]) profile;
+        systemd.services = lib.mkMerge (map (track name) (definition.tracks or [ ]));
         systemd.packages = [ tree ];
         systemd.tmpfiles.packages = lib.optional (fn.hasTmpfiles src) tree;
       };

@@ -3,7 +3,6 @@
   src,
   config ? { },
   packageNames ? [ ],
-  tracks ? _: { },
   vars ? { },
 }:
 {
@@ -12,7 +11,6 @@
     src
     config
     packageNames
-    tracks
     vars
     ;
 }
