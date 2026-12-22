@@ -2,7 +2,7 @@
 Description         = systemd-pre-vmspawn -- %I
 StopWhenUnneeded    = yes
 
-ConditionPathExists = !%S/local/qemu/%I/fs/raw
+ConditionPathExists = |!%S/local/qemu/%I/fs/raw
 
 Requires            = 2-fs-alloc-qemu@%i.service
 After               = 2-fs-alloc-qemu@%i.service
