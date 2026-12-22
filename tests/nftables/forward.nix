@@ -105,7 +105,16 @@ in
             firewall.fail(guest + "nc -zw2 192.0.2.2 53")
             firewall.succeed(f"nft delete element inet user {interfaces} '{{ guest }}'")
 
-    with subtest("Squid may initiate connections only on WAN"):
+    with subtest("Squid can query the local DNS stub over UDP and TCP"):
+        for transport in ["UDP", "TCP"]:
+            firewall.succeed(
+                f"socat {transport}-LISTEN:53,bind=127.0.0.53,reuseaddr,fork EXEC:cat >&/dev/null &"
+            )
+            probe_dns = f"echo stub | runuser -u squid -- socat -T2 - {transport}:127.0.0.53:53 | grep -qx stub"
+            firewall.wait_until_succeeds(probe_dns, timeout=15)
+        firewall.fail("runuser -u squid -- nc -zw2 10.42.0.1 53")
+
+    with subtest("Squid may initiate HTTP connections only on WAN"):
         squid = "runuser -u squid -- nc -zw2 192.0.2.2 "
         for interfaces in ["transit_ifs", "authorized_ifs"]:
             firewall.succeed(f"nft add element inet user {interfaces} '{{ backend }}'")

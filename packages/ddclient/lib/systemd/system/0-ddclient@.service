@@ -4,7 +4,7 @@ After                   = network-online.target
 
 [Service]
 Type                    = oneshot
-Restart                 = on-failure
+TimeoutStartSec         = 60m
 
 ProtectSystem           = strict
 ProtectHome             = yes
@@ -18,4 +18,4 @@ LoadCredentialEncrypted = %i.ddclient.conf:%t/local/credentials.sock
 Environment             = CACHE=%C/local/ddclient
 ExecSearchPath          = %t/current-system/sw/bin
 
-ExecStart               = ddclient -foreground -daemon 0 -noquiet -cache ${CACHE}/%I.cache -file %d/%i.ddclient.conf
+ExecStart               = ddclient -foreground -noquiet -cache ${CACHE}/%I.cache -file %d/%i.ddclient.conf

@@ -4,6 +4,7 @@ ConditionFileIsExecutable = %t/current-system/sw/lib/libexec/service-monitor/cro
 
 [Service]
 Type                      = oneshot
+TimeoutStartSec           = 1m
 LogLevelMax               = notice
 SyslogLevel               = notice
 ProtectSystem             = strict
