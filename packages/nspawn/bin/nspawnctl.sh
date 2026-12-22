@@ -38,7 +38,7 @@ case "$ACTION" in
     ;;
   *)
     "${TREE[@]}" -L 3 -- "$LIB"
-    "${SCTL[@]}" status --lines 0 -- '2-qemu-microvm@*.service'
+    "${SCTL[@]}" status --lines 0 -- "$SERVICE_NAME@*.service"
     ;;
   esac
   ;;

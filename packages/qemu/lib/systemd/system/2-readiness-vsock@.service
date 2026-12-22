@@ -1,9 +1,0 @@
-[Unit]
-Description    = MicroVM readiness notification %I
-
-[Service]
-PrivateNetwork = yes
-
-StandardInput  = socket
-RuntimeMaxSec  = 10s
-ExecStart      = %t/current-system/sw/lib/libexec/qemu/readiness.sh receive

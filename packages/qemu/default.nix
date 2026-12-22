@@ -1,7 +1,15 @@
-{ pkgs, tracks, ... }:
+{
+  config,
+  pkgs,
+  tracks,
+  ...
+}:
 let
   guests =
-    unit:
+    suffix:
+    let
+      unit = "systemd-${suffix}@";
+    in
     tracks [
       {
         inherit unit;
@@ -9,7 +17,7 @@ let
       }
       {
         inherit unit;
-        pattern = "etc/local/default/([^/]+)[.]qemu[.]env";
+        pattern = "etc/local/default/([^/]+)[.]${suffix}[.]env";
       }
     ];
 in
@@ -28,14 +36,17 @@ in
       virtiofsd
     ];
 
-    environment.pathsToLink = [ "/FV" ];
-    users = {
-      users.swtpm = {
-        isSystemUser = true;
-        group = "swtpm";
-      };
-      groups.swtpm = { };
-    };
-    systemd.services = guests "2-qemu-microvm@" // guests "2-qemu-q35@";
+    environment.pathsToLink = [
+      "/FV"
+      "/share/qemu/firmware"
+    ];
+    systemd.additionalUpstreamSystemUnits = [ "systemd-vmspawn@.service" ];
+    systemd.packages = [
+      (pkgs.linkFarm "winspawn-units" {
+        "lib/systemd/system/systemd-winspawn@.service" =
+          "${config.systemd.package}/example/systemd/system/systemd-vmspawn@.service";
+      })
+    ];
+    systemd.services = guests "vmspawn" // guests "winspawn";
   };
 }

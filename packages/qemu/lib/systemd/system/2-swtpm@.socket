@@ -1,9 +1,0 @@
-[Unit]
-Description      = SWTPM socket for %I
-StopWhenUnneeded = yes
-
-PartOf           = 2-qemu-q35@%i.service
-
-[Socket]
-RemoveOnStop     = yes
-ListenStream     = %t/local/qemu/%I/swtpm.sock

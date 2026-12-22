@@ -11,12 +11,9 @@ shift -- 2
 
 case "$ACTION" in
 ssh)
-  NAME="$(systemd-escape -- "$MACHINE")"
-  CID="$(/run/current-system/sw/lib/libexec/qemu/vsock-cid.sh "$NAME")"
-  exec -- ssh -- "root@vsock/$CID" "$@"
-  ;;
-console)
-  SOCK='con'
+  ADDRESS="$(machinectl show -P SSHAddress -- "$MACHINE")"
+  KEY="$(machinectl show -P SSHPrivateKeyPath -- "$MACHINE")"
+  exec -- ssh -i "$KEY" -- "root@$ADDRESS" "$@"
   ;;
 monitor)
   SOCK='mon'

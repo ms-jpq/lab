@@ -1,6 +1,0 @@
-[Unit]
-Description  = Websockify socket -- %t/local/vnc/%I.sock
-
-[Socket]
-RemoveOnStop = yes
-ListenStream = %t/local/vnc/%I.sock

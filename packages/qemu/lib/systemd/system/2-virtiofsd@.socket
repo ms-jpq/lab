@@ -1,9 +1,0 @@
-[Unit]
-Description      = Nix store socket for %I
-StopWhenUnneeded = yes
-
-PartOf           = 2-qemu-microvm@%i.service
-
-[Socket]
-RemoveOnStop     = yes
-ListenStream     = %t/local/qemu/%I/virtiofsd.sock

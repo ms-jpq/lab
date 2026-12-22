@@ -3,4 +3,4 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-export -- SERVICE_NAME='2-qemu-microvm' LIB='qemu'
+export -- SERVICE_NAME='systemd-vmspawn' LIB='qemu'

@@ -1,7 +1,0 @@
-[Unit]
-Description      = MicroVM readiness notifications
-StopWhenUnneeded = yes
-
-[Socket]
-ListenStream     = vsock::1
-Accept           = yes

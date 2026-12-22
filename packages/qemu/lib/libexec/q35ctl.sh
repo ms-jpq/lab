@@ -3,15 +3,4 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-if [[ -z ${MAINPID:-} ]]; then
-  exit
-fi
-
-if ! timeout "$@"; then
-  CODE="$?"
-  if ((CODE == 124)); then
-    exit 0
-  else
-    exit "$CODE"
-  fi
-fi
+export -- SERVICE_NAME='systemd-winspawn' LIB='qemu'

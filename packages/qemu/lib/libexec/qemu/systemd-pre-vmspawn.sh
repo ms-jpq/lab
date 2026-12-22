@@ -8,6 +8,10 @@ SRC="$2"
 DST="$3"
 DIR="${DST%/*}"
 
+if [[ -e $DST/raw ]] || [[ -L $DST/raw ]]; then
+  exit 0
+fi
+
 TMP="$DST/raw.new"
 
 FS="$(stat --file-system --format %T -- "$DIR")"

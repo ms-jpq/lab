@@ -1,8 +1,5 @@
 { pkgs, ... }:
 {
-  nixos.environment.systemPackages = with pkgs; [
-    novnc
-    python3Packages.websockify
-  ];
+  nixos.environment.systemPackages = [ pkgs.novnc ];
   nixos.environment.pathsToLink = [ "/share/webapps/novnc" ];
 }

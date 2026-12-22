@@ -7,7 +7,7 @@ ConditionPathExists = |!%S/local/qemu/%I/fs/raw
 Requires            = 2-fs-alloc-qemu@%i.service
 After               = 2-fs-alloc-qemu@%i.service
 
-PartOf              = 2-qemu-microvm@%i.service
+PartOf              = systemd-vmspawn@%i.service
 
 [Service]
 ExecSearchPath      = %t/current-system/sw/bin
