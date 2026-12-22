@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-LONG_OPTS='vnc:,iscsi:,drive:,usb:,disc:'
+LONG_OPTS='vnc-dir:,iscsi:,drive:,usb:,disc:'
 GO="$(getopt --options='' --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
 eval -- set -- "$GO"
 
@@ -17,8 +17,8 @@ USBS=()
 CDS=()
 while (($#)); do
   case "$1" in
-  --vnc)
-    VNC="$2"
+  --vnc-dir)
+    VNC_DIR="$2"
     shift -- 2
     ;;
   --iscsi)
@@ -74,14 +74,14 @@ ARGV+=(
   )
 }
 
-if [[ -n ${VNC:-} ]]; then
+if [[ -n ${VNC_DIR:-} ]]; then
   ARGV+=(
     -device 'virtio-keyboard-pci'
     -device 'virtio-tablet-pci'
   )
   AUD='aud0'
   ARGV+=(
-    -display "vnc=unix:$VNC"
+    -display "vnc=unix:$VNC_DIR/vnc.sock,websocket=unix:$VNC_DIR/websocket.sock"
     -device 'virtio-vga'
     -device "virtio-sound-pci,audiodev=$AUD"
     -audiodev "driver=none,id=$AUD"
