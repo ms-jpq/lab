@@ -1,4 +1,4 @@
-{ stateVersion, hardwareFile }:
+{ hardwareFile }:
 {
   config,
   lib,
@@ -60,7 +60,6 @@ let
 in
 {
   imports = [ hardwareFile ];
-  system = { inherit stateVersion; };
   systemd.tmpfiles.rules = [ "f /.die" ];
 
   boot.initrd.allowMissingModules = true;

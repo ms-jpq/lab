@@ -8,7 +8,6 @@
       configuration =
         { config, ... }:
         {
-          system.stateVersion = "26.11";
           networking.hostName = hostName;
 
           i18n.extraLocales = [
