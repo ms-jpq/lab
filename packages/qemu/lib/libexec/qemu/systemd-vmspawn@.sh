@@ -9,6 +9,7 @@ shift -- 2
 
 : "${RUNTIME_DIRECTORY:?}"
 : "${LOGS_DIRECTORY:?}"
+RUNTIME_DIRECTORY="${RUNTIME_DIRECTORY%%:*}"
 
 : "${MEMORY:?}"
 if [[ -z ${CPUS:-} ]]; then
@@ -52,7 +53,6 @@ ARGV=(
 
   --vsock yes
   --forward-journal "$LOGS_DIRECTORY/$MACHINE.journal"
-
   --load-credential ssh.authorized_keys.root:authorized_keys
 
   --machine "$MACHINE"
