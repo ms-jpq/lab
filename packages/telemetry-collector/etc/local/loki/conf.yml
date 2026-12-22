@@ -9,6 +9,8 @@ ui:
   enabled: true
 
 server:
+  http_listen_address: 127.0.0.53
+  grpc_listen_address: 127.0.0.53
   log_level: error
   # http_path_prefix: /loki
 
