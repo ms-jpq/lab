@@ -87,10 +87,10 @@ in
         firewall.succeed("nft delete element inet user external_ifs '{ guest }'")
         firewall.succeed("nft flush set inet user pass_v4")
 
-    with subtest("managed interfaces can forward SSH and reach WAN"):
-        firewall.succeed("nft add element inet user masq_ifs '{ guest }'", probe + "22")
-        firewall.fail(probe + "29999")
-        firewall.succeed("nft add element inet user external_ifs '{ backend }'", probe + "29999")
+    with subtest("managed interfaces can forward SSH only to WAN by default"):
+        firewall.succeed("nft add element inet user masq_ifs '{ guest }'")
+        firewall.fail(probe + "22", probe + "29999")
+        firewall.succeed("nft add element inet user external_ifs '{ backend }'", probe + "22", probe + "29999")
         firewall.succeed(
             "nft delete element inet user external_ifs '{ backend }'",
             "nft delete element inet user masq_ifs '{ guest }'",
@@ -175,9 +175,9 @@ in
                 )
                 current = name
                 firewall.succeed(probe + "8008")
-                firewall.fail(ipp, kubelet, probe + "29999", probe + "30000")
+                firewall.fail(ipp, kubelet, probe + "22", probe + "29999", probe + "30000")
                 firewall.succeed("nft add element inet user external_ifs '{ backend }'")
-                firewall.succeed(probe + "29999")
+                firewall.succeed(probe + "22", probe + "29999")
                 firewall.succeed("nft delete element inet user external_ifs '{ backend }'")
   '';
 }

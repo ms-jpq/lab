@@ -12,44 +12,43 @@ if [[ ${RECUR:-} != 1 ]]; then
     -or '(' -type f -and -name '*.m4.*' ')'
     -or '(' -type f -and "${PLAIN[@]}" ')'
   )
-  RECUR=1 find "$1" '(' "${MATCH[@]}" ')' -and -exec "$0" "${@:2}" '{}' +
+  find "$1" '(' "${MATCH[@]}" ')' -print0 | RECUR=1 xargs --null --no-run-if-empty --max-args=1 --max-procs=0 -- "$0" "${@:2}"
   exit 0
 fi
 
 FACTS="$1"
 SSH_PUBKEY="$2"
-shift -- 2
+FILE="$3"
 
-for FILE in "$@"; do
-  DIR="${FILE%/*}"
-  NAME="${FILE##*/}"
-  NAME="${NAME#!}"
-  DST="$DIR/$NAME"
+DIR="${FILE%/*}"
+NAME="${FILE##*/}"
+NAME="${NAME#!}"
+DST="$DIR/$NAME"
 
-  if [[ $NAME == *.m4.* ]]; then
-    DST="$DIR/${NAME/.m4./.}"
-    FILTER='/^ENV_/p'
-    if [[ $DST == */"$CREDENTIALS"/* ]]; then
-      FILTER='p'
-    fi
-    sed -E -n "$FILTER" -- "$FACTS" | "${0%/*}/m4.sh" "$FILE" "$DST" /dev/stdin
-    if [[ $DST == *.json.yml ]]; then
-      gojq --yaml-input --exit-status '.' "$DST" > "${DST%.yml}"
-      rm -f -- "$DST"
-      DST="${DST%.yml}"
-    fi
-  elif [[ -L $FILE ]]; then
-    if [[ -d $FILE ]]; then
-      FILE+=/
-    fi
-    rsync --recursive --copy-links --perms --chmod=u+w --ignore-times -- "$FILE" "$DST"
-  fi
-
+if [[ $NAME == *.m4.* ]]; then
+  DST="$DIR/${NAME/.m4./.}"
+  FILTER='/^ENV_/p'
   if [[ $DST == */"$CREDENTIALS"/* ]]; then
-    age --armor --encrypt --recipient "$SSH_PUBKEY" < "$DST" > "$DST.age"
-    b3sum --no-names < "$DST" > "$DST.age.hash"
-    rm -f -- "$DST"
+    FILTER='p'
   fi
-done
+  sed -E -n "$FILTER" -- "$FACTS" | "${0%/*}/m4.sh" "$FILE" "$DST" /dev/stdin
+  if [[ $DST == *.json.yml ]]; then
+    gojq --yaml-input --exit-status '.' "$DST" > "${DST%.yml}"
+    rm -f -- "$DST"
+    DST="${DST%.yml}"
+  fi
+elif [[ -L $FILE ]]; then
+  SRC="$FILE"
+  if [[ -d $FILE ]]; then
+    SRC+=/
+  fi
+  rsync --recursive --copy-links --perms --chmod=u+w --ignore-times -- "$SRC" "$DST"
+fi
 
-rm -fr -- "$@"
+if [[ $DST == */"$CREDENTIALS"/* ]]; then
+  age --armor --encrypt --recipient "$SSH_PUBKEY" < "$DST" > "$DST.age"
+  b3sum --no-names < "$DST" > "$DST.age.hash"
+  rm -f -- "$DST"
+fi
+
+rm -fr -- "$FILE"
