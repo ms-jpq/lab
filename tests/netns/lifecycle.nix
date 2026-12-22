@@ -1,0 +1,97 @@
+{ pkgs, ... }:
+let
+  netns = ../../packages/netns;
+  units = pkgs.linkFarm "netns" { lib = netns + "/lib"; };
+in
+{
+  name = "netns-lifecycle";
+  requiredFeatures.kvm = false;
+  nodes.machine = {
+    services.nginx.enable = true;
+    systemd.packages = [ units ];
+    systemd.tmpfiles.packages = [ units ];
+    systemd.generatorPath = with pkgs; [
+      bash
+      coreutils
+      gettext
+      gnused
+      systemd
+    ];
+    environment.pathsToLink = [ "/lib/libexec" ];
+    environment.systemPackages = with pkgs; [
+      units
+      iproute2
+      jq
+      socat
+    ];
+    environment.etc = {
+      "local/netns".source = netns + "/etc/local/netns";
+      "local/default/dog.netns.env".text = ''
+        ENV_NETDEV=dog0
+        ENV_NETNS_PROVIDER=link@.service
+        ENV_NETNS_SERVICES=kennel.service
+      '';
+    };
+    systemd.units."link@.service".text = ''
+      [Service]
+      Type=oneshot
+      RemainAfterExit=yes
+      ExecStart=-${pkgs.coreutils}/bin/cp /run/link.env ''${PROVIDER_ENV}
+      ExecReload=${pkgs.coreutils}/bin/cp /run/link.env ''${PROVIDER_ENV}
+    '';
+    systemd.services.kennel.serviceConfig.ExecStart = "${pkgs.coreutils}/bin/sleep infinity";
+  };
+
+  testScript = ''
+    machine.wait_for_unit("multi-user.target")
+    machine.succeed("ip link add dog0 type wireguard")
+    start = "systemctl start kennel"
+    env = "printf '%s\\n' ENV_NETDEV=dog0 ENV_NETNS_ADDRS="
+    gone = "test ! -e /run/netns/dog && test ! -e /run/local/netns/ns/dog"
+
+    with subtest("move waits for both the namespace and the provider"):
+        for prop in ["BindsTo", "After"]:
+            deps = machine.succeed(f"systemctl show 1-netns-move@dog -p {prop} --value")
+            assert {"1-netns@dog.service", "link@dog.service"} <= set(deps.split()), deps
+
+    with subtest("missing and incomplete provider files fail before the move"):
+        for setup in ["true", "echo ENV_NETDEV=dog0 >/run/link.env"]:
+            machine.succeed(setup, "systemctl reset-failed")
+            machine.fail(start)
+            machine.succeed("systemctl is-failed 1-netns-move@dog", "ip link show dog0")
+            machine.wait_until_succeeds(gone, timeout=15)
+
+    with subtest("a partial address failure returns the interface"):
+        machine.succeed("systemctl reset-failed", env + "192.0.2.1/32,invalid >/run/link.env")
+        machine.fail(start)
+        machine.succeed("systemctl is-failed 1-netns-route@dog")
+        machine.wait_until_succeeds(gone, timeout=15)
+        machine.succeed("ip link show dog0")
+        machine.fail("ip addr show dog0 | grep 192.0.2.1")
+
+    for unit in ["kennel", "link@dog", "1-netns@dog"]:
+        with subtest(f"start, reload and stop via {unit}"):
+            machine.succeed("systemctl reset-failed", env + "192.0.2.1/32,fd00::1/128 >/run/link.env", start)
+            machine.fail("ip link show dog0")
+            machine.succeed(
+                "test /proc/$(systemctl show kennel -p MainPID --value)/ns/net -ef /run/netns/dog",
+                "ip -n dog -4 route show default | grep 'default dev dog0'",
+                "ip -n dog -6 route show default | grep 'default dev dog0'",
+                "ip -n dog addr show dog0 | grep 192.0.2.1",
+                "ip -n dog addr show dog0 | grep fd00::1",
+            )
+            for proto in ["tcp", "udp"]:
+                dns = f"1-netns-dns-{proto}@dog"
+                machine.succeed(f"systemctl is-active {dns}")
+                before = machine.succeed(f"systemctl show {dns} -p Before --value")
+                assert "1-netns-route@dog.service" in before.split(), before
+
+            machine.succeed(env + "192.0.2.2/32 >/run/link.env", "systemctl reload link@dog")
+            machine.wait_until_succeeds("ip -n dog addr show dog0 | grep 192.0.2.2", timeout=15)
+            machine.fail("ip -n dog addr show dog0 | grep -E '192.0.2.1|fd00::1'")
+            machine.succeed(f"systemctl stop {unit}")
+            machine.wait_until_succeeds(gone, timeout=15)
+            machine.succeed("ip link show dog0 | grep 'state DOWN'")
+            machine.fail("systemctl is-active kennel link@dog 1-netns-move@dog 1-netns-route@dog 1-netns-dns-{tcp,udp}@dog")
+  '';
+}
