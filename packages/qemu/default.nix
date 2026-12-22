@@ -73,18 +73,11 @@ in
       qemu
       swtpm
       virtiofsd
-      (runCommand "qemu-empty-disk" { } ''
-        set -Eeuo pipefail
-        shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
-
-        mkdir -p -- "$out/share/qemu"
-        truncate --size 1M -- "$out/share/qemu/empty.blk"
-      '')
     ];
 
     environment.pathsToLink = [
       "/FV"
-      "/share/qemu"
+      "/share/qemu/firmware"
     ];
     systemd.additionalUpstreamSystemUnits = [ "systemd-vmspawn@.service" ];
     systemd.packages = [

@@ -53,7 +53,8 @@ while (($#)); do
 done
 
 MACHINE="$1"
-shift -- 1
+FAKE_ROOT="$2"
+shift -- 2
 : "${DRIVES[0]:?}"
 
 : "${MEMORY:?}"
@@ -108,8 +109,8 @@ for IDX in "${!DRIVES[@]}"; do
   ID="blk$IDX"
   IOTHREAD="io$IDX"
   BOOT=
-  if ((IDX == 0)); then
-    BOOT=',bootindex=0'
+  if ! ((IDX)) && [[ -n ${ROOT_BOOTINDEX:-} ]]; then
+    BOOT=",bootindex=$ROOT_BOOTINDEX"
   fi
   if [[ -b $DRIVE ]]; then
     DRIVER='host_device'
@@ -163,7 +164,7 @@ VMSPAWN=(
   --load-credential ssh.authorized_keys.root:authorized_keys
 
   --machine "$MACHINE"
-  --image "$RUNTIME_DIRECTORY/empty.blk"
+  --image "$FAKE_ROOT"
   $VMSPAWN_EXTRA_ARGS
 )
 

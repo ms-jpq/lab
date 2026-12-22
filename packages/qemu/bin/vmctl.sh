@@ -13,7 +13,7 @@ case "$ACTION" in
 ssh)
   ADDRESS="$(machinectl show -P SSHAddress -- "$MACHINE")"
   KEY="$(machinectl show -P SSHPrivateKeyPath -- "$MACHINE")"
-  exec -- ssh -i "$KEY" -- "root@$ADDRESS" "$@"
+  exec -- ssh ${KEY:+-i "$KEY"} -- "root@$ADDRESS" "$@"
   ;;
 monitor)
   SOCKET="$RUN/$MACHINE/mon.sock"
