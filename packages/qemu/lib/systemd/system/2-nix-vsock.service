@@ -1,11 +1,12 @@
 [Unit]
-Description = Nix socket proxy for QEMU
+Description    = Nix socket proxy for QEMU
 
-Requires    = nix-daemon.socket
-After       = nix-daemon.socket
+Requires       = nix-daemon.socket
+After          = nix-daemon.socket
 
-PartOf      = 2-nix-vsock.socket
+PartOf         = 2-nix-vsock.socket
 
 [Service]
-DynamicUser = yes
-ExecStart   = %t/current-system/sw/lib/systemd/systemd-socket-proxyd -- /nix/var/nix/daemon-socket/socket
+DynamicUser    = yes
+PrivateNetwork = yes
+ExecStart      = %t/current-system/sw/lib/systemd/systemd-socket-proxyd -- /nix/var/nix/daemon-socket/socket

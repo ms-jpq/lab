@@ -11,6 +11,8 @@ After                   = sockets.target
 Type                    = oneshot
 RemainAfterExit         = yes
 
+PrivateNetwork          = yes
+
 ExecSearchPath          = %t/current-system/sw/bin
 LoadCredentialEncrypted = zfs.key:%t/local/credentials.sock
 ExecStart               = zfs load-key -L file://%d/zfs.key %I

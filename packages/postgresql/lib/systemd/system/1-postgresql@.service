@@ -1,6 +1,5 @@
 [Unit]
 Description         = PostgreSQL cluster %i
-RequiresMountsFor   = %S/local/%j/%i
 ConditionPathExists = %S/local/%j/%i/PG_VERSION
 
 [Service]
@@ -13,6 +12,7 @@ RuntimeDirectory    = local/%j/%i
 ProtectSystem       = strict
 ProtectHome         = yes
 PrivateTmp          = yes
+PrivateNetwork      = yes
 StateDirectory      = local/%j/%i
 StateDirectoryMode  = 0750
 ReadWritePaths      = %t/local/%j/%i %T %V %S/local/%j/%i

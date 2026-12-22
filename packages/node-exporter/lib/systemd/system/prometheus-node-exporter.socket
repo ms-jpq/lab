@@ -1,0 +1,5 @@
+[Socket]
+ListenStream = %t/local/node-exporter.sock
+SocketGroup  = nginx
+SocketMode   = 0660
+RemoveOnStop = yes

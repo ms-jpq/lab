@@ -1,7 +1,0 @@
-location /s3 {
-  return 307 /s3/;
-}
-
-location /s3/ {
-  proxy_pass http://unix:/run/local/s3/s3.sock;
-}

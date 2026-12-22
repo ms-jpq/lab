@@ -1,11 +1,14 @@
 # https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/
 [server]
-http_addr           = "127.0.0.53"
+protocol            = "socket"
 root_url            = "http://localhost/grafana"
 serve_from_sub_path = true
+socket              = "/run/local/grafana/server.sock"
+socket_mode         = "0660"
 
 [log]
 level = "error"
+mode  = "console"
 
 [analytics]
 check_for_plugin_updates = false

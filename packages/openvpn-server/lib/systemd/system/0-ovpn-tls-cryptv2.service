@@ -1,6 +1,5 @@
 [Unit]
 Description         = OpenVPN tls-crypt-v2 server key
-RequiresMountsFor   = %C/local/openvpn
 ConditionPathExists = !%C/local/openvpn/tls-crypt-v2-server.key.cred
 
 [Service]
@@ -10,6 +9,7 @@ Restart             = on-failure
 ProtectSystem       = strict
 ProtectHome         = yes
 PrivateTmp          = yes
+PrivateNetwork      = yes
 CacheDirectory      = local/openvpn
 WorkingDirectory    = %C/local/openvpn
 

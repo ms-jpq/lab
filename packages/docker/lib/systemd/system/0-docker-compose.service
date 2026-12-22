@@ -18,6 +18,7 @@ RemainAfterExit         = yes
 ProtectSystem           = strict
 ProtectHome             = yes
 PrivateTmp              = yes
+PrivateNetwork          = yes
 ReadWritePaths          = %t
 
 ExecSearchPath          = %t/current-system/sw/bin

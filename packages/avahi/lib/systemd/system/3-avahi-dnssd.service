@@ -1,8 +1,10 @@
 [Service]
 Type                     = oneshot
-ExecSearchPath           = %t/current-system/sw/bin
+
 User                     = avahi
 Group                    = avahi
 RuntimeDirectory         = avahi/services
 RuntimeDirectoryPreserve = yes
+
+ExecSearchPath           = %t/current-system/sw/bin
 ExecStart                = %t/current-system/sw/lib/libexec/avahi/services.sh

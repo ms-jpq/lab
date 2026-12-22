@@ -1,7 +1,6 @@
 [Unit]
 Description         = Local certs for %H @ %C/local/local-certs/%I
 
-RequiresMountsFor   = %C/local/local-certs
 ConditionPathExists = !%C/local/local-certs/%I/ssl.pem.cred
 
 [Service]
@@ -10,6 +9,7 @@ Restart             = on-failure
 
 ProtectSystem       = strict
 ProtectHome         = yes
+PrivateNetwork      = yes
 UMask               = 0077
 
 CacheDirectory      = local/local-certs/%I

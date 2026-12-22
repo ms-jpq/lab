@@ -82,7 +82,6 @@ in
       '';
       commonHttpConfig = ''
         include ${console}/1-console.nginx;
-        include ${../../packages/node-exporter/etc/local/nginx/http.d/1-metrics.nginx};
         include ${../../packages/journald/etc/local/nginx/http.d/1-systemd-journal-gatewayd.nginx};
         server {
           listen unix:/run/local/llama/server.sock;
@@ -93,7 +92,7 @@ in
           return 200 "otlp$request_uri";
         }
         server {
-          listen 127.0.0.53:9100;
+          listen unix:/run/local/node-exporter.sock;
           return 200 "metrics$request_uri";
         }
         server {

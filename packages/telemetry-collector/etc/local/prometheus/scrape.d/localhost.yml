@@ -13,3 +13,5 @@ scrape_configs:
     static_configs:
       - targets:
           - 127.0.0.53:3000
+        labels:
+          __unix_socket__: /run/local/grafana/server.sock

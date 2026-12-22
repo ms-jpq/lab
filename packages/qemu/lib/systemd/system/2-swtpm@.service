@@ -10,6 +10,7 @@ Slice           = machine.slice
 ProtectSystem   = strict
 ProtectHome     = yes
 PrivateTmp      = yes
+PrivateNetwork  = yes
 ReadWritePaths  = %T
 
 User            = swtpm

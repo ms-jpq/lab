@@ -10,5 +10,6 @@ Slice          = machine.slice
 ProtectSystem  = strict
 ProtectHome    = yes
 PrivateTmp     = yes
+PrivateNetwork = yes
 
 ExecStart      = virtiofsd --fd 3 --shared-dir /nix/store --readonly

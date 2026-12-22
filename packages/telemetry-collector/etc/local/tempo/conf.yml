@@ -13,8 +13,9 @@ distributor:
   receivers:
     otlp:
       protocols:
-        http:
-          endpoint: 127.0.0.53:44318
+        grpc:
+          transport: unix
+          endpoint: /run/local/tempo/otlp.sock
 
 storage:
   trace:

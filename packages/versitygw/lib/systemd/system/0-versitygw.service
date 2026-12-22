@@ -1,20 +1,20 @@
 [Unit]
-Description       = VersityGW S3 gateway
-
-RequiresMountsFor = %S/local/%J/buckets
+Description        = VersityGW S3 gateway
 
 [Service]
-Restart           = on-failure
-RestartSec        = 5s
+Restart            = on-failure
+RestartSec         = 5s
 
-ProtectSystem     = strict
-ProtectHome       = yes
-PrivateTmp        = yes
-PrivateNetwork    = yes
+ProtectSystem      = strict
+ProtectHome        = yes
+PrivateTmp         = yes
+PrivateNetwork     = yes
 
-User              = versitygw
-RuntimeDirectory  = local/%J
-StateDirectory    = local/%J/buckets
+User               = versitygw
+UMask              = 0007
+StateDirectoryMode = 0700
+RuntimeDirectory   = local/%J
+StateDirectory     = local/%J/buckets
 
-ExecSearchPath    = %t/current-system/sw/bin
-ExecStart         = versitygw --port %t/local/%J/server.sock posix %S/local/%J/buckets
+ExecSearchPath     = %t/current-system/sw/bin
+ExecStart          = versitygw --port %t/local/%J/server.sock posix %S/local/%J/buckets

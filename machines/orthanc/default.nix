@@ -5,6 +5,7 @@
     ../../packages/llama-cpp
     ../../packages/macvlan
     ../../packages/nspawn
+    ../../packages/nvidia
     ../../packages/qemu
     ../../packages/service-monitor
     ../../packages/vnet

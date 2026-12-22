@@ -62,8 +62,10 @@ exporters:
     endpoint: http://127.0.0.53:3100/otlp
   &prometheus otlp_http/metrics:
     endpoint: http://127.0.0.53:9090/prometheus/api/v1/otlp
-  &tempo otlp_http/traces:
-    endpoint: http://127.0.0.53:44318
+  &tempo otlp_grpc/traces:
+    endpoint: unix:///run/local/tempo/otlp.sock
+    tls:
+      insecure: true
 service:
   telemetry:
     metrics:
