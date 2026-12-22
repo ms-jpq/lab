@@ -1,0 +1,24 @@
+#!/usr/bin/env -S -- bash -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar
+
+set -Eeuo pipefail
+shopt -s inherit_errexit
+
+ARGV=("$@")
+read -r -a TAPS <<< "${MAC_VTAPS:-}"
+
+IDX=0
+while ((IDX < ${#TAPS[@]})); do
+  ID="macvtap$IDX"
+  SYS="/sys/class/net/${TAPS[$IDX]}"
+  IFI="$(< "$SYS/ifindex")"
+  MACADDR="$(< "$SYS/address")"
+
+  exec {FD}<> "/dev/tap$IFI"
+  ARGV+=(
+    -netdev "tap,id=$ID,fd=$FD"
+    -device "virtio-net-pci-non-transitional,netdev=$ID,mac=$MACADDR"
+  )
+  ((++IDX))
+done
+
+exec -- qemu-kvm "${ARGV[@]}"

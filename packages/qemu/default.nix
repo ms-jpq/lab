@@ -14,6 +14,7 @@ let
         inherit unit;
         patterns = [
           "lib/libexec/qemu/systemd-vmspawn@[.]sh"
+          "lib/libexec/shims/qemu"
           "lib/libexec/qemu/nss[.]sh"
           "lib/libexec/vnet/ip64alloc[.]sh"
           "etc/local/qemu/dhcp[.]conf"
