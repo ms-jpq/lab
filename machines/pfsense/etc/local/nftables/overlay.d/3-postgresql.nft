@@ -1,0 +1,5 @@
+#
+
+add element inet user exposed_ports {
+  tcp . postgresql
+}

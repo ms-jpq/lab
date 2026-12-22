@@ -1,11 +1,12 @@
 {
   "ENV_DDNS_TYPE": "nat",
-  "ENV_HOST_FORWARD_LIST": ["freenas.enp1s0.pfsense.home.arpa@tcp*postgresql"],
+  "ENV_HOST_FORWARD_LIST": [],
   "ENV_INDEX": ["/die/die/die"],
   "ENV_LAN_IFS": ["enp1s0"],
   "ENV_MACHINES": ["freenas.enp1s0.pfsense", "pfsense.enp1s0.pfsense"],
   "ENV_MTLS_CLIENTS": [
     "otlp:freenas.home.arpa@freenas.enp1s0.pfsense.home.arpa",
+    "pgbouncer:freenas.home.arpa@freenas.enp1s0.pfsense.home.arpa",
     "s3:freenas.home.arpa@freenas.enp1s0.pfsense.home.arpa"
   ],
   "ENV_OPENVPN_REMOTES": [],
