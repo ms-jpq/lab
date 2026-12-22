@@ -47,13 +47,16 @@ fi
 ARGV=(
   systemd-nspawn
   --keep-unit
-  --boot
-  --load-credential=ssh.authorized_keys.root:authorized_keys
   --notify-ready yes
+
+  --boot
+  --load-credential ssh.authorized_keys.root:authorized_keys
+
   -U
-  --network-veth
-  --link-journal try-host
   --private-users-ownership map
+  --link-journal try-host
+  --network-veth
+
   --settings override
   --machine "$MACHINE"
   --directory "$ROOT"
