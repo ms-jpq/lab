@@ -1,7 +1,6 @@
 {
   config,
   pkgs,
-  tracks,
   ...
 }:
 {
@@ -10,6 +9,17 @@
     ../local-certs
     ../nginx
   ];
+
+  tracks =
+    map
+      (unit: {
+        inherit unit;
+        patterns = [ "etc/local/credentials/mail[.]domain[.]age[.]hash" ];
+      })
+      [
+        "dovecot"
+        "exim"
+      ];
 
   nixos =
     let
@@ -48,17 +58,7 @@
           settings.include = "/etc/local/roundcube/php-fpm.conf";
         };
       };
-      systemd.services = tracks (
-        map
-          (unit: {
-            inherit unit;
-            patterns = [ "etc/local/credentials/mail[.]domain[.]age[.]hash" ];
-          })
-          [
-            "dovecot"
-            "exim"
-          ]
-      );
+
       users = {
         users = {
           vmail = {

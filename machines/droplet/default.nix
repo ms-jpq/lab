@@ -1,4 +1,4 @@
-{ tracks, ... }:
+{ ... }:
 {
   imports = [
     ../../packages/_
@@ -12,7 +12,7 @@
     ../../packages/xray
   ];
 
-  nixos.systemd.services = tracks [
+  tracks = [
     {
       unit = "0-zswap";
       patterns = [ "bin/sponge2[.]sh" ];

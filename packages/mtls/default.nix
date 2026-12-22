@@ -1,7 +1,6 @@
 {
   pkgs,
   src,
-  tracks,
   vars,
   ...
 }:
@@ -14,7 +13,7 @@ in
 {
   imports = [ ../local-certs ];
 
-  nixos.systemd.services = tracks [
+  tracks = [
     {
       unit = "nginx";
       patterns = [ "etc/local/credentials/mtls[.]pem[.]age[.]hash" ];
@@ -26,6 +25,8 @@ in
       reload = true;
     }
   ];
+
+  nixos = { };
 
   passthru.init-mtls-ca = utils.gpgEncrypt {
     inherit pkgs vars;

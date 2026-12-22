@@ -1,7 +1,6 @@
 {
   config,
   pkgs,
-  tracks,
   ...
 }:
 let
@@ -15,6 +14,14 @@ in
 {
   imports = [ ../mtls ];
 
+  tracks = [
+    (service "grafana" "grafana")
+    (service "loki" "loki")
+    (service "opentelemetry-collector" "otel-collector")
+    (service "prometheus" "prometheus")
+    (service "tempo" "tempo")
+  ];
+
   nixos = {
     users.groups.telemetry.members = [
       "nginx"
@@ -26,16 +33,8 @@ in
       prometheus
     ];
 
-    systemd.services = pkgs.lib.mkMerge [
-      { grafana.environment.GF_PATHS_PLUGINS = config.services.grafana.settings.paths.plugins; }
-      (tracks [
-        (service "grafana" "grafana")
-        (service "loki" "loki")
-        (service "opentelemetry-collector" "otel-collector")
-        (service "prometheus" "prometheus")
-        (service "tempo" "tempo")
-      ])
-    ];
+    systemd.services.grafana.environment.GF_PATHS_PLUGINS =
+      config.services.grafana.settings.paths.plugins;
 
     services = {
       prometheus.enable = true;

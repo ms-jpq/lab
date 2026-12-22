@@ -1,6 +1,13 @@
-{ pkgs, tracks, ... }:
+{ pkgs, ... }:
 {
   imports = [ ../media-user ];
+
+  tracks = [
+    {
+      unit = "1-rclone-mnt@";
+      patterns = [ "etc/local/default/([^/]+)[.]rclone-mnt[.]env" ];
+    }
+  ];
 
   nixos = {
     environment.systemPackages = with pkgs; [
@@ -8,11 +15,5 @@
     ];
 
     programs.fuse.enable = true;
-    systemd.services = tracks [
-      {
-        unit = "1-rclone-mnt@";
-        patterns = [ "etc/local/default/([^/]+)[.]rclone-mnt[.]env" ];
-      }
-    ];
   };
 }

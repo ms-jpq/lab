@@ -1,11 +1,11 @@
-{ pkgs, tracks, ... }:
+{ pkgs, ... }:
 {
   imports = [
     ../dnsmasq
     ../openvpn
   ];
 
-  nixos.systemd.services = tracks [
+  tracks = [
     {
       unit = "1-ip-alloc@o\\x2dtcp0";
       replace = true;

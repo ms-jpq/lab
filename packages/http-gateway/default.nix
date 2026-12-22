@@ -1,4 +1,4 @@
-{ pkgs, tracks, ... }:
+{ pkgs, ... }:
 {
   imports = [
     ../certbot
@@ -7,8 +7,7 @@
     ../nginx
   ];
 
-  nixos.environment.systemPackages = with pkgs; [ apacheHttpd ];
-  nixos.systemd.services = tracks [
+  tracks = [
     {
       unit = "nginx";
       patterns = [
@@ -19,4 +18,6 @@
       replace = true;
     }
   ];
+
+  nixos.environment.systemPackages = with pkgs; [ apacheHttpd ];
 }

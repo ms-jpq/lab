@@ -1,5 +1,12 @@
-{ pkgs, tracks, ... }:
+{ pkgs, ... }:
 {
+  tracks = [
+    {
+      unit = "systemd-sysctl";
+      patterns = [ "etc/sysctl[.]d/.*[.]conf" ];
+    }
+  ];
+
   nixos.environment.systemPackages = with pkgs; [
     b3sum
     bash
@@ -32,10 +39,4 @@
     xz
   ];
   nixos.systemd.packages = with pkgs; [ util-linux ];
-  nixos.systemd.services = tracks [
-    {
-      unit = "systemd-sysctl";
-      patterns = [ "etc/sysctl[.]d/.*[.]conf" ];
-    }
-  ];
 }

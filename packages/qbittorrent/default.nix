@@ -1,16 +1,14 @@
-{ pkgs, tracks, ... }:
+{ pkgs, ... }:
+let
+  packages = with pkgs; [
+    qbittorrent-nox
+    wireguard-tools
+  ];
+in
 {
   imports = [ ../netns ];
 
-  nixos.environment.systemPackages = with pkgs; [
-    qbittorrent-nox
-    wireguard-tools
-  ];
-  nixos.systemd.packages = with pkgs; [
-    qbittorrent-nox
-    wireguard-tools
-  ];
-  nixos.systemd.services = tracks [
+  tracks = [
     {
       unit = "qbittorrent-nox@";
       nixValues = [ pkgs.qbittorrent-nox ];
@@ -30,5 +28,8 @@
       ];
     }
   ];
+
+  nixos.environment.systemPackages = packages;
+  nixos.systemd.packages = packages;
   nixos.boot.kernelModules = [ "wireguard" ];
 }

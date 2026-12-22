@@ -1,7 +1,6 @@
 {
   config,
   pkgs,
-  tracks,
   ...
 }:
 let
@@ -10,7 +9,7 @@ let
     let
       unit = "systemd-${suffix}@";
     in
-    tracks [
+    [
       {
         inherit unit;
         patterns = [
@@ -39,6 +38,32 @@ in
     ../nspawn
   ];
 
+  tracks =
+    guests "vmspawn"
+    ++ guests "winspawn"
+    ++ [
+      {
+        unit = "2-fs-alloc-qemu@";
+        patterns = [ "bin/fs-alloc[.]sh" ];
+        replace = true;
+      }
+      {
+        unit = "2-pre-vmspawn-q35@";
+        patterns = [ "lib/libexec/qemu/systemd-pre-vmspawn[.]sh" ];
+        replace = true;
+      }
+      {
+        unit = "2-pre-vmspawn-microvm@";
+        patterns = [ "lib/libexec/qemu/systemd-pre-vmspawn[.]sh" ];
+        nixValues = [ pkgs.e2fsprogs ];
+        replace = true;
+      }
+      {
+        unit = "2-nix-vsock";
+        replace = true;
+      }
+    ];
+
   nixos = {
     environment.systemPackages = with pkgs; [
       e2fsprogs
@@ -59,30 +84,5 @@ in
           "${config.systemd.package}/example/systemd/system/systemd-vmspawn@.service";
       })
     ];
-    systemd.services =
-      guests "vmspawn"
-      // guests "winspawn"
-      // tracks [
-        {
-          unit = "2-fs-alloc-qemu@";
-          patterns = [ "bin/fs-alloc[.]sh" ];
-          replace = true;
-        }
-        {
-          unit = "2-pre-vmspawn-q35@";
-          patterns = [ "lib/libexec/qemu/systemd-pre-vmspawn[.]sh" ];
-          replace = true;
-        }
-        {
-          unit = "2-pre-vmspawn-microvm@";
-          patterns = [ "lib/libexec/qemu/systemd-pre-vmspawn[.]sh" ];
-          nixValues = [ pkgs.e2fsprogs ];
-          replace = true;
-        }
-        {
-          unit = "2-nix-vsock";
-          replace = true;
-        }
-      ];
   };
 }

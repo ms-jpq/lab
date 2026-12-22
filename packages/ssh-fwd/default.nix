@@ -1,12 +1,13 @@
-{ tracks, ... }:
+{ ... }:
 {
+  tracks = [
+    {
+      unit = "1-ssh-forward@";
+      patterns = [ "etc/local/default/([^/]+)[.]sshfwd[.]env" ];
+    }
+  ];
+
   nixos = {
-    systemd.services = tracks [
-      {
-        unit = "1-ssh-forward@";
-        patterns = [ "etc/local/default/([^/]+)[.]sshfwd[.]env" ];
-      }
-    ];
     users = {
       users.ssh-fwd = {
         isSystemUser = true;

@@ -1,5 +1,14 @@
-{ pkgs, tracks, ... }:
+{ pkgs, ... }:
 {
+  tracks = [
+    {
+      unit = "ttyd";
+      patterns = [ "etc/local/default/ttyd[.]env" ];
+      nixValues = [ pkgs.ttyd ];
+      replace = true;
+    }
+  ];
+
   nixos = {
     environment.systemPackages = with pkgs; [ ttyd ];
 
@@ -7,13 +16,5 @@
       enable = true;
       writeable = true;
     };
-    systemd.services = tracks [
-      {
-        unit = "ttyd";
-        patterns = [ "etc/local/default/ttyd[.]env" ];
-        nixValues = [ pkgs.ttyd ];
-        replace = true;
-      }
-    ];
   };
 }

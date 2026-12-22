@@ -137,11 +137,11 @@ let
         imports = [
           (units (src + "/etc") [ ])
           (units (src + "/lib") ([ tree ] ++ (nixos.environment.systemPackages or [ ])))
+          { systemd.services = lib.mkMerge (map (track name) (definition.tracks or [ ])); }
           nixos
         ];
         environment.etc = lib.mergeAttrsList (map (f: f.etc) files) // credentials;
         environment.systemPackages = lib.optional (profileDirs != [ ]) profile;
-        systemd.services = lib.mkMerge (map (track name) (definition.tracks or [ ]));
         systemd.packages = [ tree ];
         systemd.tmpfiles.packages = lib.optional (fn.hasTmpfiles src) tree;
       };

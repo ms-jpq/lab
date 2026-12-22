@@ -1,8 +1,48 @@
-{ pkgs, tracks, ... }:
+{ pkgs, ... }:
 {
   imports = [
     ../dnsmasq
     ../vnet
+  ];
+
+  tracks = [
+    {
+      unit = "3-wireguard";
+      replace = true;
+    }
+    {
+      unit = "1-ip-alloc@w\\x2d0";
+      replace = true;
+    }
+    {
+      unit = "0-wg-private-key";
+      nixValues = [ pkgs.wireguard-tools ];
+      replace = true;
+    }
+    {
+      unit = "1-wg@";
+      patterns = [
+        "etc/local/vnet/@[.]network"
+        "etc/local/vnet/@[.]netdev"
+      ];
+      nixValues = [ pkgs.wireguard-tools ];
+      replace = true;
+    }
+    {
+      unit = "1-wg@";
+      patterns = [ "etc/local/credentials/([^/]+)[.]wg-server[.]age[.]hash" ];
+    }
+    {
+      unit = "1-wg@";
+      patterns = [
+        "etc/local/default/.*[.]wg[.]env"
+        "etc/local/wireguard-server/.*"
+        "lib/libexec/wireguard-server/alloc[.]sh"
+        "lib/libexec/vnet/ip64alloc[.]sh"
+      ];
+      nixValues = [ pkgs.qrencode ];
+      reload = true;
+    }
   ];
 
   nixos = {
@@ -23,44 +63,5 @@
     systemd.packages = with pkgs; [ wireguard-tools ];
 
     boot.kernelModules = [ "wireguard" ];
-    systemd.services = tracks [
-      {
-        unit = "3-wireguard";
-        replace = true;
-      }
-      {
-        unit = "1-ip-alloc@w\\x2d0";
-        replace = true;
-      }
-      {
-        unit = "0-wg-private-key";
-        nixValues = [ pkgs.wireguard-tools ];
-        replace = true;
-      }
-      {
-        unit = "1-wg@";
-        patterns = [
-          "etc/local/vnet/@[.]network"
-          "etc/local/vnet/@[.]netdev"
-        ];
-        nixValues = [ pkgs.wireguard-tools ];
-        replace = true;
-      }
-      {
-        unit = "1-wg@";
-        patterns = [ "etc/local/credentials/([^/]+)[.]wg-server[.]age[.]hash" ];
-      }
-      {
-        unit = "1-wg@";
-        patterns = [
-          "etc/local/default/.*[.]wg[.]env"
-          "etc/local/wireguard-server/.*"
-          "lib/libexec/wireguard-server/alloc[.]sh"
-          "lib/libexec/vnet/ip64alloc[.]sh"
-        ];
-        nixValues = [ pkgs.qrencode ];
-        reload = true;
-      }
-    ];
   };
 }

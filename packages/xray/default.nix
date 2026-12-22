@@ -1,7 +1,6 @@
-{ pkgs, tracks, ... }:
+{ pkgs, ... }:
 {
-  nixos.environment.systemPackages = with pkgs; [ xray ];
-  nixos.systemd.services = tracks [
+  tracks = [
     {
       patterns = [ "etc/local/credentials/xray[.]json[.]age[.]hash" ];
       nixValues = [ pkgs.xray ];
@@ -13,6 +12,8 @@
       replace = true;
     }
   ];
+
+  nixos.environment.systemPackages = with pkgs; [ xray ];
   nixos.services.xray = {
     enable = true;
     settings = { };
