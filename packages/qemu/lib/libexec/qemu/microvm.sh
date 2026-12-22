@@ -218,8 +218,9 @@ for IDX in "${!DRIVES[@]}"; do
     DRIVER='file'
   fi
   ARGV+=(
+    -object "iothread,id=io$IDX"
     -blockdev "${BLKOPTS}file.driver=$DRIVER,node-name=$ID,file.filename=$DRIVE"
-    -device "virtio-blk-device,drive=$ID"
+    -device "virtio-blk-device,drive=$ID,iothread=io$IDX"
   )
 done
 
