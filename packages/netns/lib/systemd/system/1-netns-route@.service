@@ -5,9 +5,6 @@ StopWhenUnneeded     = yes
 BindsTo              = 1-netns-move@%i.service
 After                = 1-netns-move@%i.service
 
-After                = 1-netns-dns-tcp@%i.service
-After                = 1-netns-dns-udp@%i.service
-
 [Service]
 Type                 = oneshot
 RemainAfterExit      = yes

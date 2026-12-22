@@ -4,6 +4,7 @@ StopWhenUnneeded     = yes
 ConditionPathExists  = %t/netns/%I
 
 After                = 1-netns@%i.service
+Before               = 1-netns-route@%i.service
 
 Wants                = nginx.service
 After                = nginx.service
