@@ -15,7 +15,7 @@ while ((IDX < ${#TAPS[@]})); do
 
   exec {FD}<> "/dev/tap$IFI"
   ARGV+=(
-    -netdev "tap,id=$ID,fd=$FD"
+    -netdev "tap,vhost=on,id=$ID,fd=$FD"
     -device "virtio-net-pci-non-transitional,netdev=$ID,mac=$MACADDR"
   )
   ((++IDX))

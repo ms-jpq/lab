@@ -168,7 +168,7 @@ ARGV+=(-device "vhost-vsock-device,guest-cid=$CID")
 if [[ -n ${TAP:-} ]]; then
   ID='br0'
   ARGV+=(
-    -netdev "tap,id=$ID,ifname=$TAP,script=no,downscript=no"
+    -netdev "tap,vhost=on,id=$ID,ifname=$TAP,script=no,downscript=no"
     -device "virtio-net-device,netdev=$ID"
   )
 fi
@@ -181,7 +181,7 @@ for IDX in "${!TAPS[@]}"; do
   MACADDR="$(< "$SYS/address")"
   exec {FD}<> "/dev/tap$IFI"
   ARGV+=(
-    -netdev "tap,fd=$FD,id=$ID"
+    -netdev "tap,vhost=on,id=$ID,fd=$FD"
     -device "virtio-net-device,netdev=$ID,mac=$MACADDR"
   )
 done

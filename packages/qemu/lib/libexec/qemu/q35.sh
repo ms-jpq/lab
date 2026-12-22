@@ -221,7 +221,7 @@ NIC='virtio-net-pci-non-transitional'
 if [[ -n ${TAP:-} ]]; then
   ID="br0"
   ARGV+=(
-    -netdev "tap,id=$ID,ifname=$TAP,script=no,downscript=no"
+    -netdev "tap,vhost=on,id=$ID,ifname=$TAP,script=no,downscript=no"
     -device "$NIC,netdev=$ID"
   )
 fi
@@ -234,7 +234,7 @@ for IDX in "${!TAPS[@]}"; do
   MACADDR="$(< "$SYS/address")"
   exec {FD}<> "/dev/tap$IFI"
   ARGV+=(
-    -netdev "tap,id=$ID,fd=$FD"
+    -netdev "tap,vhost=on,id=$ID,fd=$FD"
     -device "$NIC,netdev=$ID,mac=$MACADDR"
   )
 done
