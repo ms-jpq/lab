@@ -1,5 +1,6 @@
 ---
 incoming:
+  non_local_bind: true
   port: 3535
 
 recursor:
