@@ -1,4 +1,16 @@
-{ config, pkgs, ... }:
+{
+  config,
+  pkgs,
+  tracks,
+  ...
+}:
+let
+  service = unit: directory: {
+    inherit unit;
+    pattern = "etc/local/${directory}/.*";
+    priority = files: pkgs.lib.mkForce ([ (config.services.${unit}.package or pkgs.${unit}) ] ++ files);
+  };
+in
 {
   imports = [ ../mtls ];
 
@@ -13,8 +25,16 @@
       prometheus
     ];
 
-    systemd.services.grafana.environment.GF_PATHS_PLUGINS =
-      config.services.grafana.settings.paths.plugins;
+    systemd.services = pkgs.lib.mkMerge [
+      { grafana.environment.GF_PATHS_PLUGINS = config.services.grafana.settings.paths.plugins; }
+      (tracks [
+        (service "grafana" "grafana")
+        (service "loki" "loki")
+        (service "opentelemetry-collector" "otel-collector")
+        (service "prometheus" "prometheus")
+        (service "tempo" "tempo")
+      ])
+    ];
 
     services = {
       prometheus.enable = true;

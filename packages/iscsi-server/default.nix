@@ -6,12 +6,18 @@
     ];
 
     services.target.enable = true;
-    systemd.services = tracks [
+    systemd.services = pkgs.lib.mkMerge [
       {
-        unit = "iscsi-target";
-        pattern = "etc/local/iscsi/main[.]json";
-        reload = true;
+        iscsi-target.restartTriggers = pkgs.lib.mkForce [ pkgs.python3Packages.rtslib-fb ];
+        "6-cgi-iscsi.sh@".restartTriggers = pkgs.lib.mkForce [ ];
       }
+      (tracks [
+        {
+          unit = "iscsi-target";
+          pattern = "etc/local/iscsi/main[.]json";
+          reload = true;
+        }
+      ])
     ];
     environment.etc."target/saveconfig.json".enable = false;
   };
