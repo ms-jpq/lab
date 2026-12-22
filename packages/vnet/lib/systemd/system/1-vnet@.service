@@ -49,11 +49,12 @@ ExecStartPre     = envsubst2.sh ${NETDEV} ${NETDEV_TEMPLATE}
 ExecStartPre     = envsubst2.sh ${NETWORK} ${NETWORK_TEMPLATE}
 
 ExecStart        = flock -- %t/systemd/network networkctl reload
+ExecStart        = udevadm wait --timeout=15 -- /sys/class/net/${IFACE}
 ExecReload       = networkctl reconfigure -- ${IFACE}
 
 ExecStart        = !nft -- 'add element inet user masq_ifs { ${IFACE} }'
 ExecReload       = !nft -- 'add element inet user masq_ifs { ${IFACE} }'
 ExecStop         = !-nft -- 'delete element inet user masq_ifs { ${IFACE} }'
 
-ExecStop         = !-networkctl delete -- ${IFACE}
 ExecStopPost     = rm -v --recursive --force -- ${NETDEV} ${NETWORK}
+ExecStopPost     = !-networkctl delete -- ${IFACE}

@@ -22,6 +22,7 @@ Environment      = NETDEV=%t/systemd/network/0-%I.netdev
 ExecSearchPath   = %t/current-system/sw/bin
 ExecStartPre     = envsubst2.sh ${NETDEV} %E/local/vnet/@TUN.netdev
 ExecStart        = flock -- %t/systemd/network networkctl reload
+ExecStart        = udevadm wait --timeout=15 -- /sys/class/net/${IFACE}
 
-ExecStop         = !-networkctl delete -- ${IFACE}
 ExecStopPost     = rm -fr -- ${NETDEV}
+ExecStopPost     = !-networkctl delete -- ${IFACE}
