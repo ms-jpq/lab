@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, tracks, ... }:
 {
   imports = [
     ../../packages/_
@@ -23,6 +23,24 @@
   };
 
   nixos = {
+    systemd.services = tracks [
+      {
+        unit = "0-bing-wallpapers";
+        replace = true;
+      }
+      {
+        unit = "0-rclone-mirror";
+        replace = true;
+      }
+      {
+        unit = "6-cgi-yt\\x2ddl.sh@";
+        replace = true;
+      }
+      {
+        unit = "commit-downloads";
+        replace = true;
+      }
+    ];
     boot = {
       kernelParams = [ "intel_iommu=on" ];
       zfs = {

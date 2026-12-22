@@ -1,9 +1,8 @@
-{ ... }:
+{ tracks, ... }:
 {
   imports = [
     ../../packages/_
     ../../packages/btrfs
-    ../../packages/docker
     ../../packages/http-gateway
     ../../packages/k3s
     ../../packages/mail
@@ -11,6 +10,14 @@
     ../../packages/vnet
     ../../packages/wireguard-server
     ../../packages/xray
+  ];
+
+  nixos.systemd.services = tracks [
+    {
+      unit = "0-zswap";
+      patterns = [ "bin/sponge2[.]sh" ];
+      replace = true;
+    }
   ];
 
   bootstrap = {
