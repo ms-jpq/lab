@@ -14,10 +14,7 @@ let
       system = null;
       modules = [
         (pkgs.disko.src + "/module.nix")
-        (import ../../machines/bootstrap.nix {
-          stateVersion = "26.11";
-          hardwareFile = hardware;
-        })
+        (import ../../machines/bootstrap.nix { hardwareFile = hardware; })
         (import ../../machines/- { inherit pkgs; }).bootstrap
       ];
     })

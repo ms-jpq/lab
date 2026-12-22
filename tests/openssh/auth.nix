@@ -1,6 +1,12 @@
 { package, pkgs, ... }:
 let
-  inherit (pkgs.nixos [ (package ../../packages/openssh).nixos ]) config;
+  inherit
+    (pkgs.nixos [
+      (package ../../packages/openssh).nixos
+      { system.stateVersion = pkgs.lib.trivial.release; }
+    ])
+    config
+    ;
   sshd = config.environment.etc."ssh/sshd_config".source;
   dropins = ../../packages/openssh/etc/ssh/sshd_config.d;
 in

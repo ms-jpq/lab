@@ -46,6 +46,7 @@ in
     environment.systemPackages = [ pkgs.nftables ];
     environment.etc."rules".source = pkgs.linkFarm "rules" (lib.listToAttrs (map render machines));
     users.groups.squid = { };
+    users.groups.telemetry = { };
     users.users.squid = {
       isSystemUser = true;
       group = "squid";
