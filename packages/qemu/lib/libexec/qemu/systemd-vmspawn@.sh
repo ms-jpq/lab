@@ -53,8 +53,8 @@ while (($#)); do
 done
 
 MACHINE="$1"
-ROOT="$2"
-shift -- 2
+shift -- 1
+: "${DRIVES[0]:?}"
 
 : "${MEMORY:?}"
 if [[ -z ${CPUS:-} ]]; then
@@ -97,11 +97,6 @@ if [[ -n ${INITIATOR_NAME:-} ]]; then
   ARGV+=(-iscsi "initiator-name=$INITIATOR_NAME")
 fi
 
-ARGV+=(
-  -object 'iothread,id=io0'
-  -global 'virtio-blk-pci.iothread=io0'
-)
-
 BLKDEV_OPTIONS=(
   raw
   file.aio=io_uring
@@ -111,7 +106,11 @@ printf -v BLKOPTS -- '%s,' "${BLKDEV_OPTIONS[@]}"
 for IDX in "${!DRIVES[@]}"; do
   DRIVE="${DRIVES[$IDX]}"
   ID="blk$IDX"
-  IOTHREAD="io$((IDX + 1))"
+  IOTHREAD="io$IDX"
+  BOOT=
+  if ((IDX == 0)); then
+    BOOT=',bootindex=0'
+  fi
   if [[ -b $DRIVE ]]; then
     DRIVER='host_device'
   else
@@ -120,7 +119,7 @@ for IDX in "${!DRIVES[@]}"; do
   ARGV+=(
     -object "iothread,id=$IOTHREAD"
     -blockdev "${BLKOPTS}file.driver=$DRIVER,node-name=$ID,file.filename=$DRIVE"
-    -device "virtio-blk-pci-non-transitional,drive=$ID,iothread=$IOTHREAD"
+    -device "virtio-blk-pci-non-transitional,drive=$ID,iothread=$IOTHREAD$BOOT"
   )
 done
 
@@ -164,7 +163,7 @@ VMSPAWN=(
   --load-credential ssh.authorized_keys.root:authorized_keys
 
   --machine "$MACHINE"
-  --image "$ROOT"
+  --image "$RUNTIME_DIRECTORY/empty.blk"
   $VMSPAWN_EXTRA_ARGS
 )
 
