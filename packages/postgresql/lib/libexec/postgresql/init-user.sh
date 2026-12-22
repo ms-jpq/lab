@@ -14,6 +14,7 @@ PSQL=(
   --host "/run/local/postgresql/$CLUSTER"
   --username postgres
   --no-psqlrc
+  --set=ON_ERROR_STOP=1
   --quiet
   --single-transaction
   --dbname postgres
@@ -44,9 +45,9 @@ export -- PASSWORD
 
 "${PSQL[@]}" --set=role="$ROLE" <<- 'SQL'
 \getenv pass PASSWORD
-CREATE USER :"role"
-WITH
-  CREATEDB PASSWORD :'pass';
+CREATE USER :"role" PASSWORD :'pass';
+
+GRANT CREATE ON SCHEMA public TO :"role";
 SQL
 
 printf -- '%s\n' "$ROLE : $PASSWORD" | runuser --user postgres -- sponge -- "$SHADOW"

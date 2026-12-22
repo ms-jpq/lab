@@ -27,6 +27,8 @@ ARGV=(
   LOCALE_ARCHIVE=/run/current-system/sw/lib/locale/locale-archive
   "$BASE/pg-path.sh" "$CLUSTER"
   initdb
+  --auth-local=peer
+  --auth-host=scram-sha-256
   --pgdata "$PGDATA"
   --locale-provider icu
   --icu-locale zh_Hans_CN
@@ -38,8 +40,8 @@ RUNTIME="/run/local/postgresql/$CLUSTER"
 OPTIONS=(
   cluster_name="$CLUSTER"
   external_pid_file="$RUNTIME/postgresql.pid"
-  hba_file="$PGDATA/pg_hba.conf"
-  ident_file="$PGDATA/pg_ident.conf"
+  hba_file=/etc/local/postgresql/pg_hba.conf
+  ident_file=/etc/local/postgresql/pg_ident.conf
   listen_addresses=''
   timezone='Etc/UTC'
   unix_socket_directories="$RUNTIME"
