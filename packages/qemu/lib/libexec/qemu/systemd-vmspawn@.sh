@@ -3,13 +3,53 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-MACHINE="$1"
-ROOT="$2"
-shift -- 2
+LONG_OPTS='vnc:,iscsi:,drive:,usb:,disc:'
+GO="$(getopt --options='' --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
+eval -- set -- "$GO"
 
 : "${RUNTIME_DIRECTORY:?}"
 : "${LOGS_DIRECTORY:?}"
+: "${VMSPAWN_EXTRA_ARGS:?}"
 RUNTIME_DIRECTORY="${RUNTIME_DIRECTORY%%:*}"
+
+DRIVES=()
+USBS=()
+CDS=()
+while (($#)); do
+  case "$1" in
+  --vnc)
+    VNC="$2"
+    shift -- 2
+    ;;
+  --iscsi)
+    INITIATOR_NAME="$2"
+    shift -- 2
+    ;;
+  --drive)
+    DRIVES+=("$2")
+    shift -- 2
+    ;;
+  --usb)
+    USBS+=("$2")
+    shift -- 2
+    ;;
+  --disc)
+    CDS+=("$2")
+    shift -- 2
+    ;;
+  --)
+    shift -- 1
+    break
+    ;;
+  *)
+    exit 1
+    ;;
+  esac
+done
+
+MACHINE="$1"
+ROOT="$2"
+shift -- 2
 
 : "${MEMORY:?}"
 if [[ -z ${CPUS:-} ]]; then
@@ -17,7 +57,9 @@ if [[ -z ${CPUS:-} ]]; then
   CPUS="$((NPROCS > 1 ? NPROCS / 2 : 1))"
 fi
 
-EXTRA=(
+ARGV=(-compat 'deprecated-input=crash')
+
+ARGV+=(
   -monitor "unix:$RUNTIME_DIRECTORY/mon.sock,server=on,wait=off"
 )
 
@@ -25,16 +67,70 @@ EXTRA=(
 
   ID='agent'
   QGA="$RUNTIME_DIRECTORY/agent.sock"
-  EXTRA+=(
+  ARGV+=(
     -device virtio-serial-pci
     -chardev "socket,server=on,wait=off,id=$ID,path=$QGA"
     -device "virtserialport,chardev=$ID,name=org.qemu.guest_agent.0"
   )
 }
 
-QEMU_EXTRAS=(-compat 'deprecated-input=crash')
+if [[ -n ${VNC:-} ]]; then
+  ARGV+=(
+    -device 'virtio-keyboard-pci'
+    -device 'virtio-tablet-pci'
+  )
+  AUD='aud0'
+  ARGV+=(
+    -display "vnc=unix:$VNC"
+    -device 'virtio-vga'
+    -device "virtio-sound-pci,audiodev=$AUD"
+    -audiodev "driver=none,id=$AUD"
+  )
+fi
 
-ARGV=(
+if [[ -n ${INITIATOR_NAME:-} ]]; then
+  ARGV+=(-iscsi "initiator-name=$INITIATOR_NAME")
+fi
+
+BLKDEV_OPTIONS=(
+  raw
+  file.aio=io_uring
+  cache.direct=on
+)
+printf -v BLKOPTS -- '%s,' "${BLKDEV_OPTIONS[@]}"
+for IDX in "${!DRIVES[@]}"; do
+  DRIVE="${DRIVES[$IDX]}"
+  ID="blk$IDX"
+  if [[ -b $DRIVE ]]; then
+    DRIVER='host_device'
+  else
+    DRIVER='file'
+  fi
+  ARGV+=(
+    -blockdev "${BLKOPTS}file.driver=$DRIVER,node-name=$ID,file.filename=$DRIVE"
+    -device "virtio-blk-pci-non-transitional,drive=$ID"
+  )
+done
+
+if ((${#USBS[@]})); then
+  ID='xhci'
+  ARGV+=(-device "qemu-xhci,id=$ID")
+  for USB in "${USBS[@]}"; do
+    ARGV+=(-device "usb-host,bus=$ID.0,$USB")
+  done
+fi
+
+for IDX in "${!CDS[@]}"; do
+  CD="${CDS[$IDX]}"
+  ID="cd$IDX"
+  ARGV+=(
+    -blockdev "${BLKOPTS}file.driver=file,read-only=on,node-name=$ID,file.filename=$CD"
+    -device "virtio-blk-pci-non-transitional,drive=$ID"
+  )
+done
+
+# shellcheck disable=SC2206
+VMSPAWN=(
   systemd-vmspawn
   --keep-unit
   --register true
@@ -53,8 +149,8 @@ ARGV=(
 
   --machine "$MACHINE"
   --image "$ROOT"
-  "$@"
+  $VMSPAWN_EXTRA_ARGS
 )
 
-export -- SYSTEMD_VMSPAWN_QEMU_EXTRA="${QEMU_EXTRAS[*]} ${EXTRA[*]} ${SYSTEMD_VMSPAWN_QEMU_EXTRA:-}"
-exec -- "${ARGV[@]}"
+export -- SYSTEMD_VMSPAWN_QEMU_EXTRA="${ARGV[*]} $*"
+exec -- "${VMSPAWN[@]}"
