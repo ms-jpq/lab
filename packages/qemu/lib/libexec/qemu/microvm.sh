@@ -197,7 +197,7 @@ if ((${#VIRTIOFS_SHARES[@]})); then
 fi
 
 for IDX in "${!VIRTIOFS_SHARES[@]}"; do
-  ID="virtfs$IDX"
+  ID="mnt$IDX"
   SOCKET="${VIRTIOFS_SHARES[$IDX]}"
   ARGV+=(
     -chardev "socket,id=$ID,path=$SOCKET"

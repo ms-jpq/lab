@@ -54,7 +54,7 @@ let
           autoResize = true;
         };
         "/nix/store" = {
-          device = "virtfs0";
+          device = "mnt0";
           fsType = "virtiofs";
           options = [ "ro" ];
         };
