@@ -78,5 +78,7 @@ for INDEX in "${!CONFS[@]}"; do
     ip addr replace "$ADDR" dev "$WG"
   done
 
-  ip link set dev "$WG" up
+  if ((INDEX)); then
+    ip link set dev "$WG" up
+  fi
 done

@@ -1,0 +1,20 @@
+[Unit]
+Description          = Network link -- %I
+StopWhenUnneeded     = yes
+
+BindsTo              = 1-netns@%i.service
+After                = 1-netns@%i.service
+
+[Service]
+Type                 = oneshot
+RemainAfterExit      = yes
+
+NetworkNamespacePath = %t/netns/%I
+Environment          = ENV_NETDEV=
+EnvironmentFile      = %E/local/default/%I.netns.env
+
+ExecSearchPath       = %t/current-system/sw/bin
+ExecStartPre         = test -n ${ENV_NETDEV}
+ExecStart            = ip link set dev ${ENV_NETDEV} up
+ExecReload           = ip link set dev ${ENV_NETDEV} up
+ExecStop             = -ip link set dev ${ENV_NETDEV} down
