@@ -1,7 +1,4 @@
 { pkgs, ... }:
-let
-  manifests = ./etc/local/k3s/manifests;
-in
 {
   tracks = [
     {
@@ -10,11 +7,10 @@ in
     }
     {
       patterns = [
-        "etc/local/credentials/otel-collector[.]yml[.]age[.]hash"
         "etc/local/default/k3s[.]env"
         "etc/local/k3s/conf[.]yml"
         "etc/local/k3s/conf[.]yml[.]d/.*"
-        "etc/local/k3s/manifests/.*"
+        "etc/local/k3s/resolv[.]conf"
         "lib/libexec/k3s/down[.]nft"
       ];
       nixValues = [ pkgs.nftables ];
@@ -28,12 +24,6 @@ in
       nftables
     ];
 
-    services.k3s = {
-      enable = true;
-      manifests = builtins.mapAttrs (name: _: {
-        target = "opt/${name}";
-        source = manifests + "/${name}";
-      }) (builtins.readDir manifests);
-    };
+    services.k3s.enable = true;
   };
 }

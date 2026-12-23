@@ -1,6 +1,5 @@
 {
   "ENV_BTRFS_MNTS": [],
-  "ENV_EXTERNAL_NAMES": [],
   "ENV_INDEX": [],
   "ENV_IP_RESERVE": ["172.16.0.0/12"],
   "ENV_K3S_DATASTORE_ENDPOINT": "",
