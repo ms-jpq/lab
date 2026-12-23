@@ -10,10 +10,7 @@ in
   nodes.machine =
     { ... }:
     {
-      imports = [
-        (package ../../packages/nginx).nixos
-        (package ../../packages/http-gateway).nixos
-      ];
+      imports = [ (package ../../packages/nginx).nixos ];
       environment.etc = {
         "local/nginx/njs".source = gateway + "/njs";
         "local/nginx/js_import.nginx".source = gateway + "/js_import.nginx";
