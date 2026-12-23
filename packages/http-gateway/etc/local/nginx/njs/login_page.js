@@ -1,12 +1,6 @@
 /// <reference path="../../../../../../node_modules/njs-types/ngx_http_js_module.d.ts" />
 
-/** @param {string} value */
-export const escapeHtml = (value) =>
-  value
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
+import { escapeHtml } from "./utils.js"
 
 export default {
   /** @param {NginxHTTPRequest} r */

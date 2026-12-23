@@ -8,7 +8,7 @@ in
   requiredFeatures.kvm = false;
 
   nodes.machine =
-    { pkgs, ... }:
+    { ... }:
     {
       imports = [
         (package ../../packages/nginx).nixos
@@ -21,18 +21,18 @@ in
       };
       systemd.tmpfiles.rules = [
         "d /run/local/nginx 0755 nginx nginx -"
-        "L+ /var/lib/local/nginx/gateway.htpasswd - - - - ${pkgs.writeText "gateway.htpasswd" "spot:{PLAIN}dogs\n"}"
       ];
       systemd.services.nginx = {
-        environment.HTPASSWD_SECRET_FILE = "/run/credentials/nginx.service/htpasswd.secret";
         serviceConfig.SetCredential = [
-          "htpasswd.secret:test-secret"
+          "gateway.htpasswd:spot:{PLAIN}dogs"
+          "gateway.htpasswd.js:export default Buffer.from('spot:{PLAIN}dogs')"
+          "llama.htpasswd:llama:{PLAIN}grass"
+          "otlp.htpasswd:otlp:{PLAIN}logs"
           "allowlist.nginx.js:export default ['public.test/']"
         ];
       };
       services.nginx = {
         validateConfigFile = false;
-        prependConfig = "env HTPASSWD_SECRET_FILE;";
         commonHttpConfig = ''
           include ${nginx}/http.d/0-js.nginx;
           include ${nginx}/http.d/0-optimistic-host.nginx;
@@ -44,11 +44,18 @@ in
   testScript = ''
     machine.wait_for_unit("nginx.service")
     with subtest("gateway credentials are private to nginx"):
-        for name in ["htpasswd.secret", "allowlist.nginx.js"]:
+        for name in ["gateway.htpasswd", "gateway.htpasswd.js", "llama.htpasswd", "otlp.htpasswd", "allowlist.nginx.js"]:
             path = f"/run/credentials/nginx.service/{name}"
             machine.succeed(f"runuser -u nginx -- cat {path} >/dev/null")
             for user in ["systemd-network", "nobody"]:
                 machine.fail(f"runuser -u {user} -- cat {path} >/dev/null")
+
+    with subtest("each realm accepts only its own credentials"):
+        accounts = {"": "spot:dogs", "llama": "llama:grass", "otlp": "otlp:logs"}
+        for realm in accounts:
+            for owner, credentials in accounts.items():
+                status = machine.succeed(f"curl -sS --unix-socket /run/local/nginx/htaccess.sock -o /dev/null -w '%{{http_code}}' -u {credentials} http://localhost/{realm}")
+                assert status == ("204" if realm == owner else "401"), (realm, owner, status)
 
     probe = "curl -sS --unix-socket /run/local/nginx/direct_auth.sock -o /dev/null -w '%{http_code}:%header{x-forwarded-user}'"
     for request, expected in [

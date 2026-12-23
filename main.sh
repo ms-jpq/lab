@@ -60,6 +60,10 @@ if ((SECRETS)); then
   export -- PATH="$PWD/var/nix/bin:$PATH"
   ./var/nix/bin/mtls-ca
   ./var/nix/bin/ovpn-tls-crypt
+  shopt -u failglob
+  for SRC in .facts/*.htpasswd; do
+    ./libexec/compare-hash-swap.sh ./.encrypted "./.encrypted/${SRC##*/}.asc" gpg --batch --default-recipient-self --armor --encrypt < "$SRC"
+  done
   for MACHINE in "${MACHINES[@]}"; do
     ./libexec/discover.sh "$MACHINE"
   done

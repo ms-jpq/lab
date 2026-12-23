@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ ... }:
 {
   imports = [
     ../certbot
@@ -12,12 +12,9 @@
       unit = "nginx";
       patterns = [
         "etc/local/credentials/allowlist[.]nginx[.]js[.]age[.]hash"
-        "etc/local/credentials/htpasswd[.]secret[.]age[.]hash"
-        "etc/local/credentials/.*[.]htpasswd[.]age[.]hash"
+        "etc/local/credentials/.*[.]htpasswd([.]js)?[.]age[.]hash"
       ];
       replace = true;
     }
   ];
-
-  nixos.environment.systemPackages = with pkgs; [ apacheHttpd ];
 }

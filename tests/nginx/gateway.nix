@@ -5,11 +5,13 @@
   ...
 }:
 run "nginx-gateway"
-  [ pkgs.nodejs pkgs.openssl (package ../../packages/nginx).nixos.services.nginx.package ]
+  [ pkgs.nodejs pkgs.openssl pkgs.gnum4 (package ../../packages/nginx).nixos.services.nginx.package ]
   [
     ../../package.json
     ../../packages/nginx/etc/local/nginx
     ../../packages/http-gateway/etc/local/nginx
+    ../../packages/http-gateway/etc/local/credentials/gateway.htpasswd.m4.js
+    ../../packages/unix/share/m4/prelude.m4
     ../../packages/openvpn-server/etc/local/nginx/njs/ssh_proxy.js
     ./gateway.test.ts
   ]

@@ -22,7 +22,7 @@ server {
 
   location = / {
     auth_basic           "-";
-    auth_basic_user_file /var/lib/local/nginx/gateway.htpasswd;
+    auth_basic_user_file /run/credentials/nginx.service/gateway.htpasswd;
     try_files            /dev/null =204;
   }
 

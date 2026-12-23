@@ -15,11 +15,14 @@ import { setTimeout } from "node:timers/promises"
 
 const dir = await mkdtemp(join(tmpdir(), "njs-"))
 let child: ReturnType<typeof spawn> | undefined
-after(async () => {
+const stop = async (): Promise<void> => {
   if (child && child.exitCode === null && child.signalCode === null) {
     child.kill()
     await once(child, "exit")
   }
+}
+after(async () => {
+  await stop()
   await rm(dir, { recursive: true, force: true })
 })
 const host = "dogs.test"
@@ -54,8 +57,10 @@ before(async () => {
     [gateway, "include/validate.nginx"],
     [gateway, "http.d/0-auth.nginx"],
     [gateway, "http.d/1-http-gateway.nginx"],
+    [gateway, "njs/cookies.js"],
     [gateway, "njs/http_proxy_auth.js"],
     [gateway, "njs/login_page.js"],
+    [gateway, "njs/utils.js"],
     [nginx, "http.d/0-optimistic-host.nginx"],
     [nginx, "http.d/0-js.nginx"],
     [nginx, "http.d/0-proxy-headers.nginx"],
@@ -67,7 +72,6 @@ before(async () => {
     const source = readFileSync(join(base, file), "utf8")
       .replaceAll("/etc/local/nginx", dir)
       .replaceAll("/run/credentials/nginx.service", dir)
-      .replaceAll("/var/lib/local/nginx", dir)
       .replaceAll("/run/local/nginx", dir)
       .replace(
         /listen\s+\[::\]:443 .*ssl reuseport;/,
@@ -80,8 +84,6 @@ before(async () => {
     ok(!/^\s*listen\s+(?!unix:)\S/m.test(source), "expected private sockets")
     await writeFile(join(dir, file), source)
   }
-  await writeFile(join(dir, "secret"), randomBytes(32).toString("hex"))
-  await writeFile(join(dir, "gateway.htpasswd"), `spot:{PLAIN}${password}\n`)
   await writeFile(
     join(dir, "allowlist.nginx.js"),
     'export default ["dogs.test/public/*"]',
@@ -93,7 +95,6 @@ before(async () => {
     master_process off;
     pid nginx.pid;
     error_log stderr crit;
-    env HTPASSWD_SECRET_FILE;
     events {}
     stream {
       error_log stderr error;
@@ -126,8 +127,28 @@ before(async () => {
     }
   `,
   )
+  await start()
+})
+
+const accounts = `spot:{PLAIN}${password}\n`
+const start = async (htpasswd = accounts): Promise<void> => {
+  const credentials = join(dir, "machines/test/etc/local/credentials")
+  await mkdir(credentials, { recursive: true })
+  await writeFile(join(credentials, "gateway.htpasswd"), htpasswd)
+  const secret = execFileSync(
+    "m4",
+    [
+      "--prefix-builtins",
+      "--fatal-warnings",
+      "-DENV_MACHINE=test",
+      resolve("packages/unix/share/m4/prelude.m4"),
+      resolve(gateway, "../credentials/gateway.htpasswd.m4.js"),
+    ],
+    { cwd: dir },
+  )
+  await writeFile(join(dir, "gateway.htpasswd.js"), secret)
+  await writeFile(join(dir, "gateway.htpasswd"), htpasswd)
   child = spawn("nginx", ["-p", dir, "-c", "nginx.conf", "-e", "stderr"], {
-    env: { ...process.env, HTPASSWD_SECRET_FILE: join(dir, "secret") },
     stdio: "inherit",
   })
   for (let i = 0; i < 500; i++) {
@@ -136,7 +157,7 @@ before(async () => {
     await setTimeout(10)
   }
   throw new Error("nginx did not start")
-})
+}
 
 type Options = {
   headers?: Record<string, string>
@@ -246,18 +267,67 @@ test("secure sessions are host bound and excluded from upstream cookies", async 
     "SameSite=Strict",
     "Path=/",
     "Domain=dogs.test",
-    "Max-Age=1209600",
+    "Max-Age=604800",
   ])
     ok(cookie.split("; ").includes(flag))
   const headers = { Cookie: cookie.split(";")[0] ?? "" }
   const valid = await send("/private", { headers })
   equal(valid.status, 200)
   equal(valid.body, "spot||")
+  const mixed = await send("/private", {
+    headers: {
+      Cookie: `__Secure-htpasswd=invalid; theme=dark==; ${headers.Cookie}; lang=en`,
+    },
+  })
+  equal(mixed.status, 200)
+  equal(mixed.body, "spot||theme=dark==; lang=en")
   equal(
     (await send("/private", { headers, hostname: "cats.test" })).status,
     401,
   )
   equal((await send("/private", { headers, secure: false })).status, 401)
+})
+test("sessions survive restarts until the gateway account list changes", async () => {
+  const res = await send(login, {
+    headers: { Origin: "https://dogs.test" },
+    body: form(),
+  })
+  const Cookie = res.headers["set-cookie"]?.[0]?.split(";")[0]
+  ok(Cookie)
+  const probe = () => send("/private", { headers: { Cookie } })
+  await stop()
+  await start()
+  equal((await probe()).status, 200)
+  await stop()
+  try {
+    await start(accounts + "rover:{PLAIN}bones\n")
+    equal((await probe()).status, 401)
+    equal(
+      (await send("/private", { headers: { Authorization: basic } })).status,
+      200,
+    )
+  } finally {
+    await stop()
+    await start()
+  }
+})
+test("an empty account list leaves public routes available and denies login", async () => {
+  await stop()
+  try {
+    await start("")
+    equal((await send("/public/dogs")).status, 200)
+    const res = await send(login, {
+      headers: { Origin: "https://dogs.test" },
+      body: form(),
+    })
+    equal(res.status, 401)
+    equal(res.headers["set-cookie"], undefined)
+    const headers = { Authorization: basic }
+    equal((await send("/private", { headers })).status, 401)
+  } finally {
+    await stop()
+    await start()
+  }
 })
 test("login returns to a local path", async () => {
   for (const [redirect, path] of [
