@@ -19,12 +19,13 @@ let
     ln -s ${declarations}/packages packages
     m4 --prefix-builtins --fatal-warnings \
       -DENV_MACHINE=peer \
-      -DENV_MACHINES=peer.lan.router \
-      -DENV_JOURNAL_HOSTS=peer.example.net \
-      -DENV_PROMETHEUS_HOSTS=ENV_JOURNAL_HOSTS \
-      -DENV_MTLS_CLIENTS=llama.peer.home.arpa@127.0.0.1 \
+      -DENV_MACHINES=peer.lan.router,remote.lan.router \
+      -DENV_JOURNAL_HOSTS=remote.example.net \
+      -DENV_PROMETHEUS_HOSTS=peer.example.net,ENV_JOURNAL_HOSTS \
+      -DENV_MTLS_CLIENTS=llama.remote.example.org@127.0.0.2 \
       ${../../packages/unix/share/m4}/prelude.m4 \
       ${../../packages/mtls/etc/local/nginx/stream.d/1-mtls.m4.nginx} > "$out"
+    substituteInPlace "$out" --replace-fail '[::]:8443' '127.0.0.1:8443' --replace-fail 'ipv6only=off' ""
   '';
 in
 {
@@ -60,7 +61,10 @@ in
     ];
     systemd.services.nginx = {
       wantedBy = pkgs.lib.mkForce [ ];
-      serviceConfig.LoadCredential = "mtls.pem:/run/peer.pem";
+      serviceConfig.LoadCredential = [
+        "mtls.pem:/run/peer.pem"
+        "remote.pem:/run/remote.pem"
+      ];
     };
     services.nginx = {
       validateConfigFile = false;
@@ -102,6 +106,14 @@ in
           return 200 "journal$request_uri";
         }
         server {
+          listen 127.0.0.2:8443 ssl proxy_protocol;
+          ssl_certificate /run/credentials/nginx.service/remote.pem;
+          ssl_certificate_key /run/credentials/nginx.service/remote.pem;
+          ssl_client_certificate /etc/local/mtls/ca.crt;
+          ssl_verify_client on;
+          return 200 "$ssl_server_name|$ssl_client_s_dn";
+        }
+        server {
           listen 127.0.0.1:8444 ssl proxy_protocol;
           include ${mtls}/mtls-server.nginx;
           return 200 "$ssl_client_verify|$ssl_client_s_dn|$http_authorization";
@@ -130,6 +142,11 @@ in
             issue += " --out-trust-anchor /etc/local/mtls/ca.crt"
         machine.succeed(issue)
         machine.fail(issue)
+
+    machine.succeed(
+        "local-cert --mode peer --name remote.example.org --in-ca-pem /run/lab.pem "
+        "--out-cert /run/remote.crt --out-key /run/remote.key --out-pem /run/remote.pem"
+    )
 
     with subtest("peer and client certificate purposes"):
         machine.succeed("cmp /run/lab.crt /etc/local/mtls/ca.crt")
@@ -170,14 +187,17 @@ in
         assert machine.succeed(original + " --cert /run/client.pem") == "admin"
         machine.succeed("test -s /var/log/nginx/admin.log")
 
-    with subtest("package and machine clients share the same listener template"):
-        for name in ["console.peer.home.arpa", "journal.peer.home.arpa", "metrics.peer.home.arpa"]:
-            machine.succeed(f"test -S /run/local/nginx/mtls/{name}.sock")
+    with subtest("only remote services get client sockets"):
+        for service in ["console", "journal", "metrics"]:
+            machine.succeed(f"test -S /run/local/nginx/mtls/{service}.remote.home.arpa.sock")
+            machine.succeed(f"test ! -e /run/local/nginx/mtls/{service}.peer.home.arpa.sock")
 
-    with subtest("the listener verifies the service independently of its routing domain"):
-        assert machine.succeed(
-            "curl -fsS --max-time 5 --unix-socket /run/local/nginx/mtls/llama.peer.home.arpa.sock http://localhost/v1/models"
-        ) == "llama/v1/models"
+    with subtest("the remote service authenticates the original client through the relay"):
+        remote = portal("llama.remote.example.org", "/") + " --cacert /run/lab.crt"
+        machine.fail(remote, remote + " --cert /run/other.pem")
+        assert machine.succeed(remote + " --cert /run/client.pem") == "llama.remote.example.org|CN=client.home.arpa"
+        local = "curl -fsS --max-time 5 --unix-socket /run/local/nginx/mtls/llama.remote.example.org.sock http://localhost/"
+        assert machine.succeed(local) == "llama.remote.example.org|CN=peer.home.arpa"
 
     with subtest("SNI selects the service independently of HTTP Host"):
         machine.fail(portal("llama.wrong.home.arpa", "/") + " --insecure --cert /run/client.pem")

@@ -1,6 +1,14 @@
 server {
-  listen               [[::]]:8443 ipv6only=off ssl proxy_protocol
-    default_server reuseport;
+  listen         [[::]]:8443 ipv6only=off proxy_protocol default_server
+    reuseport;
+  ssl_preread    on;
+  proxy_protocol on;
+  proxy_pass     unix:/run/local/nginx/mtls/inbound.sock;
+}
+
+server {
+  listen               unix:/run/local/nginx/mtls/inbound.sock ssl
+    proxy_protocol default_server;
   ssl_reject_handshake on;
   return               "";
 }
@@ -9,7 +17,7 @@ server {
 # m4_pushdef([SERVICE], m4_regexp(SERVER, [^[^:]+], [\&]))
 # m4_pushdef([TARGET], m4_patsubst(SERVER, [^[^:]+:], []))
 server {
-  listen      [[::]]:8443 ssl proxy_protocol;
+  listen      unix:/run/local/nginx/mtls/inbound.sock ssl proxy_protocol;
   server_name SERVICE.m5_literal([ENV_MACHINE]).*;
   include     /etc/local/nginx/include/mtls-server.nginx;
   proxy_pass  TARGET;
@@ -20,6 +28,13 @@ server {
 # m5_for([CLIENT], [
 # m4_pushdef([SNI], m4_regexp(CLIENT, [^[^@]+], [\&]))
 # m4_pushdef([REMOTE], m4_regexp(CLIENT, [@\(.+\)$], [\1]))
+server {
+  listen         [[::]]:8443 proxy_protocol;
+  server_name    SNI;
+  proxy_protocol on;
+  proxy_pass     REMOTE:$server_port;
+}
+
 server {
   include        /etc/local/nginx/include/mtls-client.nginx;
   listen         unix:/run/local/nginx/mtls/SNI.sock;
