@@ -15,7 +15,7 @@ server {
 
 # m5_for([SERVER], [
 # m4_pushdef([SERVICE], m4_regexp(SERVER, [^[^:]+], [\&]))
-# m4_pushdef([TARGET], m4_patsubst(SERVER, [^[^:]+:], []))
+# m4_pushdef([TARGET], m4_regexp(SERVER, [:\(.+\)$], [\1]))
 server {
   listen      unix:/run/local/nginx/mtls/inbound.sock ssl proxy_protocol;
   server_name SERVICE.m5_literal([ENV_MACHINE]).*;
@@ -23,7 +23,7 @@ server {
   proxy_pass  TARGET;
 }
 # m4_popdef([TARGET], [SERVICE])
-# ], m5_esyscmd([awk -F= '$1 == "ENV_MTLS_SERVERS" { printf "%s,", $2 }' packages/*/etc/local/default/*.mtls.env]))
+# ], m5_esyscmd([awk -v ORS=, 'NF' packages/*/etc/local/default/*.mtls-server.env]))
 
 # m5_for([CLIENT], [
 # m4_pushdef([SNI], m4_regexp(CLIENT, [^[^@]+], [\&]))
@@ -43,4 +43,4 @@ server {
   proxy_pass     $remote;
 }
 # m4_popdef([REMOTE], [SNI])
-# ], m5_esyscmd([awk -F= '$1 == "ENV_MTLS_CLIENTS" { printf "%s", $2 }' packages/*/etc/local/default/*.mtls.env])m5_assert([ENV_MTLS_CLIENTS]))
+# ], m5_esyscmd([awk -v ORS= 'NF' packages/*/etc/local/default/*.mtls-client.env]))

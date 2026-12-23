@@ -6,13 +6,15 @@ let
   declarations = pkgs.lib.fileset.toSource {
     root = ../..;
     fileset = pkgs.lib.fileset.unions [
-      ../../packages/console/etc/local/default/console.mtls.env
-      ../../packages/http-gateway/etc/local/default/http-gateway.mtls.env
-      ../../packages/journal-remote/etc/local/default/journal-remote.mtls.env
-      ../../packages/journald/etc/local/default/journald.mtls.env
-      ../../packages/llama-cpp/etc/local/default/llama-cpp.mtls.env
-      ../../packages/node-exporter/etc/local/default/node-exporter.mtls.env
-      ../../packages/telemetry-collector/etc/local/default/telemetry-collector.mtls.env
+      ../../packages/console/etc/local/default/console.mtls-server.env
+      ../../packages/http-gateway/etc/local/default/http-gateway.mtls-client.env
+      ../../packages/journal-remote/etc/local/default/journal-remote.mtls-client.env
+      ../../packages/journald/etc/local/default/journald.mtls-server.env
+      ../../packages/llama-cpp/etc/local/default/llama-cpp.mtls-server.env
+      ../../packages/mtls/etc/local/default/mtls.mtls-client.env
+      ../../packages/node-exporter/etc/local/default/node-exporter.mtls-server.env
+      ../../packages/telemetry-collector/etc/local/default/telemetry-collector.mtls-client.env
+      ../../packages/telemetry-collector/etc/local/default/telemetry-collector.mtls-server.env
     ];
   };
   portals = pkgs.runCommand "portals.nginx" { nativeBuildInputs = [ pkgs.gnum4 ]; } ''
