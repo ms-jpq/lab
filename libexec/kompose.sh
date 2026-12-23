@@ -1,1 +1,1 @@
-../k8s/kompose.sh
+../k8s/libexec/kompose.sh
