@@ -1,5 +1,10 @@
 { pkgs, ... }:
+let
+  manifests = ./etc/local/k3s/manifests;
+in
 {
+  imports = [ ../vnet ];
+
   tracks = [
     {
       unit = "1-ip-alloc@k3s";
@@ -10,6 +15,7 @@
         "etc/local/default/k3s[.]env"
         "etc/local/k3s/conf[.]yml"
         "etc/local/k3s/conf[.]yml[.]d/.*"
+        "etc/local/k3s/manifests/.*"
         "etc/local/k3s/resolv[.]conf"
         "lib/libexec/k3s/down[.]nft"
       ];
@@ -20,10 +26,15 @@
 
   nixos = {
     environment.systemPackages = with pkgs; [
-      k9s
       nftables
     ];
 
-    services.k3s.enable = true;
+    services.k3s = {
+      enable = true;
+      manifests = builtins.mapAttrs (name: _: {
+        target = "opt/${name}";
+        source = manifests + "/${name}";
+      }) (builtins.readDir manifests);
+    };
   };
 }

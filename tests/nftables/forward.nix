@@ -21,9 +21,15 @@ in
     ];
     imports = [ (package ../../packages/nftables).nixos ];
     boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
-    environment.systemPackages = [
-      pkgs.netcat-openbsd
-      pkgs.socat
+    environment.systemPackages = with pkgs; [
+      netcat-openbsd
+      socat
+      gettext
+      moreutils
+      (linkFarm "vdummy-tools" { "bin/envsubst2.sh" = ../../packages/unix/bin/envsubst2.sh; })
+    ];
+    systemd.tmpfiles.packages = [
+      (pkgs.linkFarm "networkd-tmpfiles" { lib = ../../packages/systemd-networkd/lib; })
     ];
     users.groups.squid = { };
     users.users.squid = {
@@ -32,9 +38,15 @@ in
     };
     systemd.packages = [ (pkgs.linkFarm "nftables-units" { lib = ../../packages/nftables/lib; }) ];
     systemd.targets.sysinit.wants = [ "nftables@overlay.service" ];
+    systemd.targets.multi-user.wants = [ "1-vdummy@k3s\\x2ddns.service" ];
+    systemd.units."1-vdummy@.service".text = builtins.readFile (
+      ../../packages/vnet/lib/systemd/system + "/1-vdummy@.service"
+    );
     environment.etc = {
-      "systemd/network/10-k3s-dns.netdev".source = ../../packages/k3s/etc/systemd/network/10-k3s-dns.netdev;
-      "systemd/network/10-k3s-dns.network".source = ../../packages/k3s/etc/systemd/network/10-k3s-dns.network;
+      "local/vnet".source = ../../packages/vnet/etc/local/vnet;
+      "local/default/k3s-dns.vdummy.env".source = ../../packages/k3s/etc/local/default/k3s-dns.vdummy.env;
+      "systemd/system/1-vdummy@k3s\\x2ddns.service.d/0-overrides.conf".source =
+        ../../packages/k3s/lib/systemd/system + "/1-vdummy@k3s\\x2ddns.service.d/0-overrides.conf";
       "local/nftables/base.d".source = rules + "/base.d";
       "local/nftables/overlay.d/0-chains.nft".source = rules + "/overlay.d/0-chains.nft";
       "local/nftables/overlay.d/3-docker.nft".source =
@@ -169,14 +181,14 @@ in
                 firewall.succeed("nft delete element inet user external_ifs '{ backend }'")
 
     with subtest("Node-local DNS accepts TCP and UDP only from the pod bridge"):
-        firewall.wait_until_succeeds("nft get element inet user k3s_dns_v4 '{ 169.254.20.10 }'")
+        firewall.wait_until_succeeds("nft get element inet user k3s_dns_v4 '{ 169.254.1.53 }'")
         firewall.wait_until_succeeds("nft get element inet user k3s_dns_v6 '{ fd00:53::53 }'")
         firewall.succeed(
             "ip -n guest -6 addr add fd00:42:0:11::2/64 dev peer nodad",
             "ip -n guest -6 route add default via fd00:42:0:11::1",
         )
         queries = []
-        for family, address in [(4, "169.254.20.10"), (6, "[fd00:53::53]")]:
+        for family, address in [(4, "169.254.1.53"), (6, "[fd00:53::53]")]:
             for transport in ["UDP", "TCP"]:
                 proto = f"{transport}{family}"
                 firewall.succeed(f"socat {proto}-LISTEN:53,bind={address},reuseaddr,fork EXEC:cat >&/dev/null &")

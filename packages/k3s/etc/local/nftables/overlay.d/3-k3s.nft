@@ -5,6 +5,14 @@ add element inet user exposed_input_ports { tcp . 6443 }
 add element inet user restricted_input_ports { tcp . 10250 }
 
 table inet user {
+  set k3s_dns_v6 { type ipv6_addr; }
+  set k3s_dns_v4 { type ipv4_addr; }
+
+  chain input_overlay {
+    iifname "cni0" ip6 daddr @k3s_dns_v6 meta l4proto { tcp, udp } th dport 53 mark set mark | 0xb00b0000
+    iifname "cni0" ip  daddr @k3s_dns_v4 meta l4proto { tcp, udp } th dport 53 mark set mark | 0xb00b0000
+  }
+
   set k3s_lbs {
     type  inet_proto . inet_service
     flags interval
