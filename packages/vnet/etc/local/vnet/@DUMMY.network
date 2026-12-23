@@ -5,6 +5,8 @@ Name                    = ${IFACE}
 ConfigureWithoutCarrier = yes
 LinkLocalAddressing     = no
 IPv6AcceptRA            = no
+Domains                 = ${DOMAINS}
+DNS                     = ${DNS}
 
 [Address]
 Address                 = ${IPV6_IF}

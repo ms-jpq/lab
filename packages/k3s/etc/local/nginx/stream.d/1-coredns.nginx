@@ -1,0 +1,9 @@
+server {
+  listen          [fd00:53::53]:1053;
+  listen          169.254.1.53:1053;
+  listen          [fd00:53::53]:1053 udp reuseport;
+  listen          169.254.1.53:1053 udp reuseport;
+  proxy_responses 1;
+  proxy_timeout   10s;
+  proxy_pass      [fd00:43::a]:53;
+}

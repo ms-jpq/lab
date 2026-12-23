@@ -10,6 +10,8 @@ APP="$1"
 SRC="./k8s/apps/$APP"
 if [[ -f $SRC.m4.yml ]]; then
   exec -- ./libexec/m4.sh "$SRC.m4.yml" /dev/stdout "$2"
+elif [[ -f $SRC/kustomization.yml ]]; then
+  exec -- ./var/nix/bin/kustomize build "$SRC"
 fi
 
 mkdir -p -- ./var/tmp

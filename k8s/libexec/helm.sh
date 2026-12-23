@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-cd -- "${0%/*}/.."
+cd -- "${0%/*}/../.."
 
 SRC="$1"
 shift -- 1

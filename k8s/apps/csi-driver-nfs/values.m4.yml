@@ -8,14 +8,14 @@ csi-driver-nfs:
         subDir: ${pvc.metadata.namespace}/${pvc.metadata.name}
       reclaimPolicy: Retain
       mountOptions:
-        - nfsvers=4.2
+        - &nfs-ver nfsvers=4.2
         - hard
 
     - name: nfs-soft
       parameters: *parameters
       reclaimPolicy: Retain
       mountOptions:
-        - nfsvers=4.2
+        - *nfs-ver
         - softerr
         - timeo=30
         - retrans=3

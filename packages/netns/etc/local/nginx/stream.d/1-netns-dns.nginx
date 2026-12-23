@@ -1,10 +1,5 @@
 server {
-  listen        unix:/run/local/nginx/dns-tcp.sock;
-  proxy_timeout 60s;
-  proxy_pass    127.0.0.53:53;
-}
-
-server {
+  listen          unix:/run/local/nginx/dns-tcp.sock;
   listen          unix:/run/local/nginx/dns-udp.sock udp;
   proxy_responses 1;
   proxy_timeout   60s;

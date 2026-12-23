@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-: "${TEST_URI:?}"
+TEST_URI="$(< "${CREDENTIALS_DIRECTORY:?}/warp-monitor.uri")"
 
 CURL=(
   curl
