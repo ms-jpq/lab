@@ -1,11 +1,16 @@
 [Unit]
-Description         = nftables layer - %I
-DefaultDependencies = no
-Wants               = network-pre.target
-Before              = network-pre.target
-After               = local-fs.target
+Description           = nftables layer - %I
+DefaultDependencies   = no
+Wants                 = network-pre.target
+Before                = network-pre.target
+After                 = local-fs.target
 
 [Service]
-Type                = oneshot
-RemainAfterExit     = yes
-ExecStart           = %t/current-system/sw/bin/nft --optimize -- 'include "%E/local/nftables/%I.d/*.nft";'
+Type                  = oneshot
+RemainAfterExit       = yes
+
+User                  = systemd-network
+AmbientCapabilities   = CAP_NET_ADMIN
+CapabilityBoundingSet = CAP_NET_ADMIN
+
+ExecStart             = %t/current-system/sw/bin/nft --optimize -- 'include "%E/local/nftables/%I.d/*.nft";'
