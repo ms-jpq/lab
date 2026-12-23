@@ -35,6 +35,7 @@ server {
   proxy_pass     REMOTE:$server_port;
 }
 
+# m4_ifelse(m5_literal([ENV_MTLS_TRUST]), [yes], [
 server {
   include        /etc/local/nginx/include/mtls-client.nginx;
   listen         unix:/run/local/nginx/mtls/SNI.sock;
@@ -42,5 +43,6 @@ server {
   set            $remote REMOTE:8443;
   proxy_pass     $remote;
 }
+# ])
 # m4_popdef([REMOTE], [SNI])
 # ], m5_esyscmd([awk -v ORS= 'NF' packages/*/etc/local/default/*.mtls-client.env]))

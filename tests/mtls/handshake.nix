@@ -21,6 +21,7 @@ let
     ln -s ${declarations}/packages packages
     m4 --prefix-builtins --fatal-warnings \
       -DENV_MACHINE=peer \
+      -DENV_MTLS_TRUST=yes \
       -DENV_MACHINES=peer.lan.router,remote.lan.router \
       -DENV_JOURNAL_HOSTS=remote.example.net \
       -DENV_PROMETHEUS_HOSTS=peer.example.net,ENV_JOURNAL_HOSTS \
@@ -146,16 +147,18 @@ in
         machine.fail(issue)
 
     machine.succeed(
-        "local-cert --mode peer --name remote.example.org --in-ca-pem /run/lab.pem "
+        "local-cert --mode server --name remote.example.org --in-ca-pem /run/lab.pem "
         "--out-cert /run/remote.crt --out-key /run/remote.key --out-pem /run/remote.pem"
     )
 
-    with subtest("peer and client certificate purposes"):
+    with subtest("peer, server and client certificate purposes"):
         machine.succeed("cmp /run/lab.crt /etc/local/mtls/ca.crt")
         verify = "openssl verify -CAfile /run/lab.crt -purpose "
         machine.succeed(verify + "sslclient /run/client.crt /run/peer.crt")
         machine.succeed(verify + "sslserver -verify_hostname peer.home.arpa /run/peer.crt")
         machine.fail(verify + "sslserver /run/client.crt")
+        machine.succeed(verify + "sslserver -verify_hostname llama.remote.example.org /run/remote.crt")
+        machine.fail(verify + "sslclient /run/remote.crt")
 
         machine.succeed(verify + "sslserver -verify_hostname llama.peer.home.arpa /run/peer.crt")
         machine.fail(verify + "sslserver -verify_hostname llama.peer.example.net /run/peer.crt")
@@ -185,6 +188,7 @@ in
     with subtest("unauthenticated requests never reach the console socket"):
         original = console + " --cacert /run/lab.crt"
         machine.fail(original, original + " --cert /run/other.pem")
+        machine.fail(original + " --cert /run/remote.pem")
         machine.succeed("test ! -s /var/log/nginx/admin.log")
         assert machine.succeed(original + " --cert /run/client.pem") == "admin"
         machine.succeed("test -s /var/log/nginx/admin.log")

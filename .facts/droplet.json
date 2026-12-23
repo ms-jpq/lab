@@ -6,6 +6,7 @@
   "ENV_K3S_DATASTORE_ENDPOINT": "",
   "ENV_MACHINES": [],
   "ENV_MTLS_CLIENTS": [],
+  "ENV_MTLS_TRUST": "no",
   "ENV_PRIVATE_SITES": [
     "bazarr.servarr",
     "claw",

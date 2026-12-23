@@ -20,7 +20,7 @@ let
   vars = {
     inherit machine shellrc;
     shell = {
-      inherit gpgDecrypt;
+      inherit decryptFacts gpgDecrypt;
       gpgEncrypt = "gpg --batch --default-recipient-self --armor --encrypt";
       ageEncrypt = lib.trim ''
         {

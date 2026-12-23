@@ -10,6 +10,7 @@
     "pgbouncer.freenas.home.arpa@freenas.enp1s0.pfsense.home.arpa",
     "s3.freenas.home.arpa@freenas.enp1s0.pfsense.home.arpa"
   ],
+  "ENV_MTLS_TRUST": "yes",
   "ENV_OPENVPN_REMOTES": [],
   "ENV_OVPN_TCP_CLIENT_PORT": 1194,
   "ENV_WAN_IF": "enp2s0",

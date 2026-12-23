@@ -2,6 +2,7 @@
   "ENV_AUTHORIZED_INPUT_IFS": ["enp7s0"],
   "ENV_MACVLAN_IFS": ["enp7s0"],
   "ENV_MTLS_CLIENTS": [],
+  "ENV_MTLS_TRUST": "yes",
   "ENV_NFS_EXPORTS": [],
   "ENV_NFS_MNTS": [],
   "ENV_SMB_EXPORTS": [
