@@ -3,10 +3,15 @@ server {
 
   location / {
     include       /etc/local/nginx/fastcgi_params;
+
     fastcgi_param GIT_HTTP_EXPORT_ALL 1;
     fastcgi_param GIT_PROJECT_ROOT /var/lib/local/fcgiwrap/git;
+    fastcgi_param PATH /run/current-system/sw/bin;
     fastcgi_param PATH_INFO $uri;
-    fastcgi_param SCRIPT_FILENAME /run/current-system/sw/bin/git-http-backend;
+    fastcgi_param REMOTE_USER dog;
+
+    fastcgi_param SCRIPT_FILENAME
+      /run/current-system/sw/lib/libexec/git-server/http.sh;
     fastcgi_pass  unix:/run/local/fcgiwrap/git.sock;
   }
 }

@@ -1,6 +1,7 @@
 { package, pkgs, ... }:
 let
   rules = ../../packages/nftables/etc/local/nftables;
+  dnsUnit = "1-vdummy@k3s\\x2ddns.service";
 in
 {
   name = "nftables-forward";
@@ -36,17 +37,21 @@ in
       isSystemUser = true;
       group = "squid";
     };
-    systemd.packages = [ (pkgs.linkFarm "nftables-units" { lib = ../../packages/nftables/lib; }) ];
+    systemd.packages = [
+      (pkgs.linkFarm "nftables-units" { lib = ../../packages/nftables/lib; })
+      (pkgs.linkFarm "k3s-dns-units" {
+        "lib/systemd/system/${dnsUnit}.d/0-overrides.conf" =
+          ../../packages/k3s/lib/systemd/system + "/${dnsUnit}.d/0-overrides.conf";
+      })
+    ];
     systemd.targets.sysinit.wants = [ "nftables@overlay.service" ];
-    systemd.targets.multi-user.wants = [ "1-vdummy@k3s\\x2ddns.service" ];
+    systemd.targets.multi-user.wants = [ dnsUnit ];
     systemd.units."1-vdummy@.service".text = builtins.readFile (
       ../../packages/vnet/lib/systemd/system + "/1-vdummy@.service"
     );
     environment.etc = {
       "local/vnet".source = ../../packages/vnet/etc/local/vnet;
       "local/default/k3s-dns.vdummy.env".source = ../../packages/k3s/etc/local/default/k3s-dns.vdummy.env;
-      "systemd/system/1-vdummy@k3s\\x2ddns.service.d/0-overrides.conf".source =
-        ../../packages/k3s/lib/systemd/system + "/1-vdummy@k3s\\x2ddns.service.d/0-overrides.conf";
       "local/nftables/base.d".source = rules + "/base.d";
       "local/nftables/overlay.d/0-chains.nft".source = rules + "/overlay.d/0-chains.nft";
       "local/nftables/overlay.d/3-docker.nft".source =
