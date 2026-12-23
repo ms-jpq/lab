@@ -18,10 +18,11 @@ let
   portals = pkgs.runCommand "portals.nginx" { nativeBuildInputs = [ pkgs.gnum4 ]; } ''
     ln -s ${declarations}/packages packages
     m4 --prefix-builtins --fatal-warnings \
+      -DENV_MACHINE=peer \
       -DENV_MACHINES=peer.lan.router \
       -DENV_JOURNAL_HOSTS=peer.example.net \
       -DENV_PROMETHEUS_HOSTS=ENV_JOURNAL_HOSTS \
-      -DENV_MTLS_CLIENTS=llama:peer.home.arpa@127.0.0.1 \
+      -DENV_MTLS_CLIENTS=llama.peer.home.arpa@127.0.0.1 \
       ${../../packages/unix/share/m4}/prelude.m4 \
       ${../../packages/mtls/etc/local/nginx/stream.d/1-mtls.m4.nginx} > "$out"
   '';
@@ -170,15 +171,16 @@ in
         machine.succeed("test -s /var/log/nginx/admin.log")
 
     with subtest("package and machine clients share the same listener template"):
-        for name in ["console.peer.lan.router.home.arpa", "journal.peer.example.net", "metrics.peer.example.net"]:
+        for name in ["console.peer.home.arpa", "journal.peer.home.arpa", "metrics.peer.home.arpa"]:
             machine.succeed(f"test -S /run/local/nginx/mtls/{name}.sock")
 
     with subtest("the listener verifies the service independently of its routing domain"):
         assert machine.succeed(
-            "curl -fsS --max-time 5 --unix-socket /run/local/nginx/mtls/llama.127.0.0.1.sock http://localhost/v1/models"
+            "curl -fsS --max-time 5 --unix-socket /run/local/nginx/mtls/llama.peer.home.arpa.sock http://localhost/v1/models"
         ) == "llama/v1/models"
 
     with subtest("SNI selects the service independently of HTTP Host"):
+        machine.fail(portal("llama.wrong.home.arpa", "/") + " --insecure --cert /run/client.pem")
         for service, uri in [("llama", "/v1/models?q=1"), ("otlp", "/v1/traces"), ("metrics", "/metrics"), ("journal", "/entries?follow")]:
             request = portal(service + ".peer.home.arpa", uri) + " --cacert /run/lab.crt -H 'Host: console.dogs.test'"
             machine.fail(request)
@@ -188,16 +190,18 @@ in
         for name in ["peer.home.arpa", "unknown.peer.home.arpa", "journal.peer.home.arpa"]:
             machine.fail(portal(name, "/admin") + " --cacert /run/lab.crt --cert /run/client.pem")
 
-    with subtest("replacing the CA and server credential revokes the old client"):
+    with subtest("the same service and machine accept a new suffix after certificate rotation"):
         machine.succeed(
-            "local-cert --mode peer --name peer.home.arpa --in-ca-pem /run/foreign.pem "
+            "local-cert --mode peer --name peer.example.net --in-ca-pem /run/foreign.pem "
             "--out-cert /run/rotated.crt --out-key /run/rotated.key --out-pem /run/peer.pem",
             "install -m 0644 /run/foreign.crt /etc/local/mtls/ca.crt",
             "systemctl restart nginx.service",
         )
         machine.wait_for_open_port(8443)
-        rotated = console + " --cacert /run/foreign.crt"
-        machine.fail(original + " --cert /run/other.pem", rotated + " --cert /run/client.pem")
+        rotated = portal("console.peer.example.net", "/admin")
+        machine.fail(rotated + " --cacert /run/lab.crt --cert /run/other.pem")
+        rotated += " --cacert /run/foreign.crt"
+        machine.fail(rotated + " --cert /run/client.pem", console + " --cacert /run/foreign.crt --cert /run/other.pem")
         assert machine.succeed(rotated + " --cert /run/other.pem") == "admin"
         assert machine.succeed("wc -l < /var/log/nginx/admin.log").strip() == "2"
   '';

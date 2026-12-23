@@ -1,5 +1,5 @@
 server {
   listen     [::]:5432 ipv6only=off ssl;
   ssl_alpn   postgresql;
-  proxy_pass unix:/run/local/nginx/mtls/pgbouncer.freenas.enp1s0.pfsense.home.arpa.sock;
+  proxy_pass unix:/run/local/nginx/mtls/pgbouncer.freenas.home.arpa.sock;
 }

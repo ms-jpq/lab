@@ -24,7 +24,7 @@ TIMEOUT="$3"
 CAT=(
   curl
   --fail
-  --unix-socket "/run/local/nginx/mtls/journal.$HOST.sock"
+  --unix-socket "/run/local/nginx/mtls/$HOST.sock"
   --no-buffer
   --no-progress-meter
   --header 'Accept: application/vnd.fdo.journal'
@@ -38,7 +38,7 @@ if [[ -f $JOURNAL ]]; then
     CAT+=(--header "Range: entries=$CURSOR:1:")
   fi
 fi
-CAT+=(-- "http://journal.$HOST/entries?follow")
+CAT+=(-- "http://$HOST/entries?follow")
 
 RTAIL=(
   chronic

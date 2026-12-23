@@ -1,13 +1,15 @@
 # m5_for([MACH], [
+# m4_pushdef([PEER], m4_regexp(MACH, [^[^.]+], [\&]))
 server {
   server_name       MACH.*;
   listen            unix:/run/local/nginx/gateway-https.sock;
 
   proxy_pass_header Content-Security-Policy;
   set               $nginx_backend
-    http://unix:/run/local/nginx/mtls/console.MACH.home.arpa.sock;
+    http://unix:/run/local/nginx/mtls/console.PEER.home.arpa.sock;
   include           /etc/local/nginx/include/proxy-nginx.nginx;
 }
 
+# m4_popdef([PEER])
 # ], m5_assert([ENV_MACHINES]))
 include /dev/null;

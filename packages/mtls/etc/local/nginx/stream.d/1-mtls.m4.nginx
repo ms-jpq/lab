@@ -10,7 +10,7 @@ server {
 # m4_pushdef([TARGET], m4_patsubst(SERVER, [^[^:]+:], []))
 server {
   listen      [[::]]:8443 ssl proxy_protocol;
-  server_name SERVICE.*;
+  server_name SERVICE.m5_literal([ENV_MACHINE]).*;
   include     /etc/local/nginx/include/mtls-server.nginx;
   proxy_pass  TARGET;
 }
@@ -18,15 +18,14 @@ server {
 # ], m5_esyscmd([awk -F= '$1 == "ENV_MTLS_SERVERS" { printf "%s,", $2 }' packages/*/etc/local/default/*.mtls.env]))
 
 # m5_for([CLIENT], [
-# m4_pushdef([SERVICE], m4_regexp(CLIENT, [^[^:]+], [\&]))
-# m4_pushdef([DOMAIN], m4_regexp(CLIENT, [:\([^@]+\)@], [\1]))
+# m4_pushdef([SNI], m4_regexp(CLIENT, [^[^@]+], [\&]))
 # m4_pushdef([REMOTE], m4_regexp(CLIENT, [@\(.+\)$], [\1]))
 server {
   include        /etc/local/nginx/include/mtls-client.nginx;
-  listen         unix:/run/local/nginx/mtls/SERVICE.REMOTE.sock;
-  proxy_ssl_name SERVICE.DOMAIN;
+  listen         unix:/run/local/nginx/mtls/SNI.sock;
+  proxy_ssl_name SNI;
   set            $remote REMOTE:8443;
   proxy_pass     $remote;
 }
-# m4_popdef([REMOTE], [DOMAIN], [SERVICE])
+# m4_popdef([REMOTE], [SNI])
 # ], m5_esyscmd([awk -F= '$1 == "ENV_MTLS_CLIENTS" { printf "%s", $2 }' packages/*/etc/local/default/*.mtls.env])m5_assert([ENV_MTLS_CLIENTS]))
