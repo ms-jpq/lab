@@ -16,6 +16,17 @@ in
     guacamole-server = {
       enable = true;
       inherit host;
+      # TODO: GUACAMOLE-2328
+      package = pkgs.guacamole-server.overrideAttrs (
+        old:
+        pkgs.lib.optionalAttrs (old.version == "1.6.0-unstable-2026-08-16") {
+          version = "1.6.0-unstable-2026-09-11";
+          src = fetchTarball {
+            url = "https://codeload.github.com/apache/guacamole-server/tar.gz/9111f16fd1a88c4222dc825da4e8d5a25a97b232";
+            sha256 = "sha256-bbJtRhlRhQgxpAGl7s0W+0Hq+VkqEs7W2SYf93WIy6s=";
+          };
+        }
+      );
     };
     guacamole-client = {
       enable = true;
@@ -25,7 +36,6 @@ in
     tomcat = {
       jdk = pkgs.jre_headless;
       baseDir = "/run/tomcat";
-      serverXml = builtins.readFile ./server.xml;
     };
   };
 }
