@@ -1,0 +1,25 @@
+[Unit]
+Description           = Configure network link -- %I
+StopWhenUnneeded      = yes
+
+[Service]
+Type                  = oneshot
+RemainAfterExit       = yes
+User                  = systemd-network
+AmbientCapabilities   = CAP_NET_ADMIN
+CapabilityBoundingSet = CAP_NET_ADMIN
+ReadWritePaths        = %t/systemd/network
+ExecSearchPath        = %t/current-system/sw/bin
+
+Environment           = IFACE=%I
+Environment           = NETWORK=%t/systemd/network/0-%I.network
+
+ExecStart             = envsubst2.sh ${NETWORK} %E/local/netns/@LINK.network
+ExecStart             = networkctl reload
+ExecStart             = %t/current-system/systemd/lib/systemd/systemd-networkd-wait-online --interface=%I:routable --timeout=15
+
+ExecReload            = envsubst2.sh ${NETWORK} %E/local/netns/@LINK.network
+ExecReload            = networkctl reload
+ExecReload            = %t/current-system/systemd/lib/systemd/systemd-networkd-wait-online --interface=%I:routable --timeout=15
+
+ExecStopPost          = rm -fr -- ${NETWORK}

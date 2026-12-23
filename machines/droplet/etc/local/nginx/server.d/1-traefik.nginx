@@ -1,7 +1,9 @@
+set $traefik_dashboard http://traefik.kube-system.svc.cluster.local:8080;
+
 location /api {
-  proxy_pass http://127.0.0.1:9000;
+  proxy_pass $traefik_dashboard;
 }
 
 location /dashboard {
-  proxy_pass http://127.0.0.1:9000;
+  proxy_pass $traefik_dashboard;
 }

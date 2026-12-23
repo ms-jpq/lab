@@ -35,6 +35,25 @@ SETTINGS="${SETTINGS//$'\n'/,}"
 ADDRESSES="${SETTINGS//[[:space:]]/}"
 
 : "${ADDRESSES:?}"
+IPV4_IF=
+IPV6_IF=
+IFS=, read -r -a ADDRS <<< "$ADDRESSES"
+for ADDR in "${ADDRS[@]}"; do
+  case "$ADDR" in
+  *:*)
+    test -z "$IPV6_IF"
+    IPV6_IF="$ADDR"
+    ;;
+  *.*)
+    test -z "$IPV4_IF"
+    IPV4_IF="$ADDR"
+    ;;
+  *)
+    printf -- 'Invalid WireGuard address: %s\n' "$ADDR" >&2
+    exit 1
+    ;;
+  esac
+done
 
 if [[ $1 == up ]]; then
   ip link add dev "$ENV_NETDEV" type wireguard
@@ -45,5 +64,5 @@ fi
 wg syncconf "$ENV_NETDEV" /dev/stdin <<< "$WGC"
 wg set "$ENV_NETDEV" fwmark "$FWMARK"
 
-printf -- 'ENV_NETDEV=%s\nENV_NETNS_ADDRS=%s\n' "$ENV_NETDEV" "$ADDRESSES" > "$PROVIDER_ENV.new"
+printf -- 'ENV_NETDEV=%s\nIPV4_IF=%s\nIPV6_IF=%s\n' "$ENV_NETDEV" "$IPV4_IF" "$IPV6_IF" > "$PROVIDER_ENV.new"
 mv -f -- "$PROVIDER_ENV.new" "$PROVIDER_ENV"

@@ -1,11 +1,13 @@
-# Network NS Startup
+# Network Namespace Startup
 
 ```text
 1-netns@
     |
-    +--> 1-netns-dns-tcp@ -----------------------+
-    |                                            |
-    +--> 1-netns-dns-udp@ -----------------------+--> 1-netns-route@ --> ENV_NETNS_SERVICES
-    |                                            |
-    +--> ENV_NETNS_PROVIDER --> 1-netns-move@ ---+
+    +--> ENV_NETNS_PROVIDER --> 1-netns-move@ --+
+    |                                           +--> 1-vnet-link@ --+
+    +--> 1-netns-networkd@ ---------------------+                   |
+    |                                                               |
+    +--> 1-netns-dns-tcp@ ------------------------------------------+--> ENV_NETNS_SERVICES
+    |                                                               |
+    +--> 1-netns-dns-udp@ ------------------------------------------+
 ```

@@ -1,0 +1,19 @@
+[Match]
+Name                    = ${IFACE}
+
+[Network]
+ConfigureWithoutCarrier = yes
+LinkLocalAddressing     = no
+IPv6AcceptRA            = no
+
+[Address]
+Address                 = ${IPV4_IF}
+
+[Address]
+Address                 = ${IPV6_IF}
+
+[Route]
+Destination             = 0.0.0.0/0
+
+[Route]
+Destination             = ::/0

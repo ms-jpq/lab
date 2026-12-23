@@ -2,7 +2,8 @@ server {
   server_name       ~^.*$;
   listen            unix:/run/local/nginx/gateway-https.sock;
 
-  set               $nginx_backend http://127.0.0.1:8008;
+  set               $nginx_backend
+    http://traefik.kube-system.svc.cluster.local:8000;
   proxy_set_header  Accept-Encoding "";
   proxy_pass_header Content-Security-Policy;
   include           /etc/local/nginx/http.d/0-proxy-headers.nginx;

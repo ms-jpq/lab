@@ -1,0 +1,24 @@
+[Unit]
+Description            = Networkd inside network namespace -- %I
+StopWhenUnneeded       = yes
+
+BindsTo                = 1-netns@%i.service
+After                  = 1-netns@%i.service
+
+[Service]
+Type                   = notify
+FileDescriptorStoreMax = 512
+User                   = systemd-network
+AmbientCapabilities    = CAP_NET_ADMIN CAP_NET_RAW
+CapabilityBoundingSet  = CAP_NET_ADMIN CAP_NET_RAW
+
+NetworkNamespacePath   = %t/netns/%I
+RuntimeDirectory       = local/netns/networkd/%I/network local/netns/networkd/%I/netif
+BindPaths              = %t/local/netns/networkd/%I/network:%t/systemd/network
+BindPaths              = %t/local/netns/networkd/%I/netif:%t/systemd/netif
+ReadWritePaths         = %t/systemd/network %t/systemd/netif
+ReadOnlyPaths          = /sys
+TemporaryFileSystem    = %E/systemd/network:ro
+InaccessiblePaths      = -%t/dbus
+
+ExecStart              = %t/current-system/systemd/lib/systemd/systemd-networkd
