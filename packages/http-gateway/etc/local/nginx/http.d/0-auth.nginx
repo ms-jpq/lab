@@ -25,12 +25,6 @@ server {
     auth_basic_user_file /run/credentials/nginx.service/gateway.htpasswd;
     try_files            /dev/null =204;
   }
-
-  location ~ ^/(?<realm>[a-z0-9_-]+)$ {
-    auth_basic           $realm;
-    auth_basic_user_file /run/credentials/nginx.service/$realm.htpasswd;
-    try_files            /dev/null =204;
-  }
 }
 
 server {

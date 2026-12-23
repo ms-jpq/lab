@@ -9,6 +9,7 @@ in
   nodes.firewall = {
     networking.useDHCP = false;
     systemd.network.enable = true;
+    services.resolved.enable = false;
     networking.dhcpcd.denyInterfaces = [
       "guest"
       "backend"
