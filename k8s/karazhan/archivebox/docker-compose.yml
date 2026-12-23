@@ -3,6 +3,7 @@ services:
   archivebox:
     image: ghcr.io/archivebox/archivebox:latest
     labels:
+      kompose.volume.storage-class-name: nfs
       kompose.controller.type: statefulset
       kompose.service.expose: archive.${DOMAIN}
     environment:
@@ -22,4 +23,7 @@ services:
       - --quick-init
       - 0.0.0.0:8000
     volumes:
-      - /var/lib/local/${COMPOSE_PROJECT_NAME}:/data
+      - data:/data
+
+volumes:
+  data:

@@ -5,11 +5,14 @@ services:
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: dash.${DOMAIN}
-      kompose.volume.type: hostPath
+      kompose.volume.storage-class-name: nfs
     environment:
       PASSWORD:
     ports:
       - 5005
     volumes:
       # - /var/run/docker.sock:/var/run/docker.sock:ro
-      - /var/lib/local/flame:/app/data
+      - data:/app/data
+
+volumes:
+  data:

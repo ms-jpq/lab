@@ -46,7 +46,7 @@ services:
     image: docker.io/nousresearch/hermes-agent:latest
     labels:
       kompose.controller.type: statefulset
-      kompose.volume.type: hostPath
+      kompose.volume.storage-class-name: nfs
     environment:
       HERMES_DASHBOARD: 1
       HERMES_DASHBOARD_SESSION_TOKEN:
@@ -57,4 +57,7 @@ services:
     ports:
       - *port
     volumes:
-      - /var/lib/local/hermes:/opt/data
+      - data:/opt/data
+
+volumes:
+  data:

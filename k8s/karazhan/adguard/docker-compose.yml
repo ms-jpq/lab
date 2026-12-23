@@ -3,13 +3,15 @@ services:
   adguard:
     image: docker.io/adguard/adguardhome:latest
     labels:
+      kompose.volume.storage-class-name: nfs
       kompose.controller.type: statefulset
       kompose.service.expose: dns.${DOMAIN}
     ports:
       - 3000
     volumes:
-      - /var/lib/local/${COMPOSE_PROJECT_NAME}:/opt/adguardhome/conf
+      - config:/opt/adguardhome/conf
       - data:/opt/adguardhome/work
 
 volumes:
+  config:
   data:

@@ -3,6 +3,7 @@ services:
   changedetection:
     image: ghcr.io/dgtlmoon/changedetection.io:latest
     labels:
+      kompose.volume.storage-class-name: nfs
       kompose.service.expose: changes.${DOMAIN}
     environment:
       BASE_URL:
@@ -10,4 +11,7 @@ services:
       HTTP_PROXY: socks5://cloudflare-warp.external-names.svc.cluster.local:1080
       USE_X_SETTINGS: 1
     volumes:
-      - /var/lib/local/${COMPOSE_PROJECT_NAME}:/datastore
+      - data:/datastore
+
+volumes:
+  data:

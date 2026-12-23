@@ -21,7 +21,7 @@ services:
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: prowlarr.servarr.${DOMAIN}
-      kompose.volume.type: hostPath
+      kompose.volume.storage-class-name: nfs
     environment:
       PROWLARR__AUTH__METHOD: External
       PROWLARR__LOG__DBENABLED: false
@@ -34,7 +34,7 @@ services:
     ports:
       - 9696
     volumes:
-      - /var/lib/local/servarr/prowlarr:/config
+      - prowlarr:/config
 
   # http://sonarr.komposed-servarr.svc.cluster.local:8989
   sonarr:
@@ -42,7 +42,7 @@ services:
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: sonarr.servarr.${DOMAIN}
-      kompose.volume.type: hostPath
+      kompose.volume.storage-class-name: nfs
     environment:
       SONARR__AUTH__METHOD: External
       SONARR__LOG__DBENABLED: false
@@ -55,8 +55,8 @@ services:
     ports:
       - 8989
     volumes:
-      - /var/lib/local/servarr/sonarr:/config
-      - /var/lib/local/servarr/media:/media
+      - sonarr:/config
+      - media:/media
 
   # http://radarr.komposed-servarr.svc.cluster.local:7878
   radarr:
@@ -64,7 +64,7 @@ services:
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: radarr.servarr.${DOMAIN}
-      kompose.volume.type: hostPath
+      kompose.volume.storage-class-name: nfs
     environment:
       RADARR__AUTH__METHOD: External
       RADARR__LOG__DBENABLED: false
@@ -77,8 +77,8 @@ services:
     ports:
       - 7878
     volumes:
-      - /var/lib/local/servarr/radarr:/config
-      - /var/lib/local/servarr/media:/media
+      - radarr:/config
+      - media:/media
 
   # http://lidarr.komposed-servarr.svc.cluster.local:8686
   lidarr:
@@ -86,7 +86,7 @@ services:
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: lidarr.servarr.${DOMAIN}
-      kompose.volume.type: hostPath
+      kompose.volume.storage-class-name: nfs
     environment:
       LIDARR__AUTH__METHOD: External
       LIDARR__LOG__DBENABLED: false
@@ -99,8 +99,8 @@ services:
     ports:
       - 8686
     volumes:
-      - /var/lib/local/servarr/lidarr:/config
-      - /var/lib/local/servarr/media:/media
+      - lidarr:/config
+      - media:/media
 
   # http://bazarr.komposed-servarr.svc.cluster.local:6767
   bazarr:
@@ -108,7 +108,7 @@ services:
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: bazarr.servarr.${DOMAIN}
-      kompose.volume.type: hostPath
+      kompose.volume.storage-class-name: nfs
     environment:
       POSTGRES_DATABASE: bazarr
       POSTGRES_ENABLED: true
@@ -119,8 +119,8 @@ services:
     ports:
       - 6767
     volumes:
-      - /var/lib/local/servarr/bazarr:/config
-      - /var/lib/local/servarr/media:/media
+      - bazarr:/config
+      - media:/media
 
   # http://byparr.komposed-servarr.svc.cluster.local:8191
   byparr:
@@ -135,7 +135,7 @@ services:
     image: docker.io/library/postgres:18
     labels:
       kompose.controller.type: statefulset
-      kompose.volume.type: hostPath
+      kompose.volume.storage-class-name: nfs
     environment:
       POSTGRES_PASSWORD: *pg-creds
       POSTGRES_USER: *pg-creds
@@ -145,8 +145,17 @@ services:
       - source: init
         target: /docker-entrypoint-initdb.d/init.sql
     volumes:
-      - /var/lib/local/servarr/postgresql:/var/lib/postgresql
+      - postgresql:/var/lib/postgresql
 
 configs:
   init:
     file: ./init.sql
+
+volumes:
+  bazarr:
+  lidarr:
+  media:
+  postgresql:
+  prowlarr:
+  radarr:
+  sonarr:

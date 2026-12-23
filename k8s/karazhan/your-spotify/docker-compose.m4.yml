@@ -60,7 +60,7 @@ services:
     image: docker.io/library/mongo:8
     labels:
       kompose.controller.type: statefulset
-      kompose.volume.type: hostPath
+      kompose.volume.storage-class-name: nfs
     command:
       - mongod
       - --noauth
@@ -68,4 +68,7 @@ services:
     ports:
       - 27017
     volumes:
-      - /var/lib/local/your-spotify/mongo:/data/db
+      - mongo:/data/db
+
+volumes:
+  mongo:

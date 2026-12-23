@@ -5,11 +5,15 @@ services:
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: music.${DOMAIN}
-      kompose.volume.type: hostPath
+      kompose.volume.storage-class-name: nfs
     environment:
       ND_ENABLETRANSCODINGCONFIG: true
     ports:
       - 4533
     volumes:
-      - /var/lib/local/navidrome:/data
-      - /var/lib/local/rclone/music:/music:ro
+      - data:/data
+      - music:/music:ro
+
+volumes:
+  data:
+  music:
