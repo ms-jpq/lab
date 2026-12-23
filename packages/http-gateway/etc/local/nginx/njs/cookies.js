@@ -88,13 +88,8 @@ export const cookieUser = (r) => {
     const [username, expiry] = partition(plain ?? "", ":", true) ?? []
     const exp = Number(expiry)
     const user = parseUser(username ?? "")
-    switch (true) {
-      case !Number.isFinite(exp):
-      case exp <= Date.now():
-      case user === undefined:
-        continue
-      default:
-        return user
+    if (Number.isFinite(exp) && exp > Date.now() && user !== undefined) {
+      return user
     }
   }
   return undefined

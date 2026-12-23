@@ -1,6 +1,6 @@
 import { deepEqual, equal, match, ok } from "node:assert/strict"
 import { execFileSync, spawn } from "node:child_process"
-import { randomBytes } from "node:crypto"
+import { createHmac, randomBytes } from "node:crypto"
 import { once } from "node:events"
 import { existsSync, readFileSync } from "node:fs"
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
@@ -131,6 +131,15 @@ before(async () => {
 })
 
 const accounts = `spot:{PLAIN}${password}\n`
+const sessionCookie = (payload: string, key = accounts): string => {
+  const signature = createHmac("sha256", key)
+    .update(`\x00${host}\x00${payload}`)
+    .digest("base64")
+  return `__Secure-htpasswd=${signature}.${Buffer.from(payload).toString("base64")}`
+}
+const future = Date.now() + 3_600_000
+const validSession = sessionCookie(`spot:${future}`)
+
 const start = async (htpasswd = accounts): Promise<void> => {
   const credentials = join(dir, "machines/test/etc/local/credentials")
   await mkdir(credentials, { recursive: true })
@@ -212,7 +221,34 @@ test("the allowlist applies to its configured host and path", async () => {
   equal((await send("/public/dogs")).status, 200)
   equal((await send("/public/dogs", { hostname: "cats.test" })).status, 401)
   equal((await send("/publicity")).status, 401)
+  equal((await send("/private?next=/public/dogs")).status, 401)
+  equal((await send("/public")).status, 401)
 })
+test("public routes receive no claimed identity or session cookies", async () => {
+  const res = await send("/public/dogs", {
+    headers: {
+      "X-Forwarded-User": "guest",
+      Cookie: `theme=dark; ${validSession}; htpasswd=old`,
+    },
+  })
+  equal(res.status, 200)
+  equal(res.body, "||theme=dark")
+})
+for (const [reason, Authorization] of [
+  ["missing credentials", "Basic"],
+  ["wrong scheme", "Bearer " + basic.slice(6)],
+  ["wrong password", "Basic " + Buffer.from("spot:wrong").toString("base64")],
+  ["missing password", "Basic " + Buffer.from("spot:").toString("base64")],
+] as const) {
+  test(`private route denies ${reason}`, async () => {
+    const res = await send("/private", {
+      headers: { Authorization, "X-Forwarded-User": "guest" },
+    })
+    equal(res.status, 401)
+    equal(res.headers["www-authenticate"], 'Basic realm="-"')
+    equal(res.headers["set-cookie"], undefined)
+  })
+}
 test("only the verified identity reaches the backend", async () => {
   const res = await send("/private", {
     headers: {
@@ -224,22 +260,44 @@ test("only the verified identity reaches the backend", async () => {
   equal(res.status, 200)
   equal(res.body, "spot||theme=dark; lang=en")
 })
-test("login requires same-origin evidence before issuing a session", async () => {
-  for (const headers of [
-    {},
+for (const [reason, headers] of [
+  ["missing origin and referer", {}],
+  [
+    "foreign origin despite local referer",
     { Origin: "https://cats.test", Referer: "https://dogs.test/" },
-  ] as Record<string, string>[]) {
+  ],
+  ["opaque origin", { Origin: "null" }],
+  ["different scheme", { Origin: "http://dogs.test" }],
+  ["different port", { Origin: "https://dogs.test:8443" }],
+  ["foreign referer", { Referer: "https://cats.test/" }],
+  [
+    "referer with a shared host prefix",
+    { Referer: "https://dogs.test.cats.test/" },
+  ],
+] as const) {
+  test(`login rejects ${reason}`, async () => {
     const res = await send(login, { headers, body: form() })
     equal(res.status, 403)
     equal(res.headers["set-cookie"], undefined)
-  }
-  const res = await send(login, {
-    headers: { Origin: "https://dogs.test" },
-    body: form("/", "wrong"),
   })
-  equal(res.status, 401)
-  equal(res.headers["set-cookie"], undefined)
-})
+}
+for (const [reason, body] of [
+  ["wrong password", form("/", "wrong")],
+  ["empty form", ""],
+  ["missing username", new URLSearchParams({ password }).toString()],
+  ["missing password", "username=spot"],
+  ["duplicate username", form() + "&username=guest"],
+  ["duplicate password", form() + "&password=wrong"],
+] as const) {
+  test(`login denies ${reason}`, async () => {
+    const res = await send(login, {
+      headers: { Origin: "https://dogs.test" },
+      body,
+    })
+    equal(res.status, 401)
+    equal(res.headers["set-cookie"], undefined)
+  })
+}
 test("failed browser login shows the form again with the original destination", async () => {
   const res = await send(login, {
     headers: { Origin: "https://dogs.test", Accept: "text/html" },
@@ -316,6 +374,8 @@ test("an empty account list leaves public routes available and denies login", as
   try {
     await start("")
     equal((await send("/public/dogs")).status, 200)
+    const Cookie = sessionCookie(`spot:${Date.now() + 60_000}`, "")
+    equal((await send("/private", { headers: { Cookie } })).status, 401)
     const res = await send(login, {
       headers: { Origin: "https://dogs.test" },
       body: form(),
@@ -329,20 +389,30 @@ test("an empty account list leaves public routes available and denies login", as
     await start()
   }
 })
-test("login returns to a local path", async () => {
-  for (const [redirect, path] of [
-    ["https://dogs.test/home", "/home"],
-    ["https://cats.test/", "/"],
-    ["//cats.test", "/"],
-  ] as const) {
+for (const [redirect, path] of [
+  ["/profile?dog=spot&age=3", "/profile?dog=spot&age=3"],
+  ["https://dogs.test/home", "/home"],
+  ["https://cats.test/", "/"],
+  ["//cats.test", "/"],
+  ["https://dogs.test//cats.test", "/"],
+  ["/\\cats.test", "/"],
+  ["http://dogs.test/home", "/"],
+  ["https://dogs.test.cats.test/home", "/"],
+  ["relative", "/"],
+  ["", "/"],
+  ["/home\tpage", "/"],
+  ["/home\npage", "/"],
+  ["/home\rpage", "/"],
+] as const) {
+  test(`login keeps redirect ${JSON.stringify(redirect)} local`, async () => {
     const res = await send(login, {
       headers: { Referer: "https://dogs.test/" },
       body: form(redirect),
     })
     equal(res.status, 303)
     equal(res.headers.location, "https://dogs.test" + path)
-  }
-})
+  })
+}
 test("logout clears both cookies", async () => {
   const res = await send("/die/die/die")
   equal(res.status, 307)
@@ -361,15 +431,58 @@ test("login page escapes the requested URI", async () => {
   match(res.body, /value="\/private\?a=1&amp;b=2"/)
 })
 
-test("invalid sessions cannot supply an upstream identity", async () => {
-  for (const Cookie of [
-    "__Secure-htpasswd=invalid",
-    "__Secure-htpasswd=AA==.AA==",
-  ]) {
+test("a current signed session supplies only its verified identity", async () => {
+  const res = await send("/private", {
+    headers: { Cookie: validSession, "X-Forwarded-User": "guest" },
+  })
+  equal(res.status, 200)
+  equal(res.body, "spot||")
+})
+
+for (const [reason, Cookie] of [
+  ["missing signature separator", "__Secure-htpasswd=invalid"],
+  ["short signature", "__Secure-htpasswd=AA==.AA=="],
+  ["different key", sessionCookie(`spot:${future}`, "old accounts")],
+  ["empty payload", sessionCookie("")],
+  ["missing separator", sessionCookie("spot")],
+  ["missing expiry", sessionCookie("spot:")],
+  ["expired", sessionCookie(`spot:${Date.now() - 1}`)],
+  ["zero expiry", sessionCookie("spot:0")],
+  ["negative expiry", sessionCookie("spot:-1")],
+  ["invalid expiry", sessionCookie("spot:tomorrow")],
+  ["infinite expiry", sessionCookie("spot:Infinity")],
+  ["overflowing expiry", sessionCookie("spot:1e999")],
+  ["empty username", sessionCookie(`:${future}`)],
+  ["leading whitespace", sessionCookie(` spot:${future}`)],
+  ["trailing whitespace", sessionCookie(`spot :${future}`)],
+  ["colon in username", sessionCookie(`spot:guest:${future}`)],
+  ["tab in username", sessionCookie(`sp\tot:${future}`)],
+  ["newline in username", sessionCookie(`sp\not:${future}`)],
+  ["carriage return in username", sessionCookie(`sp\rot:${future}`)],
+  ["NUL in username", sessionCookie(`sp\x00ot:${future}`)],
+  ["DEL in username", sessionCookie(`sp\x7fot:${future}`)],
+  ["HTTP cookie on HTTPS", validSession.replace("__Secure-", "")],
+] as const) {
+  test(`session rejected for ${reason}`, async () => {
     const res = await send("/private", { headers: { Cookie } })
     equal(res.status, 401)
     equal(res.headers["set-cookie"], undefined)
-  }
+  })
+}
+
+test("an expired cookie cannot hide a current session", async () => {
+  const Cookie = `${sessionCookie("rover:1")}; ${validSession}; theme=dark`
+  const res = await send("/private", { headers: { Cookie } })
+  equal(res.status, 200)
+  equal(res.body, "spot||theme=dark")
+})
+
+test("an expired session falls back to verified Basic credentials", async () => {
+  const res = await send("/private", {
+    headers: { Cookie: sessionCookie("rover:1"), Authorization: basic },
+  })
+  equal(res.status, 200)
+  equal(res.body, "spot||")
 })
 
 test("stream preread distinguishes SSH from VPN traffic", async () => {
