@@ -1,0 +1,33 @@
+[Unit]
+Description           = Dummy interface -- %I
+StopWhenUnneeded      = yes
+
+AssertPathExists      = !/sys/class/net/%I
+AssertPathExists      = !%t/systemd/network/0-%I.netdev
+AssertPathExists      = !%t/systemd/network/0-%I.network
+
+BindsTo               = systemd-networkd.service
+After                 = systemd-networkd.service
+
+[Service]
+Type                  = oneshot
+RemainAfterExit       = yes
+ReadWritePaths        = %t/systemd/network
+User                  = systemd-network
+AmbientCapabilities   = CAP_NET_ADMIN
+CapabilityBoundingSet = CAP_NET_ADMIN
+
+EnvironmentFile       = %E/local/default/%I.vdummy.env
+Environment           = IFACE=%I
+Environment           = NETDEV=%t/systemd/network/0-%I.netdev
+Environment           = NETWORK=%t/systemd/network/0-%I.network
+
+ExecSearchPath        = %t/current-system/sw/bin
+ExecStartPre          = envsubst2.sh ${NETWORK} %E/local/vnet/@DUMMY.network
+ExecStartPre          = envsubst2.sh ${NETDEV} %E/local/vnet/@DUMMY.netdev
+
+ExecStart             = flock -- %t/systemd/network networkctl reload
+ExecStart             = %t/current-system/systemd/lib/systemd/systemd-networkd-wait-online --interface=${IFACE}:routable --timeout=15
+
+ExecStopPost          = rm -fr -- ${NETDEV} ${NETWORK}
+ExecStopPost          = -networkctl delete -- ${IFACE}

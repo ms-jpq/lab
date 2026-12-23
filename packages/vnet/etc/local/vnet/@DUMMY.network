@@ -1,0 +1,15 @@
+[Match]
+Name                    = ${IFACE}
+
+[Network]
+ConfigureWithoutCarrier = yes
+LinkLocalAddressing     = no
+IPv6AcceptRA            = no
+
+[Address]
+Address                 = ${IPV6_IF}
+NFTSet                  = ${NFTSET_V6}
+
+[Address]
+Address                 = ${IPV4_IF}
+NFTSet                  = ${NFTSET_V4}

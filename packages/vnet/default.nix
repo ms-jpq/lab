@@ -43,6 +43,19 @@
       replace = true;
     }
     {
+      unit = "1-vdummy@";
+      patterns = [
+        "etc/local/vnet/@DUMMY[.]netdev"
+        "etc/local/vnet/@DUMMY[.]network"
+      ];
+      replace = true;
+    }
+    {
+      unit = "1-vdummy@";
+      patterns = [ "etc/local/default/([^/]+)[.]vdummy[.]env" ];
+      replace = true;
+    }
+    {
       unit = "1-vtap@";
       patterns = [
         "etc/local/vnet/@TAP[.]netdev"
