@@ -100,8 +100,8 @@ hostnames:
     - ^forums?(\.[[^.]]+){1,}
     - ^git(\.[[^.]]+){1,}
     - ^wiki(\.[[^.]]+){1,}
-    # m5_esyscmd([./k8s/droplet/searx/proc.sed -- ./k8s/droplet/searx/domains/more.txt])
+    # m5_esyscmd([./k8s/karazhan/searx/proc.sed -- ./k8s/karazhan/searx/domains/more.txt])
   low_priority:
-    # m5_esyscmd([./k8s/droplet/searx/proc.sed -- ./k8s/droplet/searx/domains/ew.txt])
+    # m5_esyscmd([./k8s/karazhan/searx/proc.sed -- ./k8s/karazhan/searx/domains/ew.txt])
   remove:
-    # m5_esyscmd([./k8s/droplet/searx/proc.sed -- ./k8s/droplet/searx/domains/die.txt])
+    # m5_esyscmd([./k8s/karazhan/searx/proc.sed -- ./k8s/karazhan/searx/domains/die.txt])
