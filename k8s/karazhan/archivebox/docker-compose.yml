@@ -3,7 +3,7 @@ services:
   archivebox:
     image: ghcr.io/archivebox/archivebox:latest
     labels:
-      kompose.volume.storage-class-name: nfs
+      kompose.volume.storage-class-name: nfs-hard
       kompose.controller.type: statefulset
       kompose.service.expose: archive.${DOMAIN}
     environment:

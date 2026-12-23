@@ -46,7 +46,7 @@ services:
     image: docker.io/nousresearch/hermes-agent:latest
     labels:
       kompose.controller.type: statefulset
-      kompose.volume.storage-class-name: nfs
+      kompose.volume.storage-class-name: nfs-hard
     environment:
       HERMES_DASHBOARD: 1
       HERMES_DASHBOARD_SESSION_TOKEN:

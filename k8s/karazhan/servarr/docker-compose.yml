@@ -21,7 +21,7 @@ services:
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: prowlarr.servarr.${DOMAIN}
-      kompose.volume.storage-class-name: nfs
+      kompose.volume.storage-class-name: nfs-hard
     environment:
       PROWLARR__AUTH__METHOD: External
       PROWLARR__LOG__DBENABLED: false
@@ -42,7 +42,7 @@ services:
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: sonarr.servarr.${DOMAIN}
-      kompose.volume.storage-class-name: nfs
+      kompose.volume.storage-class-name: nfs-hard
     environment:
       SONARR__AUTH__METHOD: External
       SONARR__LOG__DBENABLED: false
@@ -63,7 +63,7 @@ services:
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: radarr.servarr.${DOMAIN}
-      kompose.volume.storage-class-name: nfs
+      kompose.volume.storage-class-name: nfs-hard
     environment:
       RADARR__AUTH__METHOD: External
       RADARR__LOG__DBENABLED: false
@@ -84,7 +84,7 @@ services:
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: lidarr.servarr.${DOMAIN}
-      kompose.volume.storage-class-name: nfs
+      kompose.volume.storage-class-name: nfs-hard
     environment:
       LIDARR__AUTH__METHOD: External
       LIDARR__LOG__DBENABLED: false
@@ -105,7 +105,7 @@ services:
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: bazarr.servarr.${DOMAIN}
-      kompose.volume.storage-class-name: nfs
+      kompose.volume.storage-class-name: nfs-hard
     environment:
       POSTGRES_DATABASE: bazarr
       POSTGRES_ENABLED: true
@@ -131,7 +131,7 @@ services:
     image: docker.io/library/postgres:18
     labels:
       kompose.controller.type: statefulset
-      kompose.volume.storage-class-name: nfs
+      kompose.volume.storage-class-name: nfs-hard
     environment:
       POSTGRES_PASSWORD: *pg-creds
       POSTGRES_USER: *pg-creds

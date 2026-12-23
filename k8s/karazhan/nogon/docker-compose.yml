@@ -4,7 +4,7 @@ services:
     image: ghcr.io/asciimoo/nogon:latest
     labels:
       kompose.controller.type: statefulset
-      kompose.volume.storage-class-name: nfs
+      kompose.volume.storage-class-name: nfs-hard
       kompose.service.expose: home.${DOMAIN}
     environment:
       # https://github.com/asciimoo/nogon/blob/master/webui/website/src/content/docs/configuration.md
@@ -28,7 +28,7 @@ services:
     image: docker.io/pgvector/pgvector:pg18
     labels:
       kompose.controller.type: statefulset
-      kompose.volume.storage-class-name: nfs
+      kompose.volume.storage-class-name: nfs-hard
     environment:
       POSTGRES_DB: ${COMPOSE_PROJECT_NAME}
       POSTGRES_PASSWORD: ${COMPOSE_PROJECT_NAME}

@@ -3,7 +3,7 @@ services:
   adguard:
     image: docker.io/adguard/adguardhome:latest
     labels:
-      kompose.volume.storage-class-name: nfs
+      kompose.volume.storage-class-name: nfs-hard
       kompose.controller.type: statefulset
       kompose.service.expose: dns.${DOMAIN}
     ports:

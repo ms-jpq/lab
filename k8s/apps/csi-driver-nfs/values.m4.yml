@@ -1,12 +1,21 @@
 ---
 csi-driver-nfs:
-  storageClass:
-    create: true
-    name: nfs
-    parameters:
-      server: m5_literal([ENV_NFS_SERVER])
-      share: m5_literal([ENV_NFS_SHARE])
-      subDir: ${pvc.metadata.namespace}/${pvc.metadata.name}
-    reclaimPolicy: Retain
-    mountOptions:
-      - nfsvers=4.2
+  storageClasses:
+    - name: nfs-hard
+      parameters: &parameters
+        server: m5_literal([ENV_NFS_SERVER])
+        share: m5_literal([ENV_NFS_SHARE])
+        subDir: ${pvc.metadata.namespace}/${pvc.metadata.name}
+      reclaimPolicy: Retain
+      mountOptions:
+        - nfsvers=4.2
+        - hard
+
+    - name: nfs-soft
+      parameters: *parameters
+      reclaimPolicy: Retain
+      mountOptions:
+        - nfsvers=4.2
+        - softerr
+        - timeo=30
+        - retrans=3
