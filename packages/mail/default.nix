@@ -42,6 +42,7 @@
       services = {
         exim = {
           enable = true;
+          spoolDir = "/var/lib/local/exim";
           package = pkgs.exim.overrideAttrs (old: {
             postConfigure = (old.postConfigure or "") + ''
               printf -- '%s' SUPPORT_PROXY=yes >> Local/Makefile
