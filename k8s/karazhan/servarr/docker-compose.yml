@@ -56,7 +56,6 @@ services:
       - 8989
     volumes:
       - sonarr:/config
-      - media:/media
 
   # http://radarr.komposed-servarr.svc.cluster.local:7878
   radarr:
@@ -78,7 +77,6 @@ services:
       - 7878
     volumes:
       - radarr:/config
-      - media:/media
 
   # http://lidarr.komposed-servarr.svc.cluster.local:8686
   lidarr:
@@ -100,7 +98,6 @@ services:
       - 8686
     volumes:
       - lidarr:/config
-      - media:/media
 
   # http://bazarr.komposed-servarr.svc.cluster.local:6767
   bazarr:
@@ -120,7 +117,6 @@ services:
       - 6767
     volumes:
       - bazarr:/config
-      - media:/media
 
   # http://byparr.komposed-servarr.svc.cluster.local:8191
   byparr:
@@ -154,7 +150,6 @@ configs:
 volumes:
   bazarr:
   lidarr:
-  media:
   postgresql:
   prowlarr:
   radarr:
