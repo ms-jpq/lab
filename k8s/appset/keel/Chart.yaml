@@ -1,0 +1,8 @@
+---
+apiVersion: v2
+name: &name keel
+version: "*"
+dependencies:
+  - name: *name
+    repository: https://charts.keel.sh
+    version: "*"

@@ -34,10 +34,10 @@
         ]
         ++ (with toolchains; conv ++ crypto ++ m4 ++ s3 ++ unix)
         ++ (with stable; [
-          argocd
           awscli2
           deploy-rs
           disko
+          fluxcd
           kompose
           kubectl
           kubernetes-helm
@@ -46,6 +46,7 @@
           opentofu
           python3
           rsync
+          s5cmd
         ])
         ++ lib.optional stable.stdenv.hostPlatform.isLinux stable.acl;
       };
