@@ -12,6 +12,9 @@ shift -- 2
 if [[ -n ${RECURSION:-} ]]; then
   FILE="$1"
   DIR="${FILE%/*}"
+  if [[ -e $DIR/.disabled ]]; then
+    exit 0
+  fi
   DIRBASE="${DIR##*/}"
   NAMESPACE="komposed-$DIRBASE"
   TMP="$DST/$NAMESPACE"

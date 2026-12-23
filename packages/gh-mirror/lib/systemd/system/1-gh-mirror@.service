@@ -4,8 +4,8 @@ Description     = Github Mirror Service -- %I
 [Service]
 Type            = oneshot
 
-User            = 1000
-Group           = 1000
+User            = media
+Group           = media
 
 StateDirectory  = local/gh-mirror/%I
 Environment     = ENV_MIRROR_IGNORE=

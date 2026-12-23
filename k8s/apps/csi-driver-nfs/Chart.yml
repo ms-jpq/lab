@@ -1,7 +1,7 @@
 ---
 apiVersion: v2
 name: &name csi-driver-nfs
-version: "*"
+version: 0.0.0
 dependencies:
   - name: *name
     repository: https://kubernetes-csi.github.io/csi-driver-nfs

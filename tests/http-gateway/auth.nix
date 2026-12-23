@@ -18,6 +18,7 @@ in
       };
       systemd.tmpfiles.rules = [
         "d /run/local/nginx 0755 nginx nginx -"
+        "d /run/local/nginx/mtls 0755 nginx nginx -"
       ];
       systemd.services.nginx = {
         serviceConfig.SetCredential = [
@@ -34,6 +35,14 @@ in
           include ${nginx}/http.d/0-js.nginx;
           include ${nginx}/http.d/0-optimistic-host.nginx;
           include ${gateway}/http.d/0-auth.nginx;
+          include ${../../machines/opnsense/etc/local/nginx/http.d/1-llama.nginx};
+          include ${../../machines/pfsense/etc/local/nginx/http.d/1-otlp.nginx};
+
+          server {
+            listen unix:/run/local/nginx/mtls/llama.orthanc.home.arpa.sock;
+            listen unix:/run/local/nginx/mtls/otlp.freenas.home.arpa.sock;
+            return 204;
+          }
         '';
       };
     };
@@ -48,10 +57,11 @@ in
                 machine.fail(f"runuser -u {user} -- cat {path} >/dev/null")
 
     with subtest("each realm accepts only its own credentials"):
-        accounts = {"": "spot:dogs", "llama": "llama:grass", "otlp": "otlp:logs"}
+        accounts = {"gateway": "spot:dogs", "llama": "llama:grass", "otlp": "otlp:logs"}
         for realm in accounts:
+            socket = "htaccess" if realm == "gateway" else "gateway-https"
             for owner, credentials in accounts.items():
-                status = machine.succeed(f"curl -sS --unix-socket /run/local/nginx/htaccess.sock -o /dev/null -w '%{{http_code}}' -u {credentials} http://localhost/{realm}")
+                status = machine.succeed(f"curl -sS --unix-socket /run/local/nginx/{socket}.sock -o /dev/null -w '%{{http_code}}' -u {credentials} http://{realm}.test/")
                 assert status == ("204" if realm == owner else "401"), (realm, owner, status)
 
     probe = "curl -sS --unix-socket /run/local/nginx/direct_auth.sock -o /dev/null -w '%{http_code}:%header{x-forwarded-user}'"

@@ -34,4 +34,4 @@ RSYNC=(
 )
 
 "${RSYNC[@]}"
-chown -v --recursive -- 1000:1000 "$DST"
+chown -v --recursive -- media:media "$DST"
