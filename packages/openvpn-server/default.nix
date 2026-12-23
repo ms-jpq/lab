@@ -5,6 +5,14 @@
     ../openvpn
   ];
 
+  nixos.users = {
+    users.openvpn = {
+      isSystemUser = true;
+      group = "openvpn";
+    };
+    groups.openvpn = { };
+  };
+
   tracks = [
     {
       unit = "1-ip-alloc@o\\x2dtcp0";

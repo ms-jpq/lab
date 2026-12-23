@@ -15,10 +15,16 @@ After                   = 1-local-cert@ovpn.service
 
 [Service]
 Restart                 = on-failure
+User                    = openvpn
+AmbientCapabilities     = CAP_NET_ADMIN
+CapabilityBoundingSet   = CAP_NET_ADMIN
+
 UMask                   = 0077
 RuntimeDirectory        = local/openvpn-server/%I
 ReadWritePaths          = %t/local/openvpn-server/dnsmasq.d
 
+LoadCredential          = ca.crt:%E/local/mtls/ca.crt
+LoadCredential          = ssl.crt:%C/local/local-certs/ovpn/ssl.crt
 LoadCredentialEncrypted = mtls.pem:%t/local/credentials.sock
 LoadCredentialEncrypted = tls-crypt-v1-server.key:%t/local/credentials.sock
 LoadCredentialEncrypted = tls-crypt-v2-server.key:%C/local/openvpn/tls-crypt-v2-server.key.cred
@@ -32,7 +38,7 @@ Environment             = MARK=0x0
 
 ExecSearchPath          = %t/current-system/sw/bin
 
-ExecStartPre            = sponge2.sh ${RUN}/ca.bundle.crt cat -- %E/local/mtls/ca.crt %C/local/local-certs/ovpn/ssl.crt
+ExecStartPre            = sponge2.sh ${RUN}/ca.bundle.crt cat -- %d/ca.crt %d/ssl.crt
 ExecStartPre            = envsubst2.sh ${RUN}/server.ovpn %E/local/openvpn/common.ovpn %E/local/openvpn/server.ovpn %E/local/openvpn/%I.server.ovpn
 
 ExecStart               = openvpn --config ${RUN}/server.ovpn

@@ -29,6 +29,7 @@ in
   name = "openvpn-server-hosts";
   requiredFeatures.kvm = false;
   nodes.machine = {
+    users = (import vpn { inherit pkgs; }).nixos.users;
     networking.useNetworkd = true;
     systemd.tmpfiles.rules = [ "d /run/systemd/network 0755 systemd-network systemd-network -" ];
     systemd.tmpfiles.packages = [ (pkgs.linkFarm "openvpn-tmpfiles" { lib = vpn + "/lib"; }) ];
@@ -140,6 +141,9 @@ in
         "systemd-creds encrypt --with-key=host --name=mtls.pem /run/machine.pem /run/mtls.cred",
         "openvpn --genkey tls-crypt | systemd-creds encrypt --with-key=host --name=tls-crypt-v1-server.key - /run/tls-crypt.cred",
         "systemctl start 1-ovpn@udp",
+        "test $(stat -c %U /run/local/openvpn-server/udp/ca.bundle.crt) = openvpn",
+        "test $(stat -c %U /run/local/openvpn-server/routes/current/transit.conf) = systemd-network",
+        f"test $(stat -c %U {hostsdir}) = openvpn",
         "systemctl is-active 1-ovpn-reload.path",
         "cat /etc/local/mtls/ca.crt /var/cache/local/local-certs/ovpn/ssl.crt | cmp - /run/local/openvpn-server/udp/ca.bundle.crt",
         "test ! -e /run/local/local-certs/ovpn",
