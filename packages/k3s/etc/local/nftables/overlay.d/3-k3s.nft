@@ -12,14 +12,4 @@ table inet user {
     iifname "cni0" ip6 daddr @k3s_dns_v6 meta l4proto { tcp, udp } th dport 53 mark set mark | 0xb00b0000
     iifname "cni0" ip  daddr @k3s_dns_v4 meta l4proto { tcp, udp } th dport 53 mark set mark | 0xb00b0000
   }
-
-  set k3s_lbs {
-    type  inet_proto . inet_service
-    flags interval
-    elements = { tcp . 8008, tcp . 9000 }
-  }
-
-  chain preraw_overlay {
-    iifname @external_ifs meta l4proto . th dport @k3s_lbs counter reject comment "Forbid k8s load balancers"
-  }
 }

@@ -1,0 +1,8 @@
+---
+apiVersion: v2
+name: &name traefik
+version: 0.0.0
+dependencies:
+  - name: *name
+    repository: https://traefik.github.io/charts
+    version: "*"
