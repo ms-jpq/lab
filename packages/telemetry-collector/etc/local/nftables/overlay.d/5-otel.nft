@@ -1,9 +1,0 @@
-#
-
-table inet user {
-  chain output_overlay {
-    meta skgid "telemetry" ct state { invalid, untracked }                                                   counter reject with icmpx type admin-prohibited comment "Telemetry requires a tracked direction"
-    meta skgid "telemetry" ct direction original meta nfproto . meta l4proto != { ipv4 . tcp, ipv4 . udp }   counter reject with icmpx type admin-prohibited comment "Telemetry requires IPv4 TCP or UDP"
-    meta skgid "telemetry" ct direction original oifname . ip daddr . th dport != { "lo" . 127.0.0.53 . 53 } counter reject with icmpx type admin-prohibited comment "Telemetry may only query the local DNS stub"
-  }
-}

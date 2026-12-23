@@ -18,7 +18,6 @@ let
     "openvpn-server"
     "pgbouncer"
     "samba"
-    "telemetry-collector"
     "vnet"
     "wireguard-server"
     "wsdd"
@@ -35,7 +34,6 @@ in
   requiredFeatures.kvm = false;
   nodes.firewall = {
     networking.useDHCP = false;
-    users.groups.telemetry = { };
     imports = [ (package ../../packages/nftables).nixos ];
     systemd.packages = [ (pkgs.linkFarm "nftables-units" { lib = ../../packages/nftables/lib; }) ];
     systemd.targets.sysinit.wants = [ "nftables@overlay.service" ];

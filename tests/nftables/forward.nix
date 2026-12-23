@@ -28,11 +28,6 @@ in
       isSystemUser = true;
       group = "squid";
     };
-    users.groups.telemetry = { };
-    users.users.telemetry = {
-      isSystemUser = true;
-      group = "telemetry";
-    };
     systemd.packages = [ (pkgs.linkFarm "nftables-units" { lib = ../../packages/nftables/lib; }) ];
     systemd.targets.sysinit.wants = [ "nftables@overlay.service" ];
     environment.etc = {
@@ -46,8 +41,6 @@ in
         ../../packages/k3s/etc/local/nftables/overlay.d/3-k3s.nft;
       "local/nftables/overlay.d/3-squid.nft".source =
         ../../packages/squid/etc/local/nftables/overlay.d/3-squid.nft;
-      "local/nftables/overlay.d/5-otel.nft".source =
-        ../../packages/telemetry-collector/etc/local/nftables/overlay.d/5-otel.nft;
       "local/nftables/overlay.d/3-router.nft".source =
         ../../packages/router/etc/local/nftables/overlay.d/3-router.nft;
     };
@@ -110,28 +103,19 @@ in
             firewall.fail(guest + "nc -zw2 192.0.2.2 53")
             firewall.succeed(f"nft delete element inet user {interfaces} '{{ guest }}'")
 
-    with subtest("Squid and telemetry may only use the DNS port on the stub"):
+    with subtest("Squid may only use the DNS port on the stub"):
         for transport in ["UDP", "TCP"]:
             for port in [53, 9053]:
                 firewall.succeed(f"socat {transport}-LISTEN:{port},bind=127.0.0.53,reuseaddr,fork EXEC:cat >&/dev/null &")
                 probe_dns = f"socat -T2 - {transport}:127.0.0.53:{port} | grep -qx stub"
                 firewall.wait_until_succeeds("echo stub | " + probe_dns, timeout=15)
-                for user in ["squid", "telemetry"]:
-                    check = firewall.succeed if port == 53 else firewall.fail
-                    check(f"echo stub | runuser -u {user} -- " + probe_dns)
+                check = firewall.succeed if port == 53 else firewall.fail
+                check("echo stub | runuser -u squid -- " + probe_dns)
         firewall.fail("runuser -u squid -- nc -zw2 10.42.0.1 53")
 
-    with subtest("DNS and telemetry replies still traverse later output rules"):
-        firewall.succeed("runuser -u telemetry -- socat TCP-LISTEN:9054,bind=127.0.0.1,reuseaddr,fork EXEC:cat >&/dev/null &")
-        reply = "echo reply | socat -T2 - TCP:127.0.0.1:9054,connect-timeout=2 | grep -qx reply"
-        firewall.wait_until_succeeds(reply, timeout=15)
-        firewall.succeed(
-            "nft add rule inet user output_overlay ip daddr 127.0.0.53 tcp dport 53 reject",
-            "nft add rule inet user output_overlay meta skgid telemetry ct direction reply reject",
-        )
-        firewall.fail(reply)
-        for user in ["squid", "telemetry"]:
-            firewall.fail(f"echo stub | runuser -u {user} -- socat -T2 - TCP:127.0.0.53:53 | grep -qx stub")
+    with subtest("Squid DNS queries still traverse later output rules"):
+        firewall.succeed("nft add rule inet user output_overlay ip daddr 127.0.0.53 tcp dport 53 reject")
+        firewall.fail("echo stub | runuser -u squid -- socat -T2 - TCP:127.0.0.53:53 | grep -qx stub")
 
     with subtest("Squid may initiate HTTP connections only on WAN"):
         squid = "runuser -u squid -- nc -zw2 192.0.2.2 "
