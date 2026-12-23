@@ -14,6 +14,9 @@
       rclone
     ];
 
-    programs.fuse.enable = true;
+    programs.fuse = {
+      enable = true;
+      userAllowOther = true;
+    };
   };
 }

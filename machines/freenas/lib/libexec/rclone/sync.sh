@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-CACHE_DIRECTORY='/var/cache/local/rclone'
+: "${CACHE_DIRECTORY:?}"
 export -- RCLONE_TRANSFERS=8
 
 ARGV=(

@@ -7,10 +7,11 @@ ConditionFileIsExecutable = %t/current-system/sw/lib/libexec/rclone/sync.sh
 
 [[Service]]
 Type                      = oneshot
+User                      = media
 IOAccounting              = yes
 IPAccounting              = yes
 
-ReadWritePaths            = %T %V
+CacheDirectory            = local/rclone
 StateDirectory            = local/rclone
 StateDirectoryMode        = 0700
 

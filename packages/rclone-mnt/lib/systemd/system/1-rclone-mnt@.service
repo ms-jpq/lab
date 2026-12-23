@@ -11,11 +11,11 @@ RestartSec      = 9s
 IOAccounting    = yes
 IPAccounting    = yes
 
-Group           = 1000
+User            = media
 CacheDirectory  = local/rclone/%i
 
 EnvironmentFile = %E/local/default/%I.rclone-mnt.env
-ExecSearchPath  = %t/current-system/sw/bin
+ExecSearchPath  = %t/wrappers/bin:%t/current-system/sw/bin
 
 Environment     = ENV_RCLONE_MNT_WHAT=
 Environment     = ENV_RCLONE_MNT_ARGV=
@@ -27,15 +27,13 @@ Environment     = VFS_CACHE_MODE=off
 Environment     = WEBDAV="--webdav-vendor nginx --webdav-pacer-min-sleep 0"
 Environment     = READONLY="--read-only --vfs-fast-fingerprint"
 
-ExecStartPre    = -!umount --force --lazy -- ${WHERE}
-ExecStartPre    = !mkdir -v -p -- ${WHERE}
-ExecStartPre    = !chown -v -- 1000:1000 ${WHERE}
+ExecStartPre    = -fusermount3 -uz -- ${WHERE}
+ExecStartPre    = mkdir -v -p -- ${WHERE}
 ExecStart       = rclone mount \
                     --allow-non-empty \
                     --allow-other \
                     --config /dev/null \
                     --default-permissions \
-                    --uid 1000 \
                     --transfers ${TRANSFERS} \
                     --cache-dir ${CACHE_DIRECTORY}/cache \
                     --temp-dir ${CACHE_DIRECTORY}/temp \
@@ -46,5 +44,4 @@ ExecStart       = rclone mount \
                     $WEBDAV $READONLY \
                     $ENV_RCLONE_MNT_ARGV -- ${ENV_RCLONE_MNT_WHAT} ${WHERE}
 ExecReload      = kill -s HUP -- ${MAINPID}
-ExecStop        = -!fusermount3 -u -- ${WHERE}
-ExecStop        = -!umount --force --lazy -- ${WHERE}
+ExecStop        = -fusermount3 -uz -- ${WHERE}

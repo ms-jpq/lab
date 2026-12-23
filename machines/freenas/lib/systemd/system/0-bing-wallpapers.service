@@ -5,6 +5,6 @@ ConditionFileIsExecutable = %t/current-system/sw/lib/libexec/bing/pull.sh
 
 [Service]
 Type                      = oneshot
+DynamicUser               = yes
 StateDirectory            = local/bing-wallpapers
-ReadWritePaths            = %T %V
 ExecStart                 = %t/current-system/sw/lib/libexec/bing/pull.sh ${STATE_DIRECTORY}

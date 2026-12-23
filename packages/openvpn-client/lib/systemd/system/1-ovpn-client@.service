@@ -9,6 +9,9 @@ After                   = network-online.target
 
 [Service]
 Restart                 = on-failure
+User                    = openvpn
+AmbientCapabilities     = CAP_NET_ADMIN
+CapabilityBoundingSet   = CAP_NET_ADMIN
 
 LoadCredentialEncrypted = %I.ovpn:%t/local/credentials.sock
 Environment             = PROFILE=%d/%I.ovpn

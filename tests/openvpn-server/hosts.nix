@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, package, ... }:
 let
   vpn = ../../packages/openvpn-server;
   certs = ../../packages/local-certs;
@@ -29,7 +29,7 @@ in
   name = "openvpn-server-hosts";
   requiredFeatures.kvm = false;
   nodes.machine = {
-    users = (import vpn { inherit pkgs; }).nixos.users;
+    users = (package ../../packages/openvpn).nixos.users;
     networking.useNetworkd = true;
     systemd.tmpfiles.rules = [ "d /run/systemd/network 0755 systemd-network systemd-network -" ];
     systemd.tmpfiles.packages = [ (pkgs.linkFarm "openvpn-tmpfiles" { lib = vpn + "/lib"; }) ];
@@ -162,6 +162,8 @@ in
         "systemd-run --wait --unit=spot-key "
         "--property=LoadCredentialEncrypted=tls-crypt-v2-server.key:/var/cache/local/openvpn/tls-crypt-v2-server.key.cred "
         "openvpn --tls-crypt-v2 /run/credentials/spot-key.service/tls-crypt-v2-server.key --genkey tls-crypt-v2-client /run/spot.tcv2",
+        "chown openvpn /run/spot.pem /run/spot.tcv2",
+        "chmod 0644 /etc/local/mtls/ca.crt /run/spot.crt",
         "systemd-creds encrypt --with-key=host --name=spot.ovpn ${profile} /run/spot.cred",
         "systemctl start 1-ovpn-client@spot",
         "systemctl is-active 1-tun@spot",

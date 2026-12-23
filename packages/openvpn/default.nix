@@ -14,6 +14,13 @@ in
     ../vnet
   ];
 
+  nixos.users = {
+    users.openvpn = {
+      isSystemUser = true;
+      group = "openvpn";
+    };
+    groups.openvpn = { };
+  };
   nixos.environment.systemPackages = [ pkgs.openvpn ];
   nixos.systemd.packages = with pkgs; [ openvpn ];
   passthru.init-tls-crypt = utils.gpgEncrypt {
