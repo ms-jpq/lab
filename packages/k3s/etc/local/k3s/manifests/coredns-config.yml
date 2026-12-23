@@ -14,6 +14,8 @@ data:
       rewrite name regex ^(.+)\.node\.cluster\.local\.$ {1}. answer auto
 
       hosts /etc/coredns/NodeHosts . {
+        169.254.1.53 host
+        fd00:53::53  host
         ttl 30
       }
     }

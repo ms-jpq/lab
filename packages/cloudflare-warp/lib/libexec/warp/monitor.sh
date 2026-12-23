@@ -3,18 +3,24 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
+: "${TEST_URI:?}"
+
 CURL=(
   curl
   --fail
   --location
+  --max-time 5
   --no-progress-meter
-  --proxy "$1"
-  -- "$2"
+  --output /dev/null
+  --proxy socks5://127.0.0.1:40000
+  -- "$TEST_URI"
 )
 
-systemd-notify --ready
-
 while true; do
-  "${CURL[@]}" && systemd-notify -- WATCHDOG=1 || :
+  if "${CURL[@]}"; then
+    systemd-notify -- WATCHDOG=1
+  fi
   sleep -- 9
-done
+done &
+
+exec -- warp-svc

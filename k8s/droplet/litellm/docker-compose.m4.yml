@@ -49,7 +49,7 @@ services:
           memory: 4G
     environment:
       DATABASE_URL: postgres://${COMPOSE_PROJECT_NAME}:${COMPOSE_PROJECT_NAME}@pg.${COMPOSE_PROJECT_NAME}.svc.cluster.local/${COMPOSE_PROJECT_NAME}
-      HTTP_PROXY: &proxy http://proxy.komposed-hostproxy.svc.cluster.local:1080
+      HTTP_PROXY: &proxy http://cloudflare-warp.external-names.svc.cluster.local:1080
       HTTPS_PROXY: *proxy
       LANGFUSE_OTEL_HOST: http://langfuse-web.komposed-langfuse.svc.cluster.local:3000
       LANGFUSE_PUBLIC_KEY:

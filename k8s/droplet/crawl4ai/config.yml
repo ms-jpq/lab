@@ -12,4 +12,4 @@ crawler:
       - --disable-gpu
       - --disable-software-rasterizer
       - --disable-web-security
-      - --proxy-server=socks5://proxy.komposed-hostproxy.svc.cluster.local:1080
+      - --proxy-server=socks5://cloudflare-warp.external-names.svc.cluster.local:1080

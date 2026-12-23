@@ -11,7 +11,7 @@ services:
       NOGON__APP__REDIRECT_ON_NO_RESULTS: true
       NOGON__APP__SEARCH_URL: https://ask.${DOMAIN}/search?q={query}
       NOGON__APP__USER_HANDLING: true
-      NOGON__CRAWLER__PROXY: socks5://proxy.komposed-hostproxy.svc.cluster.local:1080
+      NOGON__CRAWLER__PROXY: socks5://cloudflare-warp.external-names.svc.cluster.local:1080
       NOGON__SEMANTIC_SEARCH__API_KEY:
       NOGON__SEMANTIC_SEARCH__DIMENSIONS: 1024
       NOGON__SEMANTIC_SEARCH__EMBEDDING_ENDPOINT:

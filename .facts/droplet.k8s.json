@@ -1,4 +1,4 @@
 {
-  "ENV_EXTERNAL_NAMES": [],
+  "ENV_EXTERNAL_NAMES": ["cloudflare-warp:droplet.node.cluster.local"],
   "ENV_NPROC": "2"
 }

@@ -8,11 +8,18 @@ umask 077
 
 APP="$1"
 SRC="./k8s/apps/$APP"
+if [[ -f $SRC.m4.yml ]]; then
+  exec -- ./libexec/m4.sh "$SRC.m4.yml" /dev/stdout "$2"
+fi
+
 mkdir -p -- ./var/tmp
 TMP="$(mktemp -d ./var/tmp/chart.XXXXXXXX)"
 trap 'rm -rf -- "$TMP"' EXIT
 
 cp -- "$SRC/Chart.yml" "$TMP/Chart.yaml"
+if [[ -d $SRC/templates ]]; then
+  cp -R -- "$SRC/templates" "$TMP/"
+fi
 if [[ -f $SRC/values.m4.yml ]]; then
   ./libexec/m4.sh "$SRC/values.m4.yml" "$TMP/values.yaml" "$2"
 elif [[ -f $SRC/values.yml ]]; then

@@ -1,3 +1,7 @@
 # NL
 
-add element inet user restricted_input_ports { tcp . socks }
+table inet user {
+  chain input_overlay {
+    iifname "cni0" tcp dport socks mark set mark | 0xb00b0000
+  }
+}
