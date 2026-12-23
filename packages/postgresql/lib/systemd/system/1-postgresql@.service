@@ -12,7 +12,6 @@ RuntimeDirectory    = local/%j/%i
 PrivateNetwork      = yes
 StateDirectory      = local/%j/%i
 StateDirectoryMode  = 0750
-ReadWritePaths      = %t/local/%j/%i %T %V %S/local/%j/%i
 
 User                = postgres
 Group               = postgres

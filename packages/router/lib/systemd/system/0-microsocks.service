@@ -3,7 +3,6 @@ Description    = Microsocks
 
 [Service]
 DynamicUser    = yes
-ReadWritePaths = %T %V
 
 ExecSearchPath = %t/current-system/sw/bin
 # TODO: unix socket - https://github.com/rofl0r/microsocks/releases/tag/v1.0.5

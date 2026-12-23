@@ -26,7 +26,7 @@ After                 = nftables@base.service
 Type                  = oneshot
 RemainAfterExit       = yes
 
-ReadWritePaths        = %t/systemd/network %T
+ReadWritePaths        = %t/systemd/network
 
 User                  = systemd-network
 AmbientCapabilities   = CAP_NET_ADMIN

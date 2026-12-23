@@ -3,7 +3,6 @@ Description     = Github Mirror Service -- %I
 
 [Service]
 Type            = oneshot
-ReadWritePaths  = %T
 
 User            = 1000
 Group           = 1000

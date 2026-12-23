@@ -6,13 +6,12 @@ Restart              = on-failure
 PrivateNetwork       = yes
 NoNewPrivileges      = yes
 
-ReadWritePaths       = %t/local/media
 RuntimeDirectory     = local/media
 RuntimeDirectoryMode = 0710
 
-User                 = 1000
+DynamicUser          = yes
 Group                = media-player
-SupplementaryGroups  = render
+SupplementaryGroups  = media render
 UMask                = 0007
 
 Environment          = MEDIA_ROOT=%t/local/media/root

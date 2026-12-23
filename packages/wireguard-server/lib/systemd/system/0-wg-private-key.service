@@ -9,7 +9,6 @@ Restart             = on-failure
 
 PrivateNetwork      = yes
 
-ReadWritePaths      = %T
 StateDirectory      = local/wireguard-server
 StateDirectoryMode  = 0700
 UMask               = 0077

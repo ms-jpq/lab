@@ -12,7 +12,7 @@ After                 = 1-vnet@v\x2d%i.service
 [Service]
 Type                  = oneshot
 RemainAfterExit       = yes
-ReadWritePaths        = %t/systemd/network %T
+ReadWritePaths        = %t/systemd/network
 User                  = systemd-network
 AmbientCapabilities   = CAP_NET_ADMIN
 CapabilityBoundingSet = CAP_NET_ADMIN

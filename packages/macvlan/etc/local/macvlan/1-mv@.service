@@ -10,8 +10,6 @@ ExecSearchPath   = %t/current-system/sw/bin
 Type             = oneshot
 RemainAfterExit  = yes
 
-ReadWritePaths   = %t/systemd %T
-
 Environment      = LINK=%J
 Environment      = IFACE=%I
 

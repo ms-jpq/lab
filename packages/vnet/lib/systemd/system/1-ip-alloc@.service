@@ -11,8 +11,6 @@ User                     = systemd-network
 
 RuntimeDirectory         = local/ip
 RuntimeDirectoryPreserve = yes
-ReadWritePaths           = %t/local/ip %T
-ExecSearchPath           = %t/current-system/sw/bin
 
 Environment              = LOCK=%t/local/ip
 Environment              = HOSTNAME=%H
@@ -20,6 +18,7 @@ Environment              = IFACE=%I
 Environment              = IPV4_PREFIX=24
 Environment              = IGNORE_EXTERNAL=0
 
+ExecSearchPath           = %t/current-system/sw/bin
 EnvironmentFile          = -%E/local/default/%I.ip.env
 
 ExecStart                = %t/current-system/sw/lib/libexec/vnet/ipalloc.sh ${LOCK} %E/local/default ${IFACE} ${IPV4_PREFIX} ${IGNORE_EXTERNAL}

@@ -8,3 +8,4 @@ RemoveOnStop     = yes
 ListenStream     = %t/local/netns/ns/%I/%j.sock
 SocketUser       = nginx
 SocketGroup      = nginx
+SocketMode       = 0660

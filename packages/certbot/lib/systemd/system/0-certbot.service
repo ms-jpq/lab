@@ -6,7 +6,7 @@ After          = nginx.service
 
 [Service]
 Type           = oneshot
-ReadWritePaths = %t/local/nginx %T
+ReadWritePaths = %t/local/nginx
 
 User           = nginx
 Group          = nginx

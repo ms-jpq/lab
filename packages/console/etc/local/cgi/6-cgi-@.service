@@ -8,7 +8,7 @@ After           = %p.socket
 [Service]
 Type            = oneshot
 
-ReadWritePaths  = %t %T %V
+ReadWritePaths  = %t
 TimeoutStartSec = 1m
 
 EnvironmentFile = -%E/local/default/%J.cgi.env
