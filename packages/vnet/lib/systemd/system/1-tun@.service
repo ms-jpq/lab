@@ -1,28 +1,30 @@
 [Unit]
-Description      = TUN -- %I
-StopWhenUnneeded = yes
+Description           = TUN -- %I
+StopWhenUnneeded      = yes
 
-AssertPathExists = !/sys/class/net/%I
-AssertPathExists = !%t/systemd/network/0-%I.netdev
+AssertPathExists      = !/sys/class/net/%I
+AssertPathExists      = !%t/systemd/network/0-%I.netdev
 
-BindsTo          = systemd-networkd.service
-After            = systemd-networkd.service
+BindsTo               = systemd-networkd.service
+After                 = systemd-networkd.service
 
 [Service]
-Type             = oneshot
-RemainAfterExit  = yes
+Type                  = oneshot
+RemainAfterExit       = yes
 
-ReadWritePaths   = %t/systemd/network %T
+ReadWritePaths        = %t/systemd/network %T
 
-User             = systemd-network
+User                  = systemd-network
+AmbientCapabilities   = CAP_NET_ADMIN
+CapabilityBoundingSet = CAP_NET_ADMIN
 
-Environment      = IFACE=%I
-Environment      = NETDEV=%t/systemd/network/0-%I.netdev
+Environment           = IFACE=%I
+Environment           = NETDEV=%t/systemd/network/0-%I.netdev
 
-ExecSearchPath   = %t/current-system/sw/bin
-ExecStartPre     = envsubst2.sh ${NETDEV} %E/local/vnet/@TUN.netdev
-ExecStart        = flock -- %t/systemd/network networkctl reload
-ExecStart        = udevadm wait --timeout=15 -- /sys/class/net/${IFACE}
+ExecSearchPath        = %t/current-system/sw/bin
+ExecStartPre          = envsubst2.sh ${NETDEV} %E/local/vnet/@TUN.netdev
+ExecStart             = flock -- %t/systemd/network networkctl reload
+ExecStart             = udevadm wait --timeout=15 -- /sys/class/net/${IFACE}
 
-ExecStopPost     = rm -fr -- ${NETDEV}
-ExecStopPost     = !-networkctl delete -- ${IFACE}
+ExecStopPost          = rm -fr -- ${NETDEV}
+ExecStopPost          = -networkctl delete -- ${IFACE}

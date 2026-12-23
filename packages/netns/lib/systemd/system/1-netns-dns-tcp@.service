@@ -8,18 +8,20 @@ Before               = 1-netns-route@%i.service
 
 Wants                = nginx.service
 After                = nginx.service
+PartOf               = nginx.service
 
 [Service]
 Restart              = on-failure
 RestartSec           = 2s
 
-User                 = nginx
+DynamicUser          = yes
+BindReadOnlyPaths    = %t/local/nginx/dns-%j.sock:/tmp/dns.sock
 AmbientCapabilities  = CAP_NET_BIND_SERVICE
 NetworkNamespacePath = %t/netns/%I
 ExecSearchPath       = %t/current-system/sw/bin
 Environment          = LISTEN=listen
 Environment          = UNIX_OPTIONS=socktype=1
 
-ExecStart            = socat -b 65535 -T 9 %j4-${LISTEN}:53,bind=127.0.0.53,fork,reuseaddr unix-connect:%t/local/nginx/dns-%j.sock,${UNIX_OPTIONS}
+ExecStart            = socat -b 65535 -T 9 %j4-${LISTEN}:53,bind=127.0.0.53,fork,reuseaddr unix-connect:/tmp/dns.sock,${UNIX_OPTIONS}
 ExecReload           = kill -s SIGUSR1 -- ${MAINPID}
 SuccessExitStatus    = 143

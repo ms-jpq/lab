@@ -1,21 +1,23 @@
 [Unit]
-Description        = VersityGW S3 gateway
+Description          = VersityGW S3 gateway
 
 [Service]
-Restart            = on-failure
-RestartSec         = 5s
+Restart              = on-failure
+RestartSec           = 5s
 
-PrivateNetwork     = yes
+PrivateNetwork       = yes
 
-User               = versitygw
-UMask              = 0007
-StateDirectoryMode = 0700
-RuntimeDirectory   = local/%J
-StateDirectory     = local/%J/buckets local/%J/iam
+DynamicUser          = yes
+Group                = versitygw
+UMask                = 0007
+StateDirectoryMode   = 0700
+RuntimeDirectory     = local/%J
+RuntimeDirectoryMode = 0710
+StateDirectory       = local/%J/buckets local/%J/iam
 
-EnvironmentFile    = -%S/local/%J/iam/root.env
-Environment        = VGW_IAM_DIR=%S/local/%J/iam
-Environment        = VGW_WEBUI_S3_PREFIX=/ui
+EnvironmentFile      = -%S/local/%J/iam/root.env
+Environment          = VGW_IAM_DIR=%S/local/%J/iam
+Environment          = VGW_WEBUI_S3_PREFIX=/ui
 
-ExecSearchPath     = %t/current-system/sw/bin
-ExecStart          = versitygw --port %t/local/%J/server.sock posix %S/local/%J/buckets
+ExecSearchPath       = %t/current-system/sw/bin
+ExecStart            = versitygw --port %t/local/%J/server.sock posix %S/local/%J/buckets

@@ -24,6 +24,9 @@ in
     )
     machine.wait_for_open_port(1053, addr="192.0.2.1")
     run = "/run/local/dnsmasq/test0"
+    pid = machine.succeed("systemctl show -P MainPID 2-dnsmasq@test0.service").strip()
+    for path in [f"/proc/{pid}", run, f"{run}/dnsmasq.conf", f"{run}/leases", f"{run}/pid"]:
+        assert machine.succeed(f"stat -c %U:%G {path}").strip() == "dnsmasq:dnsmasq", path
     machine.succeed(f"test -s {run}/dnsmasq.conf", f"test -f {run}/leases")
     for root in [run, "/etc/local/dnsmasq"]:
         assert not machine.succeed(f"find -L {root} -perm /0002 -print")

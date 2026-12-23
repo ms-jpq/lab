@@ -1,26 +1,30 @@
 [Unit]
-Description          = dnsmasq - %I
-StopWhenUnneeded     = yes
+Description           = dnsmasq - %I
+StopWhenUnneeded      = yes
 
 [Service]
-Restart              = on-failure
-ReadWritePaths       = %t/local/%J
-RuntimeDirectory     = local/%J/%I/conf.d local/%J/%I/hosts.d local/%J/%I/dhcp.hosts.d local/%J/%I/dhcp.opts.d
+Restart               = on-failure
+User                  = dnsmasq
+AmbientCapabilities   = CAP_NET_BIND_SERVICE CAP_NET_ADMIN CAP_NET_RAW
+CapabilityBoundingSet = CAP_NET_BIND_SERVICE CAP_NET_ADMIN CAP_NET_RAW
 
-EnvironmentFile      = %t/local/ip/%I.env
-EnvironmentFile      = -%E/local/default/%I.%J.env
-Environment          = RUN=%t/local/%J/%I
-Environment          = PIDFILE=%t/local/%J/%I/pid
-Environment          = PORT=53
-Environment          = IFACE=%I
-Environment          = DOMAIN=%I.%H.home.arpa
-Environment          = UPSTREAM=127.0.0.53
-Environment          = NO_DHCP_IFACE=lo
-Environment          = TTL=120
-Environment          = HOSTNAME=%H
-ExecSearchPath       = %t/current-system/sw/bin
+RuntimeDirectory      = local/%J/%I
+RuntimeDirectory      = local/%J/%I/conf.d local/%J/%I/hosts.d local/%J/%I/dhcp.hosts.d local/%J/%I/dhcp.opts.d
 
-ExecStartPre         = %t/current-system/sw/lib/libexec/%J/conf.sh ${RUN}/%J.conf
-ExecStart            = dnsmasq --keep-in-foreground --user=dnsmasq --group=dnsmasq --conf-file=${RUN}/%J.conf
-ExecReload           = kill -HUP ${MAINPID}
-ExecStopPost         = rm -v -f -- ${RUN}/%J.conf
+EnvironmentFile       = %t/local/ip/%I.env
+EnvironmentFile       = -%E/local/default/%I.%J.env
+Environment           = RUN=%t/local/%J/%I
+Environment           = PIDFILE=%t/local/%J/%I/pid
+Environment           = PORT=53
+Environment           = IFACE=%I
+Environment           = DOMAIN=%I.%H.home.arpa
+Environment           = UPSTREAM=127.0.0.53
+Environment           = NO_DHCP_IFACE=lo
+Environment           = TTL=120
+Environment           = HOSTNAME=%H
+ExecSearchPath        = %t/current-system/sw/bin
+
+ExecStartPre          = %t/current-system/sw/lib/libexec/%J/conf.sh ${RUN}/%J.conf
+ExecStart             = dnsmasq --keep-in-foreground --conf-file=${RUN}/%J.conf
+ExecReload            = kill -HUP ${MAINPID}
+ExecStopPost          = rm -v -f -- ${RUN}/%J.conf

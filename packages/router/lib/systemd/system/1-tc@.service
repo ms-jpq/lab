@@ -1,18 +1,22 @@
 [Unit]
-Description     = Configure TC - TX: ${WAN_IF} - RX: %I-rx
+Description           = Configure TC - TX: ${WAN_IF} - RX: %I-rx
 
-After           = sys-subsystem-net-devices-%i-rx.device
+After                 = sys-subsystem-net-devices-%i-rx.device
 
 [Service]
-Type            = oneshot
-RemainAfterExit = yes
+Type                  = oneshot
+RemainAfterExit       = yes
 
-EnvironmentFile = %E/local/default/%I.tc.env
+User                  = systemd-network
+AmbientCapabilities   = CAP_NET_ADMIN
+CapabilityBoundingSet = CAP_NET_ADMIN
 
-Environment     = WAN_IF=
-Environment     = IFB=%I-rx
-Environment     = QDISC=ffff:
+EnvironmentFile       = %E/local/default/%I.tc.env
 
-ExecSearchPath  = %t/current-system/sw/bin
-ExecStartPre    = %t/current-system/sw/lib/systemd/systemd-networkd-wait-online --interface ${IFB}
-ExecStart       = tc filter replace dev ${WAN_IF} parent ${QDISC} matchall action mirred egress redirect dev ${IFB}
+Environment           = WAN_IF=
+Environment           = IFB=%I-rx
+Environment           = QDISC=ffff:
+
+ExecSearchPath        = %t/current-system/sw/bin
+ExecStartPre          = %t/current-system/sw/lib/systemd/systemd-networkd-wait-online --interface ${IFB}
+ExecStart             = tc filter replace dev ${WAN_IF} parent ${QDISC} matchall action mirred egress redirect dev ${IFB}

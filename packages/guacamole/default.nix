@@ -10,8 +10,6 @@ in
     }
   ];
 
-  nixos.users.groups.nginx = { };
-
   # TODO: https://github.com/NixOS/nixpkgs/issues/322911
   nixos.systemd.services.guacamole-server.serviceConfig.BindReadOnlyPaths = [
     "${config.services.guacamole-server.package}/lib:${pkgs.freerdp}/lib/freerdp3"

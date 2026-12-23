@@ -1,22 +1,26 @@
 [Unit]
-Description      = llama.cpp
+Description          = llama.cpp
 
 [Service]
-Restart          = on-failure
-RestartSec       = 5s
+Restart              = on-failure
+RestartSec           = 5s
 
-RuntimeDirectory = local/%J
-CacheDirectory   = local/%J
+RuntimeDirectory     = local/%J
+RuntimeDirectoryMode = 0710
+CacheDirectory       = local/%J
+CacheDirectoryMode   = 0700
 
-Group            = nginx
-UMask            = 0007
+DynamicUser          = yes
+Group                = llama
+SupplementaryGroups  = render video
+UMask                = 0007
 
-Environment      = LLAMA_ARG_HOST=%t/local/%J/server.sock
-Environment      = LLAMA_CACHE=%C/local/%J/cache
-Environment      = LLAMA_ARG_MODELS_DIR=%C/local/%J/models
-Environment      = LLAMA_ARG_MODELS_PRESET=%E/local/default/model.%J.ini
-EnvironmentFile  = -%E/local/default/%J.env
-ExecSearchPath   = %t/current-system/sw/bin
+Environment          = LLAMA_ARG_HOST=%t/local/%J/server.sock
+Environment          = LLAMA_CACHE=%C/local/%J/cache
+Environment          = LLAMA_ARG_MODELS_DIR=%C/local/%J/models
+Environment          = LLAMA_ARG_MODELS_PRESET=%E/local/default/model.%J.ini
+EnvironmentFile      = -%E/local/default/%J.env
+ExecSearchPath       = %t/current-system/sw/bin
 
-ExecStartPre     = mkdir -p -- ${LLAMA_ARG_MODELS_DIR}
-ExecStart        = llama-server $ARGS
+ExecStartPre         = mkdir -p -- ${LLAMA_ARG_MODELS_DIR}
+ExecStart            = llama-server $ARGS

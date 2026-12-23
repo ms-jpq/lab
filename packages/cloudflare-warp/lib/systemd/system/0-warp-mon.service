@@ -2,8 +2,10 @@
 Description     = Warp Monitor
 
 [Service]
+DynamicUser     = yes
 Restart         = on-failure
 Type            = notify
+NotifyAccess    = all
 
 WatchdogSec     = 30s
 

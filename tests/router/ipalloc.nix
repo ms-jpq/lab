@@ -32,6 +32,7 @@ in
 
     def allocation() -> str:
         machine.wait_for_unit(unit)
+        assert machine.succeed(f"stat -c %U:%G {record}").strip() == "systemd-network:systemd-network"
         return machine.succeed(f"sed -n 's/^IPV4_IF=//p' {record}").strip()
 
     with subtest("a conflicting reservation overrides a fresh cache"):

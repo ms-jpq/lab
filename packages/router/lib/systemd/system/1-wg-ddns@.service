@@ -1,17 +1,19 @@
 [Unit]
-Description         = Synchronize WG DDNS -- %I
-ConditionPathExists = %f
+Description           = Synchronize WG DDNS -- %I
+ConditionPathExists   = %f
 
-After               = network-online.target
+After                 = network-online.target
 
-PartOf              = systemd-networkd.service
-Requisite           = systemd-networkd.service
-After               = systemd-networkd.service
+PartOf                = systemd-networkd.service
+Requisite             = systemd-networkd.service
+After                 = systemd-networkd.service
 
 [Service]
-Type                = oneshot
+Type                  = oneshot
 
-ReadWritePaths      = %t %T
+User                  = systemd-network
+AmbientCapabilities   = CAP_NET_ADMIN
+CapabilityBoundingSet = CAP_NET_ADMIN
 
-ExecSearchPath      = %t/current-system/sw/bin
-ExecStart           = %t/current-system/sw/lib/libexec/router/wg-ddns.sh %f
+ExecSearchPath        = %t/current-system/sw/bin
+ExecStart             = %t/current-system/sw/lib/libexec/router/wg-ddns.sh %f

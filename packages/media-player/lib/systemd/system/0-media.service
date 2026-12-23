@@ -1,21 +1,22 @@
 [Unit]
-Description         = Media Browser
+Description          = Media Browser
 
 [Service]
-Restart             = on-failure
-PrivateNetwork      = yes
-NoNewPrivileges     = yes
+Restart              = on-failure
+PrivateNetwork       = yes
+NoNewPrivileges      = yes
 
-ReadWritePaths      = %t/local/media
-RuntimeDirectory    = local/media
+ReadWritePaths       = %t/local/media
+RuntimeDirectory     = local/media
+RuntimeDirectoryMode = 0710
 
-User                = 1000
-Group               = nginx
-SupplementaryGroups = render
-UMask               = 0007
+User                 = 1000
+Group                = media-player
+SupplementaryGroups  = render
+UMask                = 0007
 
-Environment         = MEDIA_ROOT=%t/local/media/root
-ExecSearchPath      = %t/current-system/sw/bin
+Environment          = MEDIA_ROOT=%t/local/media/root
+ExecSearchPath       = %t/current-system/sw/bin
 
-ExecStartPre        = mkdir --parents -- ${RUNTIME_DIRECTORY}/root
-ExecStart           = %t/current-system/sw/lib/libexec/media/main.sh --root ${MEDIA_ROOT} --socket %t/local/media/media.sock
+ExecStartPre         = mkdir --parents -- ${RUNTIME_DIRECTORY}/root
+ExecStart            = %t/current-system/sw/lib/libexec/media/main.sh --root ${MEDIA_ROOT} --socket %t/local/media/media.sock

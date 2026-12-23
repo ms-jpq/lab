@@ -24,7 +24,7 @@ TIMEOUT="$3"
 CAT=(
   curl
   --fail
-  --unix-socket "/run/local/nginx/mtls/$HOST.sock"
+  --unix-socket /tmp/journal.sock
   --no-buffer
   --no-progress-meter
   --header 'Accept: application/vnd.fdo.journal'

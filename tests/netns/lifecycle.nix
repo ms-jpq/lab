@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ package, pkgs, ... }:
 let
   netns = ../../packages/netns;
   units = pkgs.linkFarm "netns" { lib = netns + "/lib"; };
@@ -7,8 +7,14 @@ in
   name = "netns-lifecycle";
   requiredFeatures.kvm = false;
   nodes.machine = {
+    imports = [ (package netns).nixos ];
     networking.dhcpcd.denyInterfaces = [ "dog0" ];
     services.nginx.enable = true;
+    services.nginx.streamConfig = builtins.readFile (
+      netns + "/etc/local/nginx/stream.d/1-netns-dns.nginx"
+    );
+    systemd.tmpfiles.rules = [ "d /run/local/nginx 0700 nginx nginx -" ];
+    systemd.services.nginx.serviceConfig.ReadWritePaths = [ "/run/local/nginx" ];
     systemd.packages = [ units ];
     systemd.tmpfiles.packages = [ units ];
     systemd.generatorPath = with pkgs; [
@@ -23,7 +29,7 @@ in
       units
       iproute2
       jq
-      socat
+      dig
     ];
     environment.etc = {
       "local/netns".source = netns + "/etc/local/netns";
@@ -45,7 +51,11 @@ in
 
   testScript = ''
     machine.wait_for_unit("multi-user.target")
-    machine.succeed("ip link add dog0 type wireguard")
+    machine.succeed(
+        "ip link add dog0 type wireguard",
+        "${pkgs.dnsmasq}/bin/dnsmasq --conf-file=/dev/null --no-resolv --no-hosts "
+        "--bind-interfaces --listen-address=127.0.0.53 --host-record=spot.test,192.0.2.42",
+    )
     start = "systemctl start kennel"
     env = "printf '%s\\n' ENV_NETDEV=dog0 ENV_NETNS_ADDRS="
     gone = "test ! -e /run/netns/dog && test ! -e /run/local/netns/ns/dog"
@@ -84,8 +94,19 @@ in
             for proto in ["tcp", "udp"]:
                 dns = f"1-netns-dns-{proto}@dog"
                 machine.succeed(f"systemctl is-active {dns}")
+                pid = machine.succeed(f"systemctl show {dns} -P MainPID").strip()
+                uid = machine.succeed(f"stat -c %u /proc/{pid}").strip()
+                assert uid not in ["0", machine.succeed("id -u nginx").strip()], uid
                 before = machine.succeed(f"systemctl show {dns} -p Before --value")
                 assert "1-netns-route@dog.service" in before.split(), before
+
+            if unit == "kennel":
+                machine.succeed("systemctl restart nginx")
+            for transport in ["+tcp", "+notcp"]:
+                machine.wait_until_succeeds(
+                    f"ip netns exec dog dig @127.0.0.53 +tries=1 +time=1 +short {transport} spot.test A | grep -Fx 192.0.2.42",
+                    timeout=15,
+                )
 
             machine.succeed(env + "192.0.2.2/32 >/run/link.env", "systemctl reload link@dog")
             machine.wait_until_succeeds("ip -n dog addr show dog0 | grep 192.0.2.2", timeout=15)

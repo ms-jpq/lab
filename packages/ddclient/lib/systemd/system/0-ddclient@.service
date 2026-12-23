@@ -4,15 +4,13 @@ After                   = network-online.target
 
 [Service]
 Type                    = oneshot
+DynamicUser             = yes
 TimeoutStartSec         = 60m
 
-RuntimeDirectory        = local/ddclient/%I
-ReadWritePaths          = %t %T %V %C
-
-CacheDirectory          = local/ddclient
+CacheDirectory          = local/ddclient/%i
+CacheDirectoryMode      = 0700
 
 LoadCredentialEncrypted = %i.ddclient.conf:%t/local/credentials.sock
-Environment             = CACHE=%C/local/ddclient
 ExecSearchPath          = %t/current-system/sw/bin
 
-ExecStart               = ddclient -foreground -noquiet -cache ${CACHE}/%I.cache -file %d/%i.ddclient.conf
+ExecStart               = ddclient -foreground -noquiet -cache ${CACHE_DIRECTORY}/%i.cache -file %d/%i.ddclient.conf

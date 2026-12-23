@@ -42,6 +42,8 @@ in
         )
     machine.succeed("systemctl start fixture.target")
     for i in [1, 2]:
+        pid = machine.succeed(f"systemctl show -P MainPID 1-powerdns@{i}.service").strip()
+        assert machine.succeed(f"stat -c %U:%G /proc/{pid}").strip() == "pdns-recursor:pdns-recursor"
         for address, transport in [(f"10.0.{i}.1", "+notcp"), (f"fd00:{i}::1", "+tcp")]:
             dig = f"dig +tries=1 +time=3 {transport} @{address} "
             raw = machine.succeed(dig + "+short dog.home.arpa A")

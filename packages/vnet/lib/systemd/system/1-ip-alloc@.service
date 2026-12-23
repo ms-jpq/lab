@@ -7,6 +7,7 @@ After                    = network-online.target
 [Service]
 Type                     = oneshot
 RemainAfterExit          = yes
+User                     = systemd-network
 
 RuntimeDirectory         = local/ip
 RuntimeDirectoryPreserve = yes

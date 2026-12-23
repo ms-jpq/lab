@@ -8,16 +8,17 @@ ConditionFileIsExecutable = %t/current-system/sw/lib/libexec/service-monitor/cro
 
 [Service]
 Type                      = oneshot
+DynamicUser               = yes
+SupplementaryGroups       = systemd-journal
 TimeoutStartSec           = 1m
 LogLevelMax               = notice
 SyslogLevel               = notice
 
-CacheDirectory            = local/%J
+CacheDirectory            = local/service-monitor
 
-Environment               = RUN=%C/local/%J
 Environment               = USER=%u
 Environment               = HOSTNAME=%H
 LoadCredentialEncrypted   = service-monitor.remote:%t/local/credentials.sock
 ExecSearchPath            = %t/current-system/sw/bin
 
-ExecStart                 = %t/current-system/sw/lib/libexec/service-monitor/cron.sh ${RUN} %d/service-monitor.remote
+ExecStart                 = %t/current-system/sw/lib/libexec/service-monitor/cron.sh ${CACHE_DIRECTORY} %d/service-monitor.remote

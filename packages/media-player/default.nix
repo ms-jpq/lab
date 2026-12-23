@@ -35,7 +35,7 @@ in
     ];
 
     users.groups = {
-      nginx = { };
+      media-player = { };
       render = { };
     };
   };

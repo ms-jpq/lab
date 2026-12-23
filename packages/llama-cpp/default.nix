@@ -17,7 +17,6 @@ in
 
   nixos = {
     environment.systemPackages = [ llama ];
-
-    users.groups.nginx = { };
+    users.groups.llama = { };
   };
 }

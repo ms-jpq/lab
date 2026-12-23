@@ -3,6 +3,6 @@ location /failed {
 }
 
 location /failed/ {
-  alias     /var/cache/local/service-monitor/;
+  alias     /run/local/nginx/failed/;
   autoindex on;
 }
