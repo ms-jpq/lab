@@ -1,6 +1,7 @@
 /// <reference path="../../../../../../node_modules/njs-types/ngx_http_js_module.d.ts" />
 
 import qs from "querystring"
+import { validate, validatePassword } from "./validate.js"
 import {
   clearSession,
   cookieUser,
@@ -17,8 +18,6 @@ import {
 } from "./utils.js"
 // @ts-expect-error
 import allow from "/run/credentials/nginx.service/allowlist.nginx.js"
-
-const SUBREQ = "/-_-validate"
 
 /** @type {RegExp[]} */
 const ALLOW_REX = allow.map(hostPathGlobToRegExp)
@@ -45,19 +44,6 @@ const basicUser = async (r) => {
   const decoded = Buffer.from(creds, "base64").toString()
   const [username] = partition(decoded, ":") ?? []
   return username === undefined ? undefined : parseUser(username)
-}
-
-/**
- * @param {NginxHTTPRequest} r
- * @param {string} creds
- */
-const validate = async (r, creds) => {
-  const ip = r.remoteAddress ?? ""
-  r.variables["htpasswd_authz"] = `Basic ${creds}`
-  r.variables["htpasswd_ip"] = ip === "unix:" ? "::" : ip
-
-  const { status } = await r.subrequest(SUBREQ, { method: "GET" })
-  return status >= 200 && status < 300
 }
 
 export default {
@@ -113,8 +99,7 @@ export default {
     const username = stringOrEmpty(rawUsername).replace(/\s+/g, "")
     const redirect = localRedirect(stringOrEmpty(rawRedirect), origin)
     const password = stringOrEmpty(rawPassword)
-    const creds = Buffer.from(`${username}:${password}`).toString("base64")
-    if (!(await validate(r, creds))) {
+    if (!(await validatePassword(r, username, password))) {
       r.variables["htpasswd_redirect"] = escapeHtml(redirect)
       return r.return(401)
     }

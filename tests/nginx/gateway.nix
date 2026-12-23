@@ -11,6 +11,8 @@ run "nginx-gateway"
     ../../packages/nginx/etc/local/nginx
     ../../packages/http-gateway/etc/local/nginx
     ../../packages/http-gateway/etc/local/credentials/gateway.htpasswd.m4.js
+    ../../packages/mail/etc/local/nginx
+    ../../packages/mail/etc/local/credentials/mail.domain.m4.js
     ../../packages/unix/share/m4/prelude.m4
     ../../packages/openvpn-server/etc/local/nginx/njs/ssh_proxy.js
     ./gateway.test.ts

@@ -5,12 +5,18 @@
 }:
 {
   imports = [
-    ../console
+    ../http-gateway
     ../local-certs
-    ../nginx
   ];
 
-  tracks =
+  tracks = [
+    {
+      unit = "nginx";
+      patterns = [ "etc/local/credentials/mail[.]domain[.]js[.]age[.]hash" ];
+      replace = true;
+    }
+  ]
+  ++
     map
       (unit: {
         inherit unit;

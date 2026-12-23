@@ -30,6 +30,7 @@ const login = "/-_-auth-_-/-_-"
 const password = randomBytes(16).toString("hex")
 const basic = "Basic " + Buffer.from("spot:" + password).toString("base64")
 const gateway = "packages/http-gateway/etc/local/nginx"
+const mail = "packages/mail/etc/local/nginx"
 const nginx = "packages/nginx/etc/local/nginx"
 
 before(async () => {
@@ -60,7 +61,12 @@ before(async () => {
     [gateway, "njs/cookies.js"],
     [gateway, "njs/http_proxy_auth.js"],
     [gateway, "njs/login_page.js"],
+    [gateway, "njs/mail.js"],
     [gateway, "njs/utils.js"],
+    [gateway, "njs/validate.js"],
+    [mail, "http.d/1-mail-auth.nginx"],
+    [mail, "include/mail-imap.nginx"],
+    [mail, "include/mail-smtp.nginx"],
     [nginx, "http.d/0-optimistic-host.nginx"],
     [nginx, "http.d/0-js.nginx"],
     [nginx, "http.d/0-proxy-headers.nginx"],
@@ -85,6 +91,16 @@ before(async () => {
     await writeFile(join(dir, file), source)
   }
   await writeFile(
+    join(dir, "mail.domain.js"),
+    execFileSync("m4", [
+      "--prefix-builtins",
+      "--fatal-warnings",
+      `-DSEC_DOMAIN=${host}`,
+      "packages/unix/share/m4/prelude.m4",
+      resolve(mail, "../credentials/mail.domain.m4.js"),
+    ]),
+  )
+  await writeFile(
     join(dir, "allowlist.nginx.js"),
     'export default ["dogs.test/public/*"]',
   )
@@ -96,6 +112,16 @@ before(async () => {
     pid nginx.pid;
     error_log stderr crit;
     events {}
+    mail {
+      server {
+        listen unix:${dir}/smtp;
+        include include/mail-smtp.nginx;
+      }
+      server {
+        listen unix:${dir}/imap;
+        include include/mail-imap.nginx;
+      }
+    }
     stream {
       error_log stderr error;
       include "${resolve(nginx, "stream.d/0-js.nginx")}";
@@ -130,7 +156,14 @@ before(async () => {
   await start()
 })
 
-const accounts = `spot:{PLAIN}${password}\n`
+const mailPassword = `${password} +%`
+const otherMailPassword = randomBytes(16).toString("hex")
+const accounts = [
+  `spot:{PLAIN}${password}`,
+  `spot@${host}:{PLAIN}${mailPassword}`,
+  `spot@cats.test:{PLAIN}${otherMailPassword}`,
+  "",
+].join("\n")
 const sessionCookie = (payload: string, key = accounts): string => {
   const signature = createHmac("sha256", key)
     .update(`\x00${host}\x00${payload}`)
@@ -173,11 +206,12 @@ type Options = {
   body?: string
   secure?: boolean
   hostname?: string
+  socket?: string
 }
 type Response = { status: number; headers: IncomingHttpHeaders; body: string }
 const send = async (
   path: string,
-  { headers, body, secure = true, hostname = host }: Options = {},
+  { headers, body, secure = true, hostname = host, socket }: Options = {},
 ): Promise<Response> =>
   new Promise((resolve, reject) => {
     const req = (secure ? https : http)(
@@ -186,7 +220,7 @@ const send = async (
         path,
         hostname,
         ca: readFileSync(join(dir, "cert")),
-        socketPath: join(dir, secure ? "tls" : "http"),
+        socketPath: join(dir, socket ?? (secure ? "tls" : "http")),
         method: body === undefined ? "GET" : "POST",
         headers: { host: hostname, ...headers },
       },
@@ -483,6 +517,109 @@ test("an expired session falls back to verified Basic credentials", async () => 
   })
   equal(res.status, 200)
   equal(res.body, "spot||")
+})
+
+const mailAuth = (
+  path: "/smtp" | "/imap",
+  headers: Record<string, string>,
+): Promise<Response> =>
+  send(path, {
+    secure: false,
+    socket: "mail-auth.sock",
+    headers,
+  })
+
+test("SMTP routes to Exim without a mailbox login", async () => {
+  const { status, headers } = await mailAuth("/smtp", {
+    "Auth-Protocol": "smtp",
+    "Auth-Method": "none",
+  })
+  equal(status, 200)
+  equal(headers["auth-status"], "OK")
+  equal(headers["auth-server"], "127.0.0.53")
+  equal(headers["auth-port"], "2525")
+  equal(headers["auth-user"], undefined)
+})
+
+test("the SMTP route rejects IMAP requests", async () => {
+  const { headers } = await mailAuth("/smtp", { "Auth-Protocol": "imap" })
+  equal(headers["auth-status"], "Invalid login or password")
+  equal(headers["auth-server"], undefined)
+  equal(headers["auth-port"], undefined)
+})
+
+const imapAuth = (headers: Record<string, string>): Promise<Response> =>
+  mailAuth("/imap", {
+    "Auth-Protocol": "imap",
+    "Auth-Method": "plain",
+    "Auth-User": "spot",
+    "Auth-Pass": mailPassword.replaceAll("%", "%25").replaceAll(" ", "%20"),
+    "Client-IP": "192.0.2.1",
+    ...headers,
+  })
+
+for (const user of ["spot", "spot@", "spot@dogs.test"]) {
+  test(`IMAP routes ${user} to the verified mailbox`, async () => {
+    const { status, headers } = await imapAuth({ "Auth-User": user })
+    equal(status, 200)
+    equal(headers["auth-status"], "OK")
+    equal(headers["auth-user"], "spot@dogs.test")
+    equal(headers["auth-server"], "127.0.0.53")
+    equal(headers["auth-port"], "2443")
+    equal(headers["set-cookie"], undefined)
+  })
+}
+
+test("IMAP preserves the domain of a qualified mailbox", async () => {
+  const { headers } = await imapAuth({
+    "Auth-User": "spot@cats.test",
+    "Auth-Pass": otherMailPassword,
+  })
+  equal(headers["auth-status"], "OK")
+  equal(headers["auth-user"], "spot@cats.test")
+})
+
+for (const [reason, input] of [
+  ["wrong password", { "Auth-Pass": "wrong" }],
+  ["empty password", { "Auth-Pass": "" }],
+  ["unknown mailbox", { "Auth-User": "rover" }],
+  ["another domain's password", { "Auth-User": "spot@cats.test" }],
+  [
+    "short login with another domain's password",
+    { "Auth-Pass": otherMailPassword },
+  ],
+  ["unknown domain", { "Auth-User": "spot@birds.test" }],
+  ["missing local part", { "Auth-User": "@dogs.test" }],
+  ["invalid encoding", { "Auth-User": "spot%" }],
+  ["wrong protocol", { "Auth-Protocol": "smtp" }],
+  ["wrong method", { "Auth-Method": "none" }],
+  [
+    "web credentials",
+    { "Auth-Pass": password, Authorization: basic, Cookie: validSession },
+  ],
+] as const) {
+  test(`IMAP denies ${reason} without routing to Dovecot`, async () => {
+    const { status, headers } = await imapAuth(input)
+    equal(status, 200)
+    equal(headers["auth-status"], "Invalid login or password")
+    equal(headers["auth-user"], undefined)
+    equal(headers["auth-server"], undefined)
+    equal(headers["auth-port"], undefined)
+  })
+}
+
+test("the IMAP listener rejects a bad login through HTTP auth", async () => {
+  const socket = connect(join(dir, "imap"))
+  socket.setTimeout(5000, () => socket.destroy(new Error("IMAP timeout")))
+  try {
+    const [greeting] = await once(socket, "data")
+    match(greeting.toString(), /^\* OK/)
+    socket.write("a LOGIN spot wrong\r\n")
+    const [response] = await once(socket, "data")
+    match(response.toString(), /^a NO Invalid login or password/)
+  } finally {
+    socket.destroy()
+  }
 })
 
 test("stream preread distinguishes SSH from VPN traffic", async () => {
