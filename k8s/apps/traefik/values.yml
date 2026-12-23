@@ -1,0 +1,46 @@
+---
+traefik:
+  namespaceOverride: kube-system
+  service:
+    spec:
+      type: ClusterIP
+      clusterIP: None
+  providers:
+    kubernetesIngress:
+      publishedService:
+        enabled: false
+    kubernetesGateway:
+      enabled: true
+      statusAddress:
+        service:
+          enabled: false
+  gateway:
+    name: traefik-gateway
+    listeners:
+      web:
+        namespacePolicy:
+          from: All
+  ingressRoute:
+    dashboard:
+      enabled: true
+  ports:
+    web:
+      exposedPort: 8000
+    websecure:
+      expose:
+        default: false
+  metrics:
+    otlp: &otlp
+      enabled: true
+      http:
+        enabled: true
+        endpoint: http://opentelemetry-collector.opentelemetry-collector.svc.cluster.local:4318
+  tracing:
+    capturedRequestHeaders:
+      - x-real-ip
+    otlp: *otlp
+  accessLog:
+    enabled: true
+    otlp: *otlp
+  experimental:
+    otlpLogs: true
