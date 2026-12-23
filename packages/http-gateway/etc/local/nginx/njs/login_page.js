@@ -1,7 +1,7 @@
 /// <reference path="../../../../../../node_modules/njs-types/ngx_http_js_module.d.ts" />
 
 /** @param {string} value */
-const escapeHtml = (value) =>
+export const escapeHtml = (value) =>
   value
     .replace(/&/g, "&amp;")
     .replace(/"/g, "&quot;")

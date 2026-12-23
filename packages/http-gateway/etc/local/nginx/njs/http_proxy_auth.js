@@ -3,6 +3,7 @@
 import { createHmac } from "crypto"
 import { readFileSync } from "fs"
 import qs from "querystring"
+import { escapeHtml } from "./login_page.js"
 // @ts-expect-error
 import allow from "/run/credentials/nginx.service/allowlist.nginx.js"
 
@@ -286,14 +287,6 @@ export default {
     } = qs.parse(r.requestText ?? "")
     const username = removeWs(stringOrEmpty(rawUsername))
 
-    const password = stringOrEmpty(rawPassword)
-    const creds = Buffer.from(`${username}:${password}`).toString("base64")
-    if (!(await validate(r, creds))) {
-      return r.return(401)
-    }
-
-    r.headersOut["Set-Cookie"] = [buildCookie(r, username, COOKIE_TTL)]
-
     const requested = stringOrEmpty(rawRedirect)
     const redirectPath = requested.startsWith(origin + "/")
       ? requested.slice(origin.length)
@@ -302,6 +295,15 @@ export default {
       LOCAL_PATH_RE.test(redirectPath) && !TAB_OR_NEWLINE_RE.test(redirectPath)
         ? redirectPath
         : "/"
+
+    const password = stringOrEmpty(rawPassword)
+    const creds = Buffer.from(`${username}:${password}`).toString("base64")
+    if (!(await validate(r, creds))) {
+      r.variables["htpasswd_redirect"] = escapeHtml(redirect)
+      return r.return(401)
+    }
+
+    r.headersOut["Set-Cookie"] = [buildCookie(r, username, COOKIE_TTL)]
     return r.return(303, redirect)
   },
 }

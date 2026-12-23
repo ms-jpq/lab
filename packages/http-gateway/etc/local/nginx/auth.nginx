@@ -20,9 +20,9 @@ location = /die/die/die {
   js_content   htpasswd.logout;
 }
 
-error_page       401 @e401;
+error_page       401 /-_-login;
 
-location @e401 {
+location = /-_-login {
   internal;
   auth_request off;
 

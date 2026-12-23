@@ -219,6 +219,17 @@ test("login requires same-origin evidence before issuing a session", async () =>
   equal(res.status, 401)
   equal(res.headers["set-cookie"], undefined)
 })
+test("failed browser login shows the form again with the original destination", async () => {
+  const res = await send(login, {
+    headers: { Origin: "https://dogs.test", Accept: "text/html" },
+    body: form("/private?a=1&b=2", "wrong"),
+  })
+  equal(res.status, 401)
+  equal(res.headers["set-cookie"], undefined)
+  equal(res.headers["www-authenticate"], undefined)
+  match(res.body, /name="password"/)
+  match(res.body, /value="\/private\?a=1&amp;b=2"/)
+})
 test("secure sessions are host bound and excluded from upstream cookies", async () => {
   const res = await send(login, {
     headers: { Origin: "https://dogs.test" },
