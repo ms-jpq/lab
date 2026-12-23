@@ -1,0 +1,24 @@
+server {
+  listen  [::]:8081 ipv6only=off reuseport;
+  include /etc/local/nginx/include/validate.nginx;
+
+  location = / {
+    set          $htpasswd_authz $http_authorization;
+    set          $htpasswd_ip $remote_addr;
+    auth_request /-_-validate;
+    error_page   401 = @denied;
+    try_files    /dev/null @accepted;
+  }
+
+  location @denied {
+    return 403;
+  }
+
+  location @accepted {
+    return 200;
+  }
+
+  location / {
+    return 404;
+  }
+}

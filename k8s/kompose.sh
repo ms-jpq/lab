@@ -19,7 +19,7 @@ if [[ -n ${RECURSION:-} ]]; then
   NAMESPACE="komposed-$DIRBASE"
   TMP="$DST/$NAMESPACE"
   YAML="$TMP.yml"
-  KEEL="$(< ./k8s/keel.json)"
+  KEEL="$(< ./k8s/apps/keel/annotations.json)"
 
   read -r -d '' -- JQ <<- 'JQ' || true
 def mixin($other):

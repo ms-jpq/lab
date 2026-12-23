@@ -7,21 +7,9 @@ services:
       kompose.service.type: nodeport
     ports:
       - 6667
-    volumes:
-      - ./soju.conf:/soju-config:ro
-
-  auth:
-    image: docker.io/library/nginx:latest
-    labels:
-      kompose.controller.type: statefulset
-      kompose.volume.type: hostPath
-    ports:
-      - 80
     configs:
-      - source: auth_conf
-        target: /etc/nginx/nginx.conf
-    volumes:
-      - /run/local/nginx:/run/local/nginx:ro
+      - source: soju_conf
+        target: /soju-config
 
   adminer:
     image: docker.io/library/adminer:latest
@@ -47,5 +35,5 @@ services:
       - /var/lib/local/soju:/var/lib/postgresql
 
 configs:
-  auth_conf:
-    file: ./auth.nginx
+  soju_conf:
+    file: ./soju.conf

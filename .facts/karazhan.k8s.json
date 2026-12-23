@@ -1,4 +1,9 @@
 {
-  "ENV_EXTERNAL_NAMES": ["cloudflare-warp:droplet.node.cluster.local"],
+  "ENV_EXTERNAL_NAMES": [
+    "basic-auth:droplet.node.cluster.local",
+    "cloudflare-warp:droplet.node.cluster.local"
+  ],
+  "ENV_NFS_SERVER": "droplet.node.cluster.local",
+  "ENV_NFS_SHARE": "/mnt",
   "ENV_NPROC": "2"
 }

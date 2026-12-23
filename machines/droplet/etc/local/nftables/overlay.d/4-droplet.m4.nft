@@ -13,3 +13,9 @@ add element inet user exposed_input_ports {
 }
 
 add element inet user external_ifs { m5_literal([ENV_WAN_IF]) }
+
+table inet user {
+  chain input_overlay {
+    iifname "cni0" tcp dport 8081 mark set mark | 0xb00b0000
+  }
+}
