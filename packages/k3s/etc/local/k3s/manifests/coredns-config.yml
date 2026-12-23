@@ -9,3 +9,11 @@ data:
     #
   stub.server: |-
     #
+  node.server: |-
+    node.cluster.local:53 {
+      rewrite name regex ^(.+)\.node\.cluster\.local\.$ {1}. answer auto
+
+      hosts /etc/coredns/NodeHosts . {
+        ttl 30
+      }
+    }
