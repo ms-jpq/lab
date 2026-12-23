@@ -34,6 +34,7 @@
         ]
         ++ (with toolchains; conv ++ crypto ++ m4 ++ s3 ++ unix)
         ++ (with stable; [
+          argocd
           awscli2
           deploy-rs
           disko

@@ -84,6 +84,5 @@
         };
       };
       environment.pathsToLink = [ "/share/webapps/roundcube" ];
-      environment.etc."local/roundcube/fastcgi_params".source = "${pkgs.nginx}/conf/fastcgi_params";
     };
 }

@@ -3,6 +3,7 @@
   imports = [
     ../../packages/_
     ../../packages/btrfs
+    ../../packages/git-server
     ../../packages/http-gateway
     ../../packages/k3s
     ../../packages/mail
