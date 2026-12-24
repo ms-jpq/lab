@@ -18,11 +18,11 @@ StateDirectory          = local/%J/buckets local/%J/iam
 LoadCredentialEncrypted = versitygw.env:%t/local/credentials.sock
 Environment             = VGW_ALLOW_ANY_REGION=true
 Environment             = VGW_IAM_DIR=%S/local/%J/iam
-Environment             = VGW_WEBUI_S3_PREFIX=/ui
+Environment             = VGW_WEBUI_PORT=%t/local/%J/webui.sock
+Environment             = VGW_WEBUI_PATH_PREFIX=/versity
 Environment             = ROOT_ACCESS_KEY_ID=
 Environment             = ROOT_SECRET_ACCESS_KEY=
-Environment             = VGW_WEBUI_GATEWAYS =
-
+Environment             = VGW_WEBUI_GATEWAYS=
 
 ExecSearchPath          = %t/current-system/sw/bin
 ExecStart               = denv -- %d/versitygw.env versitygw --port %t/local/%J/server.sock posix %S/local/%J/buckets
