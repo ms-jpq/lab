@@ -4,7 +4,7 @@ traefik:
   service:
     spec:
       type: ClusterIP
-      clusterIP: None
+      trafficDistribution: PreferSameNode
   providers:
     kubernetesIngress:
       publishedService:
