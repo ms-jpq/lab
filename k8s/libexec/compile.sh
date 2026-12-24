@@ -24,8 +24,8 @@ compile)
   mkdir -- "$TMP/$CLUSTER" "$MANIFESTS"
   ./libexec/read-facts.sh "./.facts/$CLUSTER.k8s" > "$FACTS"
 
-  cp -R --dereference -- ./k8s/apps "$TMP/apps"
-  ./libexec/render.sh --mode render --src ./k8s/apps --dst "$TMP/apps" --pubkey "" --credentials "$CREDENTIALS" --facts "$FACTS"
+  cp -R --dereference -- ./apps "$TMP/apps"
+  ./libexec/render.sh --mode render --src ./apps --dst "$TMP/apps" --pubkey "" --credentials "$CREDENTIALS" --facts "$FACTS"
 
   {
     find "./clusters/$CLUSTER" -mindepth 1 -maxdepth 1 -type d -print0 | "${XARGS[@]}" prep-compose "${ARGS[@]}"
@@ -35,8 +35,11 @@ compile)
   ./k8s/libexec/kompose.sh "$CLUSTER" "$TMP" "$MANIFESTS"
 
   {
-    cp -- "$TMP/apps"/*.yml "$MANIFESTS/"
-    printf -- '%s\0' "$TMP/apps"/*/kustomization.yml | "${XARGS[@]}" kustomize-one "${ARGS[@]}"
+    for FILE in "$TMP/apps"/*.yaml; do
+      APP="${FILE##*/}"
+      cp -- "$FILE" "$MANIFESTS/${APP%.yaml}.yml"
+    done
+    printf -- '%s\0' "$TMP/apps"/*/kustomization.yaml | "${XARGS[@]}" kustomize-one "${ARGS[@]}"
     printf -- '%s\0' "$TMP/apps"/*/Chart.yaml | "${XARGS[@]}" helm-one "${ARGS[@]}"
   }
 
