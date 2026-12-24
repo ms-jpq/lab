@@ -22,7 +22,10 @@ compile)
   : "${SOPS_AGE_RECIPIENTS:?}"
 
   mkdir -- "$TMP/$CLUSTER" "$MANIFESTS"
-  ./libexec/read-facts.sh "./.facts/$CLUSTER.k8s" > "$FACTS"
+  {
+    ./libexec/read-facts.sh "./.facts/$CLUSTER.k8s"
+    printf -- 'ENV_K3S_CLUSTER=%s\n' "$CLUSTER"
+  } > "$FACTS"
 
   cp -R --dereference -- ./apps "$TMP/apps"
   ./libexec/render.sh --mode render --src ./apps --dst "$TMP/apps" --pubkey "" --credentials "$CREDENTIALS" --facts "$FACTS"

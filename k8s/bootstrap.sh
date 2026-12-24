@@ -24,3 +24,4 @@ APPLY=("${KUBECTL[@]}" apply -f -)
 "${APPLY[@]}" < ./k8s/bootstrap.yml
 export -- CLUSTER SOPS_AGE_KEY
 ./var/nix/bin/envsubst < ./k8s/bootstrap.sec.yml | "${APPLY[@]}"
+./packages/unix/bin/m4.sh "-DENV_K3S_CLUSTER=$CLUSTER" -- ./apps/flux.m4.yaml | "${APPLY[@]}"
