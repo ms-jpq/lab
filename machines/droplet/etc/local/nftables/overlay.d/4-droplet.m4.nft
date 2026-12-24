@@ -1,5 +1,7 @@
 #
 
+define BASIC_AUTH_PORT = 8081
+
 add element inet user restricted_input_ports {
   tcp . redis,
 }
@@ -16,6 +18,7 @@ add element inet user external_ifs { "m5_literal([ENV_WAN_IF])" }
 
 table inet user {
   chain input_overlay {
-    iifname "cni0" tcp dport 8081 mark set mark | 0xb00b0000
+    iifname != "lo" tcp dport nfs drop
+    iifname "cni0"  tcp dport $BASIC_AUTH_PORT mark set mark | 0xb00b0000
   }
 }

@@ -5,6 +5,5 @@
     "cloudflare-warp:droplet.node.cluster.local"
   ],
   "ENV_NFS_SERVER": "fd00:53::53",
-  "ENV_NFS_SHARE": "/mnt",
   "ENV_NPROC": "2"
 }

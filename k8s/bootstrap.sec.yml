@@ -22,6 +22,23 @@ data:
   accesskey: "${RO_AWS_ACCESS_KEY_ID}"
   secretkey: "${RO_AWS_SECRET_ACCESS_KEY}"
 ---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: ${CLUSTER}
+  namespace: flux-system
+spec:
+  interval: 1m
+  path: ./${CLUSTER}
+  prune: true
+  sourceRef:
+    kind: Bucket
+    name: ${CLUSTER}
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+---
 apiVersion: v1
 kind: Secret
 metadata:

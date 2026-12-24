@@ -7,6 +7,7 @@
     ../../packages/http-gateway
     ../../packages/k3s
     ../../packages/mail
+    ../../packages/nfs-server
     ../../packages/service-monitor
     ../../packages/vnet
     ../../packages/wireguard-server

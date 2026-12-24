@@ -4,7 +4,7 @@ csi-driver-nfs:
     - name: nfs-hard
       parameters: &parameters
         server: m5_literal([ENV_NFS_SERVER])
-        share: m5_literal([ENV_NFS_SHARE])
+        share: m5_or([ENV_NFS_SHARE], [/])
         subDir: ${pvc.metadata.namespace}/${pvc.metadata.name}
       reclaimPolicy: Retain
       mountOptions:
