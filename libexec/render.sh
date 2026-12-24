@@ -3,30 +3,32 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-MODE="${1:-}"
+MODE="$1"
+SRC="$2"
+DST="$3"
+PUBKEY="$4"
+FACTS="$5"
+shift -- 5
+
 CREDENTIALS=etc/local/credentials
 
 case "$MODE" in
 all)
-  ROOT="$2"
-  FACTS="$3"
-  SSH_PUBKEY="$4"
-  shift -- 4
-
   WORKERS=(xargs --null --no-run-if-empty --max-args=1 --max-procs=0 -- "$0")
+  ARGS=("$SRC" "$DST" "$PUBKEY" "$FACTS")
   LINKS=(-type l -name '!*')
   TEMPLATES=(-type f -name '*.m4.*')
   PLAIN=(-type f -path "*/$CREDENTIALS/*" -not -name '*.age' -not -name '*.age.hash')
 
-  find "$ROOT" '(' "${LINKS[@]}" -or "${TEMPLATES[@]}" ')' -print0 | "${WORKERS[@]}" render "$FACTS"
-  find "$ROOT" "${TEMPLATES[@]}" -delete
-  find "$ROOT" "${PLAIN[@]}" -print0 | "${WORKERS[@]}" encrypt "$SSH_PUBKEY"
+  if ! [[ $SRC -ef $DST ]]; then
+    rsync --recursive --links --perms --chmod=u+w -- "$SRC/" "$DST/"
+  fi
+  find "$DST" '(' "${LINKS[@]}" -or "${TEMPLATES[@]}" ')' -print0 | "${WORKERS[@]}" render "${ARGS[@]}"
+  find "$DST" "${TEMPLATES[@]}" -delete
+  find "$DST" "${PLAIN[@]}" -print0 | "${WORKERS[@]}" encrypt "${ARGS[@]}"
   ;;
 render)
-  FACTS="$2"
-  FILE="$3"
-  shift -- 3
-
+  FILE="$1"
   NAME="${FILE##*/}"
   NAME="${NAME#!}"
   DST="${FILE%/*}/${NAME/.m4./.}"
@@ -54,11 +56,9 @@ render)
   fi
   ;;
 encrypt)
-  SSH_PUBKEY="$2"
-  FILE="$3"
-  shift -- 3
+  FILE="$1"
 
-  age --armor --encrypt --recipient "$SSH_PUBKEY" < "$FILE" > "$FILE.age"
+  age --armor --encrypt --recipient "$PUBKEY" < "$FILE" > "$FILE.age"
   b3sum --no-names < "$FILE" > "$FILE.age.hash"
   rm -f -- "$FILE"
   ;;

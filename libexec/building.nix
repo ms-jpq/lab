@@ -90,8 +90,8 @@ in
           rm -f -- "$LINK"
         done
 
-        SSH_PUBKEY="$(${decryptFacts} | tee -- ./mach.env | ${onlySSHKey})"
-        ../renderer/libexec/render.sh all . ./mach.env "$SSH_PUBKEY"
+        PUBKEY="$(${decryptFacts} | tee -- ./mach.env | ${onlySSHKey})"
+        ../renderer/libexec/render.sh all . . "$PUBKEY" ./mach.env
 
         mv -- ./packages/nix/etc/local/nix "$out"
         cp -- ${<hardware>} "$out/hardware-configuration.nix"
