@@ -1,0 +1,13 @@
+---
+kubernetes-mcp-server:
+  config:
+    bind_address: "::"
+    read_only: true
+  ingress:
+    enabled: false
+  rbac:
+    extraClusterRoleBindings:
+      - name: view
+        roleRef:
+          name: view
+          external: true

@@ -13,7 +13,7 @@ mcpServers:
     url: http://crawl4ai.komposed-mcp.svc.cluster.local:8000/mcp
   kubernetes:
     type: http
-    url: http://mcp.komposed-k8s-mcp.svc.cluster.local:8080/mcp
+    url: http://kubernetes-mcp-server.kubernetes-mcp-server.svc.cluster.local:8080/mcp
   playwright:
     type: http
     url: http://playwright.komposed-mcp.svc.cluster.local:8080/mcp
