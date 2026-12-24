@@ -32,7 +32,7 @@ x-k8s:
               requestHeaderModifier:
                 set:
                   - name: x-litellm-api-key
-                    value: ${LITELLM_GATEWAY_KEY}
+                    value: ${GATEWAYKEY}
           backendRefs:
             - name: *litellm
               port: 4000
@@ -47,18 +47,18 @@ services:
     labels:
       kompose.cronjob.schedule: "*/5 * * * *"
     environment:
-      LITELLM_GATEWAY_KEY:
-      LITELLM_MASTER_KEY:
+      GATEWAYKEY:
+      MASTERKEY:
     entrypoint:
       - sh
     command:
       - -euxc
       - |-
         set +x
-        if wget -qO /dev/null --header="Authorization: Bearer `printenv LITELLM_GATEWAY_KEY`" http://litellm:4000/v1/models; then
+        if wget -qO /dev/null --header='Authorization: Bearer $$GATEWAYKEY' -- http://litellm:4000/v1/models; then
           exit 0
         fi
-        exec wget -O /dev/null --header="Authorization: Bearer `printenv LITELLM_MASTER_KEY`" --header="Content-Type: application/json" --post-data='{"key":"'"`printenv LITELLM_GATEWAY_KEY`"'","allowed_routes":["llm_api_routes"]}' http://litellm:4000/key/generate
+        exec wget -O /dev/null --header='Authorization: Bearer $$MASTERKEY' --header='Content-Type: application/json' --post-data='{"key":"$$GATEWAYKEY","allowed_routes":["llm_api_routes"]}' -- http://litellm:4000/key/generate
 
   litellm:
     image: docker.litellm.ai/berriai/litellm:main-latest

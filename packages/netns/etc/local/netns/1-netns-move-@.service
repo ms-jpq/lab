@@ -1,23 +1,23 @@
 [Unit]
-Description       = Move network link into %I
-StopWhenUnneeded  = yes
+Description      = Move network link into %I
+StopWhenUnneeded = yes
 
-BindsTo           = 1-netns@%i.service
-After             = 1-netns@%i.service
-After             = 1-netns-networkd@%i.service
+BindsTo          = 1-netns@%i.service
+After            = 1-netns@%i.service
+After            = 1-netns-networkd@%i.service
 
-BindsTo           = ${PROVIDER_UNIT}
-After             = ${PROVIDER_UNIT}
+BindsTo          = ${PROVIDER_UNIT}
+After            = ${PROVIDER_UNIT}
 
 [Service]
-Type              = oneshot
-RemainAfterExit   = yes
+Type             = oneshot
+RemainAfterExit  = yes
 
-Environment       = ENV_NETDEV=
-EnvironmentFile   = %t/local/netns/ns/%I/provider.env
-ExecSearchPath    = %t/current-system/sw/bin
+Environment      = ENV_NETDEV=
+EnvironmentFile  = %t/local/netns/ns/%I/provider.env
+ExecSearchPath   = %t/current-system/sw/bin
 
-ExecStartPre      = test -n ${ENV_NETDEV}
-ExecStartPre      = test -n ${IPV4_IF}${IPV6_IF}
-ExecStart         = ip link set dev ${ENV_NETDEV} netns %I
-ExecStop          = ip --netns %I link set dev ${ENV_NETDEV} netns 1
+ExecStartPre     = test -n ${ENV_NETDEV}
+ExecStartPre     = test -n ${IPV4_IF}${IPV6_IF}
+ExecStart        = ip link set dev ${ENV_NETDEV} netns %I
+ExecStop         = ip --netns %I link set dev ${ENV_NETDEV} netns 1

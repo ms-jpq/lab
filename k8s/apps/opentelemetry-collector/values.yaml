@@ -1,6 +1,9 @@
 ---
 opentelemetry-collector:
   mode: daemonset
+  extraEnvsFrom:
+    - secretRef:
+        name: otlp
   image:
     repository: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-k8s
   networkPolicy:
@@ -18,14 +21,14 @@ opentelemetry-collector:
   config:
     extensions:
       health_check:
-        endpoint: "[[::]]:13133"
+        endpoint: "[::]:13133"
     receivers:
       jaeger: null
       &recv otlp:
         protocols:
           grpc: null
           http:
-            endpoint: "[[::]]:4318"
+            endpoint: "[::]:4318"
       &ship filelog:
         operators:
           - type: container
@@ -47,10 +50,9 @@ opentelemetry-collector:
             delete_key(log.attributes, "logtag")
     exporters:
       &out otlp_http:
-        endpoint: m5_literal([SEC_OTLP_ENDPOINT])
+        endpoint: ${env:OTLP_ENDPOINT}
         headers:
-          authorization: >-
-            Basic m5_esyscmd(printf -- %s 'm5_assert([SEC_OTLP_PASSWORD])' | jq -e --raw-input --join-output '"otlp:\(.)" | @base64')
+          authorization: ${env:OTLP_AUTHORIZATION}
     service:
       telemetry:
         logs:
