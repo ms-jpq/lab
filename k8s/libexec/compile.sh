@@ -84,17 +84,13 @@ encrypt-one)
   APP="${APP%.yml}"
   YQ=(./var/nix/bin/gojq --yaml-input)
 
-  "${YQ[@]}" --yaml-output 'select(. != null and .kind != "Secret")' "$FILE" > "$FILE.plain"
-  if [[ -s $FILE.plain ]]; then
-    mv -- "$FILE.plain" "$DST/$APP.yml"
-  fi
-
-  "${YQ[@]}" --compact-output 'select(.kind == "Secret")' "$FILE" | while IFS= read -r -- SECRET; do
-    {
+  {
+    "${YQ[@]}" --yaml-output 'select(. != null and .kind != "Secret")' "$FILE"
+    "${YQ[@]}" --compact-output 'select(.kind == "Secret")' "$FILE" | while IFS= read -r -- SECRET; do
       printf -- '%s\n' '---'
       ./var/nix/bin/sops encrypt --input-type json --output-type yaml --encrypted-regex '^(data|stringData)$' -- /dev/stdin <<< "$SECRET"
-    } >> "$DST/$APP.sec.yml"
-  done
+    done
+  } > "$DST/$APP.yaml"
   ;;
 *)
   set -x
