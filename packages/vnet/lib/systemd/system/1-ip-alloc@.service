@@ -1,5 +1,5 @@
 [Unit]
-Description              = IPv4 alloc -- %t/local/ip/%I.env
+Description              = IP allocation -- %t/local/ip/%I.env
 StopWhenUnneeded         = yes
 
 After                    = network-online.target
@@ -13,6 +13,7 @@ RuntimeDirectory         = local/ip
 RuntimeDirectoryPreserve = yes
 
 Environment              = LOCK=%t/local/ip
+Environment              = TTL=60
 Environment              = HOSTNAME=%H
 Environment              = IFACE=%I
 Environment              = IPV4_PREFIX=24
@@ -21,6 +22,11 @@ Environment              = IGNORE_EXTERNAL=0
 ExecSearchPath           = %t/current-system/sw/bin
 EnvironmentFile          = -%E/local/default/%I.ip.env
 
-ExecStart                = %t/current-system/sw/lib/libexec/vnet/ipalloc.sh ${LOCK} %E/local/default ${IFACE} ${IPV4_PREFIX} ${IGNORE_EXTERNAL}
-ExecStop                 = flock -- ${LOCK} cp -- ${LOCK}/${IFACE}.env ${LOCK}/${IFACE}.cache
-ExecStopPost             = flock -- ${LOCK} rm -v -fr -- ${LOCK}/${IFACE}.env
+ExecStartPre             = flock -- ${LOCK} find ${LOCK} -maxdepth 1 -name '*.cache.env' -not -newermt '${TTL} seconds ago' -delete
+
+ExecStart                = flock -- ${LOCK} compare-time-swap.sh ${TTL} ${LOCK}/${IFACE}.cache.env env -- LOCKED=1 %t/current-system/sw/lib/libexec/vnet/ipalloc.sh ${LOCK} %E/local/default ${IFACE} ${IPV4_PREFIX} ${IGNORE_EXTERNAL}
+
+ExecStartPost            = flock -- ${LOCK} mv -f -- ${LOCK}/${IFACE}.cache.env ${LOCK}/${IFACE}.env
+
+ExecStop                 = touch -- ${LOCK}/${IFACE}.env
+ExecStop                 = flock -- ${LOCK} mv -- ${LOCK}/${IFACE}.env ${LOCK}/${IFACE}.cache.env

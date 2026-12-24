@@ -11,7 +11,11 @@ in
     );
     systemd.targets.fixture.wants = [ "1-ip-alloc@lan.service" ];
     environment.systemPackages = with pkgs; [
-      (linkFarm "allocator" { "lib/libexec/vnet" = vnet + "/libexec/vnet"; })
+      (linkFarm "allocator" {
+        "lib/libexec/vnet" = vnet + "/libexec/vnet";
+        "bin/compare-time-swap.sh" = ../../packages/unix/bin/compare-time-swap.sh;
+      })
+      findutils
       b3sum
       ipcalc
       iproute2
@@ -29,21 +33,39 @@ in
     record = "/run/local/ip/lan.env"
     reserve = "/etc/local/default/other.ip-reserve.env"
 
+    cache = "/run/local/ip/lan.cache.env"
+
     def allocation() -> str:
         machine.wait_for_unit(unit)
         assert machine.succeed(f"stat -c %U:%G {record}").strip() == "systemd-network:systemd-network"
-        return machine.succeed(f"sed -n 's/^IPV4_IF=//p' {record}").strip()
+        return machine.succeed(f"cat {record}")
 
-    with subtest("allocation respects reserved networks"):
+    def stop() -> None:
+        machine.succeed("systemctl stop fixture.target")
+        machine.wait_until_succeeds(f"test -f {cache} && test ! -e {record}")
+
+    with subtest("a stopped LAN reserves both networks during rollback"):
         machine.succeed("mkdir -p /etc/local/default", "systemctl start fixture.target")
         first = allocation()
-        assert first.endswith("/24"), first
-        machine.succeed(f"echo IPV4_IF={first} > {reserve}", f"systemctl restart {unit}")
-        second = allocation()
-        assert second.endswith("/24") and second != first, second
+        lan = dict(line.split("=", 1) for line in first.splitlines())
+        machine.succeed(f"touch -d '2 hours ago' {record}")
+        stop()
+        allocate = "/run/current-system/sw/lib/libexec/vnet/ipalloc.sh /run/local/ip /etc/local/default"
+        result = machine.succeed(f"HOSTNAME=$(hostname) {allocate} o-udp0 24 1")
+        vpn = dict(line.split("=", 1) for line in result.splitlines())
+        assert vpn["IPV4_NET"] != lan["IPV4_NET"]
+        assert vpn["IPV6_NET"] != lan["IPV6_NET"]
 
-    with subtest("a changed prefix takes effect on restart"):
-        machine.succeed("echo IPV4_PREFIX=25 > /etc/local/default/lan.ip.env", f"systemctl restart {unit}")
-        assert allocation().endswith("/25")
+    with subtest("a fresh cache restores the entire record"):
+        machine.succeed("echo IPV4_PREFIX=25 > /etc/local/default/lan.ip.env", "systemctl start fixture.target")
+        assert allocation() == first
+
+    with subtest("after 60 seconds the new prefix and reservations apply"):
+        stop()
+        machine.succeed(f"echo IPV4_IF={lan['IPV4_IF']} > {reserve}", f"touch -d '60 seconds ago' {cache}")
+        machine.succeed("systemctl start fixture.target")
+        second = dict(line.split("=", 1) for line in allocation().splitlines())
+        assert second["IPV4_PREFIX"] == "25"
+        assert second["IPV4_ADDR"] != lan["IPV4_ADDR"]
   '';
 }
