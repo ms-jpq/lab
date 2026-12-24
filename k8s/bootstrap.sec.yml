@@ -28,9 +28,10 @@ metadata:
   name: ${CLUSTER}
   namespace: flux-system
 spec:
-  interval: 1m
   path: ./${CLUSTER}
+  interval: 1m
   prune: true
+  wait: true
   sourceRef:
     kind: Bucket
     name: ${CLUSTER}
