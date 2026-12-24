@@ -11,6 +11,7 @@
     ../../packages/qemu
     ../../packages/samba
     ../../packages/service-monitor
+    ../../packages/versitygw
     ../../packages/vnet
     ../../packages/vfio
     ../../packages/wsdd

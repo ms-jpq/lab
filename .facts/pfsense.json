@@ -29,6 +29,6 @@
     "m5_for([MACH], [MACH.SEC_TLD=_gateway.home.arpa,], ENV_MACHINES)"
   ],
   "SEC_OVPN_SERVER_NAME": "SEC_WG_SERVER_NAME",
-  "SEC_PUBLIC_SITES": ["otlp.*"],
+  "SEC_PUBLIC_SITES": ["otlp.*", "s3.*"],
   "SEC_WG_SERVER_NAME": "SEC_DOMAIN"
 }

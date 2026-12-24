@@ -28,7 +28,8 @@
     "roku.enp1s0.opnsense"
   ],
   "ENV_MTLS_CLIENTS": [
-    "llama.orthanc.home.arpa@orthanc.enp1s0.opnsense.home.arpa"
+    "llama.orthanc.home.arpa@orthanc.enp1s0.opnsense.home.arpa",
+    "s3.esxi.home.arpa@esxi.enp1s0.opnsense.home.arpa"
   ],
   "ENV_MTLS_TRUST": "yes",
   "ENV_OPENVPN_REMOTES": [],
@@ -42,12 +43,13 @@
   "SEC_CERTBOT_SITES": [
     "SEC_TLD",
     "llama.SEC_TLD",
+    "s3.SEC_TLD",
     "m5_for([MACH], [MACH.SEC_TLD,], ENV_MACHINES)"
   ],
   "SEC_CNAMES": [
     "m5_for([SITE], [SITE=_gateway.home.arpa,], SEC_CERTBOT_SITES)"
   ],
   "SEC_OVPN_SERVER_NAME": "SEC_WG_SERVER_NAME",
-  "SEC_PUBLIC_SITES": [],
+  "SEC_PUBLIC_SITES": ["s3.*"],
   "SEC_WG_SERVER_NAME": "SEC_DOMAIN"
 }

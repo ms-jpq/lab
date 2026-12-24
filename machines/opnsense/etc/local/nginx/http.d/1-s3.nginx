@@ -1,0 +1,9 @@
+server {
+  server_name        s3.*;
+  listen             unix:/run/local/nginx/gateway-https.sock;
+
+  proxy_http_version 1.1;
+  set                $nginx_backend
+    http://unix:/run/local/nginx/mtls/s3.esxi.home.arpa.sock;
+  include            /etc/local/nginx/include/proxy-nginx.nginx;
+}

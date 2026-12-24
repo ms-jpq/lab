@@ -18,6 +18,7 @@ table inet user {
   }
 
   chain forward_overlay {
+    iifname "cni0"     oifname "cni0"     mark set mark | 0xb00b0000 comment "Allow pods on the same node to reach each other"
     iifname "cni0"     oifname "flannel*" mark set mark | 0xb00b0000 comment "Allow local pods to reach pods on other nodes"
     iifname "flannel*" oifname "cni0"     mark set mark | 0xb00b0000 comment "Allow pods on other nodes to reach local pods"
 

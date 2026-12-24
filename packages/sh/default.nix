@@ -8,6 +8,11 @@ in
   out = pkgs.linkFarm "sh" {
     "!default.nix" = ./default.nix;
     "bin/!c.sh" = shellrc + "/zsh/iso/bin/c.sh";
+    "bin/!denv" = pkgs.writeScript "denv" (
+      builtins.replaceStrings [ "/usr/bin/python3" ] [ "python3" ] (
+        builtins.readFile (shellrc + "/zsh/dev/bin/denv.py")
+      )
+    );
     "etc/xdg/bat/!config" = posix + "/.config/bat/config";
     "etc/xdg/bottom/!bottom.toml" = posix + "/.config/bottom/bottom.toml";
     "etc/xdg/yazi/!yazi.toml" = posix + "/.config/yazi/yazi.toml";

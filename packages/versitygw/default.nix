@@ -3,7 +3,10 @@
   imports = [ ../mtls ];
 
   nixos = {
-    environment.systemPackages = [ pkgs.versitygw ];
+    environment.systemPackages = [
+      pkgs.python3
+      pkgs.versitygw
+    ];
     users.groups.versitygw = { };
   };
 }
