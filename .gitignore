@@ -6,6 +6,7 @@
 *.plan
 *.tfstate.backup
 .codex/config.toml
+.facts/*.agekey
 .facts/*.env
 .facts/*.env.*
 .facts/*.htpasswd

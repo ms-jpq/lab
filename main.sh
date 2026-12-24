@@ -5,8 +5,8 @@ shopt -s inherit_errexit
 
 cd -- "${0%/*}"
 
-OPTS='sm:ed'
-LONG_OPTS='secrets,machine:,exec,diff'
+OPTS='sm:edk'
+LONG_OPTS='secrets,machine:,exec,diff,k8s'
 GO="$(getopt --options="$OPTS" --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
 eval -- set -- "$GO"
 
@@ -14,6 +14,7 @@ SECRETS=0
 MACHINES=()
 EX=0
 DIFF=0
+K8S=0
 while (($#)); do
   case "$1" in
   --)
@@ -36,11 +37,25 @@ while (($#)); do
     DIFF=1
     shift -- 1
     ;;
+  -k | --k8s)
+    K8S=1
+    shift -- 1
+    ;;
   *)
     exit 1
     ;;
   esac
 done
+
+if ((K8S)); then
+  if ((SECRETS || EX || DIFF || $# || ! ${#MACHINES[@]})); then
+    set -x
+    exit 2
+  fi
+  mkdir -p -- ./var/tmp
+  printf -- '%s\0' "${MACHINES[@]}" | xargs -r -0 -I % -P 0 -- ./k8s/libexec/sync.sh % ./var/tmp/%-build ./var/tmp/%-dist
+  exit
+fi
 
 if [[ ${MACHINES[*]} != '*' ]]; then
   for MACHINE in "${MACHINES[@]}"; do

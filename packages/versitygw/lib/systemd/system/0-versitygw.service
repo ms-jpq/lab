@@ -16,6 +16,7 @@ RuntimeDirectoryMode    = 0710
 StateDirectory          = local/%J/buckets local/%J/iam
 
 LoadCredentialEncrypted = versitygw.env:%t/local/credentials.sock
+Environment             = VGW_ALLOW_ANY_REGION=true
 Environment             = VGW_IAM_DIR=%S/local/%J/iam
 Environment             = VGW_WEBUI_S3_PREFIX=/ui
 Environment             = ROOT_ACCESS_KEY_ID=

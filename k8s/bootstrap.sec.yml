@@ -1,0 +1,31 @@
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: Bucket
+metadata:
+  name: ${CLUSTER}
+  namespace: flux-system
+spec:
+  interval: 1m
+  provider: generic
+  endpoint: ${K8S_S3_ENDPOINT}
+  bucketName: ${K8S_S3_BUCKET}
+  prefix: ${CLUSTER}/
+  secretRef:
+    name: flux-s3
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: flux-s3
+  namespace: flux-system
+data:
+  accesskey: "${RO_AWS_ACCESS_KEY_ID}"
+  secretkey: "${RO_AWS_SECRET_ACCESS_KEY}"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: sops-age
+  namespace: flux-system
+data:
+  identity.agekey: "${SOPS_AGE_KEY}"

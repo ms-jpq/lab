@@ -23,4 +23,4 @@ fi
 : "${K8S_S3_BUCKET:?}"
 
 ./k8s/libexec/compile.sh compile "$CLUSTER" "$TMP" "$DST"
-exec -- ./var/nix/bin/s5cmd --endpoint-url "$K8S_S3_ENDPOINT" sync --delete "$DST/" "s3://$K8S_S3_BUCKET/${CLUSTER:?}/"
+GODEBUG="tlsmlkem=1" exec -- ./var/nix/bin/s5cmd --endpoint-url "$K8S_S3_ENDPOINT" sync --delete "$DST/" "s3://$K8S_S3_BUCKET/${CLUSTER:?}/"
