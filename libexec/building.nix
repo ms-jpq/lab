@@ -91,7 +91,7 @@ in
         done
 
         PUBKEY="$(${decryptFacts} | tee -- ./mach.env | ${onlySSHKey})"
-        ../renderer/libexec/render.sh all . . "$PUBKEY" ./mach.env
+        ../renderer/libexec/render.sh all . . "$PUBKEY" '*/etc/local/credentials/*' ./mach.env
 
         mv -- ./packages/nix/etc/local/nix "$out"
         cp -- ${<hardware>} "$out/hardware-configuration.nix"

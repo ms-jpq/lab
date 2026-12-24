@@ -7,25 +7,24 @@ MODE="$1"
 SRC="$2"
 DST="$3"
 PUBKEY="$4"
-FACTS="$5"
-shift -- 5
-
-CREDENTIALS=etc/local/credentials
+CREDENTIALS="$5"
+FACTS="$6"
+shift -- 6
 
 case "$MODE" in
 all)
   WORKERS=(xargs --null --no-run-if-empty --max-args=1 --max-procs=0 -- "$0")
-  ARGS=("$SRC" "$DST" "$PUBKEY" "$FACTS")
+  ARGS=("$SRC" "$DST" "$PUBKEY" "$CREDENTIALS" "$FACTS")
   LINKS=(-type l -name '!*')
   TEMPLATES=(-type f -name '*.m4.*')
-  PLAIN=(-type f -path "*/$CREDENTIALS/*" -not -name '*.age' -not -name '*.age.hash')
+  PLAIN_SECRETS=(-type f -path "$CREDENTIALS" -not -name '*.age' -not -name '*.age.hash')
 
   if ! [[ $SRC -ef $DST ]]; then
     rsync --recursive --links --perms --chmod=u+w -- "$SRC/" "$DST/"
   fi
   find "$DST" '(' "${LINKS[@]}" -or "${TEMPLATES[@]}" ')' -print0 | "${WORKERS[@]}" render "${ARGS[@]}"
   find "$DST" "${TEMPLATES[@]}" -delete
-  find "$DST" "${PLAIN[@]}" -print0 | "${WORKERS[@]}" encrypt "${ARGS[@]}"
+  find "$DST" "${PLAIN_SECRETS[@]}" -print0 | "${WORKERS[@]}" encrypt "${ARGS[@]}"
   ;;
 render)
   FILE="$1"
@@ -34,10 +33,15 @@ render)
   DST="${FILE%/*}/${NAME/.m4./.}"
 
   if [[ $NAME == *.m4.* ]]; then
-    FILTER='/^ENV_/p'
-    if [[ $DST == */"$CREDENTIALS"/* ]]; then
+    # shellcheck disable=SC2254
+    case "$DST" in
+    $CREDENTIALS)
       FILTER='p'
-    fi
+      ;;
+    *)
+      FILTER='/^ENV_/p'
+      ;;
+    esac
     sed -E -n "$FILTER" -- "$FACTS" | "${0%/*}/m4.sh" "$FILE" "$DST" /dev/stdin
     if [[ $DST == *.json.yml ]]; then
       gojq --yaml-input --exit-status '.' "$DST" > "${DST%.yml}"
