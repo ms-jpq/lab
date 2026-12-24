@@ -25,6 +25,9 @@ x-k8s:
 services:
   invidious:
     image: quay.io/invidious/invidious:${TAG}
+    environment:
+      INVIDIOUS_HMAC_KEY:
+      INVIDIOUS_INVIDIOUS_COMPANION_KEY:
     labels:
       kompose.service.expose: youku.${DOMAIN}
     ports:

@@ -13,7 +13,6 @@ db:
 invidious_companion:
   - private_url: http://invidious-companion:8282/companion
     public_url: https://youku.m5_literal([SEC_DOMAIN])/companion
-invidious_companion_key: m4_substr(m5_literal([SEC_RAND_HEX]), 0, 16)
 
 domain: youku.m5_literal([SEC_DOMAIN])
 external_port: 443
@@ -45,5 +44,3 @@ http_proxy:
   password:
   port: 1081
   user:
-
-hmac_key: m5_literal([SEC_RAND_HEX])
