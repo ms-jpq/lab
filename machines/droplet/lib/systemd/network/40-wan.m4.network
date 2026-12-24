@@ -1,19 +1,32 @@
 [[Match]]
-Name                 = m5_literal([ENV_WAN_IF])
+Name          = m5_literal([ENV_WAN_IF])
 
 [[Network]]
-DHCP                 = yes
-IPv6AcceptRA         = yes
-DHCPPrefixDelegation = yes
+DHCP          = ipv4
 
-[[DHCPv6]]
-WithoutRA            = solicit
-UseDelegatedPrefix   = yes
+# TODO: OVH lmao
+[[Address]]
+Address       = m5_literal([ENV_WAN_IPV6_ADDR])
 
-[[IPv6AcceptRA]]
-DHCPv6Client         = always
-Token                = static:::69:420:420:69
+[[Route]]
+Destination   = ::/0
+Gateway       = m5_literal([ENV_WAN_IPV6_GATEWAY])
+GatewayOnLink = yes
 
-[[DHCPPrefixDelegation]]
-UplinkInterface      = :self
-Token                = static:::69:420:420:69
+
+# [[Network]]
+# DHCP                 = yes
+# IPv6AcceptRA         = yes
+# DHCPPrefixDelegation = yes
+
+# [[DHCPv6]]
+# WithoutRA            = solicit
+# UseDelegatedPrefix   = yes
+# 
+# [[IPv6AcceptRA]]
+# DHCPv6Client         = always
+# Token                = static:::69:420:420:69
+# 
+# [[DHCPPrefixDelegation]]
+# UplinkInterface      = :self
+# Token                = static:::69:420:420:69
