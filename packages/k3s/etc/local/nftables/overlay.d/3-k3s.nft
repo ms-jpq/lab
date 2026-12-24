@@ -15,4 +15,8 @@ table inet user {
     iifname "cni0" ip6 daddr @k3s_dns_v6 meta l4proto { tcp, udp } th dport 53 mark set mark | 0xb00b0000
     iifname "cni0" ip  daddr @k3s_dns_v4 meta l4proto { tcp, udp } th dport 53 mark set mark | 0xb00b0000
   }
+
+  chain forward_overlay {
+    iifname @authorized_input_ifs oifname { "cni0", "flannel*" } mark set mark | 0xb00b0000
+  }
 }
