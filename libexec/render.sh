@@ -19,9 +19,6 @@ all)
   TEMPLATES=(-type f -name '*.m4.*')
   PLAIN_SECRETS=(-type f -path "$CREDENTIALS" -not -name '*.age' -not -name '*.age.hash')
 
-  if ! [[ $SRC -ef $DST ]]; then
-    rsync --recursive --links --perms --chmod=u+w -- "$SRC/" "$DST/"
-  fi
   find "$DST" '(' "${LINKS[@]}" -or "${TEMPLATES[@]}" ')' -print0 | "${WORKERS[@]}" render "${ARGS[@]}"
   find "$DST" "${TEMPLATES[@]}" -delete
   find "$DST" "${PLAIN_SECRETS[@]}" -print0 | "${WORKERS[@]}" encrypt "${ARGS[@]}"

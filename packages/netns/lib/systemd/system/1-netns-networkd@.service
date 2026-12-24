@@ -19,6 +19,6 @@ BindPaths              = %t/local/netns/networkd/%I/netif:%t/systemd/netif
 ReadWritePaths         = %t/systemd/network %t/systemd/netif
 ReadOnlyPaths          = /sys
 TemporaryFileSystem    = %E/systemd/network:ro
-InaccessiblePaths      = -%t/dbus
+TemporaryFileSystem    = %t/dbus:ro
 
 ExecStart              = %t/current-system/systemd/lib/systemd/systemd-networkd
