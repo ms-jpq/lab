@@ -10,7 +10,6 @@ IFACE="$3"
 IPV4_PREFIX="$4"
 IGNORE_EXTERNAL="$5"
 RECORD="$RUN/$IFACE.env"
-CACHE="$RUN/$IFACE.cache"
 
 if [[ -z ${LOCKED:-} ]]; then
   mkdir -v --parents -- "$RUN" >&2
@@ -19,23 +18,7 @@ fi
 
 rm -v -fr -- "$RECORD" >&2
 
-RESERVED=("$RUN"/*.env "$DEFAULTS"/*.ip-reserve.env)
-NET=''
-CUTOFF=$((EPOCHSECONDS - 60))
-for FILE in "$RUN"/*.cache; do
-  MTIME="$(stat --format=%Y -- "$FILE")"
-  if ((MTIME <= CUTOFF)); then
-    continue
-  fi
-
-  if [[ $FILE == "$CACHE" ]]; then
-    NET="$(sed --quiet -- 's/^IPV4_NET=//p' "$FILE")"
-  elif ! [[ -f ${FILE%.cache}.env ]]; then
-    RESERVED+=("$FILE")
-  fi
-done
-
-IPV4_A="$(sed --regexp-extended --quiet -- 's/^IPV4_IF=(.+)$/\1/p' /dev/null "${RESERVED[@]}")"
+IPV4_A="$(sed --regexp-extended --quiet -- 's/^IPV4_IF=(.+)$/\1/p' /dev/null "$RUN"/*.env "$DEFAULTS"/*.ip-reserve.env)"
 IPV6_A="$(sed --regexp-extended --quiet -- 's/^IPV6_NETWORK=(.+)$/\1/p' /dev/null "$RUN"/*.env "$DEFAULTS"/*.ip-reserve.env)"
 readarray -t -- IPV4_ALLOC < <(printf -- '%s' "$IPV4_A")
 readarray -t -- IPV6_ALLOC < <(printf -- '%s' "$IPV6_A")
@@ -63,15 +46,7 @@ for ROUTE in "${N[@]}"; do
   fi
 done
 
-ALLOC=("${0%/*}/ip4alloc.py" --no "${NOPE[@]}")
-IPV4_IF=''
-if [[ $NET == */"$IPV4_PREFIX" ]]; then
-  IPV4_IF="$("${ALLOC[@]}" --reservoir "$NET" -- "$IPV4_PREFIX")" || IPV4_IF=''
-fi
-
-if [[ -z $IPV4_IF ]]; then
-  IPV4_IF="$("${ALLOC[@]}" -- "$IPV4_PREFIX")"
-fi
+IPV4_IF="$("${0%/*}/ip4alloc.py" --no "${NOPE[@]}" -- "$IPV4_PREFIX")"
 IPV4_ADDR="${IPV4_IF%%/*}"
 
 IPV6_ULA="$("${0%/*}/ula48.sh")"
