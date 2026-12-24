@@ -2,21 +2,25 @@
 
 define KUBE_APISERVER_PORT = 6443
 define KUBELET_PORT = 10250
+define FLANNEL_VXLAN_PORT = 8472
 
-add element inet user transit_ifs { "veth*", "cni*", "flannel*" }
+add element inet user transit_ifs { "cni0", "flannel*" }
 add element inet user exposed_input_ports { tcp . $KUBE_APISERVER_PORT }
-add element inet user restricted_input_ports { tcp . $KUBELET_PORT }
+add element inet user restricted_input_ports { tcp . $KUBELET_PORT, udp . $FLANNEL_VXLAN_PORT }
 
 table inet user {
   set k3s_dns_v6 { type ipv6_addr; }
   set k3s_dns_v4 { type ipv4_addr; }
 
   chain input_overlay {
-    iifname "cni0" ip6 daddr @k3s_dns_v6 meta l4proto { tcp, udp } th dport 53 mark set mark | 0xb00b0000
-    iifname "cni0" ip  daddr @k3s_dns_v4 meta l4proto { tcp, udp } th dport 53 mark set mark | 0xb00b0000
+    iifname "cni0" ip6 daddr @k3s_dns_v6 meta l4proto { tcp, udp } th dport 53 mark set mark | 0xb00b0000 comment "Allow local pods to query systemd-resolved"
+    iifname "cni0" ip  daddr @k3s_dns_v4 meta l4proto { tcp, udp } th dport 53 mark set mark | 0xb00b0000 comment "Allow local pods to query systemd-resolved"
   }
 
   chain forward_overlay {
-    iifname @authorized_input_ifs oifname { "cni0", "flannel*" } mark set mark | 0xb00b0000
+    iifname "cni0"     oifname "flannel*" mark set mark | 0xb00b0000 comment "Allow local pods to reach pods on other nodes"
+    iifname "flannel*" oifname "cni0"     mark set mark | 0xb00b0000 comment "Allow pods on other nodes to reach local pods"
+
+    iifname @authorized_input_ifs oifname { "cni0", "flannel*" } mark set mark | 0xb00b0000 comment "Allow trusted clients to reach local and remote pods"
   }
 }

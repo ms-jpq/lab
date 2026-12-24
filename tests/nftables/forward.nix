@@ -172,7 +172,7 @@ in
         firewall.succeed("nft delete element inet user authorized_input_ifs '{ guest }'")
         firewall.fail(ipp, kubelet)
         current = "guest"
-        for name in ["docker0", "br-test", "cni0", "veth0", "flannel.1"]:
+        for name in ["docker0", "br-test", "cni0", "veth0", "cni1", "flannel.1"]:
             with subtest(name):
                 firewall.succeed(
                     f"ip link set {current} down",
@@ -180,10 +180,11 @@ in
                     f"ip link set {name} up",
                 )
                 current = name
-                firewall.succeed(probe + "8008")
+                forward = firewall.fail if name in {"veth0", "cni1"} else firewall.succeed
+                forward(probe + "8008")
                 firewall.fail(ipp, kubelet, probe + "22", probe + "29999", probe + "30000")
                 firewall.succeed("nft add element inet user external_ifs '{ backend }'")
-                firewall.succeed(probe + "22", probe + "29999")
+                forward(probe + "22", probe + "29999")
                 firewall.succeed("nft delete element inet user external_ifs '{ backend }'")
 
     with subtest("Node-local DNS accepts TCP and UDP only from the pod bridge"):
