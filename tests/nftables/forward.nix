@@ -94,13 +94,15 @@ in
         firewall.fail(probe + "29999", probe + "30000", probe + "32767", probe + "32768")
         firewall.succeed("nft delete element inet user authorized_input_ifs '{ guest }'")
 
-    with subtest("WAN load balancer exclusions take precedence over forwarding permissions"):
-        firewall.succeed("nft add element inet user pass_v4 '{ tcp . 8008 . 192.0.2.2, tcp . 9000 . 192.0.2.2 }'")
-        firewall.succeed(probe + "8008", probe + "9000")
+    with subtest("WAN forwarding requires an explicit destination and port"):
         firewall.succeed("nft add element inet user external_ifs '{ guest }'")
         firewall.fail(probe + "8008", probe + "9000")
+        firewall.succeed("nft add element inet user pass_v4 '{ tcp . 8008 . 192.0.2.2 }'")
+        firewall.succeed(probe + "8008")
+        firewall.fail(probe + "9000")
+        firewall.succeed("nft delete element inet user pass_v4 '{ tcp . 8008 . 192.0.2.2 }'")
+        firewall.fail(probe + "8008")
         firewall.succeed("nft delete element inet user external_ifs '{ guest }'")
-        firewall.succeed("nft flush set inet user pass_v4")
 
     with subtest("managed interfaces can forward SSH only to WAN by default"):
         firewall.succeed("nft add element inet user masq_ifs '{ guest }'")
