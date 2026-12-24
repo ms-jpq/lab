@@ -69,7 +69,9 @@ in
             deps = machine.succeed(f"systemctl show 1-netns-move-link@dog -p {prop} --value")
             assert {"1-netns@dog.service", "1-link-netns@dog.service"} <= set(deps.split()), deps
 
-    with subtest("only link configuration waits for both networkd and the move"):
+    with subtest("networkd starts before the move and link configuration"):
+        after = machine.succeed("systemctl show 1-netns-move-link@dog -P After").split()
+        assert "1-netns-networkd@dog.service" in after, after
         for prop in ["BindsTo", "After"]:
             daemon = machine.succeed(f"systemctl show 1-netns-networkd@dog -P {prop}").split()
             assert "1-netns@dog.service" in daemon and "1-netns-move-link@dog.service" not in daemon, daemon
