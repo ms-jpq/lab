@@ -91,7 +91,9 @@ in
         done
 
         PUBKEY="$(${decryptFacts} | tee -- ./mach.env | ${onlySSHKey})"
-        ../renderer/libexec/render.sh all . . "$PUBKEY" '*/etc/local/credentials/*' ./mach.env
+        for MODE in render encrypt; do
+          ../renderer/libexec/render.sh "$MODE" . . "$PUBKEY" '*/etc/local/credentials/*' ./mach.env
+        done
 
         mv -- ./packages/nix/etc/local/nix "$out"
         cp -- ${<hardware>} "$out/hardware-configuration.nix"

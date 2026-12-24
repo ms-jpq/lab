@@ -140,8 +140,8 @@ in
                 firewall.succeed(f"socat {transport}-LISTEN:{port},bind=127.0.0.53,reuseaddr,fork EXEC:cat >&/dev/null &")
                 probe_dns = f"socat -T2 - {transport}:127.0.0.53:{port} | grep -qx stub"
                 firewall.wait_until_succeeds("echo stub | " + probe_dns, timeout=15)
-                check = firewall.succeed if port == 53 else firewall.fail
-                check("echo stub | runuser -u squid -- " + probe_dns)
+                check = firewall.wait_until_succeeds if port == 53 else firewall.fail
+                check("echo stub | runuser -u squid -- " + probe_dns, timeout=15)
         firewall.fail("runuser -u squid -- nc -zw2 10.42.0.1 53")
 
     with subtest("Squid DNS queries still traverse later output rules"):
@@ -209,7 +209,7 @@ in
                 proto = f"{transport}{family}"
                 firewall.succeed(f"socat {proto}-LISTEN:53,bind={address},reuseaddr,fork EXEC:cat >&/dev/null &")
                 queries.append(f"echo dns | timeout 4 {guest}socat -t1 -T2 - {proto}:{address}:53 | grep -qx dns")
-        for name, check in [("cni0", firewall.succeed), ("ordinary", firewall.fail)]:
+        for name, check in [("cni0", firewall.wait_until_succeeds), ("ordinary", firewall.fail)]:
             firewall.succeed(
                 f"ip link set {current} down",
                 f"ip link set {current} name {name}",
@@ -217,6 +217,7 @@ in
                 f"ip -6 addr replace fd00:42:0:11::1/64 dev {name} nodad",
             )
             current = name
-            check(*queries)
+            for query in queries:
+                check(query, timeout=15)
   '';
 }

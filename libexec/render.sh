@@ -11,19 +11,18 @@ CREDENTIALS="$5"
 FACTS="$6"
 shift -- 6
 
+WORKERS=(xargs --null --no-run-if-empty --max-args=1 --max-procs=0 -- "$0")
+ARGS=("$SRC" "$DST" "$PUBKEY" "$CREDENTIALS" "$FACTS")
+
 case "$MODE" in
-all)
-  WORKERS=(xargs --null --no-run-if-empty --max-args=1 --max-procs=0 -- "$0")
-  ARGS=("$SRC" "$DST" "$PUBKEY" "$CREDENTIALS" "$FACTS")
+render)
   LINKS=(-type l -name '!*')
   TEMPLATES=(-type f -name '*.m4.*')
-  PLAIN_SECRETS=(-type f -path "$CREDENTIALS" -not -name '*.age' -not -name '*.age.hash')
 
-  find "$DST" '(' "${LINKS[@]}" -or "${TEMPLATES[@]}" ')' -print0 | "${WORKERS[@]}" render "${ARGS[@]}"
+  find "$DST" '(' "${LINKS[@]}" -or "${TEMPLATES[@]}" ')' -print0 | "${WORKERS[@]}" render-one "${ARGS[@]}"
   find "$DST" "${TEMPLATES[@]}" -delete
-  find "$DST" "${PLAIN_SECRETS[@]}" -print0 | "${WORKERS[@]}" encrypt "${ARGS[@]}"
   ;;
-render)
+render-one)
   FILE="$1"
   NAME="${FILE##*/}"
   NAME="${NAME#!}"
@@ -57,6 +56,10 @@ render)
   fi
   ;;
 encrypt)
+  PLAIN_SECRETS=(-type f -path "$CREDENTIALS" -not -name '*.age' -not -name '*.age.hash')
+  find "$DST" "${PLAIN_SECRETS[@]}" -print0 | "${WORKERS[@]}" encrypt-one "${ARGS[@]}"
+  ;;
+encrypt-one)
   FILE="$1"
 
   age --armor --encrypt --recipient "$PUBKEY" < "$FILE" > "$FILE.age"
