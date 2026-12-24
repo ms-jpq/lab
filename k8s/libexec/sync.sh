@@ -6,18 +6,21 @@ shopt -s inherit_errexit
 cd -- "${0%/*}/../.."
 umask 077
 
-TARGET=./var/tmp/target
+CLUSTER="$1"
+TMP="$2"
+DST="$3"
+shift -- 3
 
-set -a
-# shellcheck source=/dev/null
-source -- ./.facts/.k8s.env
-set +a
+if [[ ${RECUR:-} != 1 ]]; then
+  mkdir -- "$TMP" "$DST"
+  trap 'rm -rf -- "$TMP" "$DST"' EXIT
 
-: "${AWS_ENDPOINT_URL_S3:?}"
-: "${K8S_S3_URI:?}"
+  RECUR=1 ./var/nix/bin/denv -- ./.facts/.k8s.env ./k8s/libexec/sync.sh "$CLUSTER" "$TMP" "$DST"
+  exit 0
+fi
 
-mkdir -p -- "$TARGET"
+: "${K8S_S3_ENDPOINT:?}"
+: "${K8S_S3_BUCKET:?}"
 
-build.sh
-
-exec -- ./var/nix/bin/s5cmd --endpoint-url "$AWS_ENDPOINT_URL_S3" sync --delete "$TARGET/" "${K8S_S3_URI%/}/"
+./k8s/libexec/compile.sh "$CLUSTER" "$TMP" "$DST"
+exec -- ./var/nix/bin/s5cmd --endpoint-url "$K8S_S3_ENDPOINT" sync --delete "$DST/" "s3://$K8S_S3_BUCKET/${CLUSTER:?}/"

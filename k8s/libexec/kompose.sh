@@ -100,7 +100,7 @@ printf -- '%s\n' "@ $NAMESPACE" >&2
 HASHED="$(find "$DIR" -type f -exec cat -- '{}' + | b3sum --no-names --length 32 --)"
 YQ=(gojq --yaml-input --yaml-output)
 CONV=(
-  ./var/nix/share/sh/zsh/dev/bin/denv.py
+  ./var/nix/bin/denv
   -- "$DIR/.env"
   ./var/nix/bin/kompose convert
   --stdout

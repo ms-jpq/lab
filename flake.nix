@@ -29,6 +29,7 @@
         name = "lab-tools";
         paths = [
           shell
+          (stable.linkFarm "denv" { "bin/denv" = "${shellrc}/zsh/dev/bin/denv.py"; })
           (package ./packages/mtls).passthru.init-mtls-ca
           (package ./packages/openvpn).passthru.init-tls-crypt
         ]
