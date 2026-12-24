@@ -39,12 +39,23 @@ def derive_env_secret:
       stringData: .
     };
 
-def update_rollout_hash($has_env_secret):
+def inject_keel_annotations: .metadata.annotations += $keel;
+
+def inject_rollout_hash($has_env_secret):
   if $has_env_secret or any(.spec.volumes[]?; .configMap or .secret) then
     .metadata.annotations."jq.hash" = $hash
   else
     .
   end;
+
+def inject_service_defaults:
+  .spec.ipFamilyPolicy //= "PreferDualStack"
+  | .spec.ipFamilies //= ["IPv6", "IPv4"];
+
+def inject_pod_defaults:
+  .enableServiceLinks //= false
+  | .initContainers[]?.env ?= (.containers[].env // [])
+  | (lens_containers).resources.requests.memory //= "1Mi";
 
 def update_secret_file:
   .kind = "Secret"
@@ -63,30 +74,24 @@ def update_env_secrets:
     | .rollout[$path[0]] = true
   );
 
-def update_service:
-  .spec.ipFamilyPolicy //= "PreferDualStack"
-  | .spec.ipFamilies //= ["IPv6", "IPv4"];
-
 def update_pod_spec($files; $override):
-  .enableServiceLinks //= false
+  inject_pod_defaults
   | (.volumes[]? | select(.configMap.name | IN($files[]))) |= update_secret_volume
-  | .initContainers[]?.env ?= (.containers[].env // [])
-  | (lens_containers).resources.requests.memory //= "1Mi"
   | if $override then util_mixin($override | fromjson) else . end
   | (lens_containers).imagePullPolicy = "Always";
 
-def kustomize_mixin($files; $has_env_secret):
-  .metadata.annotations += $keel
+def inline_override($files; $has_env_secret):
+  inject_keel_annotations
   | .metadata.annotations."jq.mixin" as $override
   | lens_pod_template |= (
-      update_rollout_hash($has_env_secret)
+      inject_rollout_hash($has_env_secret)
       | .spec |= update_pod_spec($files; $override)
     );
 
 def update_resource($files; $has_env_secret):
-  if .kind == "Service" then update_service
+  if .kind == "Service" then inject_service_defaults
   elif .kind == "ConfigMap" and (.metadata.name | IN($files[])) then update_secret_file
-  elif is_workload then kustomize_mixin($files; $has_env_secret)
+  elif is_workload then inline_override($files; $has_env_secret)
   else .
   end;
 

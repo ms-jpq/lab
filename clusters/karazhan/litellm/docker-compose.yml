@@ -31,8 +31,8 @@ x-k8s:
             - type: RequestHeaderModifier
               requestHeaderModifier:
                 set:
-                  - name: Authorization
-                    value: Bearer m5_literal([SEC_MINIFLUX_PASSWORD])
+                  - name: x-litellm-api-key
+                    value: ${LITELLM_GATEWAY_KEY}
           backendRefs:
             - name: *litellm
               port: 4000
@@ -41,6 +41,25 @@ x-k8s:
               port: 4000
 
 services:
+  gateway-key:
+    image: docker.io/library/busybox:latest
+    restart: on-failure
+    labels:
+      kompose.cronjob.schedule: "*/5 * * * *"
+    environment:
+      LITELLM_GATEWAY_KEY:
+      LITELLM_MASTER_KEY:
+    entrypoint:
+      - sh
+    command:
+      - -euxc
+      - |-
+        set +x
+        if wget -qO /dev/null --header="Authorization: Bearer `printenv LITELLM_GATEWAY_KEY`" http://litellm:4000/v1/models; then
+          exit 0
+        fi
+        exec wget -O /dev/null --header="Authorization: Bearer `printenv LITELLM_MASTER_KEY`" --header="Content-Type: application/json" --post-data='{"key":"'"`printenv LITELLM_GATEWAY_KEY`"'","allowed_routes":["llm_api_routes"]}' http://litellm:4000/key/generate
+
   litellm:
     image: docker.litellm.ai/berriai/litellm:main-latest
     deploy:
