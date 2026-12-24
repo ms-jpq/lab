@@ -47,6 +47,7 @@
           python3
           rsync
           s5cmd
+          sops
         ])
         ++ lib.optional stable.stdenv.hostPlatform.isLinux stable.acl;
       };
