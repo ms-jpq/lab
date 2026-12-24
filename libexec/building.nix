@@ -92,7 +92,7 @@ in
 
         PUBKEY="$(${decryptFacts} | tee -- ./mach.env | ${onlySSHKey})"
         for MODE in render encrypt; do
-          ../renderer/libexec/render.sh "$MODE" . . "$PUBKEY" '*/etc/local/credentials/*' ./mach.env
+          ../renderer/libexec/render.sh --mode "$MODE" --src . --dst . --pubkey "$PUBKEY" --credentials '*/etc/local/credentials/*' --facts ./mach.env
         done
 
         mv -- ./packages/nix/etc/local/nix "$out"

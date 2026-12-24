@@ -3,23 +3,51 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-MODE="$1"
-SRC="$2"
-DST="$3"
-PUBKEY="$4"
-CREDENTIALS="$5"
-FACTS="$6"
-shift -- 6
+LONG_OPTS='mode:,src:,dst:,pubkey:,credentials:,facts:'
+GO="$(getopt --options='' --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
+eval -- set -- "$GO"
+
+while (($#)); do
+  case "$1" in
+  --)
+    shift -- 1
+    break
+    ;;
+  --mode)
+    MODE="$2"
+    ;;
+  --src)
+    SRC="$2"
+    ;;
+  --dst)
+    DST="$2"
+    ;;
+  --pubkey)
+    PUBKEY="$2"
+    ;;
+  --credentials)
+    CREDENTIALS="$2"
+    ;;
+  --facts)
+    FACTS="$2"
+    ;;
+  *)
+    set -x
+    exit 2
+    ;;
+  esac
+  shift -- 2
+done
 
 WORKERS=(xargs --null --no-run-if-empty --max-args=1 --max-procs=0 -- "$0")
-ARGS=("$SRC" "$DST" "$PUBKEY" "$CREDENTIALS" "$FACTS")
+ARGS=(--src "$SRC" --dst "$DST" --pubkey "$PUBKEY" --credentials "$CREDENTIALS" --facts "$FACTS")
 
 case "$MODE" in
 render)
   LINKS=(-type l -name '!*')
   TEMPLATES=(-type f -name '*.m4.*')
 
-  find "$DST" '(' "${LINKS[@]}" -or "${TEMPLATES[@]}" ')' -print0 | "${WORKERS[@]}" render-one "${ARGS[@]}"
+  find "$DST" '(' "${LINKS[@]}" -or "${TEMPLATES[@]}" ')' -print0 | "${WORKERS[@]}" --mode render-one "${ARGS[@]}" --
   find "$DST" "${TEMPLATES[@]}" -delete
   ;;
 render-one)
@@ -57,7 +85,7 @@ render-one)
   ;;
 encrypt)
   PLAIN_SECRETS=(-type f -path "$CREDENTIALS" -not -name '*.age' -not -name '*.age.hash')
-  find "$DST" "${PLAIN_SECRETS[@]}" -print0 | "${WORKERS[@]}" encrypt-one "${ARGS[@]}"
+  find "$DST" "${PLAIN_SECRETS[@]}" -print0 | "${WORKERS[@]}" --mode encrypt-one "${ARGS[@]}" --
   ;;
 encrypt-one)
   FILE="$1"
