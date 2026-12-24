@@ -1,0 +1,3 @@
+dn: dc=home
+objectClass: domain
+dc: home
