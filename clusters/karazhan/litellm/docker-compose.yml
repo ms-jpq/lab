@@ -17,16 +17,13 @@ x-k8s:
         - matches:
             - path:
                 type: PathPrefix
-                value: /v1/responses
-            - path:
-                type: PathPrefix
                 value: /v1/chat/completions
             - path:
                 type: PathPrefix
-                value: /chat/completions
+                value: /v1/models
             - path:
                 type: PathPrefix
-                value: /v1/models
+                value: /v1/responses
           filters:
             - type: RequestHeaderModifier
               requestHeaderModifier:
@@ -45,7 +42,7 @@ services:
     image: docker.io/library/busybox:latest
     restart: on-failure
     labels:
-      kompose.cronjob.schedule: "*/5 * * * *"
+      kompose.cronjob.schedule: "@every 1m"
     environment:
       GATEWAYKEY:
       MASTERKEY:
@@ -55,10 +52,20 @@ services:
       - -euxc
       - |-
         set +x
+
         if wget -qO /dev/null --header='Authorization: Bearer $$GATEWAYKEY' -- http://litellm:4000/v1/models; then
           exit 0
         fi
-        exec wget -O /dev/null --header='Authorization: Bearer $$MASTERKEY' --header='Content-Type: application/json' --post-data='{"key":"$$GATEWAYKEY","allowed_routes":["llm_api_routes"]}' -- http://litellm:4000/key/generate
+        exec wget -O /dev/null --header='Authorization: Bearer $$MASTERKEY' --header='Content-Type: application/json' --post-file=- -- http://litellm:4000/key/generate << 'JSON'
+        {
+          "key": "$$GATEWAYKEY",
+          "allowed_routes": [
+            "/v1/chat/completions",
+            "/v1/models",
+            "/v1/responses"
+          ]
+        }
+        JSON
 
   litellm:
     image: docker.litellm.ai/berriai/litellm:main-latest
