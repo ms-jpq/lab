@@ -3,7 +3,7 @@
   tracks = [
     {
       unit = "systemd-sysctl";
-      patterns = [ "etc/sysctl[.]d/.*[.]conf" ];
+      patterns = [ "lib/sysctl[.]d/.*[.]conf" ];
     }
   ];
 

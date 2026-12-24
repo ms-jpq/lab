@@ -15,7 +15,7 @@ rec {
 
   linkName =
     path:
-    if builtins.match "(etc|lib)/systemd/(system|user)/[^/]+[.]d/[^/]+[.]conf" path != null then
+    if builtins.match "lib/systemd/(system|user)/[^/]+[.]d/[^/]+[.]conf" path != null then
       "${dirOf path}/z-${baseNameOf path}"
     else
       path;
@@ -44,15 +44,13 @@ rec {
 
   etcName =
     path:
-    let
-      reserved = [
-        "etc/systemd/system/"
-        "etc/systemd/user/"
-        "etc/udev/rules.d/"
-      ];
-    in
-    if lib.hasPrefix "etc/" path && !lib.any (prefix: lib.hasPrefix prefix path) reserved then
+    if lib.hasPrefix "etc/" path then
       lib.removePrefix "etc/" path
+    else if
+      builtins.match "lib/systemd/(network|dnssd|[^/]+[.]d)/.*" path != null
+      || builtins.match "lib/(sysctl|modprobe|modules-load)[.]d/.*" path != null
+    then
+      lib.removePrefix "lib/" path
     else
       null;
 

@@ -1,9 +1,0 @@
-[Unit]
-Description     = Enable zswap
-
-[Service]
-Type            = oneshot
-RemainAfterExit = yes
-
-ExecSearchPath  = %t/current-system/sw/bin
-ExecStart       = sponge2.sh /sys/module/zswap/parameters/enabled printf -- %%s Y

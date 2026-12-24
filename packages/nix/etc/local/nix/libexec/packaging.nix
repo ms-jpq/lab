@@ -135,7 +135,6 @@ let
       inherit files;
       module = {
         imports = [
-          (units (src + "/etc") [ ])
           (units (src + "/lib") ([ tree ] ++ (nixos.environment.systemPackages or [ ])))
           { systemd.services = lib.mkMerge (map (track name) (definition.tracks or [ ])); }
           nixos

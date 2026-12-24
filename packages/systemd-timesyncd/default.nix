@@ -2,7 +2,7 @@
 {
   tracks = [
     {
-      patterns = [ "etc/systemd/timesyncd[.]conf[.]d/.*" ];
+      patterns = [ "lib/systemd/timesyncd[.]conf[.]d/.*" ];
     }
   ];
 

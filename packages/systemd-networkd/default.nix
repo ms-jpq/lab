@@ -2,11 +2,11 @@
 {
   tracks = [
     {
-      patterns = [ "etc/systemd/network/.*" ];
+      patterns = [ "lib/systemd/network/.*" ];
       reload = true;
     }
     {
-      patterns = [ "etc/systemd/networkd[.]conf[.]d/.*" ];
+      patterns = [ "lib/systemd/networkd[.]conf[.]d/.*" ];
     }
   ];
 

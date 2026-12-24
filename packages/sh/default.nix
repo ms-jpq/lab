@@ -18,14 +18,14 @@ in
     "lib/libexec/qemu/libexec/!pprint.sh" = posix + "/.local/opt/qemu/libexec/pprint.sh";
 
     "etc/ssh/!sshd_config.d" = ubuntu + "/etc/ssh/sshd_config.d";
-    "etc/sysctl.d/!50-tcp-congestion.conf" = ubuntu + "/usr/local/lib/sysctl.d/50-tcp-congestion.conf";
-    "etc/systemd/resolved.conf.d/!0-override.conf" =
+    "lib/sysctl.d/!50-tcp-congestion.conf" = ubuntu + "/usr/local/lib/sysctl.d/50-tcp-congestion.conf";
+    "lib/systemd/resolved.conf.d/!0-override.conf" =
       ubuntu + "/usr/local/lib/systemd/resolved.conf.d/0-override.conf";
-    "etc/systemd/system/systemd-tmpfiles-clean.timer.d/!0-override.conf" =
+    "lib/systemd/system/systemd-tmpfiles-clean.timer.d/!0-override.conf" =
       ubuntu + "/usr/local/lib/systemd/system/systemd-tmpfiles-clean.timer.d/0-override.conf";
-    "etc/systemd/timesyncd.conf.d/!0-override.conf" =
+    "lib/systemd/timesyncd.conf.d/!0-override.conf" =
       ubuntu + "/usr/local/lib/systemd/timesyncd.conf.d/0-override.conf";
-    "etc/systemd/user/systemd-tmpfiles-clean.timer.d/!0-override.conf" =
+    "lib/systemd/user/systemd-tmpfiles-clean.timer.d/!0-override.conf" =
       ubuntu + "/usr/local/lib/systemd/user/systemd-tmpfiles-clean.timer.d/0-override.conf";
   };
 }

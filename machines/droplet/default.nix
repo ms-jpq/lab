@@ -13,13 +13,7 @@
     ../../packages/xray
   ];
 
-  tracks = [
-    {
-      unit = "0-zswap";
-      patterns = [ "bin/sponge2[.]sh" ];
-      replace = true;
-    }
-  ];
+  nixos.networking.interfaces.eth0.useDHCP = true;
 
   bootstrap = {
     disko.devices.disk.main.device = "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi0-0-0-0";

@@ -6,9 +6,9 @@
     }
     {
       patterns = [
-        "etc/systemd/resolved[.]conf[.]d/.*"
-        "etc/systemd/dns-delegate[.]d/.*"
-        "etc/systemd/dnssd/.*"
+        "lib/systemd/resolved[.]conf[.]d/.*"
+        "lib/systemd/dns-delegate[.]d/.*"
+        "lib/systemd/dnssd/.*"
       ];
       reload = true;
     }

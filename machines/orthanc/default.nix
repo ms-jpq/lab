@@ -17,6 +17,8 @@
   };
 
   nixos = {
+    networking.interfaces.enp12s0.useDHCP = true;
+
     boot = {
       initrd.availableKernelModules.xhci_pci_prom21 = pkgs.lib.mkForce false;
       kernelParams = [ "amd_iommu=on" ];

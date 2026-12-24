@@ -1,6 +1,0 @@
-[Unit]
-Description         = %f.swap
-ConditionPathExists = %f
-
-[Swap]
-What                = %f
