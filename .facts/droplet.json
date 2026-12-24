@@ -55,7 +55,7 @@
     "weibo",
     "youku"
   ],
-  "ENV_WAN_IF": "eth0",
+  "ENV_WAN_IF": "e*",
   "ENV_WARP_TEST_URI": "http://SEC_DOMAIN/204",
   "ENV_WG_PEERS": ["opnsense", "pfsense"],
   "ENV_XRAY_CLIENT": 0,

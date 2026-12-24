@@ -6,7 +6,7 @@
     let
       hostName = import ./host.nix;
       configuration =
-        { config, ... }:
+        { config, lib, ... }:
         {
           system.stateVersion = config.system.nixos.release;
           networking.hostName = hostName;
@@ -43,13 +43,13 @@
 
           boot.loader = {
             systemd-boot = {
-              enable = true;
+              enable = lib.mkDefault true;
               bootCounting = {
-                enable = true;
+                enable = config.boot.loader.systemd-boot.enable;
                 tries = 2;
               };
             };
-            efi.canTouchEfiVariables = true;
+            efi.canTouchEfiVariables = config.boot.loader.systemd-boot.enable;
           };
         };
 

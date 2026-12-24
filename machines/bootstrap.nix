@@ -65,8 +65,8 @@ in
 
   boot.initrd.allowMissingModules = true;
   boot.loader = {
-    systemd-boot.enable = true;
-    efi.canTouchEfiVariables = true;
+    systemd-boot.enable = lib.mkDefault true;
+    efi.canTouchEfiVariables = config.boot.loader.systemd-boot.enable;
   };
 
   networking = {

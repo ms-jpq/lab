@@ -13,9 +13,18 @@
     ../../packages/xray
   ];
 
-  nixos.networking.interfaces.eth0.useDHCP = true;
+  nixos = {
+    boot.loader.systemd-boot.enable = false;
+  };
 
   bootstrap = {
-    disko.devices.disk.main.device = "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi0-0-0-0";
+    boot.loader.systemd-boot.enable = false;
+    disko.devices.disk.main = {
+      device = "/dev/disk/by-id/scsi-0QEMU_QEMU_HARDDISK_drive-scsi0-0-0-0";
+      content.partitions.BIOS = {
+        type = "EF02";
+        size = "1M";
+      };
+    };
   };
 }
