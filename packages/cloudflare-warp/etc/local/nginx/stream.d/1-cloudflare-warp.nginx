@@ -1,4 +1,4 @@
 server {
-  listen     [::]:1080 ipv6only=off reuseport;
+  listen     [::]:1081 ipv6only=off reuseport;
   proxy_pass 127.0.0.1:40000;
 }

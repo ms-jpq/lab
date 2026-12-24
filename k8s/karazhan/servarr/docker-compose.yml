@@ -123,7 +123,7 @@ services:
     image: ghcr.io/thephaseless/byparr:latest
     environment:
       HOST: ""
-      PROXY_SERVER: socks5://cloudflare-warp.external-names.svc.cluster.local:1080
+      PROXY_SERVER: socks5://cloudflare-warp.external-names.svc.cluster.local:1081
     ports:
       - 8191
 

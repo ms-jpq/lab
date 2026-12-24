@@ -3,17 +3,13 @@
   imports = [
     ../chrony
     ../dnsmasq
+    ../socks
     ../squid
     ../unbound
     ../vnet
   ];
 
   tracks = [
-    {
-      unit = "0-microsocks";
-      nixValues = [ pkgs.microsocks ];
-      replace = true;
-    }
     {
       unit = "1-tc@";
       nixValues = [ pkgs.iproute2 ];
@@ -58,7 +54,6 @@
 
   nixos = {
     environment.systemPackages = with pkgs; [
-      microsocks
       ndisc6
       wireguard-tools
     ];

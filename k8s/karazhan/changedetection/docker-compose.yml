@@ -7,8 +7,8 @@ services:
       kompose.service.expose: changes.${DOMAIN}
     environment:
       BASE_URL:
-      HTTPS_PROXY: socks5://cloudflare-warp.external-names.svc.cluster.local:1080
-      HTTP_PROXY: socks5://cloudflare-warp.external-names.svc.cluster.local:1080
+      HTTPS_PROXY: socks5://cloudflare-warp.external-names.svc.cluster.local:1081
+      HTTP_PROXY: socks5://cloudflare-warp.external-names.svc.cluster.local:1081
       USE_X_SETTINGS: 1
     volumes:
       - data:/datastore

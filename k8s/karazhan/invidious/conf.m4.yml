@@ -43,7 +43,7 @@ default_user_preferences:
 http_proxy:
   host: cloudflare-warp.external-names.svc.cluster.local
   password:
-  port: 1080
+  port: 1081
   user:
 
 hmac_key: m5_literal([SEC_RAND_HEX])

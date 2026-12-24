@@ -6,7 +6,7 @@ define FLANNEL_VXLAN_PORT = 8472
 
 add element inet user transit_ifs { "cni0", "flannel*" }
 add element inet user exposed_input_ports { tcp . $KUBE_APISERVER_PORT }
-add element inet user restricted_input_ports { tcp . $KUBELET_PORT, udp . $FLANNEL_VXLAN_PORT }
+add element inet user restricted_input_ports { tcp . $KUBELET_PORT, udp . $FLANNEL_VXLAN_PORT, tcp . socks }
 
 table inet user {
   set k3s_dns_v6 { type ipv6_addr; }

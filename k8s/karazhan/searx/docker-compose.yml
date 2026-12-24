@@ -46,7 +46,7 @@ services:
       MCP_HTTP_HOST: "::"
       MCP_HTTP_PORT: 8080
       SEARXNG_URL: http://searxng.${COMPOSE_PROJECT_NAME}.svc.cluster.local:8080
-      URL_READER_HTTP_PROXY: http://cloudflare-warp.external-names.svc.cluster.local:1080
+      URL_READER_HTTP_PROXY: http://cloudflare-warp.external-names.svc.cluster.local:1081
     ports:
       - 8080
 

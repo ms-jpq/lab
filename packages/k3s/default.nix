@@ -3,7 +3,10 @@ let
   manifests = ./etc/local/k3s/manifests;
 in
 {
-  imports = [ ../vnet ];
+  imports = [
+    ../socks
+    ../vnet
+  ];
 
   tracks = [
     {
@@ -28,6 +31,12 @@ in
     environment.systemPackages = with pkgs; [
       nftables
     ];
+
+    users.groups.k3s-socks = { };
+    users.users.k3s-socks = {
+      isSystemUser = true;
+      group = "k3s-socks";
+    };
 
     services.k3s = {
       enable = true;

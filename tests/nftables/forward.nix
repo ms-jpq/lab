@@ -58,7 +58,7 @@ in
             set -Eeuo pipefail
             shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-            m4 --prefix-builtins --fatal-warnings -DENV_K3S_SERVICE_CIDR_V6=fd00:43::/112 -DENV_K3S_SERVICE_CIDR_V4=10.43.0.0/16 ${../../packages/unix/share/m4}/prelude.m4 ${../../packages/k3s/etc/local/default/k3s-dns.vdummy.m4.env} > "$out"
+            m4 --prefix-builtins --fatal-warnings -DENV_K3S_CLUSTER=mein -DENV_K3S_SERVICE_CIDR_V6=fd00:43::/112 -DENV_K3S_SERVICE_CIDR_V4=10.43.0.0/16 ${../../packages/unix/share/m4}/prelude.m4 ${../../packages/k3s/etc/local/default/k3s-dns.vdummy.m4.env} > "$out"
           '';
       "local/nftables/base.d".source = rules + "/base.d";
       "local/nftables/overlay.d/0-chains.nft".source = rules + "/overlay.d/0-chains.nft";

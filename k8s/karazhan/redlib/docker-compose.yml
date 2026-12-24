@@ -21,7 +21,7 @@ services:
   redlib:
     image: &img ghcr.io/polak14/redlib:latest
     environment: &env
-      ALL_PROXY: socks5://cloudflare-warp.external-names.svc.cluster.local:1080
+      ALL_PROXY: socks5://cloudflare-warp.external-names.svc.cluster.local:1081
       REDLIB_AUTOPLAY_VIDEOS: on
       REDLIB_DEFAULT_AUTOPLAY_VIDEOS: on
       REDLIB_DEFAULT_BLUR_NSFW: on

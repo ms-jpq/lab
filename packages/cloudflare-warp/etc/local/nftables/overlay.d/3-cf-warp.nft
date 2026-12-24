@@ -2,6 +2,6 @@
 
 table inet user {
   chain input_overlay {
-    iifname "cni0" tcp dport socks mark set mark | 0xb00b0000
+    iifname "cni0" tcp dport 1081 mark set mark | 0xb00b0000
   }
 }

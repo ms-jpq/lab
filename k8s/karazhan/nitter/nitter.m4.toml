@@ -7,7 +7,7 @@ title    = "🐓"
 redisHost = "redis"
 
 [[Config]]
-proxy = "http://cloudflare-warp.external-names.svc.cluster.local:1080"
+proxy = "http://cloudflare-warp.external-names.svc.cluster.local:1081"
 
 [[Preferences]]
 hlsPlayback    = true

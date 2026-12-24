@@ -5,6 +5,9 @@ metadata:
   name: coredns-custom
   namespace: kube-system
 data:
+  cluster.override: |-
+    rewrite name exact m5_literal([ENV_K3S_CLUSTER]).home.arpa. cluster.local.
+    rewrite name suffix .m5_literal([ENV_K3S_CLUSTER]).home.arpa. .cluster.local. answer auto
   log.override: |-
     #
   stub.server: |-

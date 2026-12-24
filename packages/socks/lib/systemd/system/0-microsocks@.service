@@ -1,0 +1,10 @@
+[Unit]
+Description    = Microsocks -- %i
+
+[Service]
+DynamicUser    = yes
+Restart        = on-failure
+Environment    = LISTEN=127.0.0.53
+
+ExecSearchPath = %t/current-system/sw/bin
+ExecStart      = microsocks -q -i ${LISTEN} -p %i
