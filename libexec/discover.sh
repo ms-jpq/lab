@@ -19,7 +19,7 @@ if [[ $MACHINE == - ]]; then
   sed -n -e '/^SEC_/p' -- "${EXAMPLES[@]}" > .facts/-.env
 fi
 
-LINE="$(./libexec/facts.sh "$MACHINE" | sed -n '/^ENV_HARDWARE_NIX=/p' | tail -n 1)"
+LINE="$(./libexec/build-facts.sh "$MACHINE" | sed -n '/^ENV_HARDWARE_NIX=/p' | tail -n 1)"
 # shellcheck source=/dev/null
 source -- /dev/stdin <<< "$LINE"
 install -d -m 0700 -- "$DIR"

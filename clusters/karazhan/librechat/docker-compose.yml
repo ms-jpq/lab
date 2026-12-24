@@ -21,7 +21,7 @@ services:
     ports:
       - 3080
     volumes:
-      - ./.librechat.yml:/app/librechat.yaml:ro
+      - ./librechat.sec.yml:/app/librechat.yaml:ro
       - images:/app/client/public/images
       - logs:/app/api/logs
       - uploads:/app/uploads

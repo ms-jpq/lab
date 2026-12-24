@@ -30,7 +30,7 @@ services:
     volumes:
       - ./favicons.toml:/srv/favicons.toml
       - ./limiter.toml:/srv/limiter.toml
-      - ./.settings.yml:/srv/settings.yml
+      - ./settings.sec.yml:/srv/settings.yml
       - cache:/var/cache/searxng
 
   redis:

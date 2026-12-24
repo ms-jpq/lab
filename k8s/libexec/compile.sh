@@ -15,6 +15,7 @@ XARGS=(xargs --null --no-run-if-empty --max-args=1 --max-procs=0 -- ./k8s/libexe
 ARGS=("$CLUSTER" "$TMP" "$DST")
 MANIFESTS="$TMP/manifests"
 FACTS="$TMP/facts.env"
+CREDENTIALS='*/@(.env|*.sec.*)'
 
 case "$MODE" in
 compile)
@@ -24,11 +25,11 @@ compile)
   ./libexec/read-facts.sh "./.facts/$CLUSTER.k8s" > "$FACTS"
 
   cp -R --dereference -- ./k8s/apps "$TMP/apps"
-  ./libexec/render.sh --mode render --src ./k8s/apps --dst "$TMP/apps" --pubkey "" --credentials "$TMP/apps/*" --facts "$FACTS"
+  ./libexec/render.sh --mode render --src ./k8s/apps --dst "$TMP/apps" --pubkey "" --credentials "$CREDENTIALS" --facts "$FACTS"
 
   {
     find "./clusters/$CLUSTER" -mindepth 1 -maxdepth 1 -type d -print0 | "${XARGS[@]}" prep-compose "${ARGS[@]}"
-    ./libexec/render.sh --mode render --src "./clusters/$CLUSTER" --dst "$TMP/$CLUSTER" --pubkey "" --credentials "$TMP/$CLUSTER/*/.*" --facts "$FACTS"
+    ./libexec/render.sh --mode render --src "./clusters/$CLUSTER" --dst "$TMP/$CLUSTER" --pubkey "" --credentials "$CREDENTIALS" --facts "$FACTS"
   }
 
   ./k8s/libexec/kompose.sh "$CLUSTER" "$TMP" "$MANIFESTS"
@@ -50,7 +51,7 @@ prep-compose)
   cp -R --dereference -- "$SRC" "$DIR"
 
   RAND_HEX="$(find "$SRC" '(' -type f -or -type l ')' -print0 | xargs -0 --no-run-if-empty -- cat -- "./.facts/$CLUSTER.k8s.env" | b3sum --no-names --length 64 --)"
-  TEMPLATES=(-type f '(' -name '.*' -and -name '*.m4.*' ')')
+  TEMPLATES=(-type f '(' -name '.m4.env' -or -name '*.sec.m4.*' ')')
   find "$DIR" "${TEMPLATES[@]}" -exec sed -E -i "1i m4_define([SEC_RAND_HEX],[$RAND_HEX])m4_dnl" -- '{}' +
   ;;
 kustomize-one)

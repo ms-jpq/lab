@@ -23,7 +23,7 @@ def derive_secret_files:
   [
     .[]
     | select(.kind == "ConfigMap")
-    | select(any((.data, .binaryData) | objects | keys[]; startswith(".")))
+    | select(any((.data, .binaryData) | objects | keys[]; contains(".sec.")))
     | .metadata.name
   ];
 

@@ -13,7 +13,7 @@ services:
     ports:
       - 80
     volumes:
-      - ./.index.html:/usr/share/nginx/html/index.html:ro
+      - ./index.sec.html:/usr/share/nginx/html/index.html:ro
 
   # http://prowlarr.komposed-servarr.svc.cluster.local:9696
   prowlarr:

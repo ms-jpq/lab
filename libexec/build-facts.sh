@@ -11,12 +11,7 @@ CACHE=".encrypted/$MACHINE.env.asc"
 FACTS="$(
   printf -- 'ENV_MACHINE=%s\n' "${MACHINE@Q}"
 
-  if [[ -s .facts/$MACHINE.json ]]; then
-    jq --raw-output 'to_entries[] | "\(.key)=\(.value | if type == "array" then join(",") else . end)"' < ".facts/$MACHINE.json"
-  fi
-  if [[ -s .facts/$MACHINE.env ]]; then
-    sed -n -e '/^SEC_/p' < ".facts/$MACHINE.env"
-  fi
+  ./libexec/read-facts.sh "./.facts/$MACHINE"
   ./libexec/inventory.sh --action env --inventory ./inventory.json --machine "$MACHINE" -- ./var/nix/share/sh/libexec/env.sh
 )"
 ./libexec/compare-hash-swap.sh .encrypted "$CACHE" gpg --batch --default-recipient-self --armor --encrypt <<< "$FACTS"
