@@ -62,24 +62,6 @@ services:
         JSON
         exec fastmcp run /tmp/mcp.json --transport http --host ''
 
-  youtube-transcript:
-    <<: *fastmcp
-    labels:
-      kompose.service.expose: youtube.mcp.${DOMAIN}
-    environment:
-      HTTP_PROXY: &proxy http://cloudflare-warp.external-names.svc.cluster.local:1081
-      HTTPS_PROXY: *proxy
-    command:
-      - -euxc
-      - |-
-        pip install -- fastmcp mcp-youtube-transcript
-        tee -- /tmp/mcp.json <<- 'JSON'
-        {"mcpServers": {"youtube": {"command": "mcp-youtube-transcript"}}}
-        JSON
-        exec fastmcp run /tmp/mcp.json --transport http --host ''
-    volumes:
-      - pip-cache:/root/.cache/pip
-
 volumes:
   pip-cache:
   playwright:

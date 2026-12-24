@@ -16,7 +16,8 @@ receivers:
 processors:
   &batch batch:
   &meta transform:
-    flatten_data: true
+    flatten:
+      log: true
     log_statements:
       - >-
         [set(resource.attributes["k8s.cluster.name"], Concat([resource.attributes["aws.region"], "aws"], "."))]

@@ -10,26 +10,42 @@ opentelemetry-collector:
     enabled: true
   service:
     enabled: true
+  ports:
+    jaeger-compact:
+      enabled: false
+    jaeger-grpc:
+      enabled: false
+    jaeger-thrift:
+      enabled: false
   presets:
     logsCollection:
       enabled: true
       includeCollectorLogs: true
     kubernetesAttributes:
       enabled: true
-  command:
-    extraArgs: []
+  telemetry:
+    resourceAttributes:
+      default: null
   config:
     extensions:
       health_check:
         endpoint: "[::]:13133"
     receivers:
       jaeger: null
+      zipkin: null
       &recv otlp:
         protocols:
           grpc: null
           http:
             endpoint: "[::]:4318"
-      &ship filelog:
+      prometheus:
+        config:
+          scrape_configs:
+            - job_name: opentelemetry-collector
+              scrape_interval: 10s
+              static_configs:
+                - targets: ["localhost:8888"]
+      &ship file_log:
         operators:
           - type: container
           - type: regex_replace
@@ -39,9 +55,9 @@ opentelemetry-collector:
       &meta transform:
         log_statements:
           - >-
-            [set(resource.attributes["service.name"], "cluster.local")]
+            set(resource.attributes["service.name"], "cluster.local")
           - >-
-            [set(resource.attributes["k8s.cluster.name"], resource.attributes["k8s.node.name"])]
+            set(resource.attributes["k8s.cluster.name"], resource.attributes["k8s.node.name"])
           - >-
             delete_key(resource.attributes, "service.namespace")
           - >-
@@ -49,12 +65,14 @@ opentelemetry-collector:
           - >-
             delete_key(log.attributes, "logtag")
     exporters:
+      debug: null
       &out otlp_http:
         endpoint: ${env:OTLP_ENDPOINT}
         headers:
           authorization: ${env:OTLP_AUTHORIZATION}
     service:
       telemetry:
+        metrics: null
         logs:
           level: warn
       pipelines:

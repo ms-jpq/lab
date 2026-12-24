@@ -70,7 +70,7 @@ and (any(.[]; .kind == "Namespace" and .metadata.name == $ns) | not)
 JQ
 
   ./var/nix/bin/helm dependency build "$DIR" >&2
-  ./var/nix/bin/helm template "$APP" "$DIR" --namespace "$APP" --include-crds > "$MANIFESTS/$APP.yml"
+  ./var/nix/bin/helm template --include-crds --namespace "$APP" --values "$DIR/values.yaml" -- "$APP" "$DIR" > "$MANIFESTS/$APP.yml"
   if ./var/nix/bin/gojq --yaml-input --slurp --exit-status --arg ns "$APP" "$NEEDS_NAMESPACE" "$MANIFESTS/$APP.yml" > /dev/null; then
     NAMESPACE="$APP" ./var/nix/bin/envsubst < ./k8s/namespace.k8s.yml >> "$MANIFESTS/$APP.yml"
   fi

@@ -42,6 +42,8 @@ services:
     image: docker.io/library/busybox:latest
     restart: on-failure
     labels:
+      kompose.cronjob.backoff_limit: "0"
+      kompose.cronjob.concurrency_policy: Replace
       kompose.cronjob.schedule: "@every 1m"
     environment:
       GATEWAYKEY:

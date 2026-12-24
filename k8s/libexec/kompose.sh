@@ -18,6 +18,7 @@ fi
 DIR="$1"
 COMPOSE="$DIR/docker-compose.yml"
 NAMESPACE="komposed-${DIR##*/}"
+export -- COMPOSE_PROJECT_NAME="$NAMESPACE"
 printf -- '%s\n' "@ $NAMESPACE" >&2
 
 HASH="$(find "$DIR" -type f -exec cat -- '{}' + | b3sum --no-names --length 32 --)"
@@ -50,4 +51,4 @@ printf -- '%s\n' '---'
   cat -- ./k8s/networkpolicy.k8s.yml
   printf -- '%s\n' '---'
   "${YQ[@]}" --from-file ./k8s/libexec/extras.jq < "$COMPOSE"
-} | COMPOSE_PROJECT_NAME="$NAMESPACE" ./var/nix/bin/envsubst
+} | ./var/nix/bin/envsubst

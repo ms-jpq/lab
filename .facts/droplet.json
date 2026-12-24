@@ -28,8 +28,7 @@
     "searx.mcp",
     "servarr",
     "sonarr.servarr",
-    "time.mcp",
-    "youtube.mcp"
+    "time.mcp"
   ],
   "ENV_SITES": [
     "api.spotify",
