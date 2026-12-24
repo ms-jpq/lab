@@ -28,7 +28,7 @@ compile)
 
   {
     find "./clusters/$CLUSTER" -mindepth 1 -maxdepth 1 -type d -print0 | "${WORKERS[@]}" stage-one "${ARGS[@]}"
-    ./libexec/render.sh --mode render --src "./clusters/$CLUSTER" --dst "$TMP/$CLUSTER" --pubkey "" --credentials "$TMP/$CLUSTER/*" --facts "$FACTS"
+    ./libexec/render.sh --mode render --src "./clusters/$CLUSTER" --dst "$TMP/$CLUSTER" --pubkey "" --credentials "$TMP/$CLUSTER/*/.env" --facts "$FACTS"
   }
 
   ./k8s/libexec/kompose.sh "$CLUSTER" "$TMP" "$MANIFESTS"
@@ -49,7 +49,7 @@ stage-one)
   DIR="$TMP/$CLUSTER/${SRC##*/}"
   cp -RL -- "$SRC" "$DIR"
   RAND_HEX="$(find "$SRC" '(' -type f -or -type l ')' -print0 | xargs -0 --no-run-if-empty -- cat -- "./.facts/$CLUSTER.k8s.env" | b3sum --no-names --length 64 --)"
-  find "$DIR" -type f -name '*.m4.*' -exec sed -E -i "1i m4_define([SEC_RAND_HEX],[$RAND_HEX])m4_dnl" -- '{}' +
+  find "$DIR" -type f -name '.m4.env' -exec sed -E -i "1i m4_define([SEC_RAND_HEX],[$RAND_HEX])m4_dnl" -- '{}' +
   ;;
 kustomize-one)
   DIR="${1%/*}"

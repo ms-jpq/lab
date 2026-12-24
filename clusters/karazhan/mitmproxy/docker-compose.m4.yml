@@ -59,8 +59,19 @@ x-k8s:
 services:
   mitmproxy:
     image: ghcr.io/mitmproxy/mitmproxy:latest
+    environment:
+      HOME: /home/mitmproxy
+      MITMPROXY_AUTH:
     command:
-      - mitmweb
+      - gosu
+      - mitmproxy
+      - python
+      - -c
+      - |-
+        from os import environ
+        from mitmproxy.tools.main import mitmweb
+
+        mitmweb([["--proxyauth", environ.pop("MITMPROXY_AUTH")]])
     ports:
       - 8081
     volumes:

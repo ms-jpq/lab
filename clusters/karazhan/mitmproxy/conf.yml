@@ -2,6 +2,5 @@
 ---
 mode:
   - upstream:http://cloudflare-warp.external-names.svc.cluster.local:1081
-proxyauth: m5_literal([SEC_MINIFLUX_USERNAME]):m5_literal([SEC_MINIFLUX_PASSWORD])
 web_host: "*"
 web_password: komposed-mitmproxy
