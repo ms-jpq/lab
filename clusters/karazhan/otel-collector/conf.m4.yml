@@ -11,7 +11,7 @@ receivers:
     region: AWS_REGION
     logs:
       poll_interval: 16s
-  # ], m5_assert([SEC_AWS_REGIONS]))
+  # ], m5_assert([ENV_AWS_REGIONS]))
 
 processors:
   &batch batch:
@@ -40,7 +40,7 @@ service:
       receivers:
         # m5_for([AWS_REGION], [
         - awscloudwatch/AWS_REGION
-        # ], m5_assert([SEC_AWS_REGIONS]))
+        # ], m5_assert([ENV_AWS_REGIONS]))
       processors:
         - *meta
         - *batch

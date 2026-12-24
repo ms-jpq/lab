@@ -17,7 +17,7 @@ services:
     ports:
       - 8080
     volumes:
-      - ./nitter.toml:/src/nitter.conf:ro
+      - ./.nitter.toml:/src/nitter.conf:ro
       - ./sessions.jsonl:/src/sessions.jsonl:ro
 
   redis:

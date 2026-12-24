@@ -8,7 +8,7 @@ services:
     ports:
       - 8080
     volumes:
-      - ./conf.php:/srv/cfg/conf.php:ro
+      - ./.conf.php:/srv/cfg/conf.php:ro
       - tmp:/tmp
       - tmp2:/var/lib/nginx/tmp
       - data:/srv/data

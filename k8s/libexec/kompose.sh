@@ -9,12 +9,13 @@ DST="$3"
 shift -- 3
 
 if (($# == 0)); then
-  find "$TMP/$CLUSTER" -mindepth 2 -maxdepth 2 -name docker-compose.yml -print0 | xargs --null --no-run-if-empty --max-args=1 --max-procs=0 -- "$0" "$CLUSTER" "$TMP" "$DST"
+  XARGS=(xargs --null --no-run-if-empty --replace='{}' --max-procs=0 -- env -i PATH="$PATH" ./var/nix/bin/denv -- '{}/.env')
+  find "$TMP/$CLUSTER" -mindepth 2 -maxdepth 2 -name docker-compose.yml -printf '%h\0' | "${XARGS[@]}" "$0" "$CLUSTER" "$TMP" "$DST" '{}'
   exit 0
 fi
 
-FILE_IN="$1"
-DIR="${FILE_IN%/*}"
+DIR="$1"
+FILE_IN="$DIR/docker-compose.yml"
 NAMESPACE="komposed-${DIR##*/}"
 KEEL="$(< "$TMP/apps/keel/annotations.json")"
 UUID="$(uuidgen)"
@@ -24,15 +25,8 @@ read -r -d '' -- JQ_COMPOSE <<- 'JQ' || true
   with_entries(if .value == null and env[.key] != null then .value = $uuid else . end)
 JQ
 
-read -r -d '' -- JQ_K8S <<- 'JQ' || true
-.["x-k8s"][]?
-| (.. | strings) |= (split("${COMPOSE_PROJECT_NAME}") | join($namespace))
-JQ
-
 YQ=(./var/nix/bin/gojq --yaml-input --yaml-output --arg namespace "$NAMESPACE")
-DENV=(env -i ./var/nix/bin/denv -- "$DIR/.env")
 CONV=(
-  "${DENV[@]}"
   ./var/nix/bin/kompose convert
   --stdout
   --with-kompose-annotation=false
@@ -45,16 +39,16 @@ CONV=(
 printf -- '%s\n' "@ $NAMESPACE" >&2
 
 HASHED="$(find "$DIR" -type f -exec cat -- '{}' + | b3sum --no-names --length 32 --)"
-"${DENV[@]}" "${YQ[@]}" --arg uuid "$UUID" "$JQ_COMPOSE" < "$FILE_IN" > "$DIR/kompose.yml"
+"${YQ[@]}" --arg uuid "$UUID" "$JQ_COMPOSE" < "$FILE_IN" > "$DIR/kompose.yml"
 {
   printf -- '%s\n' '---'
-  "${CONV[@]}" | "${DENV[@]}" "${YQ[@]}" --slurp --arg uuid "$UUID" --argjson keel "$KEEL" --arg hash "$HASHED" --from-file ./k8s/libexec/kompose.jq
+  "${CONV[@]}" | "${YQ[@]}" --slurp --arg uuid "$UUID" --argjson keel "$KEEL" --arg hash "$HASHED" --from-file ./k8s/libexec/kompose.jq
 
-  cat -- ./k8s/networkpolicy.k8s.yml | K8S_NAMESPACE="$NAMESPACE" envsubst
-  printf -- '%s\n' '---'
-
-  "${YQ[@]}" --from-file ./k8s/libexec/networkpolicy.jq < "$FILE_IN"
-  printf -- '%s\n' '---'
-
-  "${YQ[@]}" "$JQ_K8S" < "$FILE_IN"
+  {
+    cat -- ./k8s/networkpolicy.k8s.yml
+    printf -- '%s\n' '---'
+    "${YQ[@]}" --from-file ./k8s/libexec/networkpolicy.jq < "$FILE_IN"
+    printf -- '%s\n' '---'
+    "${YQ[@]}" '.["x-k8s"][]?' < "$FILE_IN"
+  } | COMPOSE_PROJECT_NAME="$NAMESPACE" ./var/nix/bin/envsubst
 } > "$DST/$NAMESPACE.yml"

@@ -1,4 +1,5 @@
 {
+  "ENV_AWS_REGIONS": ["ca-west-1", "ca-central-1"],
   "ENV_EXTERNAL_NAMES": [
     "basic-auth:droplet.node.cluster.local",
     "cloudflare-warp:droplet.node.cluster.local"
