@@ -1,8 +1,8 @@
 {
   "ENV_AWS_REGIONS": ["ca-west-1", "ca-central-1"],
   "ENV_EXTERNAL_NAMES": [
-    "basic-auth:droplet.node.cluster.local",
-    "cloudflare-warp:droplet.node.cluster.local"
+    "basic-auth:droplet.node.karazhan.home.arpa",
+    "cloudflare-warp:droplet.node.karazhan.home.arpa"
   ],
   "ENV_NFS_SERVER": "fd00:53::53",
   "ENV_NPROC": "2"

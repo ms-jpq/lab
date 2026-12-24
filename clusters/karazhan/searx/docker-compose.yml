@@ -2,11 +2,24 @@
 x-networkpolicy:
   - librechat
 
+x-k8s:
+  - apiVersion: gateway.networking.k8s.io/v1
+    kind: HTTPRoute
+    metadata:
+      name: anubis
+      namespace: ${COMPOSE_PROJECT_NAME}
+    spec:
+      parentRefs:
+        - name: traefik-gateway
+          namespace: kube-system
+      rules:
+        - backendRefs:
+            - name: anubis
+              port: 8080
+
 services:
   anubis:
     image: ghcr.io/techarohq/anubis:latest
-    labels:
-      kompose.service.expose: true
     environment:
       BIND: ":8080"
       TARGET: http://searxng.${COMPOSE_PROJECT_NAME}.svc.cluster.local:8080

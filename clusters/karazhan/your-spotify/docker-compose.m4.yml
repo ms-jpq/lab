@@ -47,9 +47,9 @@ services:
   server:
     image: ghcr.io/yooooomi/your_spotify_server:latest
     environment:
-      API_ENDPOINT: https://api.spotify.${DOMAIN}
-      CLIENT_ENDPOINT: *api
-      CORS: https://spotify.${DOMAIN}
+      API_ENDPOINT: *api
+      CLIENT_ENDPOINT: &client https://spotify.${DOMAIN}
+      CORS: *client
       MONGO_ENDPOINT: mongodb://mongo.${COMPOSE_PROJECT_NAME}.svc.cluster.local:27017/
       SPOTIFY_PUBLIC:
       SPOTIFY_SECRET:

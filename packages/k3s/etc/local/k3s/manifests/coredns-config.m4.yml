@@ -13,8 +13,8 @@ data:
   stub.server: |-
     #
   node.server: |-
-    node.cluster.local:53 {
-      rewrite name regex ^(.+)\.node\.cluster\.local\.$ {1}. answer auto
+    node.cluster.local node.m5_literal([ENV_K3S_CLUSTER]).home.arpa {
+      rewrite name regex ^(.+)\.node\.(cluster\.local|m5_literal([ENV_K3S_CLUSTER])\.home\.arpa)\.$ {1}. answer auto
 
       hosts /etc/coredns/NodeHosts . {
         169.254.1.53 host
