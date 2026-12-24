@@ -29,7 +29,7 @@ x-k8s:
         - name: traefik-gateway
           namespace: kube-system
       hostnames:
-        - claw.m5_literal([SEC_DOMAIN])
+        - claw.${DOMAIN}
       rules:
         - filters:
             - type: RequestHeaderModifier

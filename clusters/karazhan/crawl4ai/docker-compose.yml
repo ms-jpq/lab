@@ -11,10 +11,9 @@ services:
           memory: 4G
     environment:
       CRAWL4AI_API_TOKEN: crawl4ai
-      GUNICORN_BIND: "[[::]]:11235"
+      GUNICORN_BIND: "[::]:11235"
       OPENAI_API_KEY:
       OPENAI_BASE_URL:
-      REDIS_PASSWORD: crawl4ai
     ports:
       - 11235
     volumes:

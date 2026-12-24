@@ -59,7 +59,7 @@ endpoints:
   custom:
     - name: llama.cpp
       apiKey: ${LLAMA_API_KEY}
-      baseURL: "m5_literal([SEC_LLAMA_API_BASE])"
+      baseURL: ${LLAMA_API_BASE}
       modelDisplayLabel: llama.cpp
       titleModel: *qwen-chat
       models:

@@ -12,7 +12,7 @@ x-k8s:
         - name: traefik-gateway
           namespace: kube-system
       hostnames:
-        - youku.m5_literal([SEC_DOMAIN])
+        - youku.${DOMAIN}
       rules:
         - matches:
             - path:

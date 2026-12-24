@@ -12,7 +12,7 @@ x-k8s:
         - name: traefik-gateway
           namespace: kube-system
       hostnames:
-        - api.spotify.m5_literal([SEC_DOMAIN])
+        - api.spotify.${DOMAIN}
       rules:
         - matches:
             - path:
@@ -22,7 +22,7 @@ x-k8s:
             - type: RequestRedirect
               requestRedirect:
                 scheme: https
-                hostname: spotify.m5_literal([SEC_DOMAIN])
+                hostname: spotify.${DOMAIN}
                 statusCode: 301
         - backendRefs:
             - name: *server

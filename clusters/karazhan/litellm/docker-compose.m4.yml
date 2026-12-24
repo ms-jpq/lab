@@ -12,7 +12,7 @@ x-k8s:
         - name: traefik-gateway
           namespace: kube-system
       hostnames:
-        - litellm.m5_literal([SEC_DOMAIN])
+        - litellm.${DOMAIN}
       rules:
         - matches:
             - path:
@@ -56,7 +56,7 @@ services:
       LANGFUSE_SECRET_KEY:
       LITELLM_MASTER_KEY:
       LLAMA_API_BASE:
-      LLAMA_MODELS_URL: ${LLAMA_API_BASE}/models
+      LLAMA_MODELS_URL:
       NO_PROXY: localhost,127.0.0.1,::1,.svc.cluster.local
       REDIS_HOST: redis.${COMPOSE_PROJECT_NAME}.svc.cluster.local
       UI_USERNAME:
