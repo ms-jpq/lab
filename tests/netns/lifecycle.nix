@@ -36,11 +36,11 @@ in
       "local/netns".source = netns + "/etc/local/netns";
       "local/default/dog.netns.env".text = ''
         ENV_NETDEV=dog0
-        ENV_NETNS_PROVIDER=link@.service
+        ENV_NETNS_PROVIDER=link
         ENV_NETNS_SERVICES=kennel.service
       '';
     };
-    systemd.units."link@.service".text = ''
+    systemd.units."1-link-netns@.service".text = ''
       [Service]
       Type=oneshot
       RemainAfterExit=yes
@@ -66,32 +66,32 @@ in
 
     with subtest("move waits for both the namespace and the provider"):
         for prop in ["BindsTo", "After"]:
-            deps = machine.succeed(f"systemctl show 1-netns-move@dog -p {prop} --value")
-            assert {"1-netns@dog.service", "link@dog.service"} <= set(deps.split()), deps
+            deps = machine.succeed(f"systemctl show 1-netns-move-link@dog -p {prop} --value")
+            assert {"1-netns@dog.service", "1-link-netns@dog.service"} <= set(deps.split()), deps
 
     with subtest("only link configuration waits for both networkd and the move"):
         for prop in ["BindsTo", "After"]:
             daemon = machine.succeed(f"systemctl show 1-netns-networkd@dog -P {prop}").split()
-            assert "1-netns@dog.service" in daemon and "1-netns-move@dog.service" not in daemon, daemon
-            link = machine.succeed(f"systemctl show 1-vnet-link@dog0 -P {prop}").split()
-            assert {"1-netns-networkd@dog.service", "1-netns-move@dog.service"} <= set(link), link
+            assert "1-netns@dog.service" in daemon and "1-netns-move-link@dog.service" not in daemon, daemon
+            link = machine.succeed(f"systemctl show 1-vnet-link-dog@dog0 -P {prop}").split()
+            assert {"1-netns-networkd@dog.service", "1-netns-move-link@dog.service"} <= set(link), link
 
     with subtest("missing and incomplete provider files fail before the move"):
         for setup in ["true", "echo ENV_NETDEV=dog0 >/run/link.env"]:
             machine.succeed(setup, "systemctl reset-failed")
             machine.fail(start)
-            machine.succeed("systemctl is-failed 1-netns-move@dog", "ip link show dog0")
+            machine.succeed("systemctl is-failed 1-netns-move-link@dog", "ip link show dog0")
             machine.wait_until_succeeds(gone, timeout=15)
 
     with subtest("an invalid address returns the interface before applying any addresses"):
         machine.succeed("systemctl reset-failed", env + "IPV4_IF=invalid >/run/link.env")
         machine.fail(start)
-        machine.succeed("systemctl is-failed 1-vnet-link@dog0")
+        machine.succeed("systemctl is-failed 1-vnet-link-dog@dog0")
         machine.wait_until_succeeds(gone, timeout=15)
         machine.succeed("ip link show dog0")
         machine.fail("ip addr show dog0 | grep 192.0.2.1")
 
-    for unit in ["kennel", "link@dog", "1-netns@dog"]:
+    for unit in ["kennel", "1-link-netns@dog", "1-netns@dog"]:
         with subtest(f"start, reload and stop via {unit}"):
             machine.succeed("systemctl reset-failed", env + "IPV4_IF=192.0.2.1/32 IPV6_IF=fd00::1/128 >/run/link.env", start)
             machine.fail("ip link show dog0")
@@ -115,7 +115,7 @@ in
                 before = machine.succeed(f"systemctl show {dns} -p Before --value")
                 assert "kennel.service" in before.split(), before
                 assert "1-netns-networkd@dog.service" not in before.split(), before
-                assert "1-vnet-link@dog0.service" not in before.split(), before
+                assert "1-vnet-link-dog@dog0.service" not in before.split(), before
 
             if unit == "kennel":
                 machine.succeed("systemctl restart nginx")
@@ -125,13 +125,13 @@ in
                     timeout=15,
                 )
 
-            machine.succeed(env + "IPV4_IF=192.0.2.2/32 >/run/link.env", "systemctl reload link@dog")
+            machine.succeed(env + "IPV4_IF=192.0.2.2/32 >/run/link.env", "systemctl reload 1-link-netns@dog")
             machine.wait_until_succeeds("ip -n dog addr show dog0 | grep 192.0.2.2", timeout=15)
             machine.fail("ip -n dog addr show dog0 | grep -E '192.0.2.1|fd00::1'")
             machine.succeed(f"systemctl stop {unit}")
             machine.wait_until_succeeds(gone, timeout=15)
             machine.succeed("ip link show dog0 | grep 'state DOWN'")
             machine.fail("ip addr show dog0 | grep 192.0.2.2")
-            machine.fail("systemctl is-active kennel link@dog 1-netns-move@dog 1-netns-networkd@dog 1-vnet-link@dog0 1-netns-dns-{tcp,udp}@dog")
+            machine.fail("systemctl is-active kennel 1-link-netns@dog 1-netns-move-link@dog 1-netns-networkd@dog 1-vnet-link-dog@dog0 1-netns-dns-{tcp,udp}@dog")
   '';
 }

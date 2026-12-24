@@ -2,6 +2,12 @@
 Description           = Configure network link -- %I
 StopWhenUnneeded      = yes
 
+BindsTo               = ${MOVE_UNIT}
+After                 = ${MOVE_UNIT}
+BindsTo               = 1-netns-networkd@%j.service
+After                 = 1-netns-networkd@%j.service
+After                 = ${PROVIDER_UNIT}
+
 [Service]
 Type                  = oneshot
 RemainAfterExit       = yes
@@ -10,6 +16,12 @@ AmbientCapabilities   = CAP_NET_ADMIN
 CapabilityBoundingSet = CAP_NET_ADMIN
 ReadWritePaths        = %t/systemd/network
 ExecSearchPath        = %t/current-system/sw/bin
+
+NetworkNamespacePath  = %t/netns/%J
+BindPaths             = %t/local/netns/networkd/%J/network:%t/systemd/network
+BindPaths             = %t/local/netns/networkd/%J/netif:%t/systemd/netif
+BindReadOnlyPaths     = %t/local/netns/etc/%J/resolv.conf:%E/resolv.conf
+EnvironmentFile       = %t/local/netns/ns/%J/provider.env
 
 Environment           = IFACE=%I
 Environment           = NETWORK=%t/systemd/network/0-%I.network
