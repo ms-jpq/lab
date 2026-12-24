@@ -9,24 +9,29 @@ DST="$3"
 shift -- 3
 
 if (($# == 0)); then
-  XARGS=(xargs --null --no-run-if-empty --replace='{}' --max-procs=0 -- env -i PATH="$PATH" ./var/nix/bin/denv -- '{}/.env')
-  find "$TMP/$CLUSTER" -mindepth 2 -maxdepth 2 -name docker-compose.yml -printf '%h\0' | "${XARGS[@]}" "$0" "$CLUSTER" "$TMP" "$DST" '{}'
+  XARGS=(xargs --null --no-run-if-empty --replace='{}' --max-procs=0 --)
+  WORKER=(env -i PATH="$PATH" ./var/nix/bin/denv -- '{}/.env' "$0" "$CLUSTER" "$TMP" "$DST" '{}')
+  find "$TMP/$CLUSTER" -mindepth 2 -maxdepth 2 -name docker-compose.yml -printf '%h\0' | "${XARGS[@]}" "${WORKER[@]}"
   exit 0
 fi
 
 DIR="$1"
-FILE_IN="$DIR/docker-compose.yml"
+COMPOSE="$DIR/docker-compose.yml"
 NAMESPACE="komposed-${DIR##*/}"
+printf -- '%s\n' "@ $NAMESPACE" >&2
+
+HASH="$(find "$DIR" -type f -exec cat -- '{}' + | b3sum --no-names --length 32 --)"
 KEEL="$(< "$TMP/apps/keel/annotations.json")"
-UUID="$(uuidgen)"
+YQ=(./var/nix/bin/gojq --yaml-input --yaml-output --arg namespace "$NAMESPACE" --arg uuid "$(uuidgen)")
 
 read -r -d '' -- JQ_COMPOSE <<- 'JQ' || true
 (.services[].environment | select(type == "object")) |=
   with_entries(if .value == null and env[.key] != null then .value = $uuid else . end)
 JQ
 
-YQ=(./var/nix/bin/gojq --yaml-input --yaml-output --arg namespace "$NAMESPACE")
-CONV=(
+"${YQ[@]}" "$JQ_COMPOSE" < "$COMPOSE" > "$DIR/kompose.yml"
+
+KOMPOSE=(
   ./var/nix/bin/kompose convert
   --stdout
   --with-kompose-annotation=false
@@ -36,19 +41,13 @@ CONV=(
   --file "$DIR/kompose.yml"
 )
 
-printf -- '%s\n' "@ $NAMESPACE" >&2
+exec > "$DST/$NAMESPACE.yml"
 
-HASHED="$(find "$DIR" -type f -exec cat -- '{}' + | b3sum --no-names --length 32 --)"
-"${YQ[@]}" --arg uuid "$UUID" "$JQ_COMPOSE" < "$FILE_IN" > "$DIR/kompose.yml"
+printf -- '%s\n' '---'
+"${KOMPOSE[@]}" | "${YQ[@]}" --slurp --argjson keel "$KEEL" --arg hash "$HASH" --from-file ./k8s/libexec/kompose.jq
+
 {
+  cat -- ./k8s/networkpolicy.k8s.yml
   printf -- '%s\n' '---'
-  "${CONV[@]}" | "${YQ[@]}" --slurp --arg uuid "$UUID" --argjson keel "$KEEL" --arg hash "$HASHED" --from-file ./k8s/libexec/kompose.jq
-
-  {
-    cat -- ./k8s/networkpolicy.k8s.yml
-    printf -- '%s\n' '---'
-    "${YQ[@]}" --from-file ./k8s/libexec/networkpolicy.jq < "$FILE_IN"
-    printf -- '%s\n' '---'
-    "${YQ[@]}" '.["x-k8s"][]?' < "$FILE_IN"
-  } | COMPOSE_PROJECT_NAME="$NAMESPACE" ./var/nix/bin/envsubst
-} > "$DST/$NAMESPACE.yml"
+  "${YQ[@]}" --from-file ./k8s/libexec/extras.jq < "$COMPOSE"
+} | COMPOSE_PROJECT_NAME="$NAMESPACE" ./var/nix/bin/envsubst

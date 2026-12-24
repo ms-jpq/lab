@@ -1,5 +1,5 @@
-(.["x-networkpolicy"] // [])[]
-| {
+def read_network_policy:
+  {
     apiVersion: "networking.k8s.io/v1",
     kind: "NetworkPolicy",
     metadata: {
@@ -21,4 +21,7 @@
         }
       ]
     }
-  }
+  };
+
+(.["x-networkpolicy"][]? | read_network_policy),
+.["x-k8s"][]?
