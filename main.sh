@@ -87,7 +87,7 @@ fi
 
 SH="./var/nix/share/sh"
 INVENTORY='./inventory.json'
-BUILDS='./result'
+BUILDS='./var/result'
 DIFFS='./var/diff-result'
 
 if [[ -z ${UNDER:-} ]]; then

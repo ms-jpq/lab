@@ -20,6 +20,7 @@ ARGV=(
   nix build
   --impure
   --max-jobs auto
+  --out-link "$ROOT/var/result"
   --reference-lock-file "$ROOT/flake.lock"
   --include "encrypted=$ROOT/.encrypted"
   --include "gpg-home=$DIR"
