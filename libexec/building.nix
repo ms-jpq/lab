@@ -49,15 +49,7 @@ let
 
   stage = pkgs.linkFarm "sources" (collect src);
 
-  renderer = lib.fileset.toSource {
-    root = ../.;
-    fileset = lib.fileset.unions [
-      ../packages/unix/bin/m4.sh
-      ../packages/unix/share/m4
-      ./m4.sh
-      ./render.sh
-    ];
-  };
+  renderer = (import ../packages/utils.nix).renderer pkgs;
 
   machineHardware = builtins.findFile builtins.nixPath "hardware/${machine}";
 in
@@ -71,9 +63,6 @@ in
       ''
         set -Eeuo pipefail
         shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
-
-        cp --recursive -- ${renderer} ./renderer
-        patchShebangs --build ./renderer
 
         mkdir -p -- ./work/{machines,var}
         cd -- ./work
@@ -93,7 +82,7 @@ in
 
         PUBKEY="$(${decryptFacts} | tee -- ./mach.env | ${onlySSHKey})"
         for MODE in render encrypt; do
-          ../renderer/libexec/render.sh --mode "$MODE" --src . --dst . --pubkey "$PUBKEY" --credentials '*/etc/local/credentials/*' --facts ./mach.env
+          ${renderer}/libexec/render.sh --mode "$MODE" --src . --dst . --pubkey "$PUBKEY" --credentials '*/etc/local/credentials/*' --facts ./mach.env
         done
 
         mv -- ./packages/nix/etc/local/nix "$out"

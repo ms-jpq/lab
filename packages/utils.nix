@@ -1,4 +1,25 @@
 {
+  renderer =
+    pkgs:
+    let
+      source = pkgs.lib.fileset.toSource {
+        root = ../.;
+        fileset = pkgs.lib.fileset.unions [
+          ./unix/bin/m4.sh
+          ./unix/share/m4
+          ../libexec/m4.sh
+          ../libexec/render.sh
+        ];
+      };
+    in
+    pkgs.runCommand "renderer" { } ''
+      set -Eeuo pipefail
+      shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
+
+      cp --recursive -- ${source} "$out"
+      patchShebangs --build "$out"
+    '';
+
   gpgEncrypt =
     {
       pkgs,
