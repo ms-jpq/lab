@@ -7,6 +7,6 @@ server {
     auth_basic_user_file /run/credentials/nginx.service/otlp.htpasswd;
 
     proxy_http_version   1.1;
-    proxy_pass           http://unix:/run/local/nginx/mtls/otlp.freenas.home.arpa.sock;
+    proxy_pass           http://unix:/run/local/nginx/mtls/otlp.freenas.enp1s0.pfsense.home.arpa.sock;
   }
 }

@@ -39,8 +39,8 @@ in
           include ${../../machines/pfsense/etc/local/nginx/http.d/1-otlp.nginx};
 
           server {
-            listen unix:/run/local/nginx/mtls/llama.orthanc.home.arpa.sock;
-            listen unix:/run/local/nginx/mtls/otlp.freenas.home.arpa.sock;
+            listen unix:/run/local/nginx/mtls/llama.orthanc.enp1s0.opnsense.home.arpa.sock;
+            listen unix:/run/local/nginx/mtls/otlp.freenas.enp1s0.pfsense.home.arpa.sock;
             return 204;
           }
         '';

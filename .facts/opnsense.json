@@ -29,10 +29,10 @@
     "roku.enp1s0.opnsense"
   ],
   "ENV_MTLS_CLIENTS": [
-    "llama.orthanc.home.arpa@orthanc.enp1s0.opnsense.home.arpa",
-    "s3.esxi.home.arpa@esxi.enp1s0.opnsense.home.arpa"
+    "llama.orthanc.enp1s0.opnsense.home.arpa@orthanc.enp1s0.opnsense.home.arpa",
+    "s3.esxi.enp1s0.opnsense.home.arpa@esxi.enp1s0.opnsense.home.arpa"
   ],
-  "ENV_MTLS_TRUST": "yes",
+  "ENV_MTLS_MODE": "peer",
   "ENV_OPENVPN_REMOTES": [],
   "ENV_OVPN_TCP_CLIENT_PORT": 1194,
   "ENV_WAN_IF": "enp2s0",

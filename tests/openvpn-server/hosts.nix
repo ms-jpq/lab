@@ -5,6 +5,7 @@ let
   units = vpn + "/lib/systemd/system";
   client = ../../packages/openvpn-client/lib/systemd/system;
   generator = ../../packages/openvpn-client/lib/systemd/system-generators/openvpn-client.sh;
+  server = "machine.lan0.machine.home.arpa";
   profile = pkgs.writeText "spot.ovpn" ''
     client
     verb 4
@@ -22,7 +23,7 @@ let
     cert /run/spot.pem
     key /run/spot.pem
     remote-cert-tls server
-    verify-x509-name machine.home.arpa name
+    verify-x509-name ${server} name
   '';
 in
 {
@@ -38,6 +39,7 @@ in
     environment.systemPackages = with pkgs; [
       dig
       gettext
+      gnum4
       moreutils
       nftables
       openssl
@@ -66,7 +68,7 @@ in
             set -Eeuo pipefail
             shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-          m4 --prefix-builtins --fatal-warnings --define=ENV_OPENVPN_REMOTES='machine.home.arpa@::1, spot-1.example.org@spot.example.com' ${../../packages/unix/share/m4}/prelude.m4 ${../../packages/openvpn-client/etc/local/default/remotes.openvpn-client.m4.env} > "$out"
+          m4 --prefix-builtins --fatal-warnings --define=ENV_OPENVPN_REMOTES='${server}@::1, spot-1.example.org@spot.example.com' ${../../packages/unix/share/m4}/prelude.m4 ${../../packages/openvpn-client/etc/local/default/remotes.openvpn-client.m4.env} > "$out"
         '';
     environment.etc."local/vnet".source = ../../packages/vnet/etc/local/vnet;
     systemd.units = {
@@ -132,9 +134,9 @@ in
         "printf '%s\\n' IPV4_NETWORK=10.42.0.0 IPV4_NETMASK=255.255.255.0 IPV4_ADDR=10.42.0.1 "
         "IPV6_NET=fd42::/64 IPV48_NET=fd42::/48 IPV6_ADDR=fd42::1 > /run/local/ip/o-udp0.env",
     )
-    for peer in ["machine", "spot"]:
+    for peer, fqdn in [("machine", "${server}"), ("spot", "spot.lan0.router.home.arpa")]:
         machine.succeed(
-            f"local-cert.sh --mode peer --name {peer}.home.arpa --in-ca-pem /run/ca.pem "
+            f"local-cert.sh --mode peer --name {fqdn} --in-ca-pem /run/ca.pem "
             f"--out-cert /run/{peer}.crt --out-key /run/{peer}.key --out-pem /run/{peer}.pem"
         )
     machine.succeed(
@@ -154,11 +156,22 @@ in
         "systemctl restart 1-ovpn@udp.service",
         f"test -f {hostsdir}/.watch",
         "cmp /run/original.cred /var/cache/local/local-certs/ovpn/ssl.pem.cred",
-        "systemd-run --wait --unit=guest --setenv=PATH=/run/current-system/sw/bin "
-        "--property=LoadCredentialEncrypted=ssl.pem:/var/cache/local/local-certs/ovpn/ssl.pem.cred "
-        "local-cert.sh --mode client --name guest --in-ca-pem /run/credentials/guest.service/ssl.pem "
-        "--out-cert /run/guest.crt --out-key /run/guest.key",
-        "openssl verify -purpose sslclient -CAfile /run/local/openvpn-server/udp/ca.bundle.crt /run/guest.crt",
+    )
+    with subtest("guest profiles verify the internal name when dialing a public endpoint"):
+        machine.succeed(
+            "m4 --prefix-builtins --fatal-warnings -DENV_INTERNAL_FQDN=${server} -DSEC_OVPN_SERVER_NAME=vpn.example.org "
+            "${../../packages/unix/share/m4}/prelude.m4 ${vpn}/etc/local/credentials/openvpn-server.m4.name > /run/openvpn-server.name",
+            "systemd-run --wait --unit=guest --setenv=PATH=/run/current-system/sw/bin "
+            "--property=LoadCredential=openvpn-server.name:/run/openvpn-server.name "
+            "--property=LoadCredentialEncrypted=tls-crypt-v2-server.key:/var/cache/local/openvpn/tls-crypt-v2-server.key.cred "
+            "--property=LoadCredentialEncrypted=ssl.pem:/var/cache/local/local-certs/ovpn/ssl.pem.cred "
+            "bash -c '${vpn}/etc/local/cgi/bin/ovpn.client.sh 3<>/run/guest.ovpn'",
+            "grep -Fx 'verify-x509-name ${server} name' /run/guest.ovpn",
+            "grep -Fx 'remote vpn.example.org 1194 udp' /run/guest.ovpn",
+            "grep -Fx 'remote vpn.example.org 1194 tcp' /run/guest.ovpn",
+            "sed -n '/^<cert>$/,/^<\\/cert>$/p' /run/guest.ovpn | openssl verify -purpose sslclient -CAfile /run/local/openvpn-server/udp/ca.bundle.crt",
+        )
+    machine.succeed(
         "systemd-run --wait --unit=spot-key "
         "--property=LoadCredentialEncrypted=tls-crypt-v2-server.key:/var/cache/local/openvpn/tls-crypt-v2-server.key.cred "
         "openvpn --tls-crypt-v2 /run/credentials/spot-key.service/tls-crypt-v2-server.key --genkey tls-crypt-v2-client /run/spot.tcv2",
@@ -236,6 +249,7 @@ in
             "systemctl is-active 2-ovpn-client@machine",
             "systemctl is-active 1-tun@machine",
             "grep -Fx 'dev machine' /run/local/openvpn-client/machine/mtls-client.ovpn",
+            "grep -Fx 'verify-x509-name ${server} name' /run/local/openvpn-client/machine/mtls-client.ovpn",
             "systemctl stop 2-ovpn-client@machine",
         )
         machine.wait_until_succeeds("test ! -e /sys/class/net/machine")

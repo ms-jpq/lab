@@ -4,6 +4,6 @@ server {
 
   proxy_http_version 1.1;
   set                $nginx_backend
-    http://unix:/run/local/nginx/mtls/s3.freenas.home.arpa.sock;
+    http://unix:/run/local/nginx/mtls/s3.freenas.enp1s0.pfsense.home.arpa.sock;
   include            /etc/local/nginx/include/proxy-nginx.nginx;
 }

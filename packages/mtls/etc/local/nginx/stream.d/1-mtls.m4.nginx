@@ -3,11 +3,11 @@ server {
     reuseport;
   ssl_preread    on;
   proxy_protocol on;
-  proxy_pass     unix:/run/local/nginx/mtls/inbound.sock;
+  proxy_pass     unix:/run/local/nginx/mtls.sock;
 }
 
 server {
-  listen               unix:/run/local/nginx/mtls/inbound.sock ssl
+  listen               unix:/run/local/nginx/mtls.sock ssl
     proxy_protocol default_server;
   ssl_reject_handshake on;
   return               "";
@@ -17,8 +17,8 @@ server {
 # m4_pushdef([SERVICE], m4_regexp(SERVER, [^[^:]+], [\&]))
 # m4_pushdef([TARGET], m4_regexp(SERVER, [:\(.+\)$], [\1]))
 server {
-  listen      unix:/run/local/nginx/mtls/inbound.sock ssl proxy_protocol;
-  server_name SERVICE.m5_literal([ENV_MACHINE]).*;
+  listen      unix:/run/local/nginx/mtls.sock ssl proxy_protocol;
+  server_name SERVICE.m5_literal([ENV_INTERNAL_FQDN]);
   include     /etc/local/nginx/include/mtls-server.nginx;
   proxy_pass  TARGET;
 }
@@ -35,7 +35,7 @@ server {
   proxy_pass     REMOTE:$server_port;
 }
 
-# m4_ifelse(m5_literal([ENV_MTLS_TRUST]), [yes], [
+# m4_ifelse(m5_literal([ENV_MTLS_MODE]), [peer], [
 server {
   include        /etc/local/nginx/include/mtls-client.nginx;
   listen         unix:/run/local/nginx/mtls/SNI.sock;

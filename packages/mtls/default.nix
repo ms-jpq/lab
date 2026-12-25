@@ -49,19 +49,12 @@ in
       util-linux
     ];
     command = { out }: ''
-      TRUST="$(${vars.shell.decryptFacts} | sed -n 's/^ENV_MTLS_TRUST=//p')"
-      case "$TRUST" in
-      yes)
-        MODE=peer
-        ;;
-      no)
-        MODE=server
-        ;;
-      *)
-        set -x
-        exit 2
-        ;;
-      esac
+      FACTS="$(${vars.shell.decryptFacts} | grep -E '^ENV_(INTERNAL_FQDN|MTLS_MODE)=')"
+      FQDN="$(sed -E -n 's/^ENV_INTERNAL_FQDN=//p' <<< "$FACTS")"
+      MODE="$(sed -E -n 's/^ENV_MTLS_MODE=//p' <<< "$FACTS")"
+
+      : "''${FQDN:?}"
+      [[ $MODE == @(server|peer) ]]
 
       mkdir -p -- "${out}/etc/local/mtls"
       ${vars.shell.gpgDecrypt} < ${<encrypted>}/mtls.ca.pem.asc > ./ca.pem
@@ -69,7 +62,7 @@ in
       ISSUE=(
         ${localCert}
         --mode "$MODE"
-        --name ${pkgs.lib.escapeShellArg "${vars.machine}.home.arpa"}
+        --name "$FQDN"
         --in-ca-pem ./ca.pem
         --out-trust-anchor "${out}/etc/local/mtls/ca.crt"
         --out-cert ./peer.crt

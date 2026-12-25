@@ -1,5 +1,6 @@
 { package, pkgs, ... }:
 let
+  fqdn = "peer.lan.router.home.arpa";
   mtls = ../../packages/mtls/etc/local/nginx/include;
   nginx = ../../packages/nginx/etc/local/nginx;
   console = ../../packages/console/etc/local/nginx/http.d;
@@ -20,11 +21,11 @@ let
   portals = pkgs.runCommand "portals.nginx" { nativeBuildInputs = [ pkgs.gnum4 ]; } ''
     ln -s ${declarations}/packages packages
     m4 --prefix-builtins --fatal-warnings \
-      -DENV_MACHINE=peer \
-      -DENV_MTLS_TRUST=yes \
+      -DENV_INTERNAL_FQDN=${fqdn} \
+      -DENV_MTLS_MODE=peer \
       -DENV_MACHINES=peer.lan.router,remote.lan.router \
-      -DENV_JOURNAL_HOSTS=remote.example.net \
-      -DENV_PROMETHEUS_HOSTS=peer.example.net,ENV_JOURNAL_HOSTS \
+      -DENV_JOURNAL_HOSTS=remote.lan.router.home.arpa \
+      -DENV_PROMETHEUS_HOSTS=${fqdn},ENV_JOURNAL_HOSTS \
       -DENV_MTLS_CLIENTS=llama.remote.example.org@127.0.0.2 \
       ${../../packages/unix/share/m4}/prelude.m4 \
       ${../../packages/mtls/etc/local/nginx/stream.d/1-mtls.m4.nginx} > "$out"
@@ -77,15 +78,15 @@ in
         ${pkgs.lib.concatMapStrings
           (peer: ''
             server {
-              listen unix:/run/local/nginx/${peer}.home.arpa.sock;
+              listen unix:/run/local/nginx/${peer}.sock;
               include ${mtls}/mtls-client.nginx;
-              proxy_ssl_name ${peer}.home.arpa;
+              proxy_ssl_name ${peer};
               proxy_pass 127.0.0.1:8444;
             }
           '')
           [
-            "peer"
-            "wrong"
+            fqdn
+            "wrong.home.arpa"
           ]
         }
       '';
@@ -132,13 +133,13 @@ in
             f"local-cert --mode ca --name {ca} --out-cert /run/{ca}.crt "
             f"--out-key /run/{ca}.key --out-pem /run/{ca}.pem"
         )
-    for mode, name, ca in [
-        ("peer", "peer", "lab"),
-        ("client", "client", "lab"),
-        ("client", "other", "foreign"),
+    for mode, name, cn, ca in [
+        ("peer", "peer", "${fqdn}", "lab"),
+        ("client", "client", "client.home.arpa", "lab"),
+        ("client", "other", "other.home.arpa", "foreign"),
     ]:
         issue = (
-            f"local-cert --mode {mode} --name {name}.home.arpa --in-ca-pem /run/{ca}.pem "
+            f"local-cert --mode {mode} --name {cn} --in-ca-pem /run/{ca}.pem "
             f"--out-cert /run/{name}.crt --out-key /run/{name}.key --out-pem /run/{name}.pem"
         )
         if mode == "peer":
@@ -155,19 +156,19 @@ in
         machine.succeed("cmp /run/lab.crt /etc/local/mtls/ca.crt")
         verify = "openssl verify -CAfile /run/lab.crt -purpose "
         machine.succeed(verify + "sslclient /run/client.crt /run/peer.crt")
-        machine.succeed(verify + "sslserver -verify_hostname peer.home.arpa /run/peer.crt")
+        machine.succeed(verify + "sslserver -verify_hostname ${fqdn} /run/peer.crt")
         machine.fail(verify + "sslserver /run/client.crt")
         machine.succeed(verify + "sslserver -verify_hostname llama.remote.example.org /run/remote.crt")
         machine.fail(verify + "sslclient /run/remote.crt")
 
-        machine.succeed(verify + "sslserver -verify_hostname llama.peer.home.arpa /run/peer.crt")
+        machine.succeed(verify + "sslserver -verify_hostname llama.${fqdn} /run/peer.crt")
         machine.fail(verify + "sslserver -verify_hostname llama.peer.example.net /run/peer.crt")
 
     machine.succeed("chmod 0644 /etc/local/mtls/ca.crt", "systemctl start nginx.service")
     machine.wait_for_open_port(8444)
     direct = (
         "curl -fsS --max-time 5 --haproxy-protocol --cacert /run/lab.crt "
-        "--resolve peer.home.arpa:8444:127.0.0.1 https://peer.home.arpa:8444/"
+        "--resolve ${fqdn}:8444:127.0.0.1 https://${fqdn}:8444/"
     )
     with subtest("only clients issued by the trusted CA can connect"):
         machine.fail(direct, direct + " --cert /run/other.pem")
@@ -175,16 +176,16 @@ in
 
     with subtest("the stream verifies the peer and passes the request unchanged"):
         def tunnel(peer):
-            return f"curl -fsS --max-time 5 --unix-socket /run/local/nginx/{peer}.home.arpa.sock http://localhost/"
+            return f"curl -fsS --max-time 5 --unix-socket /run/local/nginx/{peer}.sock http://localhost/"
 
-        response = machine.succeed(tunnel("peer") + " -H 'Authorization: Bearer fixture'")
-        assert response == "SUCCESS|CN=peer.home.arpa|Bearer fixture", response
-        machine.fail(tunnel("wrong"))
+        response = machine.succeed(tunnel("${fqdn}") + " -H 'Authorization: Bearer fixture'")
+        assert response == "SUCCESS|CN=${fqdn}|Bearer fixture", response
+        machine.fail(tunnel("wrong.home.arpa"))
 
     def portal(name, uri):
         return f"curl -fsS --max-time 5 --haproxy-protocol --resolve {name}:8443:127.0.0.1 https://{name}:8443{uri}"
 
-    console = portal("console.peer.home.arpa", "/admin")
+    console = portal("console.${fqdn}", "/admin")
     with subtest("unauthenticated requests never reach the console socket"):
         original = console + " --cacert /run/lab.crt"
         machine.fail(original, original + " --cert /run/other.pem")
@@ -195,39 +196,40 @@ in
 
     with subtest("only remote services get client sockets"):
         for service in ["console", "journal", "metrics"]:
-            machine.succeed(f"test -S /run/local/nginx/mtls/{service}.remote.home.arpa.sock")
-            machine.succeed(f"test ! -e /run/local/nginx/mtls/{service}.peer.home.arpa.sock")
+            machine.succeed(f"test -S /run/local/nginx/mtls/{service}.remote.lan.router.home.arpa.sock")
+            machine.succeed(f"test ! -e /run/local/nginx/mtls/{service}.${fqdn}.sock")
 
     with subtest("the remote service authenticates the original client through the relay"):
         remote = portal("llama.remote.example.org", "/") + " --cacert /run/lab.crt"
         machine.fail(remote, remote + " --cert /run/other.pem")
         assert machine.succeed(remote + " --cert /run/client.pem") == "llama.remote.example.org|CN=client.home.arpa"
         local = "curl -fsS --max-time 5 --unix-socket /run/local/nginx/mtls/llama.remote.example.org.sock http://localhost/"
-        assert machine.succeed(local) == "llama.remote.example.org|CN=peer.home.arpa"
+        assert machine.succeed(local) == "llama.remote.example.org|CN=${fqdn}"
 
     with subtest("SNI selects the service independently of HTTP Host"):
-        machine.fail(portal("llama.wrong.home.arpa", "/") + " --insecure --cert /run/client.pem")
+        for name in ["llama.wrong.home.arpa", "llama.peer.home.arpa", "llama.peer.example.net"]:
+            machine.fail(portal(name, "/") + " --insecure --cert /run/client.pem")
         for service, uri in [("llama", "/v1/models?q=1"), ("otlp", "/v1/traces"), ("metrics", "/metrics"), ("journal", "/entries?follow")]:
-            request = portal(service + ".peer.home.arpa", uri) + " --cacert /run/lab.crt -H 'Host: console.dogs.test'"
+            request = portal(service + ".${fqdn}", uri) + " --cacert /run/lab.crt -H 'Host: console.dogs.test'"
             machine.fail(request)
             assert machine.succeed(request + " --cert /run/client.pem") == service + uri
-        metrics = portal("metrics.peer.home.arpa", "/admin") + " --cacert /run/lab.crt --cert /run/client.pem"
+        metrics = portal("metrics.${fqdn}", "/admin") + " --cacert /run/lab.crt --cert /run/client.pem"
         assert machine.succeed(metrics) == "metrics/admin"
-        for name in ["peer.home.arpa", "unknown.peer.home.arpa", "journal.peer.home.arpa"]:
+        for name in ["${fqdn}", "unknown.${fqdn}", "journal.${fqdn}"]:
             machine.fail(portal(name, "/admin") + " --cacert /run/lab.crt --cert /run/client.pem")
 
-    with subtest("the same service and machine accept a new suffix after certificate rotation"):
+    with subtest("CA rotation preserves the internal FQDN"):
         machine.succeed(
-            "local-cert --mode peer --name peer.example.net --in-ca-pem /run/foreign.pem "
+            "local-cert --mode peer --name ${fqdn} --in-ca-pem /run/foreign.pem "
             "--out-cert /run/rotated.crt --out-key /run/rotated.key --out-pem /run/peer.pem",
+            "openssl verify -CAfile /run/foreign.crt -verify_hostname ${fqdn} /run/rotated.crt",
             "install -m 0644 /run/foreign.crt /etc/local/mtls/ca.crt",
             "systemctl restart nginx.service",
         )
         machine.wait_for_open_port(8443)
-        rotated = portal("console.peer.example.net", "/admin")
-        machine.fail(rotated + " --cacert /run/lab.crt --cert /run/other.pem")
-        rotated += " --cacert /run/foreign.crt"
-        machine.fail(rotated + " --cert /run/client.pem", console + " --cacert /run/foreign.crt --cert /run/other.pem")
+        machine.fail(console + " --cacert /run/lab.crt --cert /run/other.pem")
+        rotated = console + " --cacert /run/foreign.crt"
+        machine.fail(rotated + " --cert /run/client.pem")
         assert machine.succeed(rotated + " --cert /run/other.pem") == "admin"
         assert machine.succeed("wc -l < /var/log/nginx/admin.log").strip() == "2"
   '';

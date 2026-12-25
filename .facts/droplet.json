@@ -11,7 +11,7 @@
   "ENV_K3S_SERVICE_CIDR_V6": "fd00:43::/112",
   "ENV_MACHINES": [],
   "ENV_MTLS_CLIENTS": [],
-  "ENV_MTLS_TRUST": "no",
+  "ENV_MTLS_MODE": "server",
   "ENV_PRIVATE_SITES": [
     "bazarr.servarr",
     "claw",

@@ -3,6 +3,8 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
+: "${STATE_DIRECTORY:?}"
+
 if [[ -z ${UNDER:-} ]]; then
   while true; do
     if UNDER=1 "$0" "$@"; then
@@ -18,8 +20,9 @@ if [[ -z ${UNDER:-} ]]; then
 fi
 
 HOST="$1"
-JOURNAL="$2"
-TIMEOUT="$3"
+MACHINE="${HOST#journal.}"
+JOURNAL="$STATE_DIRECTORY/journal.${MACHINE%%.*}.home.arpa.journal"
+TIMEOUT="$2"
 
 CAT=(
   curl

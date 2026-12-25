@@ -6,7 +6,7 @@
   "ENV_K3S_SERVICE_CIDR_V4": "10.45.0.0/16",
   "ENV_K3S_SERVICE_CIDR_V6": "fd00:45::/112",
   "ENV_MTLS_CLIENTS": [],
-  "ENV_MTLS_TRUST": "no",
+  "ENV_MTLS_MODE": "server",
   "ENV_NFS_MNTS": [],
   "ENV_SMB_EXPORTS": ["freenas"]
 }

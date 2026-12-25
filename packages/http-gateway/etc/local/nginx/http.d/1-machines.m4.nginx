@@ -1,6 +1,5 @@
 # m5_for([MACH], [
-# m4_pushdef([PEER], m4_regexp(MACH, [^[^.]+], [\&]))
-# m4_pushdef([SOCKET], m4_ifelse(PEER, m5_literal([ENV_MACHINE]), [console.sock], [mtls/console.PEER.home.arpa.sock]))
+# m4_pushdef([SOCKET], m4_ifelse(MACH.home.arpa, m5_literal([ENV_INTERNAL_FQDN]), [console.sock], [mtls/console.MACH.home.arpa.sock]))
 server {
   server_name       MACH.*;
   listen            unix:/run/local/nginx/gateway-https.sock;
@@ -10,6 +9,6 @@ server {
   include           /etc/local/nginx/include/proxy-nginx.nginx;
 }
 
-# m4_popdef([SOCKET], [PEER])
+# m4_popdef([SOCKET])
 # ], m5_assert([ENV_MACHINES]))
 include /dev/null;

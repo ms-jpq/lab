@@ -10,7 +10,7 @@ IFACE="$1"
 DIR="$2"
 SERVER="$3"
 
-NAME="${common_name%.home.arpa}"
+NAME="${common_name%%.*}"
 
 FILE="$DIR/$IFACE.$NAME"
 HOST="$NAME.$IFACE.$SERVER.home.arpa"

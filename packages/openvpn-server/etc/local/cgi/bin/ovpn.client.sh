@@ -3,6 +3,9 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
+IFS=@ read -r SERVER REMOTE < "${CREDENTIALS_DIRECTORY:?}/openvpn-server.name"
+: "${SERVER:?}" "${REMOTE:?}"
+
 if ! [[ -t 1 ]]; then
   exec <&3 >&3
 fi
@@ -16,7 +19,7 @@ Content-Disposition: attachment; filename="$NAME"
 
 EOF
 
-SERVER_TLS_CRYPT="${CREDENTIALS_DIRECTORY:?}/tls-crypt-v2-server.key"
+SERVER_TLS_CRYPT="$CREDENTIALS_DIRECTORY/tls-crypt-v2-server.key"
 
 WORK="$(mktemp -d)"
 trap 'rm -rf -- "$WORK"' EXIT
@@ -25,9 +28,6 @@ CLIENT_TLS_CRYPT="$WORK/tls-crypt.key"
 CLIENT="$(uuidgen)"
 local-cert.sh --mode client --name "$CLIENT" --in-ca-pem "$CREDENTIALS_DIRECTORY/ssl.pem" --out-cert "$WORK/client.crt" --out-key "$WORK/client.key"
 openvpn --tls-crypt-v2 "$SERVER_TLS_CRYPT" --genkey tls-crypt-v2-client "$CLIENT_TLS_CRYPT"
-
-REMOTE="$(< "$CREDENTIALS_DIRECTORY/openvpn-server.name")"
-SERVER="${HOSTNAME}.home.arpa"
 
 SERVER_CA="$(< /etc/local/mtls/ca.crt)"
 CLIENT_CRT="$(< "$WORK/client.crt")"
