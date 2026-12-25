@@ -1,0 +1,24 @@
+[Unit]
+Description             = Bootstrap k3s from local manifests
+ConditionPathExists     = %E/local/credentials/bootstrap.k3s.yml.age
+ConditionPathExists     = !%S/rancher/k3s/bootstrap/done
+
+After                   = k3s.service
+Requires                = k3s.service
+PartOf                  = k3s.service
+
+[Service]
+Type                    = oneshot
+RemainAfterExit         = yes
+
+Restart                 = on-failure
+RestartSec              = 15s
+TimeoutStartSec         = 6min
+
+StateDirectory          = rancher/k3s/bootstrap
+LoadCredentialEncrypted = bootstrap.k3s.yml:%t/local/credentials.sock
+Environment             = KUBECONFIG=%E/rancher/k3s/k3s.yaml
+
+ExecSearchPath          = %t/current-system/sw/bin
+ExecStart               = k3s kubectl --cache-dir=/tmp/kubectl apply -f %d/bootstrap.k3s.yml
+ExecStartPost           = touch -- ${STATE_DIRECTORY}/done
