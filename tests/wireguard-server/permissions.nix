@@ -29,7 +29,7 @@ in
         "bin/envsubst2.sh" = "${../../packages/unix}/bin/envsubst2.sh";
         "bin/sponge2.sh" = "${../../packages/unix}/bin/sponge2.sh";
         "bin/read-list.sh" = "${../../packages/unix}/bin/read-list.sh";
-        "bin/m4.sh" = "${../../packages/unix}/bin/m4.sh";
+        "lib/libexec/m4" = ../../packages/unix/lib/libexec/m4;
         "lib/libexec/wireguard-server/alloc.sh" = wg + "/lib/libexec/wireguard-server/alloc.sh";
         "lib/libexec/vnet/ip64alloc.sh" = ../../packages/vnet/lib/libexec/vnet/ip64alloc.sh;
       })

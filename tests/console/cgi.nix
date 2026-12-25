@@ -25,7 +25,7 @@ in
       "local/cgi/6-cgi-.socket".source = console + "/etc/local/cgi/6-cgi-.socket";
       "local/cgi/6-cgi-@.service".source = "${console}/etc/local/cgi/6-cgi-@.service";
       "local/cgi/bin".source = "${fixture}/bin";
-      "local/nginx/index.d".source = nginx + "/index.d";
+      "local/nginx/index.d/0-nginx.index".text = "nginx/\n";
       "local/nginx/server.d/2-cgi.nginx".source = "${fixture}/2-cgi.nginx";
     };
     environment.systemPackages = [
