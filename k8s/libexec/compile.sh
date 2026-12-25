@@ -17,9 +17,10 @@ MANIFESTS="$TMP/manifests"
 FACTS="$TMP/facts.env"
 CREDENTIALS='*/@(.env|*.sec.*)'
 
+export -- SOPS_AGE_RECIPIENTS
 case "$MODE" in
 compile)
-  : "${SOPS_AGE_RECIPIENTS:?}"
+  SOPS_AGE_RECIPIENTS="$(./var/nix/bin/gpg --batch --quiet --decrypt -- ".encrypted/$CLUSTER.sops.agekey.asc" | ./var/nix/bin/age-keygen -y)"
 
   mkdir -- "$TMP/$CLUSTER" "$MANIFESTS"
   {

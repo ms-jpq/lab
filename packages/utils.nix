@@ -23,9 +23,9 @@
       pkgs,
       vars,
       name,
-      file,
+      outputFile,
       runtimeInputs,
-      command,
+      shellSnippet,
     }:
     pkgs.writeShellApplication {
       inherit name;
@@ -38,7 +38,7 @@
         set -Eeuo pipefail
         shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-        DST=.encrypted/${file}.asc
+        DST=.encrypted/${outputFile}.asc
         if [[ -f $DST ]]; then
           exit 0
         fi
@@ -47,7 +47,7 @@
         trap 'rm -fr -- "$WORK"' EXIT
 
         {
-          ${command { out = "$WORK"; }}
+          ${shellSnippet { out = "$WORK"; }}
         } | ${vars.shell.gpgEncrypt} > "$WORK/encrypted.asc"
 
         mv --no-clobber -- "$WORK/encrypted.asc" "$DST"
@@ -59,9 +59,9 @@
       pkgs,
       src,
       vars,
-      file,
+      outputFile,
       nativeBuildInputs,
-      command,
+      shellSnippet,
     }:
     pkgs.runCommand "${baseNameOf src}-${vars.machine}"
       {
@@ -78,10 +78,10 @@
 
         mkdir -p -- "$out/etc/local/credentials"
         {
-          ${command { out = "$out"; }}
+          ${shellSnippet { out = "$out"; }}
         } > ./credential
 
-        DST="$out/etc/local/credentials/${file}.age"
+        DST="$out/etc/local/credentials/${outputFile}.age"
         ${vars.shell.ageEncrypt} < ./credential > "$DST"
         b3sum --no-names < ./credential > "$DST.hash"
 

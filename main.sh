@@ -67,6 +67,7 @@ if [[ ${MACHINES[*]} != '*' ]]; then
 fi
 
 if ((SECRETS)); then
+  shopt -u failglob
   if (($#)); then
     set -x
     exit 2
@@ -75,7 +76,7 @@ if ((SECRETS)); then
   export -- PATH="$PWD/var/nix/bin:$PATH"
   ./var/nix/bin/mtls-ca
   ./var/nix/bin/ovpn-tls-crypt
-  shopt -u failglob
+  find ./clusters -mindepth 1 -maxdepth 1 -type d -printf '%f\0' | xargs -r -0 -n 1 -P 0 -- ./var/nix/bin/flux-sops
   for SRC in .facts/*.htpasswd; do
     ./libexec/compare-hash-swap.sh ./.encrypted "./.encrypted/${SRC##*/}.asc" gpg --batch --default-recipient-self --armor --encrypt < "$SRC"
   done
