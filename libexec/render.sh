@@ -66,7 +66,7 @@ render-one)
       FILTER='/^ENV_/p'
       ;;
     esac
-    sed -E -n "$FILTER" -- "$FACTS" | "${0%/*}/m4.sh" "$FILE" > "$DST"
+    sed -E -n "$FILTER" -- "$FACTS" | "${0%/*}/../packages/unix/bin/m4.sh" "$FILE" > "$DST"
     if [[ $DST == *.json.yml ]]; then
       gojq --yaml-input --exit-status '.' "$DST" > "${DST%.yml}"
       rm -f -- "$DST"

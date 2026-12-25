@@ -9,8 +9,7 @@ MACHINE="$1"
 CACHE=".encrypted/$MACHINE.env.asc"
 
 FACTS="$(
-  printf -- 'ENV_MACHINE=%s\n' "${MACHINE@Q}"
-
+  printf -- '%s\n' "ENV_MACHINE=$MACHINE"
   ./libexec/read-facts.sh "./.facts/$MACHINE"
   ./libexec/inventory.sh --action env --inventory ./inventory.json --machine "$MACHINE" -- ./var/nix/share/sh/libexec/env.sh
 )"

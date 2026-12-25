@@ -3,28 +3,16 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-O=()
-S=0
-A=()
+readarray -t -- DEFS
 
-while (($#)); do
-  case "$1" in
-  --)
-    S=1
-    ;;
-  -*)
-    if ((S)); then
-      A+=("$1")
-    else
-      O+=("$1")
-    fi
-    ;;
-  *)
-    A+=("$1")
-    ;;
-  esac
-  shift -- 1
+ARGV=()
+for D in "${DEFS[@]}"; do
+  if [[ -n $D ]]; then
+    K="${D%%=*}"
+    V="${D#*=}"
+    ARGV+=("-D$K=$V")
+  fi
 done
 
 H="$(realpath -- "$0")"
-SHELL=bash exec -- m4 --fatal-warnings --prefix-builtins "${O[@]}" -- "${H%/*}/../share/m4"/*.m4 "${A[@]}"
+SHELL=bash exec -- m4 --fatal-warnings --prefix-builtins "${ARGV[@]}" -- "${H%/*}/../share/m4"/*.m4 "$@"

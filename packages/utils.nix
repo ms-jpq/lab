@@ -7,7 +7,6 @@
         fileset = pkgs.lib.fileset.unions [
           ./unix/bin/m4.sh
           ./unix/share/m4
-          ../libexec/m4.sh
           ../libexec/render.sh
         ];
       };

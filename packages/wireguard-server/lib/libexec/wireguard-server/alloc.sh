@@ -114,7 +114,7 @@ IFS=$'\n'
 sponge -- "$DNSMASQD" <<< "${DNSMASQ_HOSTS[*]}"
 chmod -- 0644 "$DNSMASQD"
 IFS=','
-m4.sh -D"ENV_IFACE=$IFACE" -D"SEC_SERVER_KEY=$SERVER_PRIVATE_KEY" -D"SEC_PEER=${WG_LINES[*]}" "$SELF/@.netdev" | sponge -- "$NETDEV"
-m4.sh -D"ENV_TITLE=$IFACE" -D"SEC_PEER=${WG_IDS[*]}" "$SELF/index.html" | sponge -- "$CACHE/index.html"
+printf -- '%s\n' "ENV_IFACE=$IFACE" "SEC_SERVER_KEY=$SERVER_PRIVATE_KEY" "SEC_PEER=${WG_LINES[*]}" | m4.sh "$SELF/@.netdev" | sponge -- "$NETDEV"
+printf -- '%s\n' "ENV_TITLE=$IFACE" "SEC_PEER=${WG_IDS[*]}" | m4.sh "$SELF/index.html" | sponge -- "$CACHE/index.html"
 chmod -- 0600 "$NETDEV"
 chmod -- 0640 "$CACHE"/*
