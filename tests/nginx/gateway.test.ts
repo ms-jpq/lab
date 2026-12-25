@@ -96,7 +96,7 @@ before(async () => {
       "--prefix-builtins",
       "--fatal-warnings",
       `-DSEC_DOMAIN=${host}`,
-      "packages/unix/share/m4/prelude.m4",
+      "packages/unix/lib/libexec/m4/prelude.m4",
       resolve(mail, "../credentials/mail.domain.m4.js"),
     ]),
   )
@@ -183,7 +183,7 @@ const start = async (htpasswd = accounts): Promise<void> => {
       "--prefix-builtins",
       "--fatal-warnings",
       "-DENV_MACHINE=test",
-      resolve("packages/unix/share/m4/prelude.m4"),
+      resolve("packages/unix/lib/libexec/m4/prelude.m4"),
       resolve(gateway, "../credentials/gateway.htpasswd.m4.js"),
     ],
     { cwd: dir },

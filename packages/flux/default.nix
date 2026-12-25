@@ -36,7 +36,7 @@ in
       IFS=, COMP="''${COMPONENTS[*]}"
 
       flux install --export --components "$COMP"
-      ${vars.shell.decryptFacts} | ${renderer}/packages/unix/bin/m4.sh ${./bootstrap.m4.yml}
+      ${vars.shell.decryptFacts} | ${renderer}/packages/unix/lib/libexec/m4/m4.sh ${./bootstrap.m4.yml}
     '';
   };
 }

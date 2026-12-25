@@ -11,7 +11,7 @@ let
     set -Eeuo pipefail
     shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-    m4 --prefix-builtins --fatal-warnings --define=ENV_HOST_FORWARD_LIST='spot.lan.home.arpa@tcp*18080:8080,spot.lan.home.arpa@udp*5000' ${../../packages/unix/share/m4}/prelude.m4 ${router}/etc/local/router/forward.m4.conf > "$out"
+    m4 --prefix-builtins --fatal-warnings --define=ENV_HOST_FORWARD_LIST='spot.lan.home.arpa@tcp*18080:8080,spot.lan.home.arpa@udp*5000' ${../../packages/unix/lib/libexec/m4}/prelude.m4 ${router}/etc/local/router/forward.m4.conf > "$out"
   '';
 in
 {

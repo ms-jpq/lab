@@ -27,7 +27,7 @@ let
       -DENV_JOURNAL_HOSTS=remote.lan.router.home.arpa \
       -DENV_PROMETHEUS_HOSTS=${fqdn},ENV_JOURNAL_HOSTS \
       -DENV_MTLS_CLIENTS=llama.remote.example.org@127.0.0.2 \
-      ${../../packages/unix/share/m4}/prelude.m4 \
+      ${../../packages/unix/lib/libexec/m4}/prelude.m4 \
       ${../../packages/mtls/etc/local/nginx/stream.d/1-mtls.m4.nginx} > "$out"
     substituteInPlace "$out" --replace-fail '[::]:8443' '127.0.0.1:8443' --replace-fail 'ipv6only=off' ""
   '';

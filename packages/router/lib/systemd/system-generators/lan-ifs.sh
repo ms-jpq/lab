@@ -4,6 +4,7 @@ set -Eeuo pipefail
 shopt -s inherit_errexit
 
 RUN="$1"
+M4=/run/current-system/sw/lib/libexec/m4/m4.sh
 WANTS="$RUN/multi-user.target.wants"
 
 LAN_IFS="$(/run/current-system/sw/bin/read-list.sh lan | sort --unique)"
@@ -24,7 +25,7 @@ for NAME in "${INTERFACES[@]}"; do
   PREV="ENV_IFS=${SEEN[*]}"
   unset -- IFS
   OVERRIDE="$ALLOCD/0-overrides.conf"
-  m4.sh /etc/local/router/1-ip-alloc.m4@.service <<< "$PREV" > "$OVERRIDE"
+  "$M4" /etc/local/router/1-ip-alloc.m4@.service <<< "$PREV" > "$OVERRIDE"
   chmod g+r,o+r -- "$OVERRIDE"
   ln -v -sTnfr -- /etc/systemd/system/1-lan@.service "$WANTS/1-lan@$NAME.service"
   SEEN+=("$NAME")

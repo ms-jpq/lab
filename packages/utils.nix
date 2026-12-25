@@ -5,9 +5,7 @@
       source = pkgs.lib.fileset.toSource {
         root = ../.;
         fileset = pkgs.lib.fileset.unions [
-          ./unix/bin/m4.sh
-          ./unix/share/libexec/m4-defs.awk
-          ./unix/share/m4
+          ./unix/lib/libexec/m4
           ../libexec/render.sh
         ];
       };

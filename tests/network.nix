@@ -29,7 +29,7 @@ rec {
         pkgs.runCommand "router-interfaces.nft" { nativeBuildInputs = [ pkgs.gnum4 ]; }
           ''
             m4 --prefix-builtins --fatal-warnings -DENV_WAN_IF=wan -DENV_LAN_IFS=lan,lan2 \
-              ${../packages/unix/share/m4}/prelude.m4 ${../packages/router/etc/local/nftables/overlay.d/4-router-interfaces.m4.nft} > "$out"
+              ${../packages/unix/lib/libexec/m4}/prelude.m4 ${../packages/router/etc/local/nftables/overlay.d/4-router-interfaces.m4.nft} > "$out"
           '';
     };
   };

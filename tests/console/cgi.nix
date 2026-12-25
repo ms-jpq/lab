@@ -13,7 +13,7 @@ let
     mkdir -p -- packages/console/etc/local/cgi/bin machines/test "$out"
     cp -- ${console}/etc/local/cgi/bin/{index,ps-aux}.sh packages/console/etc/local/cgi/bin/
     cp -- ${query} packages/console/etc/local/cgi/bin/query.sh
-    m4 --prefix-builtins --fatal-warnings -DENV_MACHINE=test ${../../packages/unix/share/m4}/prelude.m4 ${nginx}/server.d/2-cgi.m4.nginx > "$out/2-cgi.nginx"
+    m4 --prefix-builtins --fatal-warnings -DENV_MACHINE=test ${../../packages/unix/lib/libexec/m4}/prelude.m4 ${nginx}/server.d/2-cgi.m4.nginx > "$out/2-cgi.nginx"
     mv -- packages/console/etc/local/cgi/bin "$out/bin"
   '';
 in

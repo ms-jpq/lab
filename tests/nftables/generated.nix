@@ -29,7 +29,7 @@ let
         lib.nameValuePair (lib.replaceStrings [ ".m4." ] [ "." ] path) (
           if lib.hasSuffix ".m4.nft" path then
             pkgs.runCommand "${name}-${baseNameOf file}" { nativeBuildInputs = [ pkgs.gnum4 ]; } ''
-              m4 --prefix-builtins --fatal-warnings ${lib.escapeShellArgs flags} ${../../packages/unix/share/m4}/prelude.m4 ${file} > "$out"
+              m4 --prefix-builtins --fatal-warnings ${lib.escapeShellArgs flags} ${../../packages/unix/lib/libexec/m4}/prelude.m4 ${file} > "$out"
             ''
           else
             file

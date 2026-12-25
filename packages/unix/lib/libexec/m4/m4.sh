@@ -3,8 +3,7 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-SELF="$(realpath -- "$0")"
-SHARE="${SELF%/*}/../share"
+SELF="${0%/*}"
 
 export -- SHELL=bash
-"$SHARE/libexec/m4-defs.awk" | m4 --fatal-warnings --prefix-builtins -- - "$SHARE/m4/"*.m4 "$@"
+"$SELF/m4-defs.awk" | m4 --fatal-warnings --prefix-builtins -- - "$SELF"/*.m4 "$@"

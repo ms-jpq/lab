@@ -68,7 +68,7 @@ in
             set -Eeuo pipefail
             shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-          m4 --prefix-builtins --fatal-warnings --define=ENV_OPENVPN_REMOTES='${server}@::1, spot-1.example.org@spot.example.com' ${../../packages/unix/share/m4}/prelude.m4 ${../../packages/openvpn-client/etc/local/default/remotes.openvpn-client.m4.env} > "$out"
+          m4 --prefix-builtins --fatal-warnings --define=ENV_OPENVPN_REMOTES='${server}@::1, spot-1.example.org@spot.example.com' ${../../packages/unix/lib/libexec/m4}/prelude.m4 ${../../packages/openvpn-client/etc/local/default/remotes.openvpn-client.m4.env} > "$out"
         '';
     environment.etc."local/vnet".source = ../../packages/vnet/etc/local/vnet;
     systemd.units = {
@@ -160,7 +160,7 @@ in
     with subtest("guest profiles verify the internal name when dialing a public endpoint"):
         machine.succeed(
             "m4 --prefix-builtins --fatal-warnings -DENV_INTERNAL_FQDN=${server} -DSEC_OVPN_SERVER_NAME=vpn.example.org "
-            "${../../packages/unix/share/m4}/prelude.m4 ${vpn}/etc/local/credentials/openvpn-server.m4.name > /run/openvpn-server.name",
+            "${../../packages/unix/lib/libexec/m4}/prelude.m4 ${vpn}/etc/local/credentials/openvpn-server.m4.name > /run/openvpn-server.name",
             "systemd-run --wait --unit=guest --setenv=PATH=/run/current-system/sw/bin "
             "--property=LoadCredential=openvpn-server.name:/run/openvpn-server.name "
             "--property=LoadCredentialEncrypted=tls-crypt-v2-server.key:/var/cache/local/openvpn/tls-crypt-v2-server.key.cred "

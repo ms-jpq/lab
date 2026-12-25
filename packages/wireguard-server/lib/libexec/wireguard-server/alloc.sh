@@ -110,11 +110,12 @@ for PEER in "${PEERS[@]}"; do
   done
 done
 
+M4=/run/current-system/sw/lib/libexec/m4/m4.sh
 IFS=$'\n'
 sponge -- "$DNSMASQD" <<< "${DNSMASQ_HOSTS[*]}"
 chmod -- 0644 "$DNSMASQD"
 IFS=','
-printf -- '%s\n' "ENV_IFACE=$IFACE" "SEC_SERVER_KEY=$SERVER_PRIVATE_KEY" "SEC_PEER=${WG_LINES[*]}" | m4.sh "$SELF/@.netdev" | sponge -- "$NETDEV"
-printf -- '%s\n' "ENV_TITLE=$IFACE" "SEC_PEER=${WG_IDS[*]}" | m4.sh "$SELF/index.html" | sponge -- "$CACHE/index.html"
+printf -- '%s\n' "ENV_IFACE=$IFACE" "SEC_SERVER_KEY=$SERVER_PRIVATE_KEY" "SEC_PEER=${WG_LINES[*]}" | "$M4" "$SELF/@.netdev" | sponge -- "$NETDEV"
+printf -- '%s\n' "ENV_TITLE=$IFACE" "SEC_PEER=${WG_IDS[*]}" | "$M4" "$SELF/index.html" | sponge -- "$CACHE/index.html"
 chmod -- 0600 "$NETDEV"
 chmod -- 0640 "$CACHE"/*
