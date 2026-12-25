@@ -3,16 +3,8 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-readarray -t -- DEFS
+SELF="$(realpath -- "$0")"
+SHARE="${SELF%/*}/../share"
 
-ARGV=()
-for D in "${DEFS[@]}"; do
-  if [[ -n $D ]]; then
-    K="${D%%=*}"
-    V="${D#*=}"
-    ARGV+=("-D$K=$V")
-  fi
-done
-
-H="$(realpath -- "$0")"
-SHELL=bash exec -- m4 --fatal-warnings --prefix-builtins "${ARGV[@]}" -- "${H%/*}/../share/m4"/*.m4 "$@"
+export -- SHELL=bash
+"$SHARE/libexec/m4-defs.awk" | m4 --fatal-warnings --prefix-builtins -- - "$SHARE/m4/"*.m4 "$@"

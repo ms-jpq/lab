@@ -23,18 +23,18 @@ in
   };
   nixos.environment.systemPackages = [ pkgs.openvpn ];
   nixos.systemd.packages = with pkgs; [ openvpn ];
-  passthru.init-tls-crypt = utils.gpgEncrypt {
+  passthru.init-tls-crypt = utils.initSharedLocalSecret {
     inherit pkgs vars;
     name = "ovpn-tls-crypt";
     file = key;
-    inputs = [ pkgs.openvpn ];
+    runtimeInputs = [ pkgs.openvpn ];
     command = _: "openvpn --genkey tls-crypt";
   };
 
   out = utils.ageEncrypt {
     inherit pkgs src vars;
     file = key;
-    inputs = [ ];
+    nativeBuildInputs = [ ];
     command = _: "${vars.shell.gpgDecrypt} < ${<encrypted>}/${key}.asc";
   };
 }

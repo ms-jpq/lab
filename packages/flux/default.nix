@@ -19,8 +19,9 @@ in
       filter = path: _: baseNameOf path != "bootstrap.m4.yml";
     };
     file = bootstrap;
-    inputs = with pkgs; [
+    nativeBuildInputs = with pkgs; [
       fluxcd
+      gawk
       gnum4
     ];
     command = _: ''

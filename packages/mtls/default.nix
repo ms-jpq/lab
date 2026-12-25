@@ -28,11 +28,11 @@ in
 
   nixos = { };
 
-  passthru.init-mtls-ca = utils.gpgEncrypt {
+  passthru.init-mtls-ca = utils.initSharedLocalSecret {
     inherit pkgs vars;
     name = "mtls-ca";
     file = "mtls.ca.pem";
-    inputs = with pkgs; [
+    runtimeInputs = with pkgs; [
       openssl
       util-linux
     ];
@@ -44,7 +44,7 @@ in
   out = utils.ageEncrypt {
     inherit pkgs src vars;
     file = "mtls.pem";
-    inputs = with pkgs; [
+    nativeBuildInputs = with pkgs; [
       openssl
       util-linux
     ];

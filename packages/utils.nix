@@ -6,6 +6,7 @@
         root = ../.;
         fileset = pkgs.lib.fileset.unions [
           ./unix/bin/m4.sh
+          ./unix/share/libexec/m4-defs.awk
           ./unix/share/m4
           ../libexec/render.sh
         ];
@@ -19,13 +20,13 @@
       patchShebangs --build "$out"
     '';
 
-  gpgEncrypt =
+  initSharedLocalSecret =
     {
       pkgs,
       vars,
       name,
       file,
-      inputs,
+      runtimeInputs,
       command,
     }:
     pkgs.writeShellApplication {
@@ -34,7 +35,7 @@
         pkgs.coreutils
         pkgs.gnupg
       ]
-      ++ inputs;
+      ++ runtimeInputs;
       text = ''
         set -Eeuo pipefail
         shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
@@ -61,7 +62,7 @@
       src,
       vars,
       file,
-      inputs,
+      nativeBuildInputs,
       command,
     }:
     pkgs.runCommand "${baseNameOf src}-${vars.machine}"
@@ -71,7 +72,7 @@
           pkgs.b3sum
           pkgs.gnupg
         ]
-        ++ inputs;
+        ++ nativeBuildInputs;
       }
       ''
         set -Eeuo pipefail
