@@ -9,15 +9,6 @@ defaults:
     shell: bash --norc --noprofile -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar {0}
 
 jobs:
-  docker:
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - run: |-
-          make build
-
   eval:
     runs-on: macos-latest
 
@@ -35,42 +26,9 @@ jobs:
           hardware=()
           for module in machines/*/default.nix; do
             name="${module%/*}"
-            hardware+=(--include "hardware/${name##*/}=$PWD/machines/-/hardware.nix")
+            hardware+=(--include "hardware/${name##*/}=$PWD/tests/install/machines/lab/hardware.nix")
           done
           nix eval --impure --include "encrypted=$PWD/.encrypted" --include "gpg-home=$PWD/var/gpg" "${hardware[@]}" --json --apply 'builtins.mapAttrs (_: machine: machine.drvPath)' .#machines
-
-  install:
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: cachix/install-nix-action@master
-
-      - run: |-
-          make init
-          printf -- '%s\n' "$PWD/var/nix/bin" >> "$GITHUB_PATH"
-
-      - run: |-
-          SOCKET_DIR="$(mktemp -d /tmp/lab-gpg.XXXXXXXXXX)"
-          chmod -- 0711 "$SOCKET_DIR"
-          export -- GNUPGHOME="$SOCKET_DIR/gnupg"
-
-          mkdir -m 0700 -- "$GNUPGHOME"
-          gpg-agent --daemon --extra-socket "$SOCKET_DIR/S.gpg-agent.extra"
-          printf -- '%s\n' "GNUPGHOME=$GNUPGHOME" "GPG_EXTRA_SOCKET=$SOCKET_DIR/S.gpg-agent.extra" >> "$GITHUB_ENV"
-
-          make test.setup-crypto
-          LOCAL=1 ./main.sh -s -m -
-
-      - run: |-
-          make --debug
-
-      - run: |-
-          ./libexec/build-machine.sh - --debug --no-link
-
-      - run: |-
-          LOCAL=1 ./main.sh -m - -- --no-write-lock-file
 
   test:
     runs-on: ubuntu-latest

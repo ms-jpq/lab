@@ -2,7 +2,7 @@
 let
   inherit (pkgs) lib;
   inherit (import ../../packages/nix/etc/local/nix/libexec/utils.nix { inherit lib; }) listModules;
-  machines = lib.filter (src: baseNameOf src != "-") (listModules ../../machines);
+  machines = listModules ../../machines;
   sources = src: [ src ] ++ lib.concatMap sources ((package src).imports or [ ]);
   rules =
     src:

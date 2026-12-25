@@ -1,15 +1,12 @@
-.PHONY: lint mypy shellcheck hadolint tflint tsc
+.PHONY: lint mypy shellcheck tflint tsc
 
-lint: mypy shellcheck hadolint tsc
+lint: mypy shellcheck tflint tsc
 
 mypy: $(DEV) | ./.venv/bin
 	git ls-files --deduplicate -z -- '*.py' | xargs -r -0 -- '$</mypy' --python-executable '$|/python3' --
 
 shellcheck: $(DEV)
 	git ls-files --deduplicate -z -- '*.sh' | xargs -r -0 -- '$</shellcheck' --
-
-hadolint: $(DEV)
-	git ls-files --deduplicate -z -- '*Dockerfile' | xargs -r -0 -- '$</hadolint' --
 
 tflint: $(DEV)
 	'$</tflint' --init --chdir=./terraform/bootstrap

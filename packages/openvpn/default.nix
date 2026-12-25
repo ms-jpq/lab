@@ -35,6 +35,6 @@ in
     inherit pkgs src vars;
     outputFile = key;
     nativeBuildInputs = [ ];
-    shellSnippet = _: "${vars.shell.gpgDecrypt} < ${<encrypted>}/${key}.asc";
+    shellSnippet = _: "${vars.shell.gpgDecrypt} < ${vars.encrypted}/${key}.asc";
   };
 }

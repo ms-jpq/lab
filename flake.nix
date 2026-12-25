@@ -15,7 +15,7 @@
       inherit (stable) lib;
       building =
         src:
-        import ./libexec/building.nix {
+        import ./packages/building.nix {
           inherit src tools;
           pkgs = stable;
           shellrc = shellrc.outPath;
@@ -63,7 +63,6 @@
         ++ (with stable; [
           black
           gnumake
-          hadolint
           isort
           jq
           mypy
@@ -102,7 +101,7 @@
       };
       t = import ./tests {
         pkgs = stable;
-        inherit package;
+        inherit package tools;
       };
       nixosConfigurations = lib.genAttrs machineNames (
         name:

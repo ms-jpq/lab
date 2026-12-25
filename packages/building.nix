@@ -5,7 +5,7 @@
   shellrc,
 }:
 let
-  buildInputs = import ../packages/nix/etc/local/nix/libexec/build-inputs.nix;
+  buildInputs = import ./nix/etc/local/nix/libexec/build-inputs.nix;
   inherit (pkgs) lib;
 
   machine = baseNameOf src;
@@ -18,7 +18,7 @@ let
   onlySSHKey = ''sed -n -E -e "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\1/p" | tail -n 1'';
 
   vars = {
-    inherit machine shellrc;
+    inherit machine shellrc encrypted;
     shell = {
       inherit decryptFacts gpgDecrypt;
       gpgEncrypt = "gpg --batch --default-recipient-self --armor --encrypt";
@@ -49,7 +49,7 @@ let
 
   stage = pkgs.linkFarm "sources" (collect src);
 
-  renderer = (import ../packages/utils.nix).renderer pkgs;
+  renderer = (import ./utils.nix).renderer pkgs;
 
   machineHardware = builtins.findFile builtins.nixPath "hardware/${machine}";
 in

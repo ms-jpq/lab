@@ -1,4 +1,8 @@
-{ pkgs, package }:
+{
+  pkgs,
+  package,
+  tools,
+}:
 let
   inherit (pkgs) lib;
   inherit (lib) fileset;
@@ -28,7 +32,14 @@ let
       lib.optionalAttrs (type == "regular" && lib.hasSuffix ".nix" file) {
         ${lib.removeSuffix ".nix" file} =
           let
-            test = import ./${dir}/${file} { inherit package pkgs run; };
+            test = import ./${dir}/${file} {
+              inherit
+                package
+                pkgs
+                run
+                tools
+                ;
+            };
           in
           if lib.isDerivation test then test else pkgs.testers.runNixOSTest test;
       }

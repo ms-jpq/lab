@@ -57,7 +57,7 @@ in
       [[ $MODE == @(server|peer) ]]
 
       mkdir -p -- "${out}/etc/local/mtls"
-      ${vars.shell.gpgDecrypt} < ${<encrypted>}/mtls.ca.pem.asc > ./ca.pem
+      ${vars.shell.gpgDecrypt} < ${vars.encrypted}/mtls.ca.pem.asc > ./ca.pem
 
       ISSUE=(
         ${localCert}

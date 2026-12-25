@@ -41,7 +41,7 @@ in
 
       FACTS="$(${vars.shell.decryptFacts})"
       CLUSTER="$(sed -E -n -e 's/^ENV_K3S_CLUSTER=//p' <<< "$FACTS")"
-      AGE_KEY="$(${vars.shell.gpgDecrypt} < "${<encrypted>}/''${CLUSTER:?}.sops.agekey.asc" | base64 --wrap=0)"
+      AGE_KEY="$(${vars.shell.gpgDecrypt} < "${vars.encrypted}/''${CLUSTER:?}.sops.agekey.asc" | base64 --wrap=0)"
 
       IFS=, COMP="''${COMPONENTS[*]}"
       flux install --export --components "$COMP"

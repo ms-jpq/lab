@@ -15,7 +15,6 @@
 .facts/*.sec
 .facts/*.sec.env
 .facts/*.sec.json
-.facts/-.json
 .facts/mtls.ca.crt
 .facts/mtls.ca.key
 .facts/*.pem

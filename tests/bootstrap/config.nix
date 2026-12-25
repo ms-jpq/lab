@@ -15,7 +15,7 @@ let
       modules = [
         (pkgs.disko.src + "/module.nix")
         (import ../../machines/bootstrap.nix { hardwareFile = hardware; })
-        (import ../../machines/- { inherit pkgs; }).bootstrap
+        { disko.devices.disk.main.device = "/dev/vdb"; }
       ];
     })
     config
