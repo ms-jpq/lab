@@ -17,6 +17,8 @@ if [[ $MACHINE == - ]]; then
   EXAMPLES=({packages,machines}/**/examples/*.env)
   jq --raw-input --null-input '[inputs | capture("^(?<key>ENV_[^=]+)=(?<value>.*)$")] | from_entries' -- "${EXAMPLES[@]}" > .facts/-.json
   sed -E -n -e '/^SEC_/p' -- "${EXAMPLES[@]}" > .facts/-.env
+  CLUSTER="$(jq -er '.ENV_K3S_CLUSTER' .facts/-.json)"
+  ./var/nix/bin/flux-sops "$CLUSTER"
 fi
 
 LINE="$(./libexec/build-facts.sh "$MACHINE" | sed -E -n '/^ENV_HARDWARE_NIX=/p' | tail -n 1)"
