@@ -18,6 +18,7 @@
     "freenas.enp1s0.pfsense/media",
     "freenas.enp1s0.pfsense/youtube-dl"
   ],
+  "ENV_INTERNAL_FQDN": "opnsense.enp1s0.opnsense.home.arpa",
   "ENV_IP_RESERVE": ["10.0.0.0/8", "172.16.0.0/16"],
   "ENV_LAN_IFS": ["enp1s0"],
   "ENV_MACHINES": [

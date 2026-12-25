@@ -25,7 +25,9 @@ let
       systemd.user.targets = fn.systemdTargets (root + "/systemd/user");
       systemd.services = fn.systemdServices system (service: {
         enableDefaultPath = false;
-        overrideStrategy = lib.mkIf (fn.isServiceInstance service) "asDropin";
+        overrideStrategy = lib.mkIf (
+          fn.isServiceInstance service || builtins.match "6-cgi-.+@" service != null
+        ) "asDropin";
         inherit restartTriggers;
       });
       services.udev.packages = lib.optional (builtins.pathExists rules) (

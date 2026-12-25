@@ -23,5 +23,5 @@ done
 
 printf -- '\n\n'
 
-hr-run.sh curl --fail --location --unix /run/local/nginx/console.sock --no-progress-meter -- localhost/nginx
+hr-run.sh curl --fail --unix-socket /run/local/nginx/console.sock --no-progress-meter -- http://localhost/nginx/
 hr-run.sh nginx -p /run/local/nginx/ -c /etc/local/nginx/main.nginx -T

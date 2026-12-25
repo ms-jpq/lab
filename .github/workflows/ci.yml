@@ -19,21 +19,25 @@ jobs:
           make build
 
   eval:
-    runs-on: ${{ github.event_name == 'schedule' && 'macos-latest' || 'ubuntu-latest' }}
+    runs-on: macos-latest
 
     steps:
       - uses: actions/checkout@v4
 
       - uses: cachix/install-nix-action@master
 
-      - if: runner.os == 'macOS'
-        shell: bash
+      - shell: bash
         run: nix shell --impure .#gnumake .#bash --command make init
 
       - shell: bash
         run: |-
           mkdir -p -- var/gpg
-          nix eval --impure --eval-system aarch64-darwin --include "encrypted=$PWD/.encrypted" --include "gpg-home=$PWD/var/gpg" --include "hardware=$PWD/machines/-/hardware.nix" --json --apply 'builtins.mapAttrs (_: machine: machine.drvPath)' .#machines
+          hardware=()
+          for module in machines/*/default.nix; do
+            name="${module%/*}"
+            hardware+=(--include "hardware/${name##*/}=$PWD/machines/-/hardware.nix")
+          done
+          nix eval --impure --include "encrypted=$PWD/.encrypted" --include "gpg-home=$PWD/var/gpg" "${hardware[@]}" --json --apply 'builtins.mapAttrs (_: machine: machine.drvPath)' .#machines
 
   install:
     runs-on: ubuntu-latest

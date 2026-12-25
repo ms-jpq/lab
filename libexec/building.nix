@@ -59,6 +59,7 @@ let
     ];
   };
 
+  machineHardware = builtins.findFile builtins.nixPath "hardware/${machine}";
 in
 {
   package = package src;
@@ -96,7 +97,7 @@ in
         done
 
         mv -- ./packages/nix/etc/local/nix "$out"
-        cp -- ${<hardware>} "$out/hardware-configuration.nix"
+        cp -- ${machineHardware} "$out/hardware-configuration.nix"
         mkdir -- "$out/machines"
         mv -- ./packages "$out/"
         mv -- ./machines/${machine} "$out/machines/"

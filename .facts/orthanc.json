@@ -1,5 +1,6 @@
 {
   "ENV_CUDA_VERSION": "13-4",
+  "ENV_INTERNAL_FQDN": "orthanc.enp1s0.opnsense.home.arpa",
   "ENV_MACVLAN_IFS": ["enp12s0"],
   "ENV_MTLS_CLIENTS": [],
   "ENV_MTLS_TRUST": "yes",

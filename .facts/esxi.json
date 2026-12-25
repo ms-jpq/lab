@@ -1,5 +1,6 @@
 {
   "ENV_AUTHORIZED_INPUT_IFS": ["enp7s0"],
+  "ENV_INTERNAL_FQDN": "esxi.enp1s0.opnsense.home.arpa",
   "ENV_MACVLAN_IFS": ["enp7s0"],
   "ENV_MTLS_CLIENTS": [],
   "ENV_MTLS_TRUST": "yes",

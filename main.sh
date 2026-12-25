@@ -79,28 +79,24 @@ if ((SECRETS)); then
   for SRC in .facts/*.htpasswd; do
     ./libexec/compare-hash-swap.sh ./.encrypted "./.encrypted/${SRC##*/}.asc" gpg --batch --default-recipient-self --armor --encrypt < "$SRC"
   done
-  for MACHINE in "${MACHINES[@]}"; do
-    ./libexec/discover.sh "$MACHINE"
-  done
+  if ((${#MACHINES[@]})); then
+    printf -- '%s\0' "${MACHINES[@]}" | xargs -r -0 -n 1 -P 0 -- ./libexec/discover.sh
+  fi
   exit 0
 fi
 
 SH="./var/nix/share/sh"
 INVENTORY='./inventory.json'
-BUILDS='./var/machines'
-DIFFS='./var/tmp/diff'
+BUILDS='./result'
+DIFFS='./var/diff-result'
 
 if [[ -z ${UNDER:-} ]]; then
   if ! ((EX)); then
-    ROOT="$BUILDS"
+    LINK="$BUILDS"
     if ((DIFF)); then
-      ROOT="$DIFFS"
+      LINK="$DIFFS"
     fi
-    for MACHINE in "${MACHINES[@]}"; do
-      DIR="$ROOT/$MACHINE"
-      mkdir -p -- "$DIR"
-      ./libexec/build-machine.sh "$MACHINE" --out-link "$DIR/result"
-    done
+    ./libexec/build-machine.sh "${MACHINES[@]}" --out-link "$LINK"
   fi
 
   TEE=(tee)
@@ -119,7 +115,7 @@ if [[ -z ${UNDER:-} ]]; then
 else
   MACHINE="${MACHINES[*]}"
   if ((DIFF)); then
-    exec -- git diff --no-index --no-prefix -- "$BUILDS/$MACHINE/result/" "$DIFFS/$MACHINE/result/"
+    exec -- git diff --no-index --no-prefix -- "$BUILDS/$MACHINE/" "$DIFFS/$MACHINE/"
   fi
 
   EXEC=(
@@ -132,9 +128,9 @@ else
     ESC="${*@Q}"
     exec -- "${EXEC[@]}" exec -- -c "$ESC"
   else
-    SRC="$BUILDS/$MACHINE/result"
+    SRC="$(realpath -e -- "$BUILDS/$MACHINE")"
     "${EXEC[@]}" exec <<< "$(< "$SH/libexec/essentials.sh")"
     "${EXEC[@]}" sync -- "$SRC/"
-    exec -- "${EXEC[@]}" deploy -- "$@"
+    exec -- "${EXEC[@]}" deploy -- "$SRC" "$@"
   fi
 fi

@@ -137,6 +137,8 @@ exec)
   shell "${BSH[@]}" "$@"
   ;;
 deploy)
+  SRC="$1"
+  shift -- 1
   if [[ -n ${LOCAL:-} ]]; then
     CMD=(
       nix build
@@ -147,15 +149,14 @@ deploy)
     )
   else
     conn
-    DIR="$PWD/var/machines/$MACHINE"
-    LOCK="$DIR/flake.lock"
+    LOCK="$PWD/var/machines/$MACHINE/flake.lock"
 
     CMD=(
       ./var/nix/bin/deploy
       --hostname "$HOST"
       --ssh-user "$USER"
       --ssh-opts "-o ControlPath=none ${CONN[*]:1}"
-      "path:$(realpath -- "$DIR/result")#$MACHINE.system"
+      "path:$SRC#$MACHINE.system"
       "$@" --
       --reference-lock-file "$LOCK"
       --output-lock-file "$LOCK"

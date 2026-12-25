@@ -29,6 +29,7 @@
           nix = {
             settings = {
               auto-optimise-store = true;
+              max-jobs = "auto";
               experimental-features = [
                 "nix-command"
                 "flakes"

@@ -23,6 +23,7 @@
       package = src: (building src).package;
       inherit (import ./packages/nix/etc/local/nix/libexec/utils.nix { inherit lib; }) listModules;
       machineNames = map baseNameOf (listModules ./machines);
+      machines = lib.genAttrs machineNames (machine: (building ./machines/${machine}).build);
       shell = stable.linkFarm "shell-rc" { "share/sh" = shellrc; };
 
       tools = stable.buildEnv {
@@ -114,6 +115,11 @@
           ];
         }
       );
-      machines = lib.genAttrs machineNames (machine: (building ./machines/${machine}).build);
+      inherit machines;
+      selectedMachines =
+        let
+          hardware = lib.filter (entry: lib.hasPrefix "hardware/" entry.prefix) builtins.nixPath;
+        in
+        stable.linkFarm "machines" (lib.getAttrs (map (entry: baseNameOf entry.prefix) hardware) machines);
     };
 }
