@@ -4,11 +4,9 @@ set -Eeuo pipefail
 shopt -s inherit_errexit
 
 SRC="$1"
-DST="$2"
-ENV="$3"
-shift -- 3
+shift -- 1
 
-readarray -t -- DEFS < "$ENV"
+readarray -t -- DEFS
 
 ACC=()
 for D in "${DEFS[@]}"; do
@@ -22,4 +20,4 @@ for D in "${DEFS[@]}"; do
   fi
 done
 
-exec -- "${0%/*}/../packages/unix/bin/m4.sh" "${ACC[@]}" "$@" -- "$SRC" > "$DST"
+exec -- "${0%/*}/../packages/unix/bin/m4.sh" "${ACC[@]}" "$@" -- "$SRC"
