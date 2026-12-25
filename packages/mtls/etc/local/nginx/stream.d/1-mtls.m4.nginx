@@ -7,8 +7,8 @@ server {
 }
 
 server {
-  listen               unix:/run/local/nginx/mtls.sock ssl
-    proxy_protocol default_server;
+  listen               unix:/run/local/nginx/mtls.sock ssl proxy_protocol
+    default_server;
   ssl_reject_handshake on;
   return               "";
 }
