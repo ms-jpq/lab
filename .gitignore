@@ -30,7 +30,8 @@ inventory.json
 packages/media-player/lib/libexec/media/player/*.js
 node_modules/
 package-lock.json
-tsconfig.tsbuildinfo
+*.tsbuildinfo
+__pycache__/
 var/
 
 !!*
