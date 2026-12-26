@@ -37,17 +37,18 @@ in
     services.resolved.enable = true;
     environment.pathsToLink = [ "/lib/libexec" ];
     environment.systemPackages = with pkgs; [
+      age
       dig
       gettext
       gnum4
       moreutils
       nftables
+      openssh
       openssl
       openvpn
       python3
       (linkFarm "vpn-tools" {
         "bin/local-cert.sh" = certs + "/bin/local-cert.sh";
-        "bin/read-list.sh" = ../../packages/unix/bin/read-list.sh;
         "bin/envsubst2.sh" = ../../packages/unix/bin/envsubst2.sh;
         "bin/sponge2.sh" = ../../packages/unix/bin/sponge2.sh;
         "lib/libexec/openvpn-server" = vpn + "/lib/libexec/openvpn-server";
@@ -60,9 +61,7 @@ in
       chmod u+w "$out/mtls-client.ovpn"
       printf -- '%s\n' ifconfig-noexec route-noexec >> "$out/mtls-client.ovpn"
     '';
-    environment.etc."local/openvpn-client".source =
-      ../../packages/openvpn-client/etc/local/openvpn-client;
-    environment.etc."local/default/remotes.openvpn-client.env".source =
+    environment.etc."local/test/remotes.openvpn-client.env".source =
       pkgs.runCommand "remotes.openvpn-client.env" { nativeBuildInputs = [ pkgs.gnum4 ]; }
         ''
             set -Eeuo pipefail
@@ -237,8 +236,14 @@ in
     with subtest("machine client uses the peer certificate and shared TLS Crypt key"):
         machine.succeed(
             "systemd-creds encrypt --with-key=host --name=mtls.pem /run/spot.pem /run/spot-mtls.cred",
+            "mkdir -p /etc/ssh /etc/local/credentials",
+            "test -f /etc/ssh/ssh_host_ed25519_key || ssh-keygen -q -t ed25519 -N \"\" -f /etc/ssh/ssh_host_ed25519_key",
+            "age -R /etc/ssh/ssh_host_ed25519_key.pub -o /etc/local/credentials/remotes.openvpn-client.env.age /etc/local/test/remotes.openvpn-client.env",
             "${generator} /run/systemd/system",
+            "test $(stat -c %a /run/systemd/system/2-ovpn-client@machine.service.d/remote.env) = 600",
+            "! grep -F '::1' /run/systemd/system/2-ovpn-client@machine.service.d/*.conf",
             r"test -L '/run/systemd/system/multi-user.target.wants/2-ovpn-client@spot\x2d1.service'",
+            r"grep -Fx 'REMOTE=spot.example.com' '/run/systemd/system/2-ovpn-client@spot\x2d1.service.d/remote.env'",
             "test -L /run/systemd/system/multi-user.target.wants/2-ovpn-client@machine.service",
             "test ! -e /run/systemd/system/multi-user.target.wants/1-ovpn-client@machine.service",
             "systemctl daemon-reload",
