@@ -1,3 +1,4 @@
-{{ .Values.public | default "" }}
+{{ range $_, $value := .Values.secrets }}
 ---
-{{ .Values.secrets | default "" }}
+{{ $value }}
+{{ end }}

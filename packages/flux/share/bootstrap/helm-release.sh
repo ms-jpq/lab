@@ -6,6 +6,7 @@ shopt -s inherit_errexit
 NAMESPACE="$1"
 RELEASE="$2"
 shift -- 2
+set -- /dev/stdin "$@"
 
 BOOTSTRAP="$(dirname -- "$0")"
 CHART="$(tar --create --sort=name --gzip --file=- --directory="$BOOTSTRAP/helm" . | base64 --wrap=0)"
@@ -18,7 +19,7 @@ done
 
 IFS= read -r -d '' -- JQ << 'JQ' || true
 ($release + "-secrets") as $secret |
-([$ARGS.named[range($count) | tostring]] | join("\n---\n")) as $public |
+[$ARGS.named[range($count) | tostring] | select(length > 0)] | join("\n---\n") |
 
 if length > 0 then
   "---",
@@ -40,10 +41,9 @@ end,
     chartContent: $chart,
     targetNamespace: $namespace,
     failurePolicy: "abort",
-    valuesSecrets: [select(length > 0) | {name: $secret, keys: ["secrets.yaml"]}],
-    valuesContent: ({public: $public} | tojson)
+    valuesSecrets: [select(length > 0) | {name: $secret, keys: ["secrets.yaml"]}]
   }
 }
 JQ
 
-exec -- jq -e --raw-input --slurp --raw-output --arg namespace "$NAMESPACE" --arg release "$RELEASE" --arg chart "$CHART" "${ARGS[@]}" "$JQ"
+exec -- jq -e --null-input --raw-output --arg namespace "$NAMESPACE" --arg release "$RELEASE" --arg chart "$CHART" "${ARGS[@]}" "$JQ"
