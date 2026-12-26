@@ -29,10 +29,9 @@ KOMPOSE=(
   --file "$DIR/kompose.yml"
 )
 
-DEFAULTS=("${YQ[@]}" --from-file ./k8s/libexec/defaults.jq)
-SECRETS=("${YQ[@]}" --slurp --from-file ./k8s/libexec/secrets.jq)
+SECRETS=("${YQ[@]}" --slurp --library-path ./k8s/libexec --from-file ./k8s/libexec/secrets.jq)
 KUSTOMIZE=(./var/nix/bin/kustomize build --load-restrictor LoadRestrictionsNone -- ./k8s/kustomize)
-"${KOMPOSE[@]}" | "${DEFAULTS[@]}" | "${SECRETS[@]}" | "${KUSTOMIZE[@]}"
+"${KOMPOSE[@]}" | "${SECRETS[@]}" | "${KUSTOMIZE[@]}"
 
 ./var/nix/bin/envsubst < ./k8s/traefik-policy.k8s.yml
 ./var/nix/bin/gojq --yaml-input --raw-output '.["x-networkpolicy"][]?' "$COMPOSE" | while IFS= read -r -- PEER; do
