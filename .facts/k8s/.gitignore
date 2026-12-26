@@ -1,0 +1,4 @@
+*
+!.gitignore
+!/*.k8s.json
+*.env.*

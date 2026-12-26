@@ -1,8 +1,8 @@
 .PHONY: dev test test.node test.firefox test.powerdns test.nix s3 push pull iam cost cpu
 
 dev: .codex/config.toml
-.codex/config.toml: .codex/config.tpl.toml .facts/machines/mcp.env | $(BIN)
-	'$|/denv' -- .facts/machines/mcp.env envsubst < '$<' > '$@'
+.codex/config.toml: .codex/config.tpl.toml .facts/mcp.env | $(BIN)
+	'$|/denv' -- .facts/mcp.env envsubst < '$<' > '$@'
 
 test test.nix: SUITES := all
 test.node: SUITES := media-player.unit nginx.gateway
