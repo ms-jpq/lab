@@ -18,6 +18,24 @@
       patchShebangs --build "$out"
     '';
 
+  postProcess =
+    {
+      pkgs,
+      src,
+      nativeBuildInputs ? [ ],
+      shellSnippet,
+    }:
+    pkgs.runCommand "${baseNameOf src}-post-process" { inherit nativeBuildInputs; } ''
+      set -Eeuo pipefail
+      shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
+
+      mkdir -p -- "$out"
+      cp -R -- ${src}/. "$out/"
+      chmod -R u+w -- "$out"
+
+      ${shellSnippet { out = "$out"; }}
+    '';
+
   initSharedLocalSecret =
     {
       pkgs,
