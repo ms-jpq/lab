@@ -13,7 +13,6 @@ shift -- 4
 
 XARGS=(xargs --null --no-run-if-empty --max-args=1 --max-procs=0 -- ./k8s/libexec/compile.sh)
 ARGS=("$CLUSTER" "$TMP" "$DST")
-MANIFESTS="$TMP/manifests"
 FACTS="$TMP/facts.env"
 CREDENTIALS='*/@(.env|*.sec.*)'
 
@@ -22,7 +21,7 @@ case "$MODE" in
 compile)
   SOPS_AGE_RECIPIENTS="$(./var/nix/bin/gpg --batch --quiet --decrypt -- ".encrypted/$CLUSTER.sops.agekey.asc" | ./var/nix/bin/age-keygen -y)"
 
-  mkdir -- "$TMP/$CLUSTER" "$MANIFESTS"
+  mkdir -- "$TMP/$CLUSTER"
   {
     ./libexec/read-facts.sh "./.facts/$CLUSTER.k8s"
     printf -- 'ENV_K3S_CLUSTER=%s\n' "$CLUSTER"
@@ -36,18 +35,10 @@ compile)
     ./libexec/render.sh --mode render --src "./clusters/$CLUSTER" --dst "$TMP/$CLUSTER" --pubkey "" --credentials "$CREDENTIALS" --facts "$FACTS"
   }
 
-  ./k8s/libexec/kompose.sh "$CLUSTER" "$TMP" "$MANIFESTS"
-
   {
-    for FILE in "$TMP/k8sinfra"/*.yaml; do
-      APP="${FILE##*/}"
-      cp -- "$FILE" "$MANIFESTS/${APP%.yaml}.yml"
-    done
-    printf -- '%s\0' "$TMP/k8sinfra"/*/kustomization.yaml | "${XARGS[@]}" kustomize-one "${ARGS[@]}"
-    printf -- '%s\0' "$TMP/k8sinfra"/*/Chart.yaml | "${XARGS[@]}" helm-one "${ARGS[@]}"
-  }
-
-  find "$MANIFESTS" -name '*.yml' -print0 | "${XARGS[@]}" encrypt-one "${ARGS[@]}"
+    find "$TMP/$CLUSTER" -mindepth 2 -maxdepth 2 -name docker-compose.yml -print0
+    printf -- '%s\0' "$TMP/k8sinfra"/*.yaml "$TMP/k8sinfra"/*/kustomization.yaml "$TMP/k8sinfra"/*/Chart.yaml
+  } | "${XARGS[@]}" release-one "${ARGS[@]}"
   ;;
 prep-compose)
   SRC="$1"
@@ -61,42 +52,53 @@ prep-compose)
   TEMPLATES=(-type f '(' -name '.m4.env' -or -name '*.sec.m4.*' ')')
   find "$DIR" "${TEMPLATES[@]}" -exec sed -E -i "1i m4_define([SEC_RAND_HEX],[$RAND_HEX])m4_dnl" -- '{}' +
   ;;
-kustomize-one)
-  DIR="${1%/*}"
-  ./var/nix/bin/kustomize build "$DIR" > "$MANIFESTS/${DIR##*/}.yml"
-  ;;
-helm-one)
+release-one)
+  FILE="${1##*/}"
   DIR="${1%/*}"
   APP="${DIR##*/}"
-  read -r -d '' NEEDS_NAMESPACE << 'JQ' || true
-any(.[]; .metadata.namespace == $ns)
-and (any(.[]; .kind == "Namespace" and .metadata.name == $ns) | not)
+  YQ=(./var/nix/bin/gojq --yaml-input --raw-output)
+  COMPACT=("${YQ[@]}" --compact-output)
+  RESOURCES='.'
+
+  case "$FILE" in
+  docker-compose.yml)
+    APP="komposed-$APP"
+    RENDER=(env -i PATH="$PATH" ./var/nix/bin/denv -- "$DIR/.env" ./k8s/libexec/kompose.sh "$TMP" "$DIR" "$APP")
+    ;;
+  kustomization.yaml)
+    RENDER=(./var/nix/bin/kustomize build "$DIR")
+    ;;
+  Chart.yaml)
+    ./var/nix/bin/helm dependency build "$DIR" >&2
+    RENDER=(./var/nix/bin/helm template --include-crds --namespace "$APP" --values "$DIR/values.yaml" -- "$APP" "$DIR")
+    COMPACT+=(--slurp --arg ns "$APP")
+
+    read -r -d '' RESOURCES << 'JQ' || true
+.[],
+(select(any(.[]; .metadata.namespace == $ns))
+ | select(any(.[]; .kind == "Namespace" and .metadata.name == $ns) | not)
+ | {apiVersion: "v1", kind: "Namespace", metadata: {name: $ns}})
 JQ
+    ;;
+  *.yaml)
+    APP="${FILE%.yaml}"
+    RENDER=(cat -- "$1")
+    ;;
+  *)
+    set -x
+    exit 2
+    ;;
+  esac
 
-  ./var/nix/bin/helm dependency build "$DIR" >&2
-  ./var/nix/bin/helm template --include-crds --namespace "$APP" --values "$DIR/values.yaml" -- "$APP" "$DIR" > "$MANIFESTS/$APP.yml"
-  if ./var/nix/bin/gojq --yaml-input --slurp --exit-status --arg ns "$APP" "$NEEDS_NAMESPACE" "$MANIFESTS/$APP.yml" > /dev/null; then
-    NAMESPACE="$APP" ./var/nix/bin/envsubst < ./k8s/namespace.k8s.yml >> "$MANIFESTS/$APP.yml"
-  fi
-  ;;
-encrypt-one)
-  FILE="$1"
-  APP="${FILE##*/}"
-  APP="${APP%.yml}"
+  COMPACT+=("($RESOURCES) | select(. != null) | \"---\", .")
+  RELEASE=(./packages/flux/share/bootstrap/helm-release.sh kube-system "$APP")
 
-  ./var/nix/bin/gojq --yaml-input --compact-output --raw-output 'select(. != null) | "---", .' "$FILE" | ./packages/flux/share/bootstrap/helm-release.sh kube-system "$APP" | ./var/nix/bin/gojq --yaml-input --raw-output '.kind + "\t" + tojson' | while IFS=$'\t' read -r -- KIND OBJECT; do
-    case "$KIND" in
-    Secret)
-      ./var/nix/bin/sops encrypt --input-type json --output-type yaml --encrypted-regex '^data$' -- /dev/stdin <<< "$OBJECT"
-      ;;
-    HelmChart)
+  "${RENDER[@]}" | "${COMPACT[@]}" | "${RELEASE[@]}" | "${YQ[@]}" '.kind + "\t" + tojson' | while IFS=$'\t' read -r -- KIND OBJECT; do
+    if [[ $KIND == Secret ]]; then
+      printf -- '%s\n' "$OBJECT" | ./var/nix/bin/sops encrypt --input-type json --output-type yaml --encrypted-regex '^data$' -- /dev/stdin
+    else
       printf -- '---\n%s\n' "$OBJECT"
-      ;;
-    *)
-      set -x
-      exit 2
-      ;;
-    esac
+    fi
   done > "$DST/$APP.yaml"
   ;;
 *)

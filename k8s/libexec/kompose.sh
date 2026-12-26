@@ -3,21 +3,11 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-CLUSTER="$1"
-TMP="$2"
-DST="$3"
+TMP="$1"
+DIR="$2"
+NAMESPACE="$3"
 shift -- 3
-
-if (($# == 0)); then
-  XARGS=(xargs --null --no-run-if-empty --replace='{}' --max-procs=0 --)
-  WORKER=(env -i PATH="$PATH" ./var/nix/bin/denv -- '{}/.env' "$0" "$CLUSTER" "$TMP" "$DST" '{}')
-  find "$TMP/$CLUSTER" -mindepth 2 -maxdepth 2 -name docker-compose.yml -printf '%h\0' | "${XARGS[@]}" "${WORKER[@]}"
-  exit 0
-fi
-
-DIR="$1"
 COMPOSE="$DIR/docker-compose.yml"
-NAMESPACE="komposed-${DIR##*/}"
 export -- COMPOSE_PROJECT_NAME="$NAMESPACE"
 printf -- '%s\n' "@ $NAMESPACE" >&2
 
@@ -41,8 +31,6 @@ KOMPOSE=(
   --namespace "$NAMESPACE"
   --file "$DIR/kompose.yml"
 )
-
-exec > "$DST/$NAMESPACE.yml"
 
 printf -- '%s\n' '---'
 "${KOMPOSE[@]}" | "${YQ[@]}" --slurp --argjson keel "$KEEL" --arg hash "$HASH" --from-file ./k8s/libexec/kompose.jq
