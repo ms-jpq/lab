@@ -15,7 +15,7 @@
     {
       unit = "2-ovpn-client@";
       patterns = [
-        "etc/local/default/[^/]+[.]openvpn-client[.]env"
+        "etc/local/credentials/remotes[.]openvpn-client[.]env[.]age[.]hash"
         "etc/local/openvpn-client/2-overrides[.]conf"
         "etc/local/openvpn/common[.]ovpn"
         "etc/local/openvpn/common-client[.]ovpn"

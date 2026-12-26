@@ -18,7 +18,6 @@
   "ENV_MTLS_CLIENTS": [],
   "ENV_MTLS_MODE": "peer",
   "ENV_NFS_EXPORTS": ["downloads", "media", "wallpapers"],
-  "ENV_OPENVPN_REMOTES": [],
   "ENV_PG_CLUSTERS": ["18-miniflux", "18-wallabag"],
   "ENV_PROMETHEUS_HOSTS": [
     "freenas.enp1s0.pfsense.home.arpa",
@@ -33,5 +32,6 @@
   "ENV_ZFS_SCRUB_MONTHLY": ["gold", "green"],
   "ENV_ZFS_SCRUB_WEEKLY": ["black", "red"],
   "ENV_ZFS_TRIM_WEEKLY": ["black"],
+  "SEC_OPENVPN_REMOTES": ["SEC_DROPLET_DOMAIN"],
   "SEC_WG_SERVER_NAME": "SEC_DOMAIN"
 }

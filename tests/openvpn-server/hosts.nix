@@ -68,7 +68,7 @@ in
             set -Eeuo pipefail
             shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-          m4 --prefix-builtins --fatal-warnings --define=ENV_OPENVPN_REMOTES='${server}@::1, spot-1.example.org@spot.example.com' ${../../packages/unix/lib/libexec/m4}/prelude.m4 ${../../packages/openvpn-client/etc/local/default/remotes.openvpn-client.m4.env} > "$out"
+          m4 --prefix-builtins --fatal-warnings --define=SEC_OPENVPN_REMOTES='${server}@::1, spot-1.example.org@spot.example.com' ${../../packages/unix/lib/libexec/m4}/prelude.m4 ${../../packages/openvpn-client/etc/local/credentials/remotes.openvpn-client.m4.env} > "$out"
         '';
     environment.etc."local/vnet".source = ../../packages/vnet/etc/local/vnet;
     systemd.units = {
