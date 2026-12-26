@@ -12,7 +12,7 @@ if ! [[ -f inventory.json ]]; then
   ./libexec/inventory.sh --action gen --inventory ./inventory.json > /dev/null
 fi
 
-LINE="$(./libexec/build-facts.sh "$MACHINE" | sed -E -n '/^ENV_HARDWARE_NIX=/p' | tail -n 1)"
+LINE="$(./libexec/build-facts.sh "$MACHINE" | awk '/^ENV_HARDWARE_NIX=/ { line = $0 } END { print line }')"
 # shellcheck source=/dev/null
 source -- /dev/stdin <<< "$LINE"
 install -d -m 0700 -- "$DIR"

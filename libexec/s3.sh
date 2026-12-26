@@ -34,9 +34,7 @@ push)
   trap 'rm -rf -- "$TMP"' EXIT
   for F in "${FILES[@]}"; do
     if [[ -f $F ]]; then
-      NAME="$TMP/$F"
-      mkdir -v -p -- "${NAME%/*}"
-      cp -v -R -- "$F" "$NAME"
+      cp -v -R --parents -- "$F" "$TMP/"
     fi
   done
 
