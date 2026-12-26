@@ -24,12 +24,13 @@ in
     inherit pkgs vars;
     src = builtins.path {
       path = src;
-      filter = path: _: !(pkgs.lib.hasSuffix ".m4.yml" path);
+      filter = path: _: baseNameOf path != "bootstrap";
     };
     outputFile = bootstrap;
     nativeBuildInputs = with pkgs; [
       fluxcd
       gawk
+      gettext
       gnum4
     ];
     shellSnippet = _: ''
@@ -44,11 +45,13 @@ in
       AGE_KEY="$(${vars.shell.gpgDecrypt} < "${vars.encrypted}/''${CLUSTER:?}.sops.agekey.asc" | base64 --wrap=0)"
 
       IFS=, COMP="''${COMPONENTS[*]}"
-      flux install --export --components "$COMP"
       {
-        printf -- '%s\n' "$FACTS"
-        printf -- '%s\n' "SEC_FLUX_SOPS_AGE_KEY=$AGE_KEY"
-      } | ${renderer}/packages/unix/lib/libexec/m4/m4.sh ${./bootstrap.m4.yml} ${./bootstrap.sec.m4.yml}
+        flux install --export --components "$COMP"
+        {
+          printf -- '%s\n' "$FACTS"
+          printf -- '%s\n' "SEC_FLUX_SOPS_AGE_KEY=$AGE_KEY"
+        } | ${renderer}/packages/unix/lib/libexec/m4/m4.sh ${./share/bootstrap/init.m4.yml} ${./share/bootstrap/init.sec.m4.yml}
+      } | bash ${src}/libexec/helm-release.sh kube-system bootstrap
     '';
   };
 }

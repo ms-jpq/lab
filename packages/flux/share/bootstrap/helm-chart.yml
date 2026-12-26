@@ -1,0 +1,14 @@
+---
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  namespace: &namespace ${NAMESPACE}
+  name: ${RELEASE}
+spec:
+  chartContent: ${CHART}
+  targetNamespace: *namespace
+  failurePolicy: abort
+  valuesSecrets:
+    - name: ${RELEASE}-values
+      keys:
+        - values.yaml

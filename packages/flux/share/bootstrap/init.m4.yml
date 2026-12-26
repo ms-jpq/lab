@@ -19,16 +19,3 @@ spec:
     provider: sops
     secretRef:
       name: sops-age
----
-apiVersion: source.toolkit.fluxcd.io/v1
-kind: Bucket
-metadata:
-  namespace: flux-system
-  name: m5_literal([ENV_K3S_CLUSTER])
-spec:
-  interval: 1m
-  endpoint: m5_literal([SEC_FLUX_K8S_S3_ENDPOINT])
-  bucketName: m5_literal([SEC_FLUX_K8S_S3_BUCKET])
-  prefix: m5_literal([ENV_K3S_CLUSTER])/
-  secretRef:
-    name: flux-s3

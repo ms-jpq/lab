@@ -46,6 +46,4 @@ in
       }) (builtins.readDir manifests);
     };
   };
-
-  passthru.bootstrap = "bootstrap.k3s.yml";
 }

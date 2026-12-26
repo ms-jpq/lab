@@ -22,7 +22,7 @@ export -- COMPOSE_PROJECT_NAME="$NAMESPACE"
 printf -- '%s\n' "@ $NAMESPACE" >&2
 
 HASH="$(find "$DIR" -type f -exec cat -- '{}' + | b3sum --no-names --length 32 --)"
-KEEL="$(< "$TMP/apps/keel/annotations.json")"
+KEEL="$(< "$TMP/k8sinfra/keel/annotations.json")"
 YQ=(./var/nix/bin/gojq --yaml-input --yaml-output --arg namespace "$NAMESPACE" --arg uuid "$(uuidgen)")
 
 read -r -d '' -- JQ_COMPOSE <<- 'JQ' || true

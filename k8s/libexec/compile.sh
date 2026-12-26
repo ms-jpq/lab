@@ -28,8 +28,8 @@ compile)
     printf -- 'ENV_K3S_CLUSTER=%s\n' "$CLUSTER"
   } > "$FACTS"
 
-  cp -R --dereference -- ./apps "$TMP/apps"
-  ./libexec/render.sh --mode render --src ./apps --dst "$TMP/apps" --pubkey "" --credentials "$CREDENTIALS" --facts "$FACTS"
+  cp -R --dereference -- ./k8sinfra "$TMP/k8sinfra"
+  ./libexec/render.sh --mode render --src ./k8sinfra --dst "$TMP/k8sinfra" --pubkey "" --credentials "$CREDENTIALS" --facts "$FACTS"
 
   {
     find "./clusters/$CLUSTER" -mindepth 1 -maxdepth 1 -type d -print0 | "${XARGS[@]}" prep-compose "${ARGS[@]}"
@@ -39,12 +39,12 @@ compile)
   ./k8s/libexec/kompose.sh "$CLUSTER" "$TMP" "$MANIFESTS"
 
   {
-    for FILE in "$TMP/apps"/*.yaml; do
+    for FILE in "$TMP/k8sinfra"/*.yaml; do
       APP="${FILE##*/}"
       cp -- "$FILE" "$MANIFESTS/${APP%.yaml}.yml"
     done
-    printf -- '%s\0' "$TMP/apps"/*/kustomization.yaml | "${XARGS[@]}" kustomize-one "${ARGS[@]}"
-    printf -- '%s\0' "$TMP/apps"/*/Chart.yaml | "${XARGS[@]}" helm-one "${ARGS[@]}"
+    printf -- '%s\0' "$TMP/k8sinfra"/*/kustomization.yaml | "${XARGS[@]}" kustomize-one "${ARGS[@]}"
+    printf -- '%s\0' "$TMP/k8sinfra"/*/Chart.yaml | "${XARGS[@]}" helm-one "${ARGS[@]}"
   }
 
   find "$MANIFESTS" -name '*.yml' -print0 | "${XARGS[@]}" encrypt-one "${ARGS[@]}"
