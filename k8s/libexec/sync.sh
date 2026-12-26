@@ -15,7 +15,7 @@ if [[ ${RECUR:-} != 1 ]]; then
   mkdir -- "$TMP" "$DST"
   trap 'rm -rf -- "$TMP" "$DST"' EXIT
 
-  RECUR=1 ./var/nix/bin/denv -- ./.facts/.k8s.env ./k8s/libexec/sync.sh "$CLUSTER" "$TMP" "$DST"
+  RECUR=1 ./var/nix/bin/denv -- ./.facts/k8s/.k8s.env ./k8s/libexec/sync.sh "$CLUSTER" "$TMP" "$DST"
   exit 0
 fi
 

@@ -21,11 +21,11 @@ export -- HELM_CONFIG_HOME="$PWD/var/helm/config"
 export -- HELM_DATA_HOME="$PWD/var/helm/data"
 
 export -- SOPS_AGE_RECIPIENTS
-SOPS_AGE_RECIPIENTS="$(./var/nix/bin/gpg --batch --quiet --decrypt -- ".encrypted/$CLUSTER.sops.agekey.asc" | ./var/nix/bin/age-keygen -y)"
+SOPS_AGE_RECIPIENTS="$(./var/nix/bin/gpg --batch --quiet --decrypt -- ".encrypted/k8s/$CLUSTER.sops.agekey.asc" | ./var/nix/bin/age-keygen -y)"
 
 mkdir -- "$TMP/$CLUSTER"
 {
-  ./libexec/read-facts.sh "./.facts/$CLUSTER.k8s"
+  ./libexec/read-facts.sh "./.facts/k8s/$CLUSTER.k8s"
   printf -- 'ENV_K3S_CLUSTER=%s\n' "$CLUSTER"
 } > "$FACTS"
 
