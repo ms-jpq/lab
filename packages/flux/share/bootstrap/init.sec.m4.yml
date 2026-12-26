@@ -1,4 +1,25 @@
 ---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  namespace: flux-system
+  name: m5_literal([ENV_K3S_CLUSTER])
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  path: ./m5_literal([ENV_K3S_CLUSTER])
+  interval: 1m
+  prune: true
+  wait: true
+  deletionPolicy: Orphan
+  sourceRef:
+    kind: Bucket
+    name: m5_literal([ENV_K3S_CLUSTER])
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+---
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: Bucket
 metadata:
