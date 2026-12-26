@@ -23,7 +23,8 @@ case "${1:-}" in
   ;;
 push)
   FILES=(
-    .facts/*.{env,env.*}
+    .facts/mcp.env
+    .facts/*/*.{env,env.*}
     inventory.json
     terraform/bootstrap/terraform.tfstate
     terraform/bootstrap/terraform.tfstate.backup
@@ -52,6 +53,30 @@ pull)
   for F in "${FILES[@]}"; do
     F="${F%.gpg}"
     NAME="${F#"$TMP/"}"
+    case "$NAME" in
+    .facts/w-*.env.netdev | .facts/w-*.env.network | .facts/machines/w-*.env.netdev | .facts/machines/w-*.env.network)
+      NAME=".facts/wireguard/${NAME##*/}"
+      ;;
+    .facts/mcp.env | .facts/machines/mcp.env)
+      NAME=".facts/mcp.env"
+      ;;
+    .facts/*/*)
+      :
+      ;;
+    .facts/.k8s.env | .facts/*.k8s.* | .facts/qbt.id_ed25519.pub.env)
+      NAME=".facts/k8s/${NAME##*/}"
+      ;;
+    .facts/.env | .facts/*.env.ini | .facts/*.env.json | .facts/*.env.netrc | .facts/lobechat.auth0.env)
+      NAME=".facts/terraform/${NAME##*/}"
+      ;;
+    .facts/*)
+      NAME=".facts/machines/${NAME##*/}"
+      ;;
+    *)
+      :
+      ;;
+    esac
+    mkdir -p -- "$(dirname -- "$NAME")"
     mv -v -f -- "$F" "$NAME"
   done
   ;;
