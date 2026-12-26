@@ -1,6 +1,11 @@
 { pkgs, tools, ... }:
 let
   inherit (pkgs) lib;
+  building = import ../../packages/building.nix {
+    inherit pkgs tools;
+    src = ./machines/lab;
+    shellrc = "${tools}/share/sh";
+  };
   renderer = (import ../../packages/utils.nix).renderer pkgs;
   inputs = import ../../packages/nix/etc/local/nix/libexec/build-inputs.nix;
   package =
@@ -16,7 +21,7 @@ let
       gpgEncrypt = "cat";
       gpgDecrypt = "cat";
       decryptFacts = "cat ${encrypted}/facts";
-      ageEncrypt = "age --armor --encrypt --recipients-file ${encrypted}/host.pub";
+      ageEncrypt = building.ageEncrypt "cat ${encrypted}/host.pub";
     };
   };
   encrypted =

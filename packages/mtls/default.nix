@@ -28,46 +28,51 @@ in
 
   nixos = { };
 
-  passthru.init-mtls-ca = utils.initSharedLocalSecret {
-    inherit pkgs vars;
-    name = "mtls-ca";
-    runtimeInputs = with pkgs; [
-      openssl
-      util-linux
-    ];
-    shellSnippets."mtls.ca.pem" = { out }: ''
-      ${localCert} --mode ca --name lab --out-cert "${out}/ca.crt" --out-key "${out}/ca.key" --out-pem /dev/stdout
-    '';
-  };
+  passthru.init-mtls-ca =
+    utils.runCommandInitSecret "mtls.ca.pem"
+      {
+        inherit pkgs vars;
+        name = "mtls-ca";
+        runtimeInputs = with pkgs; [
+          openssl
+          util-linux
+        ];
+      }
+      ''
+        ${localCert} --mode ca --name lab --out-cert "$WORK/ca.crt" --out-key "$WORK/ca.key" --out-pem /dev/stdout
+      '';
 
-  out = utils.ageEncrypt {
-    inherit pkgs src vars;
-    nativeBuildInputs = with pkgs; [
-      openssl
-      util-linux
-    ];
-    shellSnippets."mtls.pem" = { out }: ''
-      FACTS="$(${vars.shell.decryptFacts} | grep -E '^ENV_(INTERNAL_FQDN|MTLS_MODE)=')"
-      FQDN="$(sed -E -n 's/^ENV_INTERNAL_FQDN=//p' <<< "$FACTS")"
-      MODE="$(sed -E -n 's/^ENV_MTLS_MODE=//p' <<< "$FACTS")"
+  out =
+    utils.runCommandPost "mtls"
+      {
+        inherit pkgs src;
+        nativeBuildInputs = with pkgs; [
+          gnupg
+          openssl
+          util-linux
+        ];
+      }
+      ''
+        FACTS="$(${vars.shell.decryptFacts} | grep -E '^ENV_(INTERNAL_FQDN|MTLS_MODE)=')"
+        FQDN="$(sed -E -n 's/^ENV_INTERNAL_FQDN=//p' <<< "$FACTS")"
+        MODE="$(sed -E -n 's/^ENV_MTLS_MODE=//p' <<< "$FACTS")"
 
-      : "''${FQDN:?}"
-      [[ $MODE == @(server|peer) ]]
+        : "''${FQDN:?}"
+        [[ $MODE == @(server|peer) ]]
 
-      mkdir -p -- "${out}/etc/local/mtls"
-      ${vars.shell.gpgDecrypt} < ${vars.encrypted}/mtls.ca.pem.asc > ./ca.pem
+        mkdir -p -- "$out/etc/local/mtls"
+        ${vars.shell.gpgDecrypt} < ${vars.encrypted}/mtls.ca.pem.asc > ./ca.pem
 
-      ISSUE=(
-        ${localCert}
-        --mode "$MODE"
-        --name "$FQDN"
-        --in-ca-pem ./ca.pem
-        --out-trust-anchor "${out}/etc/local/mtls/ca.crt"
-        --out-cert ./peer.crt
-        --out-key ./peer.key
-        --out-pem /dev/stdout
-      )
-      "''${ISSUE[@]}"
-    '';
-  };
+        ISSUE=(
+          ${localCert}
+          --mode "$MODE"
+          --name "$FQDN"
+          --in-ca-pem ./ca.pem
+          --out-trust-anchor "$out/etc/local/mtls/ca.crt"
+          --out-cert ./peer.crt
+          --out-key ./peer.key
+          --out-pem /dev/stdout
+        )
+        "''${ISSUE[@]}" | ${vars.shell.ageEncrypt "mtls.pem"}
+      '';
 }

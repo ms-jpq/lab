@@ -17,17 +17,27 @@ let
   decryptFacts = "${gpgDecrypt} < ${lib.escapeShellArg "${encrypted}/machines/${machine}/.env.asc"}";
   onlySSHKey = ''sed -n -E -e "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\1/p" | tail -n 1'';
 
+  ageEncrypt =
+    recipient: fileName:
+    lib.trim ''
+      (
+        DST="$out/etc/local/credentials"/${lib.escapeShellArg fileName}.age
+        mkdir -p -- "''${DST%/*}"
+        SSH_PUBKEY="$(${recipient})"
+        exec {FD}> >(${pkgs.b3sum}/bin/b3sum --no-names > "$DST.hash")
+        PID=$!
+        tee "/dev/fd/$FD" | ${pkgs.age}/bin/age --armor --encrypt --recipient "$SSH_PUBKEY" > "$DST"
+        exec {FD}>&-
+        wait "$PID"
+      )
+    '';
+
   vars = {
     inherit machine shellrc encrypted;
     shell = {
       inherit decryptFacts gpgDecrypt;
       gpgEncrypt = "gpg --batch --default-recipient-self --armor --encrypt";
-      ageEncrypt = lib.trim ''
-        {
-          SSH_PUBKEY="$(${decryptFacts} | ${onlySSHKey})"
-          age --armor --encrypt --recipient "$SSH_PUBKEY"
-        }
-      '';
+      ageEncrypt = ageEncrypt "${decryptFacts} | ${onlySSHKey}";
     };
   };
 
@@ -52,6 +62,7 @@ let
   machineHardware = builtins.findFile builtins.nixPath "hardware/${machine}";
 in
 {
+  inherit ageEncrypt;
   package = package src;
   build =
     pkgs.runCommand "machine-${machine}"

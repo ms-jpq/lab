@@ -1,6 +1,36 @@
-{ pkgs, ... }:
+{
+  pkgs,
+  src,
+  vars,
+  ...
+}:
+let
+  utils = import ../utils.nix;
+in
 {
   imports = [ ../openvpn ];
+
+  out =
+    utils.runCommandPost "openvpn-client"
+      {
+        inherit pkgs src;
+        nativeBuildInputs = [ pkgs.gnupg ];
+      }
+      ''
+        DIR="$out/etc/local/credentials"
+        mkdir -p -- "$DIR"
+
+        REMOTES="$(${vars.shell.decryptFacts} | sed -n 's/^SEC_OPENVPN_REMOTES=//p' | tail -n 1)"
+        IFS=, read -ra ENTRIES <<< "$REMOTES"
+        set -o noclobber
+
+        for I in "''${!ENTRIES[@]}"; do
+          ENTRY="''${ENTRIES[I]##+([[:space:]])}"
+          IFACE="''${ENTRY%%[.@]*}"
+
+          printf -- 'm5_argn([%d], m5_assert([SEC_OPENVPN_REMOTES]))\n' "$((I + 1))" > "$DIR/$IFACE.m4.openvpn-client"
+        done
+      '';
 
   tracks = [
     {

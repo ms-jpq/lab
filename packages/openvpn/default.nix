@@ -14,25 +14,36 @@ in
     ../vnet
   ];
 
-  nixos.users = {
-    users.openvpn = {
-      isSystemUser = true;
-      group = "openvpn";
+  nixos = {
+    users = {
+      users.openvpn = {
+        isSystemUser = true;
+        group = "openvpn";
+      };
+      groups.openvpn = { };
     };
-    groups.openvpn = { };
-  };
-  nixos.environment.systemPackages = [ pkgs.openvpn ];
-  nixos.systemd.packages = with pkgs; [ openvpn ];
-  passthru.init-tls-crypt = utils.initSharedLocalSecret {
-    inherit pkgs vars;
-    name = "ovpn-tls-crypt";
-    runtimeInputs = [ pkgs.openvpn ];
-    shellSnippets.${key} = _: "openvpn --genkey tls-crypt";
+    environment.systemPackages = [ pkgs.openvpn ];
+    systemd.packages = [ pkgs.openvpn ];
   };
 
-  out = utils.ageEncrypt {
-    inherit pkgs src vars;
-    nativeBuildInputs = [ ];
-    shellSnippets.${key} = _: "${vars.shell.gpgDecrypt} < ${vars.encrypted}/${key}.asc";
-  };
+  passthru.init-tls-crypt =
+    utils.runCommandInitSecret key
+      {
+        inherit pkgs vars;
+        name = "ovpn-tls-crypt";
+        runtimeInputs = [ pkgs.openvpn ];
+      }
+      ''
+        openvpn --genkey tls-crypt
+      '';
+
+  out =
+    utils.runCommandPost "openvpn"
+      {
+        inherit pkgs src;
+        nativeBuildInputs = [ pkgs.gnupg ];
+      }
+      ''
+        ${vars.shell.gpgDecrypt} < ${vars.encrypted}/${key}.asc | ${vars.shell.ageEncrypt key}
+      '';
 }

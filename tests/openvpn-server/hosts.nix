@@ -51,6 +51,7 @@ in
         "bin/local-cert.sh" = certs + "/bin/local-cert.sh";
         "bin/envsubst2.sh" = ../../packages/unix/bin/envsubst2.sh;
         "bin/sponge2.sh" = ../../packages/unix/bin/sponge2.sh;
+        "lib/libexec/openvpn-client" = ../../packages/openvpn-client/lib/libexec/openvpn-client;
         "lib/libexec/openvpn-server" = vpn + "/lib/libexec/openvpn-server";
         "lib/libexec/local-certs" = certs + "/lib/libexec/local-certs";
       })
@@ -61,14 +62,6 @@ in
       chmod u+w "$out/mtls-client.ovpn"
       printf -- '%s\n' ifconfig-noexec route-noexec >> "$out/mtls-client.ovpn"
     '';
-    environment.etc."local/test/remotes.openvpn-client.env".source =
-      pkgs.runCommand "remotes.openvpn-client.env" { nativeBuildInputs = [ pkgs.gnum4 ]; }
-        ''
-            set -Eeuo pipefail
-            shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
-
-          m4 --prefix-builtins --fatal-warnings --define=SEC_OPENVPN_REMOTES='${server}@::1, spot-1.example.org@spot.example.com' ${../../packages/unix/lib/libexec/m4}/prelude.m4 ${../../packages/openvpn-client/etc/local/credentials/remotes.openvpn-client.m4.env} > "$out"
-        '';
     environment.etc."local/vnet".source = ../../packages/vnet/etc/local/vnet;
     systemd.units = {
       "1-tun@.service".text = builtins.readFile (
@@ -81,8 +74,16 @@ in
         builtins.readFile (client + "/!2-ovpn-client@.service")
         +
           builtins.replaceStrings
-            [ "mtls.pem:%t/local/credentials.sock" "tls-crypt-v1-server.key:%t/local/credentials.sock" ]
-            [ "mtls.pem:/run/spot-mtls.cred" "tls-crypt-v1-server.key:/run/tls-crypt.cred" ]
+            [
+              "mtls.pem:%t/local/credentials.sock"
+              "tls-crypt-v1-server.key:%t/local/credentials.sock"
+              "%I.openvpn-client:%t/local/credentials.sock"
+            ]
+            [
+              "mtls.pem:/run/spot-mtls.cred"
+              "tls-crypt-v1-server.key:/run/tls-crypt.cred"
+              "%I.openvpn-client:/run/%I.openvpn-client.cred"
+            ]
             (builtins.readFile (client + "/2-ovpn-client@.service.d/1-overrides.conf"));
       "1-ovpn-reload.path".text = builtins.readFile (units + "/1-ovpn-reload.path");
       "1-ovpn-reload.service".text = builtins.readFile (units + "/1-ovpn-reload.service");
@@ -238,12 +239,12 @@ in
             "systemd-creds encrypt --with-key=host --name=mtls.pem /run/spot.pem /run/spot-mtls.cred",
             "mkdir -p /etc/ssh /etc/local/credentials",
             "test -f /etc/ssh/ssh_host_ed25519_key || ssh-keygen -q -t ed25519 -N \"\" -f /etc/ssh/ssh_host_ed25519_key",
-            "age -R /etc/ssh/ssh_host_ed25519_key.pub -o /etc/local/credentials/remotes.openvpn-client.env.age /etc/local/test/remotes.openvpn-client.env",
+            "echo '${server}@::1' | age -R /etc/ssh/ssh_host_ed25519_key.pub -o /etc/local/credentials/machine.openvpn-client.age",
+            "echo 'spot-1.example.org@spot.example.com' | age -R /etc/ssh/ssh_host_ed25519_key.pub -o /etc/local/credentials/spot-1.openvpn-client.age",
+            "age -d -i /etc/ssh/ssh_host_ed25519_key /etc/local/credentials/machine.openvpn-client.age | systemd-creds encrypt --with-key=host --name=machine.openvpn-client - /run/machine.openvpn-client.cred",
             "${generator} /run/systemd/system",
-            "test $(stat -c %a /run/systemd/system/2-ovpn-client@machine.service.d/remote.env) = 600",
-            "! grep -F '::1' /run/systemd/system/2-ovpn-client@machine.service.d/*.conf",
+            "test ! -e /run/systemd/system/2-ovpn-client@machine.service.d/remote.env",
             r"test -L '/run/systemd/system/multi-user.target.wants/2-ovpn-client@spot\x2d1.service'",
-            r"grep -Fx 'REMOTE=spot.example.com' '/run/systemd/system/2-ovpn-client@spot\x2d1.service.d/remote.env'",
             "test -L /run/systemd/system/multi-user.target.wants/2-ovpn-client@machine.service",
             "test ! -e /run/systemd/system/multi-user.target.wants/1-ovpn-client@machine.service",
             "systemctl daemon-reload",
@@ -254,6 +255,7 @@ in
             "systemctl is-active 2-ovpn-client@machine",
             "systemctl is-active 1-tun@machine",
             "grep -Fx 'dev machine' /run/local/openvpn-client/machine/mtls-client.ovpn",
+            "grep -Fx 'remote ::1 1194 udp' /run/local/openvpn-client/machine/mtls-client.ovpn",
             "grep -Fx 'verify-x509-name ${server} name' /run/local/openvpn-client/machine/mtls-client.ovpn",
             "systemctl stop 2-ovpn-client@machine",
         )
