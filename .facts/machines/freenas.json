@@ -7,11 +7,11 @@
   "ENV_FS_WALLPAPER": "wallpapers",
   "ENV_INTERNAL_FQDN": "freenas.enp1s0.pfsense.home.arpa",
   "ENV_JOURNAL_HOSTS": [
-    "droplet.w-0.droplet.home.arpa",
+    "droplet.o-udp0.droplet.home.arpa",
     "esxi.enp1s0.opnsense.home.arpa",
-    "opnsense.enp1s0.opnsense.home.arpa",
+    "opnsense.o-udp0.opnsense.home.arpa",
     "orthanc.enp1s0.opnsense.home.arpa",
-    "pfsense.enp1s0.pfsense.home.arpa",
+    "pfsense.o-udp0.pfsense.home.arpa",
     "roku.enp1s0.opnsense.home.arpa"
   ],
   "ENV_MEDIA_EXPORTS": ["media", "downloads"],
@@ -23,7 +23,7 @@
     "freenas.enp1s0.pfsense.home.arpa",
     "ENV_JOURNAL_HOSTS"
   ],
-  "ENV_PROMETHEUS_K3S_HOSTS": ["droplet.w-0.droplet.home.arpa"],
+  "ENV_PROMETHEUS_K3S_HOSTS": ["droplet.o-udp0.droplet.home.arpa"],
   "ENV_RCLONE_LOCAL": ["gray", "hao", "media", "wallpapers", "downloads/done"],
   "ENV_TRANSIT_IFS": ["w-opnsense"],
   "ENV_WEB_EXPORTS": ["ENV_NFS_EXPORTS", "bt", "downloads", "media"],
@@ -33,8 +33,8 @@
   "ENV_ZFS_SCRUB_WEEKLY": ["black", "red"],
   "ENV_ZFS_TRIM_WEEKLY": ["black"],
   "SEC_OPENVPN_REMOTES": [
-    "opnsense.enp1s0.opnsense.home.arpa@m5_literal([SEC_OPNSENSE_DOMAIN])",
-    "droplet.w-0.droplet.home.arpa@m5_literal([SEC_DROPLET_DOMAIN])"
+    "droplet.o-udp0.droplet.home.arpa@m5_literal([ENV_DROPLET_DOMAIN])",
+    "opnsense.o-udp0.opnsense.home.arpa@m5_literal([SEC_OPNSENSE_DOMAIN])"
   ],
   "SEC_WG_SERVER_NAME": "SEC_DOMAIN"
 }

@@ -7,8 +7,8 @@
   "ENV_INDEX": [
     "/die/die/die",
     "freenas.enp1s0.pfsense",
-    "pfsense.enp1s0.pfsense",
-    "droplet.w-0.droplet/mail.html",
+    "pfsense.o-udp0.pfsense",
+    "droplet.o-udp0.droplet/mail.html",
     "esxi.enp1s0.opnsense/guacamole/",
     "esxi.enp1s0.opnsense/vm.html",
     "esxi.enp1s0.opnsense/cgi/zfs.sh/",
@@ -18,17 +18,21 @@
     "freenas.enp1s0.pfsense/media",
     "freenas.enp1s0.pfsense/youtube-dl"
   ],
-  "ENV_INTERNAL_FQDN": "opnsense.enp1s0.opnsense.home.arpa",
+  "ENV_INTERNAL_FQDN": "opnsense.o-udp0.opnsense.home.arpa",
   "ENV_IP_RESERVE": ["10.0.0.0/8", "172.16.0.0/16"],
   "ENV_LAN_IFS": ["enp1s0"],
   "ENV_MACHINES": [
-    "droplet.w-0.droplet",
+    "droplet.o-udp0.droplet",
     "esxi.enp1s0.opnsense",
-    "opnsense.enp1s0.opnsense",
+    "opnsense.o-udp0.opnsense",
     "orthanc.enp1s0.opnsense",
     "roku.enp1s0.opnsense"
   ],
   "ENV_MTLS_CLIENTS": [
+    "console.droplet.o-udp0.droplet.home.arpa@m5_literal([ENV_DROPLET_DOMAIN])",
+    "console.esxi.enp1s0.opnsense.home.arpa@esxi.enp1s0.opnsense.home.arpa",
+    "console.orthanc.enp1s0.opnsense.home.arpa@orthanc.enp1s0.opnsense.home.arpa",
+    "console.roku.enp1s0.opnsense.home.arpa@roku.enp1s0.opnsense.home.arpa",
     "llama.orthanc.enp1s0.opnsense.home.arpa@orthanc.enp1s0.opnsense.home.arpa",
     "s3.esxi.enp1s0.opnsense.home.arpa@esxi.enp1s0.opnsense.home.arpa"
   ],
@@ -50,8 +54,8 @@
     "m5_for([SITE], [SITE=_gateway.home.arpa,], SEC_CERTBOT_SITES)"
   ],
   "SEC_OPENVPN_REMOTES": [
-    "pfsense.enp1s0.pfsense.home.arpa@m5_literal([SEC_PFSENSE_DOMAIN])",
-    "droplet.w-0.droplet.home.arpa@m5_literal([SEC_DROPLET_DOMAIN])"
+    "droplet.o-udp0.droplet.home.arpa@m5_literal([ENV_DROPLET_DOMAIN])",
+    "pfsense.o-udp0.pfsense.home.arpa@m5_literal([SEC_PFSENSE_DOMAIN])"
   ],
   "SEC_OVPN_SERVER_NAME": "SEC_WG_SERVER_NAME",
   "SEC_PUBLIC_SITES": ["s3.*"],

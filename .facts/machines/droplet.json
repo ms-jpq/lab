@@ -1,7 +1,7 @@
 {
   "ENV_BTRFS_MNTS": [],
   "ENV_INDEX": [],
-  "ENV_INTERNAL_FQDN": "droplet.w-0.droplet.home.arpa",
+  "ENV_INTERNAL_FQDN": "droplet.o-udp0.droplet.home.arpa",
   "ENV_IP_RESERVE": ["172.16.0.0/12"],
   "ENV_K3S_CLUSTER": "karazhan",
   "ENV_K3S_DATASTORE_ENDPOINT": "",

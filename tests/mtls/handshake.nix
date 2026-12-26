@@ -8,7 +8,6 @@ let
     root = ../..;
     fileset = pkgs.lib.fileset.unions [
       ../../packages/console/etc/local/default/console.mtls-server.env
-      ../../packages/http-gateway/etc/local/default/http-gateway.mtls-client.env
       ../../packages/journal-remote/etc/local/default/journal-remote.mtls-client.env
       ../../packages/journald/etc/local/default/journald.mtls-server.env
       ../../packages/llama-cpp/etc/local/default/llama-cpp.mtls-server.env
@@ -23,10 +22,9 @@ let
     m4 --prefix-builtins --fatal-warnings \
       -DENV_INTERNAL_FQDN=${fqdn} \
       -DENV_MTLS_MODE=peer \
-      -DENV_MACHINES=peer.lan.router,remote.lan.router \
       -DENV_JOURNAL_HOSTS=remote.lan.router.home.arpa \
       -DENV_PROMETHEUS_HOSTS=${fqdn},ENV_JOURNAL_HOSTS \
-      -DENV_MTLS_CLIENTS=llama.remote.example.org@127.0.0.2 \
+      -DENV_MTLS_CLIENTS=console.remote.lan.router.home.arpa@127.0.0.2,llama.remote.example.org@127.0.0.2 \
       ${../../packages/unix/lib/libexec/m4}/prelude.m4 \
       ${../../packages/mtls/etc/local/nginx/stream.d/1-mtls.m4.nginx} > "$out"
     substituteInPlace "$out" --replace-fail '[::]:8443' '127.0.0.1:8443' --replace-fail 'ipv6only=off' ""

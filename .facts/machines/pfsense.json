@@ -2,11 +2,12 @@
   "ENV_DDNS_TYPE": "nat",
   "ENV_HOST_FORWARD_LIST": [],
   "ENV_INDEX": ["/die/die/die"],
-  "ENV_INTERNAL_FQDN": "pfsense.enp1s0.pfsense.home.arpa",
+  "ENV_INTERNAL_FQDN": "pfsense.o-udp0.pfsense.home.arpa",
   "ENV_IP_RESERVE": ["10.0.0.0/8", "172.17.0.0/16"],
   "ENV_LAN_IFS": ["enp1s0"],
-  "ENV_MACHINES": ["freenas.enp1s0.pfsense", "pfsense.enp1s0.pfsense"],
+  "ENV_MACHINES": ["freenas.enp1s0.pfsense", "pfsense.o-udp0.pfsense"],
   "ENV_MTLS_CLIENTS": [
+    "console.freenas.enp1s0.pfsense.home.arpa@freenas.enp1s0.pfsense.home.arpa",
     "otlp.freenas.enp1s0.pfsense.home.arpa@freenas.enp1s0.pfsense.home.arpa",
     "pgbouncer.freenas.enp1s0.pfsense.home.arpa@freenas.enp1s0.pfsense.home.arpa",
     "s3.freenas.enp1s0.pfsense.home.arpa@freenas.enp1s0.pfsense.home.arpa"
@@ -29,8 +30,8 @@
     "m5_for([MACH], [MACH.SEC_TLD=_gateway.home.arpa,], ENV_MACHINES)"
   ],
   "SEC_OPENVPN_REMOTES": [
-    "opnsense.enp1s0.opnsense.home.arpa@m5_literal([SEC_OPNSENSE_DOMAIN])",
-    "droplet.w-0.droplet.home.arpa@m5_literal([SEC_DROPLET_DOMAIN])"
+    "opnsense.o-udp0.opnsense.home.arpa@m5_literal([SEC_OPNSENSE_DOMAIN])",
+    "droplet.o-udp0.droplet.home.arpa@m5_literal([ENV_DROPLET_DOMAIN])"
   ],
   "SEC_OVPN_SERVER_NAME": "SEC_WG_SERVER_NAME",
   "SEC_PUBLIC_SITES": ["otlp.*", "s3.*"],
