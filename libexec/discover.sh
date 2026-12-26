@@ -20,11 +20,11 @@ printf -- '%s\n' "${ENV_HARDWARE_NIX:-}" > "$DIR/hardware-configuration.copy.nix
 
 shopt -u failglob
 for LINK in machines/"$MACHINE"/etc/local/credentials/'!'*.asc; do
-  DST="$(realpath -m -- "$LINK")"
-  SRC=".facts/$(basename -- "$DST" .asc)"
+  TARGET="$(realpath -m --relative-to=.encrypted -- "$LINK")"
+  SRC=".facts/${TARGET%%/*}/$(basename -- "$TARGET" .asc)"
+  DST=".encrypted/$TARGET"
 
   if [[ -f $SRC ]] || ! [[ -f $DST ]]; then
-    mkdir -p -- "${DST%/*}"
-    ./libexec/compare-hash-swap.sh "${DST%/*}" "$DST" gpg --batch --default-recipient-self --armor --encrypt < "$SRC"
+    ./libexec/encrypt.sh "$DST" < "$SRC"
   fi
 done
