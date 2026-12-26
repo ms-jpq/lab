@@ -17,33 +17,4 @@ for FILE in "$@"; do
   ARGS+=(--rawfile "$((INDEX++))" "$FILE")
 done
 
-IFS= read -r -d '' -- JQ << 'JQ' || true
-($release + "-secrets") as $secret |
-[$ARGS.named[range($count) | tostring] | select(length > 0)] | join("\n---\n") |
-
-if length > 0 then
-  "---",
-  {
-    apiVersion: "v1",
-    kind: "Secret",
-    metadata: {namespace: $namespace, name: $secret},
-    data: {"secrets.yaml": ({secrets: .} | tojson | @base64)}
-  }
-else
-  empty
-end,
-"---",
-{
-  apiVersion: "helm.cattle.io/v1",
-  kind: "HelmChart",
-  metadata: {namespace: $namespace, name: $release},
-  spec: {
-    chartContent: $chart,
-    targetNamespace: $namespace,
-    failurePolicy: "abort",
-    valuesSecrets: [select(length > 0) | {name: $secret, keys: ["secrets.yaml"]}]
-  }
-}
-JQ
-
-exec -- jq -e --null-input --raw-output --arg namespace "$NAMESPACE" --arg release "$RELEASE" --arg chart "$CHART" "${ARGS[@]}" "$JQ"
+exec -- jq -e --null-input --raw-output --arg namespace "$NAMESPACE" --arg release "$RELEASE" --arg chart "$CHART" "${ARGS[@]}" --from-file "$BOOTSTRAP/shard-secrets.jq"
