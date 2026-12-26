@@ -22,9 +22,12 @@ Environment              = IGNORE_EXTERNAL=0
 ExecSearchPath           = %t/current-system/sw/bin
 EnvironmentFile          = -%E/local/default/%I.ip.env
 
+EnvironmentFile          = %E/local/default/vnet.ip-reserve.env
+Environment              = IPV4_RESERVE=
+
 ExecStartPre             = flock -- ${LOCK} find ${LOCK} -maxdepth 1 -name '*.cache.env' -not -newermt '${TTL} seconds ago' -delete
 
-ExecStart                = flock -- ${LOCK} compare-time-swap.sh ${TTL} ${LOCK}/${IFACE}.cache.env env -- LOCKED=1 %t/current-system/sw/lib/libexec/vnet/ipalloc.sh ${LOCK} %E/local/default ${IFACE} ${IPV4_PREFIX} ${IGNORE_EXTERNAL}
+ExecStart                = flock -- ${LOCK} compare-time-swap.sh ${TTL} ${LOCK}/${IFACE}.cache.env env -- LOCKED=1 %t/current-system/sw/lib/libexec/vnet/ipalloc.sh ${LOCK} %E/local/default ${IFACE} ${IPV4_RESERVE} ${IPV4_PREFIX} ${IGNORE_EXTERNAL}
 
 ExecStartPost            = flock -- ${LOCK} mv -f -- ${LOCK}/${IFACE}.cache.env ${LOCK}/${IFACE}.env
 

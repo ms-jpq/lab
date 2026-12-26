@@ -7,8 +7,9 @@ shopt -u failglob
 RUN="$1"
 DEFAULTS="$2"
 IFACE="$3"
-IPV4_PREFIX="$4"
-IGNORE_EXTERNAL="$5"
+IPV4_RESERVE="$4"
+IPV4_PREFIX="$5"
+IGNORE_EXTERNAL="$6"
 RECORD="$RUN/$IFACE.env"
 
 if [[ -z ${LOCKED:-} ]]; then
@@ -46,7 +47,11 @@ for ROUTE in "${N[@]}"; do
   fi
 done
 
-IPV4_IF="$("${0%/*}/ip4alloc.py" --no "${NOPE[@]}" -- "$IPV4_PREFIX")"
+ALLOC=("${0%/*}/ip4alloc.py")
+if [[ -n $IPV4_RESERVE ]]; then
+  ALLOC+=(--reservoir "$IPV4_RESERVE")
+fi
+IPV4_IF="$("${ALLOC[@]}" --no "${NOPE[@]}" -- "$IPV4_PREFIX")"
 IPV4_ADDR="${IPV4_IF%%/*}"
 
 IPV6_ULA="$("${0%/*}/ula48.sh")"

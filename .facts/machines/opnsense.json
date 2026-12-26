@@ -19,7 +19,7 @@
     "freenas.enp1s0.pfsense/youtube-dl"
   ],
   "ENV_INTERNAL_FQDN": "opnsense.o-udp0.opnsense.home.arpa",
-  "ENV_IP_RESERVE": ["10.0.0.0/8", "172.16.0.0/16"],
+  "ENV_IPV4_RESERVE": "10.255.0.0/20",
   "ENV_LAN_IFS": ["enp1s0"],
   "ENV_MACHINES": [
     "droplet.o-udp0.droplet",

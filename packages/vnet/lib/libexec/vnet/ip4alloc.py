@@ -9,15 +9,16 @@ from sys import exit, stderr, stdout
 
 
 def _sort(networks: Iterable[IPv4Network]) -> Sequence[IPv4Network]:
-    return sorted(
-        collapse_addresses(networks),
-        key=lambda n: (n.num_addresses, n.broadcast_address),
-    )
+    return sorted(networks, key=lambda n: (n.num_addresses, n.broadcast_address))
+
+
+def _pool(networks: Iterable[IPv4Network]) -> Sequence[IPv4Network]:
+    return _sort(collapse_addresses(networks))
 
 
 def _rm(networks: Iterable[IPv4Network], net: IPv4Network) -> Iterator[IPv4Network]:
     def cont() -> Iterator[IPv4Network]:
-        for network in _sort(networks):
+        for network in _pool(networks):
             if network.supernet_of(net):
                 yield from network.address_exclude(net)
             elif network.overlaps(net) or net.overlaps(network):
@@ -31,9 +32,9 @@ def _rm(networks: Iterable[IPv4Network], net: IPv4Network) -> Iterator[IPv4Netwo
 def _rm_r(
     reservoir: Iterable[IPv4Network], drain: Iterable[IPv4Interface]
 ) -> Sequence[IPv4Network]:
-    sink = _sort(iface.network for iface in drain)
+    sink = _pool(iface.network for iface in drain)
     it = reduce(_rm, sink, reservoir)
-    return _sort(it)
+    return _pool(it)
 
 
 def _split(
@@ -50,7 +51,7 @@ def _split(
 def _splits(
     networks: Iterable[IPv4Network], prefixes: Sequence[int]
 ) -> tuple[Sequence[IPv4Network], Sequence[IPv4Network]]:
-    reservoir = _sort(networks)
+    reservoir = _pool(networks)
 
     def cont() -> Iterator[IPv4Network]:
         nonlocal reservoir
@@ -71,7 +72,7 @@ def _splits(
                         found = True
                         yield net
 
-            reservoir = _sort(acc)
+            reservoir = _pool(acc)
             acc = []
 
     return _sort(cont()), reservoir
