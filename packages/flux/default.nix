@@ -24,7 +24,7 @@ in
     inherit pkgs vars;
     src = builtins.path {
       path = src;
-      filter = path: _: baseNameOf path != "bootstrap.m4.yml";
+      filter = path: _: !(pkgs.lib.hasSuffix ".m4.yml" path);
     };
     outputFile = bootstrap;
     nativeBuildInputs = with pkgs; [
@@ -48,7 +48,7 @@ in
       {
         printf -- '%s\n' "$FACTS"
         printf -- '%s\n' "SEC_FLUX_SOPS_AGE_KEY=$AGE_KEY"
-      } | ${renderer}/packages/unix/lib/libexec/m4/m4.sh ${./bootstrap.m4.yml}
+      } | ${renderer}/packages/unix/lib/libexec/m4/m4.sh ${./bootstrap.m4.yml} ${./bootstrap.sec.m4.yml}
     '';
   };
 }

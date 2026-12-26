@@ -1,55 +1,34 @@
 ---
-apiVersion: v1
-kind: List
-items:
-  - apiVersion: v1
-    kind: Secret
-    metadata:
-      name: &secret-s3 flux-s3
-      namespace: &namespace flux-system
-    data:
-      accesskey: "m5_literal([SEC_FLUX_RO_AWS_ACCESS_KEY_ID])"
-      secretkey: "m5_literal([SEC_FLUX_RO_AWS_SECRET_ACCESS_KEY])"
-
-  - apiVersion: v1
-    kind: Secret
-    metadata:
-      name: &secret-age sops-age
-      namespace: *namespace
-    data:
-      identity.agekey: "m5_literal([SEC_FLUX_SOPS_AGE_KEY])"
-
-  - apiVersion: source.toolkit.fluxcd.io/v1
-    kind: &source-kind Bucket
-    metadata:
-      name: &cluster m5_literal([ENV_K3S_CLUSTER])
-      namespace: *namespace
-    spec:
-      interval: &interval 1m
-      provider: generic
-      endpoint: m5_literal([SEC_FLUX_K8S_S3_ENDPOINT])
-      bucketName: m5_literal([SEC_FLUX_K8S_S3_BUCKET])
-      prefix: m5_literal([ENV_K3S_CLUSTER])/
-      secretRef:
-        name: *secret-s3
-
-  - apiVersion: kustomize.toolkit.fluxcd.io/v1
-    kind: Kustomization
-    metadata:
-      name: *cluster
-      namespace: *namespace
-      annotations:
-        kustomize.toolkit.fluxcd.io/prune: disabled
-    spec:
-      path: ./m5_literal([ENV_K3S_CLUSTER])
-      interval: *interval
-      prune: true
-      deletionPolicy: Orphan
-      wait: true
-      sourceRef:
-        kind: *source-kind
-        name: *cluster
-      decryption:
-        provider: sops
-        secretRef:
-          name: *secret-age
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  namespace: flux-system
+  name: m5_literal([ENV_K3S_CLUSTER])
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  path: ./m5_literal([ENV_K3S_CLUSTER])
+  interval: 1m
+  prune: true
+  wait: true
+  deletionPolicy: Orphan
+  sourceRef:
+    kind: Bucket
+    name: m5_literal([ENV_K3S_CLUSTER])
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: Bucket
+metadata:
+  namespace: flux-system
+  name: m5_literal([ENV_K3S_CLUSTER])
+spec:
+  interval: 1m
+  endpoint: m5_literal([SEC_FLUX_K8S_S3_ENDPOINT])
+  bucketName: m5_literal([SEC_FLUX_K8S_S3_BUCKET])
+  prefix: m5_literal([ENV_K3S_CLUSTER])/
+  secretRef:
+    name: flux-s3

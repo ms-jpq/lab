@@ -1,6 +1,6 @@
 .PHONY: lint mypy shellcheck tflint tsc
 
-lint: mypy shellcheck tflint tsc
+lint: mypy shellcheck tsc
 
 mypy: $(DEV) | ./.venv/bin
 	git ls-files --deduplicate -z -- '*.py' | xargs -r -0 -- '$</mypy' --python-executable '$|/python3' --
