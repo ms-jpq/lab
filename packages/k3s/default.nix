@@ -30,12 +30,18 @@ in
   nixos = {
     environment.systemPackages = with pkgs; [
       nftables
+      (writeShellScriptBin "k9s" ''
+        export -- KUBECONFIG="''${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
+        exec -- ${k9s}/bin/k9s --logoless "$@"
+      '')
     ];
 
-    users.groups.k3s-socks = { };
-    users.users.k3s-socks = {
-      isSystemUser = true;
-      group = "k3s-socks";
+    users = {
+      groups.k3s-socks = { };
+      users.k3s-socks = {
+        isSystemUser = true;
+        group = "k3s-socks";
+      };
     };
 
     services.k3s = {
