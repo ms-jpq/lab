@@ -8,34 +8,32 @@ NAMESPACE="$2"
 shift -- 2
 COMPOSE="$DIR/docker-compose.yml"
 export -- COMPOSE_PROJECT_NAME="$NAMESPACE"
-printf -- '%s\n' "@ $NAMESPACE" >&2
-
-YQ=(./var/nix/bin/gojq --yaml-input --yaml-output --arg namespace "$NAMESPACE" --arg uuid "$(uuidgen)")
 
 read -r -d '' -- JQ_COMPOSE <<- 'JQ' || true
 (.services[].environment | select(type == "object")) |=
   with_entries(if .value == null and env[.key] != null then .value = $uuid else . end)
 JQ
 
-"${YQ[@]}" "$JQ_COMPOSE" < "$COMPOSE" > "$DIR/kompose.yml"
-
+YQ=(./var/nix/bin/gojq --yaml-input --yaml-output --arg namespace "$NAMESPACE" --arg uuid "$(uuidgen)")
 KOMPOSE=(
-  ./var/nix/bin/kompose convert
+  env -C "$DIR" -- "$PWD/var/nix/bin/kompose" convert
   --stdout
   --with-kompose-annotation=false
   --generate-network-policies
   --service-group-mode label
   --namespace "$NAMESPACE"
-  --file "$DIR/kompose.yml"
+  --file -
 )
-
 SECRETS=("${YQ[@]}" --slurp --library-path ./k8s/libexec --from-file ./k8s/libexec/secrets.jq)
 KUSTOMIZE=(./var/nix/bin/kustomize build --load-restrictor LoadRestrictionsNone -- ./k8s/kustomize)
-"${KOMPOSE[@]}" | "${SECRETS[@]}" | "${KUSTOMIZE[@]}"
 
-./var/nix/bin/envsubst < ./k8s/traefik-policy.k8s.yml
-./var/nix/bin/gojq --yaml-input --raw-output '.["x-networkpolicy"][]?' "$COMPOSE" | while IFS= read -r -- PEER; do
-  PEER="$PEER" ./var/nix/bin/envsubst < ./k8s/peer.k8s.yml
-done
-printf -- '%s\n' '---'
-"${YQ[@]}" '.["x-k8s"][]?' < "$COMPOSE" | ./var/nix/bin/envsubst
+printf -- '%s\n' "@ $NAMESPACE" >&2
+{
+  "${YQ[@]}" "$JQ_COMPOSE" < "$COMPOSE" | "${KOMPOSE[@]}" | "${SECRETS[@]}" | "${KUSTOMIZE[@]}"
+  ./var/nix/bin/envsubst < ./k8s/traefik-policy.k8s.yml
+  ./var/nix/bin/gojq --yaml-input --raw-output '.["x-networkpolicy"][]?' "$COMPOSE" | while IFS= read -r -- PEER; do
+    PEER="$PEER" ./var/nix/bin/envsubst < ./k8s/peer.k8s.yml
+  done
+  printf -- '%s\n' '---'
+  "${YQ[@]}" '.["x-k8s"][]?' < "$COMPOSE" | ./var/nix/bin/envsubst
+}

@@ -1,1 +1,1 @@
-../../packages/flux/share/bootstrap/init.sec.m4.yml
+../../packages/flux/share/bootstrap/etc/local/credentials/init.sec.m4.yml

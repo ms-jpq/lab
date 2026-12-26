@@ -2,7 +2,9 @@
 cluster-init: true
 cluster-cidr: m5_literal([ENV_K3S_POD_CIDR_V6]),m5_literal([ENV_K3S_POD_CIDR_V4])
 service-cidr: m5_literal([ENV_K3S_SERVICE_CIDR_V6]),m5_literal([ENV_K3S_SERVICE_CIDR_V4])
-kubelet-arg: "node-ip=::"
+kubelet-arg:
+  - "node-ip=::"
+  - seccomp-default=true
 bind-address: "::"
 flannel-ipv6-masq: true
 secrets-encryption: true

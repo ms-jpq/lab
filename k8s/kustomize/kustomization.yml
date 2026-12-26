@@ -22,12 +22,24 @@ patches:
       - op: add
         path: /spec/template/spec/enableServiceLinks
         value: false
+  - target:
+      kind: Deployment|StatefulSet
+    patch: |-
+      - op: add
+        path: /spec/revisionHistoryLimit
+        value: 3
   - target: &cronjobs
       kind: CronJob
     patch: |-
       - op: add
         path: /spec/jobTemplate/spec/template/spec/enableServiceLinks
         value: false
+      - op: add
+        path: /spec/successfulJobsHistoryLimit
+        value: 2
+      - op: add
+        path: /spec/failedJobsHistoryLimit
+        value: 3
 replacements:
   - sourceValue: Always
     targets:

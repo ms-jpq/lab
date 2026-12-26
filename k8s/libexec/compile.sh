@@ -17,6 +17,10 @@ FACTS="$TMP/facts.env"
 CREDENTIALS='*/@(.env|*.sec.*)'
 
 export -- SOPS_AGE_RECIPIENTS
+export -- HELM_CACHE_HOME="$PWD/var/helm/cache"
+export -- HELM_CONFIG_HOME="$PWD/var/helm/config"
+export -- HELM_DATA_HOME="$PWD/var/helm/data"
+
 case "$MODE" in
 compile)
   SOPS_AGE_RECIPIENTS="$(./var/nix/bin/gpg --batch --quiet --decrypt -- ".encrypted/$CLUSTER.sops.agekey.asc" | ./var/nix/bin/age-keygen -y)"
@@ -37,7 +41,7 @@ compile)
 
   {
     find "$TMP/$CLUSTER" -mindepth 2 -maxdepth 2 -name docker-compose.yml -print0
-    printf -- '%s\0' "$TMP/k8sinfra"/*.yaml "$TMP/k8sinfra"/*/kustomization.yaml "$TMP/k8sinfra"/*/Chart.yaml
+    printf -- '%s\0' "$TMP/k8sinfra"/*/kustomization.yaml "$TMP/k8sinfra"/*/Chart.yaml
   } | "${XARGS[@]}" release-one "${ARGS[@]}"
   ;;
 prep-compose)
@@ -57,13 +61,12 @@ release-one)
   DIR="${1%/*}"
   APP="${DIR##*/}"
   YQ=(./var/nix/bin/gojq --yaml-input --raw-output)
-  COMPACT=("${YQ[@]}" --compact-output)
-  RESOURCES='.'
+  COMPACT=("${YQ[@]}" --compact-output 'select(. != null) | "---", .')
 
   case "$FILE" in
   docker-compose.yml)
     APP="komposed-$APP"
-    RENDER=(env -i PATH="$PATH" ./var/nix/bin/denv -- "$DIR/.env" ./k8s/libexec/kompose.sh "$DIR" "$APP")
+    RENDER=(env -i PATH="$PATH" ./var/nix/bin/denv -- "$DIR/.env" ./k8s/libexec/compose.sh "$DIR" "$APP")
     ;;
   kustomization.yaml)
     RENDER=(./var/nix/bin/kustomize build "$DIR")
@@ -71,18 +74,6 @@ release-one)
   Chart.yaml)
     ./var/nix/bin/helm dependency build "$DIR" >&2
     RENDER=(./var/nix/bin/helm template --include-crds --namespace "$APP" --values "$DIR/values.yaml" -- "$APP" "$DIR")
-    COMPACT+=(--slurp --arg ns "$APP")
-
-    read -r -d '' RESOURCES << 'JQ' || true
-.[],
-(select(any(.[]; .metadata.namespace == $ns))
- | select(any(.[]; .kind == "Namespace" and .metadata.name == $ns) | not)
- | {apiVersion: "v1", kind: "Namespace", metadata: {name: $ns}})
-JQ
-    ;;
-  *.yaml)
-    APP="${FILE%.yaml}"
-    RENDER=(cat -- "$1")
     ;;
   *)
     set -x
@@ -90,7 +81,6 @@ JQ
     ;;
   esac
 
-  COMPACT+=("($RESOURCES) | select(. != null) | \"---\", .")
   RELEASE=(./packages/flux/share/bootstrap/helm-release.sh kube-system "$APP")
 
   "${RENDER[@]}" | "${COMPACT[@]}" | "${RELEASE[@]}" | "${YQ[@]}" '.kind + "\t" + tojson' | while IFS=$'\t' read -r -- KIND OBJECT; do
