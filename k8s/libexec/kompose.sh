@@ -3,16 +3,14 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-TMP="$1"
-DIR="$2"
-NAMESPACE="$3"
-shift -- 3
+DIR="$1"
+NAMESPACE="$2"
+shift -- 2
 COMPOSE="$DIR/docker-compose.yml"
 export -- COMPOSE_PROJECT_NAME="$NAMESPACE"
 printf -- '%s\n' "@ $NAMESPACE" >&2
 
 HASH="$(find "$DIR" -type f -exec cat -- '{}' + | b3sum --no-names --length 32 --)"
-KEEL="$(< "$TMP/k8sinfra/keel/annotations.json")"
 YQ=(./var/nix/bin/gojq --yaml-input --yaml-output --arg namespace "$NAMESPACE" --arg uuid "$(uuidgen)")
 
 read -r -d '' -- JQ_COMPOSE <<- 'JQ' || true
@@ -32,11 +30,12 @@ KOMPOSE=(
   --file "$DIR/kompose.yml"
 )
 
-printf -- '%s\n' '---'
-"${KOMPOSE[@]}" | "${YQ[@]}" --slurp --argjson keel "$KEEL" --arg hash "$HASH" --from-file ./k8s/libexec/kompose.jq
+SECRETS=("${YQ[@]}" --slurp --arg hash "$HASH" --from-file ./k8s/libexec/secrets.jq)
+"${KOMPOSE[@]}" | "${SECRETS[@]}" | ./var/nix/bin/kustomize build --load-restrictor LoadRestrictionsNone ./k8s/kustomize
 
-{
-  cat -- ./k8s/networkpolicy.k8s.yml
-  printf -- '%s\n' '---'
-  "${YQ[@]}" --from-file ./k8s/libexec/extras.jq < "$COMPOSE"
-} | ./var/nix/bin/envsubst
+./var/nix/bin/envsubst < ./k8s/networkpolicy.k8s.yml
+./var/nix/bin/gojq --yaml-input --raw-output '.["x-networkpolicy"][]?' "$COMPOSE" | while IFS= read -r -- PEER; do
+  PEER="$PEER" ./var/nix/bin/envsubst < ./k8s/peer.k8s.yml
+done
+printf -- '%s\n' '---'
+"${YQ[@]}" '.["x-k8s"][]?' < "$COMPOSE" | ./var/nix/bin/envsubst

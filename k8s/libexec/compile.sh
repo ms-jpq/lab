@@ -63,7 +63,7 @@ release-one)
   case "$FILE" in
   docker-compose.yml)
     APP="komposed-$APP"
-    RENDER=(env -i PATH="$PATH" ./var/nix/bin/denv -- "$DIR/.env" ./k8s/libexec/kompose.sh "$TMP" "$DIR" "$APP")
+    RENDER=(env -i PATH="$PATH" ./var/nix/bin/denv -- "$DIR/.env" ./k8s/libexec/kompose.sh "$DIR" "$APP")
     ;;
   kustomization.yaml)
     RENDER=(./var/nix/bin/kustomize build "$DIR")
