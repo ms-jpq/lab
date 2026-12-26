@@ -23,9 +23,8 @@
       pkgs,
       vars,
       name,
-      outputFile,
       runtimeInputs,
-      shellSnippet,
+      shellSnippets,
     }:
     pkgs.writeShellApplication {
       inherit name;
@@ -38,19 +37,23 @@
         set -Eeuo pipefail
         shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-        DST=.encrypted/${outputFile}.asc
-        if [[ -f $DST ]]; then
-          exit 0
-        fi
+        ${pkgs.lib.concatMapAttrsStringSep "\n" (fileName: snippet: ''
+          (
+            DST=".encrypted/${fileName}.asc"
+            if [[ -f $DST ]]; then
+              exit 0
+            fi
 
-        WORK="$(mktemp -d)"
-        trap 'rm -fr -- "$WORK"' EXIT
+            WORK="$(mktemp -d)"
+            trap 'rm -fr -- "$WORK"' EXIT
 
-        {
-          ${shellSnippet { out = "$WORK"; }}
-        } | ${vars.shell.gpgEncrypt} > "$WORK/encrypted.asc"
+            {
+              ${snippet { out = "$WORK"; }}
+            } | ${vars.shell.gpgEncrypt} > "$WORK/encrypted.asc"
 
-        mv --no-clobber -- "$WORK/encrypted.asc" "$DST"
+            mv --no-clobber -- "$WORK/encrypted.asc" "$DST"
+          )
+        '') shellSnippets}
       '';
     };
 
@@ -59,9 +62,8 @@
       pkgs,
       src,
       vars,
-      outputFile,
       nativeBuildInputs,
-      shellSnippet,
+      shellSnippets,
     }:
     pkgs.runCommand "${baseNameOf src}-${vars.machine}"
       {
@@ -77,13 +79,15 @@
         shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
         mkdir -p -- "$out/etc/local/credentials"
-        {
-          ${shellSnippet { out = "$out"; }}
-        } > ./credential
+        ${pkgs.lib.concatMapAttrsStringSep "\n" (fileName: snippet: ''
+          (
+            ${snippet { out = "$out"; }}
+          ) > ./credential
 
-        DST="$out/etc/local/credentials/${outputFile}.age"
-        ${vars.shell.ageEncrypt} < ./credential > "$DST"
-        b3sum --no-names < ./credential > "$DST.hash"
+          DST="$out/etc/local/credentials/${fileName}.age"
+          ${vars.shell.ageEncrypt} < ./credential > "$DST"
+          b3sum --no-names < ./credential > "$DST.hash"
+        '') shellSnippets}
 
         (
           umask 000

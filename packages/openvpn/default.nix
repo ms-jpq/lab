@@ -26,15 +26,13 @@ in
   passthru.init-tls-crypt = utils.initSharedLocalSecret {
     inherit pkgs vars;
     name = "ovpn-tls-crypt";
-    outputFile = key;
     runtimeInputs = [ pkgs.openvpn ];
-    shellSnippet = _: "openvpn --genkey tls-crypt";
+    shellSnippets.${key} = _: "openvpn --genkey tls-crypt";
   };
 
   out = utils.ageEncrypt {
     inherit pkgs src vars;
-    outputFile = key;
     nativeBuildInputs = [ ];
-    shellSnippet = _: "${vars.shell.gpgDecrypt} < ${vars.encrypted}/${key}.asc";
+    shellSnippets.${key} = _: "${vars.shell.gpgDecrypt} < ${vars.encrypted}/${key}.asc";
   };
 }

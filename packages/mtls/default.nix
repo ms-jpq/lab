@@ -31,24 +31,22 @@ in
   passthru.init-mtls-ca = utils.initSharedLocalSecret {
     inherit pkgs vars;
     name = "mtls-ca";
-    outputFile = "mtls.ca.pem";
     runtimeInputs = with pkgs; [
       openssl
       util-linux
     ];
-    shellSnippet =
-      { out }:
-      ''${localCert} --mode ca --name lab --out-cert "${out}/ca.crt" --out-key "${out}/ca.key" --out-pem /dev/stdout'';
+    shellSnippets."mtls.ca.pem" = { out }: ''
+      ${localCert} --mode ca --name lab --out-cert "${out}/ca.crt" --out-key "${out}/ca.key" --out-pem /dev/stdout
+    '';
   };
 
   out = utils.ageEncrypt {
     inherit pkgs src vars;
-    outputFile = "mtls.pem";
     nativeBuildInputs = with pkgs; [
       openssl
       util-linux
     ];
-    shellSnippet = { out }: ''
+    shellSnippets."mtls.pem" = { out }: ''
       FACTS="$(${vars.shell.decryptFacts} | grep -E '^ENV_(INTERNAL_FQDN|MTLS_MODE)=')"
       FQDN="$(sed -E -n 's/^ENV_INTERNAL_FQDN=//p' <<< "$FACTS")"
       MODE="$(sed -E -n 's/^ENV_MTLS_MODE=//p' <<< "$FACTS")"
