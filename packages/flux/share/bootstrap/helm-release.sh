@@ -31,19 +31,19 @@ if length > 0 then
 else
   empty
 end,
-  "---",
-  {
-    apiVersion: "helm.cattle.io/v1",
-    kind: "HelmChart",
-    metadata: {namespace: $namespace, name: $release},
-    spec: {
-      chartContent: $chart,
-      targetNamespace: $namespace,
-      failurePolicy: "abort",
-      valuesSecrets: [select(length > 0) | {name: $secret, keys: ["secrets.yaml"]}],
-      valuesContent: ({public: $public} | tojson)
-    }
+"---",
+{
+  apiVersion: "helm.cattle.io/v1",
+  kind: "HelmChart",
+  metadata: {namespace: $namespace, name: $release},
+  spec: {
+    chartContent: $chart,
+    targetNamespace: $namespace,
+    failurePolicy: "abort",
+    valuesSecrets: [select(length > 0) | {name: $secret, keys: ["secrets.yaml"]}],
+    valuesContent: ({public: $public} | tojson)
   }
+}
 JQ
 
 exec -- jq -e --raw-input --slurp --raw-output --arg namespace "$NAMESPACE" --arg release "$RELEASE" --arg chart "$CHART" "${ARGS[@]}" "$JQ"
