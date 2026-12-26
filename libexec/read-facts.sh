@@ -9,8 +9,8 @@ if [[ -s $BASE.json ]]; then
   jq --raw-output 'to_entries[] | "\(.key)=\(.value | if type == "array" then join(",") else . end)"' < "$BASE.json"
 fi
 if [[ -s $BASE.local.env ]]; then
-  sed -E -n -e '/^ENV_/p' < "$BASE.local.env"
+  awk '/^ENV_/' < "$BASE.local.env"
 fi
 if [[ -s $BASE.env ]]; then
-  sed -E -n -e '/^SEC_/p' < "$BASE.env"
+  awk '/^SEC_/' < "$BASE.env"
 fi

@@ -37,6 +37,7 @@
     "s3.esxi.enp1s0.opnsense.home.arpa@esxi.enp1s0.opnsense.home.arpa"
   ],
   "ENV_MTLS_MODE": "peer",
+  "ENV_OPENVPN_QUARANTINE": ["droplet"],
   "ENV_OVPN_TCP_CLIENT_PORT": 1194,
   "ENV_WAN_IF": "enp2s0",
   "ENV_WAN_RX_BANDWIDTH": "300M",
