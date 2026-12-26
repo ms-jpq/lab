@@ -16,7 +16,7 @@ in
     inherit pkgs vars;
     name = "flux-sops";
     runtimeInputs = [ pkgs.age ];
-    shellSnippets."\${1:?}.sops.agekey" = _: "age-keygen";
+    shellSnippets."k8s/\${1:?}.sops.agekey" = _: "age-keygen";
   };
 
   out = utils.ageEncrypt {
@@ -39,7 +39,7 @@ in
       "flux-init.yml" = _: ''
         FACTS="$(${vars.shell.decryptFacts})"
         CLUSTER="$(sed -E -n -e 's/^ENV_K3S_CLUSTER=//p' <<< "$FACTS")"
-        AGE_KEY="$(${vars.shell.gpgDecrypt} < "${vars.encrypted}/''${CLUSTER:?}.sops.agekey.asc" | base64 --wrap=0)"
+        AGE_KEY="$(${vars.shell.gpgDecrypt} < "${vars.encrypted}/k8s/''${CLUSTER:?}.sops.agekey.asc" | base64 --wrap=0)"
         M4=(${renderer}/packages/unix/lib/libexec/m4/m4.sh ${./share/bootstrap/etc/local/credentials/init.sec.m4.yml})
 
         printf -- '%s\n' "$FACTS" "SEC_FLUX_SOPS_AGE_KEY=''${AGE_KEY:?}" | "''${M4[@]}" | ${release} flux-init

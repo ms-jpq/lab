@@ -16,7 +16,7 @@ let
     src:
     let
       name = baseNameOf src;
-      facts = lib.importJSON (../../.facts + "/${name}.json");
+      facts = lib.importJSON (../../.facts/machines + "/${name}.json");
       interfaces = lib.filterAttrs (key: _: builtins.match "ENV_.*_IFS?" key != null) facts;
       flags = lib.mapAttrsToList (
         key: value: "-D${key}=${lib.concatStringsSep "," (lib.toList value)}"

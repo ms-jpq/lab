@@ -44,6 +44,7 @@
               exit 0
             fi
 
+            mkdir -p -- "''${DST%/*}"
             WORK="$(mktemp -d)"
             trap 'rm -fr -- "$WORK"' EXIT
 
