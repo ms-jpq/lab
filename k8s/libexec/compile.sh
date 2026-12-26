@@ -5,75 +5,76 @@ shopt -s inherit_errexit
 
 cd -- "${0%/*}/../.."
 
-MODE="$1"
-CLUSTER="$2"
-TMP="$3"
-DST="$4"
-shift -- 4
+CLUSTER="$1"
+TMP="$2"
+DST="$3"
+shift -- 3
 
-XARGS=(xargs --null --no-run-if-empty --max-args=1 --max-procs=0 --)
 FACTS="$TMP/facts.env"
-CREDENTIALS='*/@(.env|*.sec.*)'
+XARGS=(xargs --null --no-run-if-empty --max-args=1 --max-procs=0 --)
+YQ=(./var/nix/bin/gojq --yaml-input --raw-output)
+TEMPLATES=(./libexec/render.sh --mode render --pubkey "" --credentials '*/@(.env|*.sec.*)' --facts "$FACTS")
+RELEASE=(./packages/flux/share/bootstrap/helm-release.sh flux-system root)
 
-export -- SOPS_AGE_RECIPIENTS
 export -- HELM_CACHE_HOME="$PWD/var/helm/cache"
 export -- HELM_CONFIG_HOME="$PWD/var/helm/config"
 export -- HELM_DATA_HOME="$PWD/var/helm/data"
 
-case "$MODE" in
-compile)
-  SOPS_AGE_RECIPIENTS="$(./var/nix/bin/gpg --batch --quiet --decrypt -- ".encrypted/$CLUSTER.sops.agekey.asc" | ./var/nix/bin/age-keygen -y)"
+export -- SOPS_AGE_RECIPIENTS
+SOPS_AGE_RECIPIENTS="$(./var/nix/bin/gpg --batch --quiet --decrypt -- ".encrypted/$CLUSTER.sops.agekey.asc" | ./var/nix/bin/age-keygen -y)"
 
-  mkdir -- "$TMP/$CLUSTER"
-  {
-    ./libexec/read-facts.sh "./.facts/$CLUSTER.k8s"
-    printf -- 'ENV_K3S_CLUSTER=%s\n' "$CLUSTER"
-  } > "$FACTS"
+mkdir -- "$TMP/$CLUSTER"
+{
+  ./libexec/read-facts.sh "./.facts/$CLUSTER.k8s"
+  printf -- 'ENV_K3S_CLUSTER=%s\n' "$CLUSTER"
+} > "$FACTS"
 
-  cp -R --dereference -- ./k8sinfra "$TMP/k8sinfra"
-  ./libexec/render.sh --mode render --src ./k8sinfra --dst "$TMP/k8sinfra" --pubkey "" --credentials "$CREDENTIALS" --facts "$FACTS"
+cp -R --dereference -- ./k8sinfra "$TMP/k8sinfra"
+"${TEMPLATES[@]}" --src ./k8sinfra --dst "$TMP/k8sinfra"
 
-  find "./clusters/$CLUSTER" -mindepth 1 -maxdepth 1 -type d -print0 | "${XARGS[@]}" ./k8s/libexec/compose.sh prep "$CLUSTER" "$TMP"
-  ./libexec/render.sh --mode render --src "./clusters/$CLUSTER" --dst "$TMP/$CLUSTER" --pubkey "" --credentials "$CREDENTIALS" --facts "$FACTS"
+find "./clusters/$CLUSTER" -mindepth 1 -maxdepth 1 -type d -print0 | "${XARGS[@]}" ./k8s/libexec/compose.sh prep "$CLUSTER" "$TMP"
+"${TEMPLATES[@]}" --src "./clusters/$CLUSTER" --dst "$TMP/$CLUSTER"
 
-  find "$TMP/$CLUSTER" "$TMP/k8sinfra" -mindepth 2 -maxdepth 2 '(' -name docker-compose.yml -or -name kustomization.yaml -or -name Chart.yaml ')' -print0 | "${XARGS[@]}" ./k8s/libexec/compile.sh release-one "$CLUSTER" "$TMP" "$DST"
-  ;;
-release-one)
-  FILE="${1##*/}"
-  DIR="${1%/*}"
-  APP="${DIR##*/}"
-  YQ=(./var/nix/bin/gojq --yaml-input --raw-output)
-  COMPACT=("${YQ[@]}" --compact-output 'select(. != null) | "---", .')
-  RELEASE=(./packages/flux/share/bootstrap/helm-release.sh kube-system "$APP")
+SHARDS=()
+PIDS=()
+shopt -u failglob
+for FILE in "$TMP"/{"$CLUSTER",k8sinfra}/*/@(docker-compose.yml|kustomization.yaml|Chart.yaml); do
+  DIR="${FILE%/*}"
+  DIR_NAME="${DIR##*/}"
+  # shellcheck disable=SC2312
+  exec {FD}< <(
+    case "${FILE##*/}" in
+    docker-compose.yml)
+      RENDER=(env -i PATH="$PATH" ./var/nix/bin/denv -- "$DIR/.env" ./k8s/libexec/compose.sh render "$DIR" "komposed-$DIR_NAME")
+      ;;
+    kustomization.yaml)
+      RENDER=(./var/nix/bin/kustomize build "$DIR")
+      ;;
+    Chart.yaml)
+      ./var/nix/bin/helm dependency build "$DIR" >&2
+      RENDER=(./var/nix/bin/helm template --include-crds --namespace "$DIR_NAME" --values "$DIR/values.yaml" -- "$DIR_NAME" "$DIR")
+      ;;
+    *)
+      set -x
+      exit 2
+      ;;
+    esac
+    "${RENDER[@]}" | "${YQ[@]}" --compact-output 'select(. != null) | "---", .'
+  )
+  PIDS+=("$!")
+  SHARDS+=("/dev/fd/$FD")
+done
 
-  case "$FILE" in
-  docker-compose.yml)
-    APP="komposed-$APP"
-    RENDER=(env -i PATH="$PATH" ./var/nix/bin/denv -- "$DIR/.env" ./k8s/libexec/compose.sh render "$DIR" "$APP")
-    ;;
-  kustomization.yaml)
-    RENDER=(./var/nix/bin/kustomize build "$DIR")
-    ;;
-  Chart.yaml)
-    ./var/nix/bin/helm dependency build "$DIR" >&2
-    RENDER=(./var/nix/bin/helm template --include-crds --namespace "$APP" --values "$DIR/values.yaml" -- "$APP" "$DIR")
-    ;;
-  *)
-    set -x
-    exit 2
-    ;;
-  esac
+"${RELEASE[@]}" "${SHARDS[@]:?}" < /dev/null | "${YQ[@]}" '.kind + "\t" + tojson' | while IFS=$'\t' read -r -- KIND OBJECT; do
+  printf -- '%s\n' '---'
+  if [[ $KIND == Secret ]]; then
+    printf -- '%s\n' "$OBJECT" | ./var/nix/bin/sops encrypt --input-type json --output-type yaml --encrypted-regex '^data$' -- /dev/stdin
+  else
+    printf -- '%s\n' "$OBJECT"
+  fi
+done > "$TMP/root.yaml"
 
-  "${RENDER[@]}" | "${COMPACT[@]}" | "${RELEASE[@]}" | "${YQ[@]}" '.kind + "\t" + tojson' | while IFS=$'\t' read -r -- KIND OBJECT; do
-    if [[ $KIND == Secret ]]; then
-      printf -- '%s\n' "$OBJECT" | ./var/nix/bin/sops encrypt --input-type json --output-type yaml --encrypted-regex '^data$' -- /dev/stdin
-    else
-      printf -- '---\n%s\n' "$OBJECT"
-    fi
-  done > "$DST/$APP.yaml"
-  ;;
-*)
-  set -x
-  exit 2
-  ;;
-esac
+for PID in "${PIDS[@]}"; do
+  wait "$PID"
+done
+mv -- "$TMP/root.yaml" "$DST/root.yaml"
