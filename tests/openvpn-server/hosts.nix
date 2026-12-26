@@ -179,10 +179,10 @@ in
         "chmod 0644 /etc/local/mtls/ca.crt /run/spot.crt",
         "systemd-creds encrypt --with-key=host --name=spot.ovpn ${profile} /run/spot.cred",
         "systemctl start 1-ovpn-client@spot",
-        "systemctl is-active 1-tun@spot",
-        "test -f /run/systemd/network/0-spot.netdev",
-        "test $(cat /sys/class/net/spot/group) = $(id -g systemd-network)",
-        "ip tuntap show dev spot | grep 'spot: tun'",
+        r"systemctl is-active '1-tun@o\x2dspot'",
+        "test -f /run/systemd/network/0-o-spot.netdev",
+        "test $(cat /sys/class/net/o-spot/group) = $(id -g systemd-network)",
+        "ip tuntap show dev o-spot | grep 'o-spot: tun'",
     )
     after = machine.succeed("systemctl show -p After --value 1-ovpn-reload.path").split()
     assert "1-ovpn-routes.service" not in after
@@ -230,8 +230,8 @@ in
     assert machine.succeed(pid) == before
     machine.fail("systemctl is-active 1-ovpn@tcp.service")
     machine.succeed("systemctl stop 1-ovpn-client@spot")
-    machine.wait_until_succeeds("test ! -e /sys/class/net/spot")
-    machine.wait_until_succeeds("test ! -e /run/systemd/network/0-spot.netdev")
+    machine.wait_until_succeeds("test ! -e /sys/class/net/o-spot")
+    machine.wait_until_succeeds("test ! -e /run/systemd/network/0-o-spot.netdev")
     machine.wait_until_succeeds("test ! -e /run/local/openvpn-server/dnsmasq.d/o-udp0.spot")
     machine.wait_until_succeeds(f'test -z "$({query}{host} A)"')
     with subtest("machine client uses the peer certificate and shared TLS Crypt key"):
@@ -253,13 +253,13 @@ in
         machine.wait_until_succeeds(f"{query}{host} A | grep '^10[.]42[.]0[.]'", timeout=30)
         machine.succeed(
             "systemctl is-active 2-ovpn-client@machine",
-            "systemctl is-active 1-tun@machine",
-            "grep -Fx 'dev machine' /run/local/openvpn-client/machine/mtls-client.ovpn",
+            r"systemctl is-active '1-tun@o\x2dmachine'",
+            "grep -Fx 'dev o-machine' /run/local/openvpn-client/machine/mtls-client.ovpn",
             "grep -Fx 'remote ::1 1194 udp' /run/local/openvpn-client/machine/mtls-client.ovpn",
             "grep -Fx 'verify-x509-name ${server} name' /run/local/openvpn-client/machine/mtls-client.ovpn",
             "systemctl stop 2-ovpn-client@machine",
         )
-        machine.wait_until_succeeds("test ! -e /sys/class/net/machine")
+        machine.wait_until_succeeds("test ! -e /sys/class/net/o-machine")
         machine.fail("systemctl is-active 2-ovpn-client@machine")
         machine.succeed("test ! -e /run/local/openvpn-client/machine/mtls-client.ovpn")
     machine.succeed("systemctl is-active resolver 1-ovpn@udp")

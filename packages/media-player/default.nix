@@ -4,6 +4,7 @@
   ...
 }:
 let
+  utils = import ../utils.nix;
   source = pkgs.lib.cleanSourceWith {
     inherit src;
     filter =
@@ -20,13 +21,16 @@ in
 {
   imports = [ ../media-user ];
 
-  out = pkgs.runCommand "media-player" { nativeBuildInputs = [ pkgs.typescript ]; } ''
-    set -Eeuo pipefail
-    shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
-
-    tsc --project ${source}/lib/libexec/media/player --outDir "$out/lib/libexec/media/player"
-    cp --recursive -- ${source}/. "$out/"
-  '';
+  out =
+    utils.runCommandPost "media-player"
+      {
+        inherit pkgs;
+        src = source;
+        nativeBuildInputs = [ pkgs.typescript ];
+      }
+      ''
+        tsc --project "$out/lib/libexec/media/player"
+      '';
 
   nixos = {
     environment.systemPackages = with pkgs; [

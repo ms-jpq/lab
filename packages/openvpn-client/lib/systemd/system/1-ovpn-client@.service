@@ -1,8 +1,8 @@
 [Unit]
 Description             = OpenVPN client -- %I
 
-BindsTo                 = 1-tun@%i.service
-After                   = 1-tun@%i.service
+BindsTo                 = 1-tun@o\x2d%i.service
+After                   = 1-tun@o\x2d%i.service
 
 Wants                   = network-online.target
 After                   = network-online.target
@@ -14,7 +14,8 @@ AmbientCapabilities     = CAP_NET_ADMIN
 CapabilityBoundingSet   = CAP_NET_ADMIN
 
 LoadCredentialEncrypted = %I.ovpn:%t/local/credentials.sock
+Environment             = IFACE=o-%I
 Environment             = PROFILE=%d/%I.ovpn
 
 ExecSearchPath          = %t/current-system/sw/bin
-ExecStart               = openvpn --config ${PROFILE}
+ExecStart               = openvpn --config ${PROFILE} --dev ${IFACE} --dev-type tun

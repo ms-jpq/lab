@@ -16,17 +16,15 @@ let
       gpgEncrypt = "cat";
       gpgDecrypt = "cat";
       decryptFacts = "cat ${encrypted}/facts";
-      ageEncrypt =
-        fileName:
-        lib.trim ''
-          (
-            DST="$out/etc/local/credentials"/${lib.escapeShellArg fileName}.age
-            mkdir -p -- "''${DST%/*}"
-            cat > ./credential
-            ${pkgs.age}/bin/age --armor --encrypt --recipients-file ${encrypted}/host.pub < ./credential > "$DST"
-            ${pkgs.b3sum}/bin/b3sum --no-names < ./credential > "$DST.hash"
-          )
-        '';
+      ageEncrypt = fileName: ''
+        (
+          DST="$out/etc/local/credentials"/${lib.escapeShellArg fileName}.age
+          mkdir -p -- "''${DST%/*}"
+          cat > ./credential
+          ${pkgs.age}/bin/age --armor --encrypt --recipients-file ${encrypted}/host.pub < ./credential > "$DST"
+          ${pkgs.b3sum}/bin/b3sum --no-names < ./credential > "$DST.hash"
+        )
+      '';
     };
   };
   encrypted =

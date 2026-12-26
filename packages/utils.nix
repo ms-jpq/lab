@@ -1,23 +1,4 @@
-{
-  renderer =
-    pkgs:
-    let
-      source = pkgs.lib.fileset.toSource {
-        root = ../.;
-        fileset = pkgs.lib.fileset.unions [
-          ./unix/lib/libexec/m4
-          ../libexec/render.sh
-        ];
-      };
-    in
-    pkgs.runCommand "renderer" { } ''
-      set -Eeuo pipefail
-      shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
-
-      cp --recursive -- ${source} "$out"
-      patchShebangs --build "$out"
-    '';
-
+let
   runCommandPost =
     name:
     {
@@ -36,6 +17,26 @@
 
       ${command}
     '';
+in
+{
+  inherit runCommandPost;
+
+  renderer =
+    pkgs:
+    runCommandPost "renderer"
+      {
+        inherit pkgs;
+        src = pkgs.lib.fileset.toSource {
+          root = ../.;
+          fileset = pkgs.lib.fileset.unions [
+            ./unix/lib/libexec/m4
+            ../libexec/render.sh
+          ];
+        };
+      }
+      ''
+        patchShebangs --build "$out"
+      '';
 
   runCommandInitSecret =
     fileName:

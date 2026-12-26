@@ -13,32 +13,30 @@ let
   publicKeyring = lib.escapeShellArg "${encrypted}/machines/${machine}/public.gpg";
   gpgHome = lib.escapeShellArg (toString <gpg-home>);
 
-  gpgDecrypt = lib.trim ''
+  gpgDecrypt = lib.removeSuffix "\n" ''
     gpg --homedir ${gpgHome} --no-permission-warning --batch --quiet --no-autostart --no-default-keyring --keyring ${publicKeyring} --decrypt
   '';
 
-  decryptFacts = lib.trim ''
+  decryptFacts = lib.removeSuffix "\n" ''
     ${gpgDecrypt} < ${lib.escapeShellArg "${encrypted}/machines/${machine}/.env.asc"}
   '';
 
-  onlySSHKey = lib.trim ''
+  onlySSHKey = lib.removeSuffix "\n" ''
     sed -E -n -e "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\1/p" | tail -n 1
   '';
 
-  ageEncrypt =
-    fileName:
-    lib.trim ''
-      (
-        DST="$out/etc/local/credentials"/${lib.escapeShellArg fileName}.age
-        mkdir -p -- "''${DST%/*}"
-        SSH_PUBKEY="$(${decryptFacts} | ${onlySSHKey})"
-        COMMANDS=(
-          "${pkgs.age}/bin/age --armor --encrypt --recipient ''${SSH_PUBKEY@Q} > ''${DST@Q}"
-          "${pkgs.b3sum}/bin/b3sum --no-names > ''${DST@Q}.hash"
-        )
-        ${pkgs.moreutils}/bin/pee --no-ignore-write-errors "''${COMMANDS[@]}"
+  ageEncrypt = fileName: ''
+    (
+      DST="$out/etc/local/credentials"/${lib.escapeShellArg fileName}.age
+      mkdir -p -- "''${DST%/*}"
+      SSH_PUBKEY="$(${decryptFacts} | ${onlySSHKey})"
+      COMMANDS=(
+        "${pkgs.age}/bin/age --armor --encrypt --recipient ''${SSH_PUBKEY@Q} > ''${DST@Q}"
+        "${pkgs.b3sum}/bin/b3sum --no-names > ''${DST@Q}.hash"
       )
-    '';
+      ${pkgs.moreutils}/bin/pee --no-ignore-write-errors "''${COMMANDS[@]}"
+    )
+  '';
 
   vars = {
     inherit machine shellrc encrypted;
