@@ -25,8 +25,12 @@ Environment             = KUBECONFIG=%E/rancher/k3s/k3s.yaml
 ExecSearchPath          = %t/current-system/sw/bin
 
 ExecStart               = k3s kubectl apply --server-side -f %d/flux-install.yml
-ExecStart               = k3s kubectl wait --for=create --for=condition=Established --timeout=5m crd/buckets.source.toolkit.fluxcd.io crd/kustomizations.kustomize.toolkit.fluxcd.io
+ExecStart               = k3s kubectl wait --for=create --timeout=5m crd/buckets.source.toolkit.fluxcd.io
+ExecStart               = k3s kubectl wait --for=create --timeout=5m crd/kustomizations.kustomize.toolkit.fluxcd.io
+ExecStart               = k3s kubectl wait --for=condition=Established --timeout=5m crd/buckets.source.toolkit.fluxcd.io crd/kustomizations.kustomize.toolkit.fluxcd.io
+
 ExecStart               = k3s kubectl apply --server-side -f %d/flux-init.yml
-ExecStart               = k3s kubectl wait --namespace=kube-system --for=create --for=condition=Complete --timeout=5m job/helm-install-flux-init
+ExecStart               = k3s kubectl wait --namespace=kube-system --for=create --timeout=5m job/helm-install-flux-init
+ExecStart               = k3s kubectl wait --namespace=kube-system --for=condition=Complete --timeout=5m job/helm-install-flux-init
 
 ExecStartPost           = touch -- ${STATE_DIRECTORY}/done
