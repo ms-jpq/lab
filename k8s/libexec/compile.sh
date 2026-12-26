@@ -83,15 +83,21 @@ encrypt-one)
   FILE="$1"
   APP="${FILE##*/}"
   APP="${APP%.yml}"
-  YQ=(./var/nix/bin/gojq --yaml-input)
 
-  {
-    "${YQ[@]}" --yaml-output 'select(. != null and .kind != "Secret")' "$FILE"
-    "${YQ[@]}" --compact-output 'select(.kind == "Secret")' "$FILE" | while IFS= read -r -- SECRET; do
-      printf -- '%s\n' '---'
-      ./var/nix/bin/sops encrypt --input-type json --output-type yaml --encrypted-regex '^(data|stringData)$' -- /dev/stdin <<< "$SECRET"
-    done
-  } > "$DST/$APP.yaml"
+  ./var/nix/bin/gojq --yaml-input --compact-output --raw-output 'select(. != null) | "---", .' "$FILE" | ./packages/flux/share/bootstrap/helm-release.sh kube-system "$APP" | ./var/nix/bin/gojq --yaml-input --raw-output '.kind + "\t" + tojson' | while IFS=$'\t' read -r -- KIND OBJECT; do
+    case "$KIND" in
+    Secret)
+      ./var/nix/bin/sops encrypt --input-type json --output-type yaml --encrypted-regex '^data$' -- /dev/stdin <<< "$OBJECT"
+      ;;
+    HelmChart)
+      printf -- '---\n%s\n' "$OBJECT"
+      ;;
+    *)
+      set -x
+      exit 2
+      ;;
+    esac
+  done > "$DST/$APP.yaml"
   ;;
 *)
   set -x

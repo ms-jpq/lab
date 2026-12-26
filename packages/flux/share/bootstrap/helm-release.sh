@@ -7,30 +7,43 @@ NAMESPACE="$1"
 RELEASE="$2"
 shift -- 2
 
-BOOTSTRAP="${0%/*}"
-CHART="$(tar --create --sort=name --gzip --file=- --directory="$BOOTSTRAP" helm | base64 --wrap=0)"
+BOOTSTRAP="$(dirname -- "$0")"
+CHART="$(tar --create --sort=name --gzip --file=- --directory="$BOOTSTRAP/helm" . | base64 --wrap=0)"
+
+ARGS=(--argjson count "$#")
+INDEX=0
+for FILE in "$@"; do
+  ARGS+=(--rawfile "$((INDEX++))" "$FILE")
+done
 
 IFS= read -r -d '' -- JQ << 'JQ' || true
-($release + "-values") as $secret |
-"---",
-{
-  apiVersion: "v1",
-  kind: "Secret",
-  metadata: {namespace: $namespace, name: $secret},
-  data: {"values.yaml": ({resources: .} | tojson | @base64)}
-},
-"---",
-{
-  apiVersion: "helm.cattle.io/v1",
-  kind: "HelmChart",
-  metadata: {namespace: $namespace, name: $release},
-  spec: {
-    chartContent: $chart,
-    targetNamespace: $namespace,
-    failurePolicy: "abort",
-    valuesSecrets: [{name: $secret, keys: ["values.yaml"]}]
+($release + "-secrets") as $secret |
+([$ARGS.named[range($count) | tostring]] | join("\n---\n")) as $public |
+
+if length > 0 then
+  "---",
+  {
+    apiVersion: "v1",
+    kind: "Secret",
+    metadata: {namespace: $namespace, name: $secret},
+    data: {"secrets.yaml": ({secrets: .} | tojson | @base64)}
   }
-}
+else
+  empty
+end,
+  "---",
+  {
+    apiVersion: "helm.cattle.io/v1",
+    kind: "HelmChart",
+    metadata: {namespace: $namespace, name: $release},
+    spec: {
+      chartContent: $chart,
+      targetNamespace: $namespace,
+      failurePolicy: "abort",
+      valuesSecrets: [select(length > 0) | {name: $secret, keys: ["secrets.yaml"]}],
+      valuesContent: ({public: $public} | tojson)
+    }
+  }
 JQ
 
-exec -- jq -e --raw-input --slurp --raw-output --arg namespace "$NAMESPACE" --arg release "$RELEASE" --arg chart "$CHART" "$JQ"
+exec -- jq -e --raw-input --slurp --raw-output --arg namespace "$NAMESPACE" --arg release "$RELEASE" --arg chart "$CHART" "${ARGS[@]}" "$JQ"

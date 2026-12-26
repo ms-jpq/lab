@@ -35,6 +35,7 @@ in
       "flux-install.yml" = _: ''
         flux install --export --components source-controller,kustomize-controller,helm-controller | ${release} flux-install
       '';
+
       "flux-init.yml" = _: ''
         FACTS="$(${vars.shell.decryptFacts})"
         CLUSTER="$(sed -E -n -e 's/^ENV_K3S_CLUSTER=//p' <<< "$FACTS")"
