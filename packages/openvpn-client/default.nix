@@ -15,8 +15,7 @@
     {
       unit = "2-ovpn-client@";
       patterns = [
-        "etc/local/credentials/remotes[.]openvpn-client[.]env[.]age[.]hash"
-        "etc/local/openvpn-client/2-overrides[.]conf"
+        "lib/libexec/openvpn-client/profile[.]sh"
         "etc/local/openvpn/common[.]ovpn"
         "etc/local/openvpn/common-client[.]ovpn"
         "etc/local/openvpn/mtls-client[.]ovpn"
@@ -26,6 +25,10 @@
       ];
       nixValues = [ pkgs.openvpn ];
       replace = true;
+    }
+    {
+      unit = "2-ovpn-client@";
+      patterns = [ "etc/local/credentials/([^/]+)[.]openvpn-client[.]age[.]hash" ];
     }
   ];
 }
