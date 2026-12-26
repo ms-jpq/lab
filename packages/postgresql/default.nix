@@ -1,10 +1,39 @@
-{ pkgs, ... }:
+{
+  pkgs,
+  src,
+  vars,
+  ...
+}:
+let
+  utils = import ../utils.nix;
+in
 {
   imports = [
     ../btrfs
     ../local-certs
     ../pgbouncer
   ];
+
+  out =
+    utils.runCommandPost "postgresql"
+      {
+        inherit pkgs src;
+        nativeBuildInputs = [ pkgs.gnupg ];
+      }
+      ''
+        WANTS="$out/lib/systemd/system/multi-user.target.wants"
+        mkdir -p -- "$WANTS"
+
+        PG_CLUSTERS="$(${vars.shell.decryptFacts} | sed -E -n 's/^ENV_PG_CLUSTERS=//p' | tail -n 1)"
+        IFS=, read -r -a CLUSTERS <<< "$PG_CLUSTERS"
+
+        for CLUSTER in "''${CLUSTERS[@]}"; do
+          CLUSTER="''${CLUSTER//[[:space:]]/}"
+          if [[ -n $CLUSTER ]]; then
+            ln -sfnT -- ../1-postgresql@.service "$WANTS/1-postgresql@$CLUSTER.service"
+          fi
+        done
+      '';
 
   tracks = [
     {
