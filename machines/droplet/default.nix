@@ -10,7 +10,6 @@
     ../../packages/nfs-server
     ../../packages/service-monitor
     ../../packages/vnet
-    ../../packages/wireguard-server
     ../../packages/xray
   ];
 

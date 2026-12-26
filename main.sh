@@ -47,17 +47,12 @@ while (($#)); do
   esac
 done
 
-if ((K8S)); then
-  if ((SECRETS || EX || DIFF || $# || ! ${#MACHINES[@]})); then
-    set -x
-    exit 2
-  fi
-  mkdir -p -- ./var/tmp
-  printf -- '%s\0' "${MACHINES[@]}" | xargs -r -0 -I % -P 0 -- ./k8s/libexec/sync.sh % ./var/tmp/%-build ./var/tmp/%-dist
-  exit
-fi
+SH="./var/nix/share/sh"
+INVENTORY='./inventory.json'
+BUILDS='./var/result'
+DIFFS='./var/diff-result'
 
-if [[ ${MACHINES[*]} != '*' ]]; then
+if ! ((K8S)) && [[ ${MACHINES[*]} != '*' ]]; then
   for MACHINE in "${MACHINES[@]}"; do
     if ! [[ -f "machines/$MACHINE/default.nix" ]]; then
       set -x
@@ -66,7 +61,16 @@ if [[ ${MACHINES[*]} != '*' ]]; then
   done
 fi
 
-if ((SECRETS)); then
+TEE=(tee)
+PAR=0
+if ((K8S)); then
+  if ((SECRETS || EX || DIFF || $# || ! ${#MACHINES[@]})); then
+    set -x
+    exit 2
+  fi
+  mkdir -p -- ./var/tmp
+  WORK=(./k8s/libexec/sync.sh % ./var/tmp/%-build ./var/tmp/%-dist)
+elif ((SECRETS)); then
   shopt -u failglob
   if (($#)); then
     set -x
@@ -80,18 +84,8 @@ if ((SECRETS)); then
   for SRC in .facts/*.htpasswd; do
     ./libexec/compare-hash-swap.sh ./.encrypted "./.encrypted/${SRC##*/}.asc" gpg --batch --default-recipient-self --armor --encrypt < "$SRC"
   done
-  if ((${#MACHINES[@]})); then
-    printf -- '%s\0' "${MACHINES[@]}" | xargs -r -0 -n 1 -P 0 -- ./libexec/discover.sh
-  fi
-  exit 0
-fi
-
-SH="./var/nix/share/sh"
-INVENTORY='./inventory.json'
-BUILDS='./var/result'
-DIFFS='./var/diff-result'
-
-if [[ -z ${UNDER:-} ]]; then
+  WORK=(./libexec/discover.sh %)
+elif [[ -z ${UNDER:-} ]]; then
   if ! ((EX)); then
     LINK="$BUILDS"
     if ((DIFF)); then
@@ -100,8 +94,6 @@ if [[ -z ${UNDER:-} ]]; then
     ./libexec/build-machine.sh "${MACHINES[@]}" --out-link "$LINK"
   fi
 
-  TEE=(tee)
-  PAR=0
   if ((DIFF)); then
     ARGV=(--diff)
     PAR=1
@@ -111,8 +103,8 @@ if [[ -z ${UNDER:-} ]]; then
   else
     ARGV=()
   fi
-  printf -- '%s\0' "${MACHINES[@]}" | UNDER=1 xargs -r -0 -I % -P "$PAR" -- "$0" --machine % "${ARGV[@]}" -- "$@" | "${TEE[@]}"
-  exit
+  export -- UNDER=1
+  WORK=("$0" --machine % "${ARGV[@]}" -- "$@")
 else
   MACHINE="${MACHINES[*]}"
   if ((DIFF)); then
@@ -135,3 +127,30 @@ else
     exec -- "${EXEC[@]}" deploy -- "$SRC" "$@"
   fi
 fi
+
+if ((${#MACHINES[@]} == 0)); then
+  exit 0
+fi
+
+RESULTS="$(mktemp)"
+trap 'rm -f -- "$RESULTS"' EXIT
+STATUS=0
+# shellcheck disable=SC2016
+REPORT=(bash -c '"$@" && printf -- '%s' "$0" >> "$RESULTS"' %)
+printf -- '%s\0' "${MACHINES[@]}" | RESULTS="$RESULTS" xargs -r -0 -I % -P "$PAR" -- "${REPORT[@]}" "${WORK[@]}" | "${TEE[@]}" || STATUS=$?
+
+{
+  tee << 'EOF'
+
+#####################################################
+EOF
+  for MACHINE in "${MACHINES[@]}"; do
+    if grep -Fxq -- "$MACHINE" "$RESULTS"; then
+      printf -- '✅ %s\n' "$MACHINE"
+    else
+      printf -- '❌ %s\n' "$MACHINE"
+    fi
+  done
+} >&2
+
+exit "$STATUS"
