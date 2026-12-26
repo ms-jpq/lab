@@ -69,7 +69,7 @@ if ((K8S)); then
     exit 2
   fi
   mkdir -p -- ./var/tmp
-  WORK=(./k8s/libexec/sync.sh % ./var/tmp/%-build ./var/tmp/%-dist)
+  WORK=(./k8s/libexec/sync.sh @MACHINE@ ./var/tmp/@MACHINE@-build ./var/tmp/@MACHINE@-dist)
 elif ((SECRETS)); then
   shopt -u failglob
   if (($#)); then
@@ -84,7 +84,7 @@ elif ((SECRETS)); then
   for SRC in .facts/*.htpasswd; do
     ./libexec/compare-hash-swap.sh ./.encrypted "./.encrypted/${SRC##*/}.asc" gpg --batch --default-recipient-self --armor --encrypt < "$SRC"
   done
-  WORK=(./libexec/discover.sh %)
+  WORK=(./libexec/discover.sh @MACHINE@)
 elif [[ -z ${UNDER:-} ]]; then
   if ! ((EX)); then
     LINK="$BUILDS"
@@ -104,7 +104,7 @@ elif [[ -z ${UNDER:-} ]]; then
     ARGV=()
   fi
   export -- UNDER=1
-  WORK=("$0" --machine % "${ARGV[@]}" -- "$@")
+  WORK=("$0" --machine @MACHINE@ "${ARGV[@]}" -- "$@")
 else
   MACHINE="${MACHINES[*]}"
   if ((DIFF)); then
@@ -136,8 +136,8 @@ RESULTS="$(mktemp)"
 trap 'rm -f -- "$RESULTS"' EXIT
 STATUS=0
 # shellcheck disable=SC2016
-REPORT=(bash -c '"$@" && printf -- '%s' "$0" >> "$RESULTS"' %)
-printf -- '%s\0' "${MACHINES[@]}" | RESULTS="$RESULTS" xargs -r -0 -I % -P "$PAR" -- "${REPORT[@]}" "${WORK[@]}" | "${TEE[@]}" || STATUS=$?
+REPORT=(bash -c '"$@" && printf -- "%s\n" "$0" >> "$RESULTS"' @MACHINE@)
+printf -- '%s\0' "${MACHINES[@]}" | RESULTS="$RESULTS" xargs -r -0 -I @MACHINE@ -P "$PAR" -- "${REPORT[@]}" "${WORK[@]}" | "${TEE[@]}" || STATUS=$?
 
 {
   tee << 'EOF'
