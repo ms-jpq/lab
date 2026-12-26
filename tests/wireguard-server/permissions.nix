@@ -11,48 +11,54 @@ in
       (package wg).nixos
       (package ../../packages/dnsmasq).nixos
     ];
-    systemd.tmpfiles.packages = [
-      (pkgs.linkFarm "networkd-tmpfiles" { lib = ../../packages/systemd-networkd/lib; })
-    ];
-    services.nginx.enable = true;
-    services.nginx.virtualHosts.localhost.extraConfig = builtins.readFile (
-      wg + "/etc/local/nginx/server.d/1-wireguard-server.nginx"
-    );
-    environment.systemPackages = with pkgs; [
-      b3sum
-      gettext
-      gnum4
-      jq
-      moreutils
-      perl
-      (linkFarm "wg-tools" {
-        "bin/envsubst2.sh" = "${../../packages/unix}/bin/envsubst2.sh";
-        "bin/sponge2.sh" = "${../../packages/unix}/bin/sponge2.sh";
-        "bin/read-list.sh" = "${../../packages/unix}/bin/read-list.sh";
-        "lib/libexec/m4" = ../../packages/unix/lib/libexec/m4;
-        "lib/libexec/wireguard-server/alloc.sh" = wg + "/lib/libexec/wireguard-server/alloc.sh";
-        "lib/libexec/vnet/ip64alloc.sh" = ../../packages/vnet/lib/libexec/vnet/ip64alloc.sh;
-      })
-    ];
-    environment.etc = {
-      "local/default/test.wg.env".text = "spot\n";
-      "local/wireguard-server".source = wg + "/etc/local/wireguard-server";
+    systemd = {
+      tmpfiles.packages = [
+        (pkgs.linkFarm "networkd-tmpfiles" { lib = ../../packages/systemd-networkd/lib; })
+      ];
+      units = {
+        "0-wg-private-key.service".text = builtins.readFile (units + "/0-wg-private-key.service");
+        "fixture@.service".text = ''
+          ${builtins.readFile (units + "/1-wg@.service.d/0-overrides.conf")}
+          Type=exec
+          User=systemd-network
+          LoadCredentialEncrypted=
+          LoadCredential=%I.wg-server:${pkgs.writeText "server" "wg.example.test"}
+          Environment=IFACE=%I DOMAIN=home.arpa IPV4_NETWORK=10.1.0.0 IPV4_NETMASK=255.255.255.0
+          Environment=IPV4_MINADDR=10.1.0.0 IPV4_MAXADDR=10.1.0.255 IPV4_PREFIX=24 IPV4_NET=10.1.0.0/24
+          Environment=IPV6_NETWORK=fd00:0:0:1 IPV48_NET=fd00::/48
+          ExecStart=sleep infinity
+          ExecReload=
+        '';
+      };
     };
-    systemd.units."0-wg-private-key.service".text = builtins.readFile (
-      units + "/0-wg-private-key.service"
-    );
-    systemd.units."fixture@.service".text = ''
-      ${builtins.readFile (units + "/1-wg@.service.d/0-overrides.conf")}
-      Type=exec
-      User=systemd-network
-      LoadCredentialEncrypted=
-      LoadCredential=%I.wg-server:${pkgs.writeText "server" "wg.example.test"}
-      Environment=IFACE=%I DOMAIN=home.arpa IPV4_NETWORK=10.1.0.0 IPV4_NETMASK=255.255.255.0
-      Environment=IPV4_MINADDR=10.1.0.0 IPV4_MAXADDR=10.1.0.255 IPV4_PREFIX=24 IPV4_NET=10.1.0.0/24
-      Environment=IPV6_NETWORK=fd00:0:0:1 IPV48_NET=fd00::/48
-      ExecStart=sleep infinity
-      ExecReload=
-    '';
+    services.nginx = {
+      enable = true;
+      virtualHosts.localhost.extraConfig = builtins.readFile (
+        wg + "/etc/local/nginx/server.d/1-wireguard-server.nginx"
+      );
+    };
+    environment = {
+      systemPackages = with pkgs; [
+        b3sum
+        gettext
+        gnum4
+        jq
+        moreutils
+        perl
+        (linkFarm "wg-tools" {
+          "bin/envsubst2.sh" = "${../../packages/unix}/bin/envsubst2.sh";
+          "bin/sponge2.sh" = "${../../packages/unix}/bin/sponge2.sh";
+          "bin/read-list.sh" = "${../../packages/unix}/bin/read-list.sh";
+          "lib/libexec/m4" = ../../packages/unix/lib/libexec/m4;
+          "lib/libexec/wireguard-server/alloc.sh" = wg + "/lib/libexec/wireguard-server/alloc.sh";
+          "lib/libexec/vnet/ip64alloc.sh" = ../../packages/vnet/lib/libexec/vnet/ip64alloc.sh;
+        })
+      ];
+      etc = {
+        "local/default/test.wg.env".text = "spot\n";
+        "local/wireguard-server".source = wg + "/etc/local/wireguard-server";
+      };
+    };
   };
   testScript = ''
     machine.wait_for_open_port(80)

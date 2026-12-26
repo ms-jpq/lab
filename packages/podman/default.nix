@@ -1,5 +1,7 @@
 { pkgs, ... }:
 {
-  nixos.environment.systemPackages = with pkgs; [ podman ];
-  nixos.systemd.packages = with pkgs; [ podman ];
+  nixos = {
+    environment.systemPackages = with pkgs; [ podman ];
+    systemd.packages = with pkgs; [ podman ];
+  };
 }

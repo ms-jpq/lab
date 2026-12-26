@@ -7,71 +7,81 @@ in
   name = "nftables-forward";
   requiredFeatures.kvm = false;
   nodes.firewall = {
-    networking.useDHCP = false;
-    systemd.network.enable = true;
+    networking = {
+      useDHCP = false;
+      dhcpcd.denyInterfaces = [
+        "guest"
+        "backend"
+        "docker*"
+        "br-*"
+        "veth*"
+        "cni*"
+        "flannel*"
+        "k3s-dns"
+        "ordinary"
+      ];
+    };
+    systemd = {
+      network.enable = true;
+      tmpfiles.packages = [
+        (pkgs.linkFarm "networkd-tmpfiles" { lib = ../../packages/systemd-networkd/lib; })
+      ];
+      packages = [
+        (pkgs.linkFarm "nftables-units" { lib = ../../packages/nftables/lib; })
+        (pkgs.linkFarm "k3s-dns-units" {
+          "lib/systemd/system/${dnsUnit}.d/0-overrides.conf" =
+            ../../packages/k3s/lib/systemd/system + "/${dnsUnit}.d/0-overrides.conf";
+        })
+      ];
+      targets = {
+        sysinit.wants = [ "nftables@overlay.service" ];
+        multi-user.wants = [ dnsUnit ];
+      };
+      units."1-vdummy@.service".text = builtins.readFile (
+        ../../packages/vnet/lib/systemd/system + "/1-vdummy@.service"
+      );
+    };
     services.resolved.enable = false;
-    networking.dhcpcd.denyInterfaces = [
-      "guest"
-      "backend"
-      "docker*"
-      "br-*"
-      "veth*"
-      "cni*"
-      "flannel*"
-      "k3s-dns"
-      "ordinary"
-    ];
     imports = [ (package ../../packages/nftables).nixos ];
     boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
-    environment.systemPackages = with pkgs; [
-      netcat-openbsd
-      socat
-      gettext
-      moreutils
-      (linkFarm "vdummy-tools" { "bin/envsubst2.sh" = ../../packages/unix/bin/envsubst2.sh; })
-    ];
-    systemd.tmpfiles.packages = [
-      (pkgs.linkFarm "networkd-tmpfiles" { lib = ../../packages/systemd-networkd/lib; })
-    ];
-    users.groups.squid = { };
-    users.users.squid = {
-      isSystemUser = true;
-      group = "squid";
-    };
-    systemd.packages = [
-      (pkgs.linkFarm "nftables-units" { lib = ../../packages/nftables/lib; })
-      (pkgs.linkFarm "k3s-dns-units" {
-        "lib/systemd/system/${dnsUnit}.d/0-overrides.conf" =
-          ../../packages/k3s/lib/systemd/system + "/${dnsUnit}.d/0-overrides.conf";
-      })
-    ];
-    systemd.targets.sysinit.wants = [ "nftables@overlay.service" ];
-    systemd.targets.multi-user.wants = [ dnsUnit ];
-    systemd.units."1-vdummy@.service".text = builtins.readFile (
-      ../../packages/vnet/lib/systemd/system + "/1-vdummy@.service"
-    );
-    environment.etc = {
-      "local/vnet".source = ../../packages/vnet/etc/local/vnet;
-      "local/default/k3s-dns.vdummy.env".source =
-        pkgs.runCommand "k3s-dns.vdummy.env" { nativeBuildInputs = [ pkgs.gnum4 ]; }
-          ''
-            set -Eeuo pipefail
-            shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
+    environment = {
+      systemPackages = with pkgs; [
+        netcat-openbsd
+        socat
+        gettext
+        moreutils
+        (linkFarm "vdummy-tools" { "bin/envsubst2.sh" = ../../packages/unix/bin/envsubst2.sh; })
+      ];
+      etc = {
+        "local/vnet".source = ../../packages/vnet/etc/local/vnet;
+        "local/default/k3s-dns.vdummy.env".source =
+          pkgs.runCommand "k3s-dns.vdummy.env" { nativeBuildInputs = [ pkgs.gnum4 ]; }
+            ''
+              set -Eeuo pipefail
+              shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-            m4 --prefix-builtins --fatal-warnings -DENV_K3S_CLUSTER=mein -DENV_K3S_SERVICE_CIDR_V6=fd00:43::/112 -DENV_K3S_SERVICE_CIDR_V4=10.43.0.0/16 ${../../packages/unix/lib/libexec/m4}/prelude.m4 ${../../packages/k3s/etc/local/default/k3s-dns.vdummy.m4.env} > "$out"
-          '';
-      "local/nftables/base.d".source = rules + "/base.d";
-      "local/nftables/overlay.d/0-chains.nft".source = rules + "/overlay.d/0-chains.nft";
-      "local/nftables/overlay.d/3-docker.nft".source =
-        ../../packages/docker/etc/local/nftables/overlay.d/3-docker.nft;
-      "local/nftables/overlay.d/3-ipp.nft".source =
-        ../../packages/cups/etc/local/nftables/overlay.d/3-ipp.nft;
-      "local/nftables/overlay.d/3-k3s.nft".source =
-        ../../packages/k3s/etc/local/nftables/overlay.d/3-k3s.nft;
-      "local/nftables/overlay.d/3-squid.nft".source =
-        ../../packages/squid/etc/local/nftables/overlay.d/3-squid.nft;
-      "local/nftables/overlay.d/3-router.nft".source =
-        ../../packages/router/etc/local/nftables/overlay.d/3-router.nft;
+              m4 --prefix-builtins --fatal-warnings -DENV_K3S_CLUSTER=mein -DENV_K3S_SERVICE_CIDR_V6=fd00:43::/112 -DENV_K3S_SERVICE_CIDR_V4=10.43.0.0/16 ${../../packages/unix/lib/libexec/m4}/prelude.m4 ${../../packages/k3s/etc/local/default/k3s-dns.vdummy.m4.env} > "$out"
+            '';
+        "local/nftables/base.d".source = rules + "/base.d";
+        "local/nftables/overlay.d/0-chains.nft".source = rules + "/overlay.d/0-chains.nft";
+        "local/nftables/overlay.d/3-docker.nft".source =
+          ../../packages/docker/etc/local/nftables/overlay.d/3-docker.nft;
+        "local/nftables/overlay.d/3-ipp.nft".source =
+          ../../packages/cups/etc/local/nftables/overlay.d/3-ipp.nft;
+        "local/nftables/overlay.d/3-k3s.nft".source =
+          ../../packages/k3s/etc/local/nftables/overlay.d/3-k3s.nft;
+        "local/nftables/overlay.d/3-squid.nft".source =
+          ../../packages/squid/etc/local/nftables/overlay.d/3-squid.nft;
+        "local/nftables/overlay.d/3-router.nft".source =
+          ../../packages/router/etc/local/nftables/overlay.d/3-router.nft;
+      };
+    };
+    users = {
+      groups.squid = { };
+      users.squid = {
+        isSystemUser = true;
+        group = "squid";
+      };
     };
   };
   testScript = ''

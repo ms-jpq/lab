@@ -21,15 +21,17 @@ let
       rules = root + "/udev/rules.d";
     in
     {
-      systemd.targets = fn.systemdTargets system;
-      systemd.user.targets = fn.systemdTargets (root + "/systemd/user");
-      systemd.services = fn.systemdServices system (service: {
-        enableDefaultPath = false;
-        overrideStrategy = lib.mkIf (
-          fn.isServiceInstance service || builtins.match "6-cgi-.+@" service != null
-        ) "asDropin";
-        inherit restartTriggers;
-      });
+      systemd = {
+        targets = fn.systemdTargets system;
+        user.targets = fn.systemdTargets (root + "/systemd/user");
+        services = fn.systemdServices system (service: {
+          enableDefaultPath = false;
+          overrideStrategy = lib.mkIf (
+            fn.isServiceInstance service || builtins.match "6-cgi-.+@" service != null
+          ) "asDropin";
+          inherit restartTriggers;
+        });
+      };
       services.udev.packages = lib.optional (builtins.pathExists rules) (
         pkgs.linkFarm "udev-rules" { "lib/udev/rules.d" = rules; }
       );
@@ -141,10 +143,14 @@ let
           { systemd.services = lib.mkMerge (map (track name) (definition.tracks or [ ])); }
           nixos
         ];
-        environment.etc = lib.mergeAttrsList (map (f: f.etc) files) // credentials;
-        environment.systemPackages = lib.optional (profileDirs != [ ]) profile;
-        systemd.packages = [ tree ];
-        systemd.tmpfiles.packages = lib.optional (fn.hasTmpfiles src) tree;
+        environment = {
+          etc = lib.mergeAttrsList (map (f: f.etc) files) // credentials;
+          systemPackages = lib.optional (profileDirs != [ ]) profile;
+        };
+        systemd = {
+          packages = [ tree ];
+          tmpfiles.packages = lib.optional (fn.hasTmpfiles src) tree;
+        };
       };
     };
 in

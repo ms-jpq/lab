@@ -57,15 +57,17 @@ in
   ];
 
   nixos = {
-    environment.systemPackages = with pkgs; [
-      openssl
-      postgresql_18
-      (linkFarm "postgresql-versions" {
-        "lib/postgresql/18" = "${postgresql_18}";
-      })
-    ];
+    environment = {
+      systemPackages = with pkgs; [
+        openssl
+        postgresql_18
+        (linkFarm "postgresql-versions" {
+          "lib/postgresql/18" = "${postgresql_18}";
+        })
+      ];
 
-    environment.pathsToLink = [ "/lib/postgresql" ];
+      pathsToLink = [ "/lib/postgresql" ];
+    };
     users = {
       users.postgres = {
         isSystemUser = true;

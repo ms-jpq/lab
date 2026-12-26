@@ -35,15 +35,19 @@ in
   nodes.firewall = {
     networking.useDHCP = false;
     imports = [ (package ../../packages/nftables).nixos ];
-    systemd.packages = [ (pkgs.linkFarm "nftables-units" { lib = ../../packages/nftables/lib; }) ];
-    systemd.targets.sysinit.wants = [ "nftables@overlay.service" ];
-    environment.systemPackages = [ pkgs.python3 ];
-    environment.etc = {
-      "local/nftables/base.d".source = rules + "/base.d";
-      "local/nftables/overlay.d".source = pkgs.linkFarm "overlays" (
-        lib.mergeAttrsList (map overlay ([ "nftables" ] ++ overlays))
-      );
-      "zones.py".source = ./zones.py;
+    systemd = {
+      packages = [ (pkgs.linkFarm "nftables-units" { lib = ../../packages/nftables/lib; }) ];
+      targets.sysinit.wants = [ "nftables@overlay.service" ];
+    };
+    environment = {
+      systemPackages = [ pkgs.python3 ];
+      etc = {
+        "local/nftables/base.d".source = rules + "/base.d";
+        "local/nftables/overlay.d".source = pkgs.linkFarm "overlays" (
+          lib.mergeAttrsList (map overlay ([ "nftables" ] ++ overlays))
+        );
+        "zones.py".source = ./zones.py;
+      };
     };
   };
 

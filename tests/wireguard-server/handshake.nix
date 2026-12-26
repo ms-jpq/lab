@@ -12,12 +12,14 @@ in
       network.firewall
     ];
     systemd.network.enable = true;
-    networking.useDHCP = false;
-    networking.extraHosts = "10.42.2.1 wg.example.test";
-    networking.dhcpcd.denyInterfaces = [
-      "wan"
-      "test"
-    ];
+    networking = {
+      useDHCP = false;
+      extraHosts = "10.42.2.1 wg.example.test";
+      dhcpcd.denyInterfaces = [
+        "wan"
+        "test"
+      ];
+    };
     environment.etc = {
       "local/nftables/overlay.d/3-wireguard-server.nft".source =
         ../../packages/wireguard-server/etc/local/nftables/overlay.d/3-wireguard-server.nft;

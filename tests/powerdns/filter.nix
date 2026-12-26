@@ -10,25 +10,29 @@ in
       (package powerdns).nixos
       (package ../../packages/dnsmasq).nixos
     ];
-    environment.systemPackages = [ pkgs.dig ];
-    environment.etc."local/powerdns".source = powerdns + "/etc/local/powerdns";
-    systemd.packages = [ (pkgs.linkFarm "powerdns-units" { lib = powerdns + "/lib"; }) ];
-    systemd.units."2-dnsmasq@.service".text = ''
-      [Service]
-      ExecStart=${pkgs.dnsmasq}/bin/dnsmasq --keep-in-foreground --pid-file= --no-resolv --no-hosts \
-        --bind-interfaces --listen-address=10.0.%i.1,fd00:%i::1 --user=dnsmasq \
-        --host-record=dog.home.arpa,192.168.1.%i,fd00::%i \
-        --host-record=dog.home.arpa,8.8.8.8,2001:4860:4860::8888 \
-        --host-record=home.arpa,8.8.8.8 --host-record=mapped.home.arpa,::ffff:192.168.1.2 \
-        --host-record=public.home.arpa,8.8.8.8 --host-record=dog.example,8.8.8.8 \
-        --cname=alias.home.arpa,dog.example --local=/home.arpa/
-    '';
-    systemd.targets.fixture = {
-      description = "Test bridges";
-      wants = [
-        "1-powerdns@1.service"
-        "1-powerdns@2.service"
-      ];
+    environment = {
+      systemPackages = [ pkgs.dig ];
+      etc."local/powerdns".source = powerdns + "/etc/local/powerdns";
+    };
+    systemd = {
+      packages = [ (pkgs.linkFarm "powerdns-units" { lib = powerdns + "/lib"; }) ];
+      units."2-dnsmasq@.service".text = ''
+        [Service]
+        ExecStart=${pkgs.dnsmasq}/bin/dnsmasq --keep-in-foreground --pid-file= --no-resolv --no-hosts \
+          --bind-interfaces --listen-address=10.0.%i.1,fd00:%i::1 --user=dnsmasq \
+          --host-record=dog.home.arpa,192.168.1.%i,fd00::%i \
+          --host-record=dog.home.arpa,8.8.8.8,2001:4860:4860::8888 \
+          --host-record=home.arpa,8.8.8.8 --host-record=mapped.home.arpa,::ffff:192.168.1.2 \
+          --host-record=public.home.arpa,8.8.8.8 --host-record=dog.example,8.8.8.8 \
+          --cname=alias.home.arpa,dog.example --local=/home.arpa/
+      '';
+      targets.fixture = {
+        description = "Test bridges";
+        wants = [
+          "1-powerdns@1.service"
+          "1-powerdns@2.service"
+        ];
+      };
     };
   };
   testScript = ''

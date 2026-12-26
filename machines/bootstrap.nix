@@ -63,10 +63,12 @@ in
   system.stateVersion = config.system.nixos.release;
   systemd.tmpfiles.rules = [ "f /.die" ];
 
-  boot.initrd.allowMissingModules = true;
-  boot.loader = {
-    systemd-boot.enable = lib.mkDefault true;
-    efi.canTouchEfiVariables = config.boot.loader.systemd-boot.enable;
+  boot = {
+    initrd.allowMissingModules = true;
+    loader = {
+      systemd-boot.enable = lib.mkDefault true;
+      efi.canTouchEfiVariables = config.boot.loader.systemd-boot.enable;
+    };
   };
 
   networking = {

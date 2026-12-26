@@ -57,9 +57,11 @@
       ndisc6
       wireguard-tools
     ];
-    systemd.packages = with pkgs; [ wireguard-tools ];
+    systemd = {
+      packages = with pkgs; [ wireguard-tools ];
+      services.dnsdist.serviceConfig.ExecSearchPath = "${pkgs.dnsdist}/bin";
+    };
 
     services.dnsdist.enable = true;
-    systemd.services.dnsdist.serviceConfig.ExecSearchPath = "${pkgs.dnsdist}/bin";
   };
 }

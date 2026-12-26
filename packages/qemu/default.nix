@@ -67,24 +67,28 @@ in
     ];
 
   nixos = {
-    environment.systemPackages = with pkgs; [
-      e2fsprogs
-      OVMF.fd
-      qemu
-      swtpm
-      virtiofsd
-    ];
+    environment = {
+      systemPackages = with pkgs; [
+        e2fsprogs
+        OVMF.fd
+        qemu
+        swtpm
+        virtiofsd
+      ];
 
-    environment.pathsToLink = [
-      "/FV"
-      "/share/qemu/firmware"
-    ];
-    systemd.additionalUpstreamSystemUnits = [ "systemd-vmspawn@.service" ];
-    systemd.packages = [
-      (pkgs.linkFarm "winspawn-units" {
-        "lib/systemd/system/systemd-winspawn@.service" =
-          "${config.systemd.package}/example/systemd/system/systemd-vmspawn@.service";
-      })
-    ];
+      pathsToLink = [
+        "/FV"
+        "/share/qemu/firmware"
+      ];
+    };
+    systemd = {
+      additionalUpstreamSystemUnits = [ "systemd-vmspawn@.service" ];
+      packages = [
+        (pkgs.linkFarm "winspawn-units" {
+          "lib/systemd/system/systemd-winspawn@.service" =
+            "${config.systemd.package}/example/systemd/system/systemd-vmspawn@.service";
+        })
+      ];
+    };
   };
 }

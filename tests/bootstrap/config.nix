@@ -47,17 +47,21 @@ assert !config.services.openssh.settings.KbdInteractiveAuthentication;
   name = "bootstrap-config";
   requiredFeatures.kvm = false;
   nodes.machine = {
-    virtualisation.emptyDiskImages = [ 6144 ];
-    virtualisation.memorySize = 2048;
+    virtualisation = {
+      emptyDiskImages = [ 6144 ];
+      memorySize = 2048;
+    };
     boot.supportedFilesystems = [
       "btrfs"
       "vfat"
     ];
     environment.systemPackages = [ pkgs.nix ];
     systemd.tmpfiles.rules = builtins.filter (rule: rule == "f /.die") config.systemd.tmpfiles.rules;
-    networking.firewall.enable = false;
-    networking.nftables = {
-      inherit (config.networking.nftables) enable flushRuleset ruleset;
+    networking = {
+      firewall.enable = false;
+      nftables = {
+        inherit (config.networking.nftables) enable flushRuleset ruleset;
+      };
     };
   };
   testScript = ''

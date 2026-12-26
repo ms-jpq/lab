@@ -9,47 +9,57 @@ in
   nodes.machine = {
     imports = [ (package netns).nixos ];
     networking.useNetworkd = true;
-    services.resolved.enable = false;
-    services.nginx.enable = true;
-    services.nginx.streamConfig = builtins.readFile (
-      netns + "/etc/local/nginx/stream.d/1-netns-dns.nginx"
-    );
-    systemd.tmpfiles.rules = [ "d /run/local/nginx 0700 nginx nginx -" ];
-    systemd.services.nginx.serviceConfig.ReadWritePaths = [ "/run/local/nginx" ];
-    systemd.packages = [ units ];
-    systemd.tmpfiles.packages = [ units ];
-    systemd.generatorPath = with pkgs; [
-      bash
-      coreutils
-      gettext
-      gnused
-      systemd
-    ];
-    environment.systemPackages = with pkgs; [
-      (linkFarm "envsubst2" { "bin/envsubst2.sh" = ../../packages/unix/bin/envsubst2.sh; })
-      gettext
-      moreutils
-      iproute2
-      dig
-    ];
-    environment.etc = {
-      "local/netns".source = netns + "/etc/local/netns";
-      "local/default/dog.netns.env".text = ''
-        ENV_NETDEV=dog0
-        ENV_NETNS_PROVIDER=link
-        ENV_NETNS_SERVICES=kennel.service
+    services = {
+      resolved.enable = false;
+      nginx = {
+        enable = true;
+        streamConfig = builtins.readFile (netns + "/etc/local/nginx/stream.d/1-netns-dns.nginx");
+      };
+    };
+    systemd = {
+      tmpfiles = {
+        rules = [ "d /run/local/nginx 0700 nginx nginx -" ];
+        packages = [ units ];
+      };
+      services = {
+        nginx.serviceConfig.ReadWritePaths = [ "/run/local/nginx" ];
+        kennel.serviceConfig = {
+          Type = "exec";
+          ExecStart = "${pkgs.coreutils}/bin/sleep infinity";
+        };
+      };
+      packages = [ units ];
+      generatorPath = with pkgs; [
+        bash
+        coreutils
+        gettext
+        gnused
+        systemd
+      ];
+      units."1-link-netns@.service".text = ''
+        [Service]
+        Type=oneshot
+        RemainAfterExit=yes
+        ExecStart=-${pkgs.coreutils}/bin/cp /run/link.env ''${PROVIDER_ENV}
+        ExecReload=${pkgs.coreutils}/bin/cp /run/link.env ''${PROVIDER_ENV}
       '';
     };
-    systemd.units."1-link-netns@.service".text = ''
-      [Service]
-      Type=oneshot
-      RemainAfterExit=yes
-      ExecStart=-${pkgs.coreutils}/bin/cp /run/link.env ''${PROVIDER_ENV}
-      ExecReload=${pkgs.coreutils}/bin/cp /run/link.env ''${PROVIDER_ENV}
-    '';
-    systemd.services.kennel.serviceConfig = {
-      Type = "exec";
-      ExecStart = "${pkgs.coreutils}/bin/sleep infinity";
+    environment = {
+      systemPackages = with pkgs; [
+        (linkFarm "envsubst2" { "bin/envsubst2.sh" = ../../packages/unix/bin/envsubst2.sh; })
+        gettext
+        moreutils
+        iproute2
+        dig
+      ];
+      etc = {
+        "local/netns".source = netns + "/etc/local/netns";
+        "local/default/dog.netns.env".text = ''
+          ENV_NETDEV=dog0
+          ENV_NETNS_PROVIDER=link
+          ENV_NETNS_SERVICES=kennel.service
+        '';
+      };
     };
   };
 

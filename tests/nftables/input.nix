@@ -3,23 +3,29 @@
   name = "nftables-input";
   requiredFeatures.kvm = false;
 
-  nodes.client = { };
-  nodes.firewall =
-    { pkgs, ... }:
-    {
-      imports = [ (package ../../packages/nftables).nixos ];
-      systemd.packages = [ (pkgs.linkFarm "nftables-units" { lib = ../../packages/nftables/lib; }) ];
-      systemd.services."nftables@".startLimitBurst = 10;
-      systemd.targets.sysinit.wants = [ "nftables@overlay.service" ];
-      environment.etc = {
-        "local/nftables/base.d".source = ../../packages/nftables/etc/local/nftables/base.d;
-        "local/nftables/overlay.d/0-chains.nft".source =
-          ../../packages/nftables/etc/local/nftables/overlay.d/0-chains.nft;
-      };
+  nodes = {
+    client = { };
+    firewall =
+      { pkgs, ... }:
+      {
+        imports = [ (package ../../packages/nftables).nixos ];
+        systemd = {
+          packages = [ (pkgs.linkFarm "nftables-units" { lib = ../../packages/nftables/lib; }) ];
+          services."nftables@".startLimitBurst = 10;
+          targets.sysinit.wants = [ "nftables@overlay.service" ];
+        };
+        environment.etc = {
+          "local/nftables/base.d".source = ../../packages/nftables/etc/local/nftables/base.d;
+          "local/nftables/overlay.d/0-chains.nft".source =
+            ../../packages/nftables/etc/local/nftables/overlay.d/0-chains.nft;
+        };
 
-      services.nginx.enable = true;
-      services.nginx.virtualHosts."firewall".locations."/".extraConfig = "return 200 'ok';";
-    };
+        services.nginx = {
+          enable = true;
+          virtualHosts."firewall".locations."/".extraConfig = "return 200 'ok';";
+        };
+      };
+  };
 
   testScript = ''
     start_all()

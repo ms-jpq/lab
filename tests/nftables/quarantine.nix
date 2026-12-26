@@ -7,13 +7,16 @@ in
   requiredFeatures.kvm = false;
   nodes.machine = {
     imports = [ network.firewall ];
-    environment.etc."local/nftables/overlay.d/3-qbittorrent.nft".source =
-      ../../packages/qbittorrent/etc/local/nftables/overlay.d/3-qbittorrent.nft;
-    environment.etc."local/default/qbt.netns.env".source =
-      ../../packages/qbittorrent/etc/local/default/qbt.netns.env;
+    environment.etc = {
+      "local/nftables/overlay.d/3-qbittorrent.nft".source =
+        ../../packages/qbittorrent/etc/local/nftables/overlay.d/3-qbittorrent.nft;
+      "local/default/qbt.netns.env".source = ../../packages/qbittorrent/etc/local/default/qbt.netns.env;
+    };
     networking.useDHCP = false;
-    boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
-    boot.kernel.sysctl."net.ipv6.conf.all.forwarding" = 1;
+    boot.kernel.sysctl = {
+      "net.ipv4.ip_forward" = 1;
+      "net.ipv6.conf.all.forwarding" = 1;
+    };
   };
   testScript = network.links + ''
     machine.wait_for_unit("nftables@overlay.service")

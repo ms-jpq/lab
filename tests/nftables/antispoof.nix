@@ -8,8 +8,10 @@ in
   nodes.machine = {
     imports = [ network.firewall ];
     networking.useDHCP = false;
-    boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
-    boot.kernel.sysctl."net.ipv6.conf.all.forwarding" = 1;
+    boot.kernel.sysctl = {
+      "net.ipv4.ip_forward" = 1;
+      "net.ipv6.conf.all.forwarding" = 1;
+    };
     environment.etc."local/nftables/overlay.d/4-interfaces.nft".text = ''
       add element inet user transit_ifs { lan }
       add element inet user external_ifs { wan }

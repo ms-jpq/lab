@@ -7,12 +7,14 @@ in
   requiredFeatures.kvm = false;
   nodes.machine = {
     imports = [ network.router ];
-    environment.etc."local/nftables/overlay.d/3-avahi.nft".source =
-      ../../packages/avahi/etc/local/nftables/overlay.d/3-avahi.nft;
-    environment.etc."local/nftables/overlay.d/3-chrony.nft".source =
-      ../../packages/chrony/etc/local/nftables/overlay.d/3-chrony.nft;
-    environment.etc."local/nftables/overlay.d/3-mtls.nft".source =
-      ../../packages/mtls/etc/local/nftables/overlay.d/3-mtls.nft;
+    environment.etc = {
+      "local/nftables/overlay.d/3-avahi.nft".source =
+        ../../packages/avahi/etc/local/nftables/overlay.d/3-avahi.nft;
+      "local/nftables/overlay.d/3-chrony.nft".source =
+        ../../packages/chrony/etc/local/nftables/overlay.d/3-chrony.nft;
+      "local/nftables/overlay.d/3-mtls.nft".source =
+        ../../packages/mtls/etc/local/nftables/overlay.d/3-mtls.nft;
+    };
   };
   testScript = network.links + ''
     link("lan", 1)

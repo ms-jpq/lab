@@ -35,10 +35,13 @@
       };
     in
     {
-      environment.systemPackages = with pkgs; [
-        php
-        (linkFarm "mail-webapps" { "share/webapps/roundcube" = roundcube; })
-      ];
+      environment = {
+        systemPackages = with pkgs; [
+          php
+          (linkFarm "mail-webapps" { "share/webapps/roundcube" = roundcube; })
+        ];
+        pathsToLink = [ "/share/webapps/roundcube" ];
+      };
       services = {
         exim = {
           enable = true;
@@ -83,6 +86,5 @@
           nginx = { };
         };
       };
-      environment.pathsToLink = [ "/share/webapps/roundcube" ];
     };
 }

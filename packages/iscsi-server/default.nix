@@ -18,11 +18,13 @@
   ];
 
   nixos = {
-    environment.systemPackages = with pkgs; [
-      python3Packages.rtslib-fb
-    ];
+    environment = {
+      systemPackages = with pkgs; [
+        python3Packages.rtslib-fb
+      ];
+      etc."target/saveconfig.json".enable = false;
+    };
 
     services.target.enable = true;
-    environment.etc."target/saveconfig.json".enable = false;
   };
 }

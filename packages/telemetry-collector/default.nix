@@ -28,10 +28,13 @@ in
       "prometheus"
     ];
 
-    environment.systemPackages = with pkgs; [
-      opentelemetry-collector-contrib
-      prometheus
-    ];
+    environment = {
+      systemPackages = with pkgs; [
+        opentelemetry-collector-contrib
+        prometheus
+      ];
+      pathsToLink = [ "/share/grafana" ];
+    };
 
     systemd.services.grafana.environment.GF_PATHS_PLUGINS =
       config.services.grafana.settings.paths.plugins;
@@ -61,6 +64,5 @@ in
         settings.security.secret_key = "";
       };
     };
-    environment.pathsToLink = [ "/share/grafana" ];
   };
 }

@@ -42,8 +42,10 @@
   };
 
   nixos = {
-    networking.interfaces.eno1.useDHCP = true;
-    networking.interfaces.enp109s0.useDHCP = true;
+    networking.interfaces = {
+      eno1.useDHCP = true;
+      enp109s0.useDHCP = true;
+    };
 
     boot = {
       kernelParams = [ "intel_iommu=on" ];

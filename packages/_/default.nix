@@ -19,8 +19,10 @@
     ../unix
   ];
 
-  nixos.systemd.packages = [ (import ./sandbox.nix pkgs) ];
-  nixos.systemd.sysusers.enable = true;
-  # TODO: https://github.com/NixOS/nixpkgs/issues/449092
-  nixos.systemd.services.systemd-hostnamed.stopIfChanged = false;
+  nixos.systemd = {
+    packages = [ (import ./sandbox.nix pkgs) ];
+    sysusers.enable = true;
+    # TODO: https://github.com/NixOS/nixpkgs/issues/449092
+    services.systemd-hostnamed.stopIfChanged = false;
+  };
 }

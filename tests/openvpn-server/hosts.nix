@@ -32,79 +32,87 @@ in
   nodes.machine = {
     users = (package ../../packages/openvpn).nixos.users;
     networking.useNetworkd = true;
-    systemd.tmpfiles.rules = [ "d /run/systemd/network 0755 systemd-network systemd-network -" ];
-    systemd.tmpfiles.packages = [ (pkgs.linkFarm "openvpn-tmpfiles" { lib = vpn + "/lib"; }) ];
-    services.resolved.enable = true;
-    environment.pathsToLink = [ "/lib/libexec" ];
-    environment.systemPackages = with pkgs; [
-      age
-      dig
-      gettext
-      gnum4
-      moreutils
-      nftables
-      openssh
-      openssl
-      openvpn
-      python3
-      (linkFarm "vpn-tools" {
-        "bin/local-cert.sh" = certs + "/bin/local-cert.sh";
-        "bin/envsubst2.sh" = ../../packages/unix/bin/envsubst2.sh;
-        "bin/sponge2.sh" = ../../packages/unix/bin/sponge2.sh;
-        "lib/libexec/openvpn-client" = ../../packages/openvpn-client/lib/libexec/openvpn-client;
-        "lib/libexec/openvpn-server" = vpn + "/lib/libexec/openvpn-server";
-        "lib/libexec/local-certs" = certs + "/lib/libexec/local-certs";
-      })
-    ];
-    environment.etc."local/openvpn".source = pkgs.runCommand "openvpn-profiles" { } ''
-      mkdir -p "$out"
-      cp -- ${../../packages/openvpn/etc/local/openvpn}/*.ovpn "$out/"
-      chmod u+w "$out/mtls-client.ovpn"
-      printf -- '%s\n' ifconfig-noexec route-noexec >> "$out/mtls-client.ovpn"
-    '';
-    environment.etc."local/vnet".source = ../../packages/vnet/etc/local/vnet;
-    systemd.units = {
-      "1-tun@.service".text = builtins.readFile (
-        ../../packages/vnet + "/lib/systemd/system/1-tun@.service"
-      );
-      "1-ovpn-client@.service".text =
-        builtins.replaceStrings [ "%t/local/credentials.sock" ] [ "/run/spot.cred" ]
-          (builtins.readFile (client + "/1-ovpn-client@.service"));
-      "2-ovpn-client@.service".text =
-        builtins.readFile (client + "/!2-ovpn-client@.service")
-        +
-          builtins.replaceStrings
-            [
-              "mtls.pem:%t/local/credentials.sock"
-              "tls-crypt-v1-server.key:%t/local/credentials.sock"
-              "%I.openvpn-client:%t/local/credentials.sock"
-            ]
-            [
-              "mtls.pem:/run/spot-mtls.cred"
-              "tls-crypt-v1-server.key:/run/tls-crypt.cred"
-              "%I.openvpn-client:/run/%I.openvpn-client.cred"
-            ]
-            (builtins.readFile (client + "/2-ovpn-client@.service.d/1-overrides.conf"));
-      "1-ovpn-reload.path".text = builtins.readFile (units + "/1-ovpn-reload.path");
-      "1-ovpn-reload.service".text = builtins.readFile (units + "/1-ovpn-reload.service");
-      "1-ovpn-routes.service".text = builtins.readFile (units + "/1-ovpn-routes.service");
-      "1-ovpn-routes.timer" = {
-        text = builtins.readFile (units + "/1-ovpn-routes.timer");
-        wantedBy = [ "timers.target" ];
+    systemd = {
+      tmpfiles = {
+        rules = [ "d /run/systemd/network 0755 systemd-network systemd-network -" ];
+        packages = [ (pkgs.linkFarm "openvpn-tmpfiles" { lib = vpn + "/lib"; }) ];
       };
-      "0-ovpn-tls-cryptv2.service".text = builtins.readFile (units + "/0-ovpn-tls-cryptv2.service");
-      "1-local-cert@.service".text = builtins.readFile (
-        certs + "/lib/systemd/system/1-local-cert@.service"
-      );
-      "1-ovpn@.service".text =
-        builtins.replaceStrings
-          [ "mtls.pem:%t/local/credentials.sock" "tls-crypt-v1-server.key:%t/local/credentials.sock" ]
-          [ "mtls.pem:/run/mtls.cred" "tls-crypt-v1-server.key:/run/tls-crypt.cred" ]
-          (builtins.readFile (units + "/1-ovpn@.service"));
-      "resolver.service".text = ''
-        [Service]
-        ExecStart=${pkgs.dnsmasq}/bin/dnsmasq --keep-in-foreground --no-resolv --port=1053 --conf-file=${vpn}/etc/local/dnsmasq/conf.d/1-ovpn-hosts.conf
-      '';
+      units = {
+        "1-tun@.service".text = builtins.readFile (
+          ../../packages/vnet + "/lib/systemd/system/1-tun@.service"
+        );
+        "1-ovpn-client@.service".text =
+          builtins.replaceStrings [ "%t/local/credentials.sock" ] [ "/run/spot.cred" ]
+            (builtins.readFile (client + "/1-ovpn-client@.service"));
+        "2-ovpn-client@.service".text =
+          builtins.readFile (client + "/!2-ovpn-client@.service")
+          +
+            builtins.replaceStrings
+              [
+                "mtls.pem:%t/local/credentials.sock"
+                "tls-crypt-v1-server.key:%t/local/credentials.sock"
+                "%I.openvpn-client:%t/local/credentials.sock"
+              ]
+              [
+                "mtls.pem:/run/spot-mtls.cred"
+                "tls-crypt-v1-server.key:/run/tls-crypt.cred"
+                "%I.openvpn-client:/run/%I.openvpn-client.cred"
+              ]
+              (builtins.readFile (client + "/2-ovpn-client@.service.d/1-overrides.conf"));
+        "1-ovpn-reload.path".text = builtins.readFile (units + "/1-ovpn-reload.path");
+        "1-ovpn-reload.service".text = builtins.readFile (units + "/1-ovpn-reload.service");
+        "1-ovpn-routes.service".text = builtins.readFile (units + "/1-ovpn-routes.service");
+        "1-ovpn-routes.timer" = {
+          text = builtins.readFile (units + "/1-ovpn-routes.timer");
+          wantedBy = [ "timers.target" ];
+        };
+        "0-ovpn-tls-cryptv2.service".text = builtins.readFile (units + "/0-ovpn-tls-cryptv2.service");
+        "1-local-cert@.service".text = builtins.readFile (
+          certs + "/lib/systemd/system/1-local-cert@.service"
+        );
+        "1-ovpn@.service".text =
+          builtins.replaceStrings
+            [ "mtls.pem:%t/local/credentials.sock" "tls-crypt-v1-server.key:%t/local/credentials.sock" ]
+            [ "mtls.pem:/run/mtls.cred" "tls-crypt-v1-server.key:/run/tls-crypt.cred" ]
+            (builtins.readFile (units + "/1-ovpn@.service"));
+        "resolver.service".text = ''
+          [Service]
+          ExecStart=${pkgs.dnsmasq}/bin/dnsmasq --keep-in-foreground --no-resolv --port=1053 --conf-file=${vpn}/etc/local/dnsmasq/conf.d/1-ovpn-hosts.conf
+        '';
+      };
+    };
+    services.resolved.enable = true;
+    environment = {
+      pathsToLink = [ "/lib/libexec" ];
+      systemPackages = with pkgs; [
+        age
+        dig
+        gettext
+        gnum4
+        moreutils
+        nftables
+        openssh
+        openssl
+        openvpn
+        python3
+        (linkFarm "vpn-tools" {
+          "bin/local-cert.sh" = certs + "/bin/local-cert.sh";
+          "bin/envsubst2.sh" = ../../packages/unix/bin/envsubst2.sh;
+          "bin/sponge2.sh" = ../../packages/unix/bin/sponge2.sh;
+          "lib/libexec/openvpn-client" = ../../packages/openvpn-client/lib/libexec/openvpn-client;
+          "lib/libexec/openvpn-server" = vpn + "/lib/libexec/openvpn-server";
+          "lib/libexec/local-certs" = certs + "/lib/libexec/local-certs";
+        })
+      ];
+      etc = {
+        "local/openvpn".source = pkgs.runCommand "openvpn-profiles" { } ''
+          mkdir -p "$out"
+          cp -- ${../../packages/openvpn/etc/local/openvpn}/*.ovpn "$out/"
+          chmod u+w "$out/mtls-client.ovpn"
+          printf -- '%s\n' ifconfig-noexec route-noexec >> "$out/mtls-client.ovpn"
+        '';
+        "local/vnet".source = ../../packages/vnet/etc/local/vnet;
+      };
     };
   };
   testScript = ''

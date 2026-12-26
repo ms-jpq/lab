@@ -6,10 +6,10 @@ in
   name = "router-ipalloc";
   requiredFeatures.kvm = false;
   nodes.machine = {
-    systemd.units."1-ip-alloc@.service".text = builtins.readFile (
-      vnet + "/systemd/system/1-ip-alloc@.service"
-    );
-    systemd.targets.fixture.wants = [ "1-ip-alloc@lan.service" ];
+    systemd = {
+      units."1-ip-alloc@.service".text = builtins.readFile (vnet + "/systemd/system/1-ip-alloc@.service");
+      targets.fixture.wants = [ "1-ip-alloc@lan.service" ];
+    };
     environment.systemPackages = with pkgs; [
       (linkFarm "allocator" {
         "lib/libexec/vnet" = vnet + "/libexec/vnet";

@@ -26,10 +26,12 @@ let
       useHostResolvConf = false;
       useNetworkd = true;
     };
-    services.openssh.enable = true;
-    services.resolved.settings.Resolve = {
-      Cache = "no";
-      MulticastDNS = "yes";
+    services = {
+      openssh.enable = true;
+      resolved.settings.Resolve = {
+        Cache = "no";
+        MulticastDNS = "yes";
+      };
     };
   };
   container = pkgs.nixos [
@@ -41,11 +43,13 @@ let
     ({ modulesPath, ... }: {
       imports = [ "${modulesPath}/profiles/qemu-guest.nix" ];
       services.qemuGuest.enable = true;
-      boot.loader.grub.enable = false;
-      boot.initrd.kernelModules = [
-        "qemu_fw_cfg"
-        "vmw_vsock_virtio_transport"
-      ];
+      boot = {
+        loader.grub.enable = false;
+        initrd.kernelModules = [
+          "qemu_fw_cfg"
+          "vmw_vsock_virtio_transport"
+        ];
+      };
       environment.variables.NIX_REMOTE = "unix:///run/nix-host.sock";
       fileSystems = {
         "/" = {
@@ -95,10 +99,12 @@ let
   files = nspawn // pkgs.lib.optionalAttrs hasQemu qemu;
 in
 {
-  nixos.environment.systemPackages = [
-    (pkgs.linkFarm "nixos-guest" files)
-  ]
-  ++ pkgs.lib.optional hasQemu vm.kernel;
+  nixos.environment = {
+    systemPackages = [
+      (pkgs.linkFarm "nixos-guest" files)
+    ]
+    ++ pkgs.lib.optional hasQemu vm.kernel;
 
-  nixos.environment.pathsToLink = [ "/share/nixos-guest" ];
+    pathsToLink = [ "/share/nixos-guest" ];
+  };
 }

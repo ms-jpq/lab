@@ -1,5 +1,7 @@
 { pkgs, ... }:
 {
-  nixos.environment.systemPackages = [ pkgs.novnc ];
-  nixos.environment.pathsToLink = [ "/share/webapps/novnc" ];
+  nixos.environment = {
+    systemPackages = [ pkgs.novnc ];
+    pathsToLink = [ "/share/webapps/novnc" ];
+  };
 }

@@ -9,15 +9,19 @@ in
   nodes.machine = {
     boot.kernelModules = [ "vsock_loopback" ];
     nix.enable = true;
-    environment.systemPackages = [ pkgs.socat ];
-    systemd.units = {
-      "2-nix-vsock.socket".text = builtins.readFile (units + "/2-nix-vsock.socket");
-      "2-nix-vsock.service".text = builtins.readFile (units + "/2-nix-vsock.service");
+    environment = {
+      systemPackages = [ pkgs.socat ];
+      etc."systemd/nspawn/guest.nspawn".text = builtins.replaceStrings [ "\${MACHINE}" ] [ "guest" ] (
+        builtins.readFile (conf + "/0-main.nspawn") + builtins.readFile (conf + "/0-nix.nspawn")
+      );
     };
-    systemd.targets.multi-user.requires = [ "2-nix-vsock.socket" ];
-    environment.etc."systemd/nspawn/guest.nspawn".text =
-      builtins.replaceStrings [ "\${MACHINE}" ] [ "guest" ]
-        (builtins.readFile (conf + "/0-main.nspawn") + builtins.readFile (conf + "/0-nix.nspawn"));
+    systemd = {
+      units = {
+        "2-nix-vsock.socket".text = builtins.readFile (units + "/2-nix-vsock.socket");
+        "2-nix-vsock.service".text = builtins.readFile (units + "/2-nix-vsock.service");
+      };
+      targets.multi-user.requires = [ "2-nix-vsock.socket" ];
+    };
   };
   testScript = ''
     import json

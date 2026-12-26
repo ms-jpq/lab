@@ -7,65 +7,75 @@ in
   name = "router-forward";
   requiredFeatures.kvm = false;
 
-  nodes.lan = {
-    virtualisation.vlans = [ 1 ];
-    networking.firewall.allowedTCPPorts = [ 8080 ];
-    services.nginx.enable = true;
-    services.nginx.virtualHosts."lan" = {
-      listenAddresses = [
-        "0.0.0.0"
-        "[::]"
-      ];
-      locations."/".extraConfig = "return 200 'lan';";
-    };
-    services.nginx.defaultHTTPListenPort = 8080;
-  };
-  nodes.router =
-    { ... }:
-    {
-      imports = [
-        (package ../../packages/nftables).nixos
-        (package ../../packages/router).nixos
-      ];
-      virtualisation.vlans = [
-        1
-        2
-      ];
-      boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
-      boot.kernel.sysctl."net.ipv6.conf.all.forwarding" = 1;
-      systemd.packages = [ (pkgs.linkFarm "nftables-units" { lib = ../../packages/nftables/lib; }) ];
-      systemd.targets.sysinit.wants = [ "nftables@overlay.service" ];
-      environment.etc = {
-        "local/nftables/base.d".source = rules + "/base.d";
-        "local/nftables/overlay.d/0-chains.nft".source = rules + "/overlay.d/0-chains.nft";
-        "local/nftables/overlay.d/3-dnsmasq.nft".source = overlay + "/3-dnsmasq.nft";
-        "local/nftables/overlay.d/3-router.nft".source = overlay + "/3-router.nft";
-        "local/nftables/overlay.d/4-interfaces.nft".text = ''
-          add element inet user authorized_input_ifs { eth1 }
-          add element inet user external_ifs { eth2 }
-          add element inet user masq_ifs { eth1 }
-        '';
+  nodes = {
+    lan = {
+      virtualisation.vlans = [ 1 ];
+      networking.firewall.allowedTCPPorts = [ 8080 ];
+      services.nginx = {
+        enable = true;
+        virtualHosts."lan" = {
+          listenAddresses = [
+            "0.0.0.0"
+            "[::]"
+          ];
+          locations."/".extraConfig = "return 200 'lan';";
+        };
+        defaultHTTPListenPort = 8080;
       };
     };
-  nodes.wan = {
-    virtualisation.vlans = [ 2 ];
-    networking.firewall.allowedTCPPorts = [
-      80
-      853
-    ];
-    services.nginx.enable = true;
-    services.nginx.virtualHosts."wan" = {
-      listen = pkgs.lib.attrsets.cartesianProduct {
-        addr = [
-          "0.0.0.0"
-          "[::]"
+    router =
+      { ... }:
+      {
+        imports = [
+          (package ../../packages/nftables).nixos
+          (package ../../packages/router).nixos
         ];
-        port = [
-          80
-          853
+        virtualisation.vlans = [
+          1
+          2
         ];
+        boot.kernel.sysctl = {
+          "net.ipv4.ip_forward" = 1;
+          "net.ipv6.conf.all.forwarding" = 1;
+        };
+        systemd = {
+          packages = [ (pkgs.linkFarm "nftables-units" { lib = ../../packages/nftables/lib; }) ];
+          targets.sysinit.wants = [ "nftables@overlay.service" ];
+        };
+        environment.etc = {
+          "local/nftables/base.d".source = rules + "/base.d";
+          "local/nftables/overlay.d/0-chains.nft".source = rules + "/overlay.d/0-chains.nft";
+          "local/nftables/overlay.d/3-dnsmasq.nft".source = overlay + "/3-dnsmasq.nft";
+          "local/nftables/overlay.d/3-router.nft".source = overlay + "/3-router.nft";
+          "local/nftables/overlay.d/4-interfaces.nft".text = ''
+            add element inet user authorized_input_ifs { eth1 }
+            add element inet user external_ifs { eth2 }
+            add element inet user masq_ifs { eth1 }
+          '';
+        };
       };
-      locations."/".extraConfig = "return 200 $remote_addr;";
+    wan = {
+      virtualisation.vlans = [ 2 ];
+      networking.firewall.allowedTCPPorts = [
+        80
+        853
+      ];
+      services.nginx = {
+        enable = true;
+        virtualHosts."wan" = {
+          listen = pkgs.lib.attrsets.cartesianProduct {
+            addr = [
+              "0.0.0.0"
+              "[::]"
+            ];
+            port = [
+              80
+              853
+            ];
+          };
+          locations."/".extraConfig = "return 200 $remote_addr;";
+        };
+      };
     };
   };
 

@@ -21,27 +21,31 @@ in
   name = "console-cgi";
   requiredFeatures.kvm = false;
   nodes.machine = {
-    environment.etc = {
-      "local/cgi/6-cgi-.socket".source = console + "/etc/local/cgi/6-cgi-.socket";
-      "local/cgi/6-cgi-@.service".source = "${console}/etc/local/cgi/6-cgi-@.service";
-      "local/cgi/bin".source = "${fixture}/bin";
-      "local/nginx/index.d/0-nginx.index".text = "nginx/\n";
-      "local/nginx/server.d/2-cgi.nginx".source = "${fixture}/2-cgi.nginx";
+    environment = {
+      etc = {
+        "local/cgi/6-cgi-.socket".source = console + "/etc/local/cgi/6-cgi-.socket";
+        "local/cgi/6-cgi-@.service".source = "${console}/etc/local/cgi/6-cgi-@.service";
+        "local/cgi/bin".source = "${fixture}/bin";
+        "local/nginx/index.d/0-nginx.index".text = "nginx/\n";
+        "local/nginx/server.d/2-cgi.nginx".source = "${fixture}/2-cgi.nginx";
+      };
+      systemPackages = [
+        (pkgs.linkFarm "cgi-tools" {
+          "lib/libexec/cgi.sh" = console + "/lib/libexec/cgi.sh";
+          "bin/hr.sh" = ../../packages/unix/bin/hr.sh;
+          "bin/hr-run.sh" = ../../packages/unix/bin/hr-run.sh;
+        })
+      ];
     };
-    environment.systemPackages = [
-      (pkgs.linkFarm "cgi-tools" {
-        "lib/libexec/cgi.sh" = console + "/lib/libexec/cgi.sh";
-        "bin/hr.sh" = ../../packages/unix/bin/hr.sh;
-        "bin/hr-run.sh" = ../../packages/unix/bin/hr-run.sh;
-      })
-    ];
-    systemd.generators."cgi.sh" = console + "/lib/systemd/system-generators/cgi.sh";
-    systemd.generatorPath = [
-      pkgs.bash
-      pkgs.coreutils
-      pkgs.systemd
-    ];
-    systemd.tmpfiles.rules = [ "d /run/local/nginx 0700 nginx nginx -" ];
+    systemd = {
+      generators."cgi.sh" = console + "/lib/systemd/system-generators/cgi.sh";
+      generatorPath = [
+        pkgs.bash
+        pkgs.coreutils
+        pkgs.systemd
+      ];
+      tmpfiles.rules = [ "d /run/local/nginx 0700 nginx nginx -" ];
+    };
     services.nginx = {
       enable = true;
       validateConfigFile = false;

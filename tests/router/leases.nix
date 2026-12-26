@@ -19,12 +19,14 @@ in
   requiredFeatures.kvm = false;
   nodes.machine = {
     imports = [ network.router ];
-    environment.systemPackages = [
-      (pkgs.linkFarm "router-tools" {
-        "lib/libexec/router/port-fwd.sh" = router + "/lib/libexec/router/port-fwd.sh";
-      })
-    ];
-    environment.etc."local/router/forward.conf".source = forwards;
+    environment = {
+      systemPackages = [
+        (pkgs.linkFarm "router-tools" {
+          "lib/libexec/router/port-fwd.sh" = router + "/lib/libexec/router/port-fwd.sh";
+        })
+      ];
+      etc."local/router/forward.conf".source = forwards;
+    };
   };
 
   testScript = network.links + ''

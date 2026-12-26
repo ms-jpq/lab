@@ -40,35 +40,39 @@ in
       (package ../../packages/nginx).nixos
       (package ../../packages/mtls).nixos
     ];
-    environment.systemPackages = [
-      pkgs.openssl
-      (pkgs.writeShellScriptBin "local-cert" (
-        builtins.readFile ../../packages/local-certs/bin/local-cert.sh
-      ))
-    ];
-    environment.etc = {
-      "local/nginx/include/mtls-client.nginx".source = mtls + "/mtls-client.nginx";
-      "local/nginx/include/mtls-server.nginx".source = mtls + "/mtls-server.nginx";
-      "local/nginx/server.d/admin.nginx".text = ''
-        location /admin {
-          access_log /var/log/nginx/admin.log combined;
-          return 200 'admin';
-        }
-      '';
-    };
-    systemd.tmpfiles.rules = [
-      "d /run/local 0755 nginx nginx -"
-      "d /run/local/llama 0700 nginx nginx -"
-      "d /run/local/otelcol-contrib 0700 nginx nginx -"
-      "d /run/local/nginx 0700 nginx nginx -"
-      "d /run/local/nginx/mtls 0700 nginx nginx -"
-    ];
-    systemd.services.nginx = {
-      wantedBy = pkgs.lib.mkForce [ ];
-      serviceConfig.LoadCredential = [
-        "mtls.pem:/run/peer.pem"
-        "remote.pem:/run/remote.pem"
+    environment = {
+      systemPackages = [
+        pkgs.openssl
+        (pkgs.writeShellScriptBin "local-cert" (
+          builtins.readFile ../../packages/local-certs/bin/local-cert.sh
+        ))
       ];
+      etc = {
+        "local/nginx/include/mtls-client.nginx".source = mtls + "/mtls-client.nginx";
+        "local/nginx/include/mtls-server.nginx".source = mtls + "/mtls-server.nginx";
+        "local/nginx/server.d/admin.nginx".text = ''
+          location /admin {
+            access_log /var/log/nginx/admin.log combined;
+            return 200 'admin';
+          }
+        '';
+      };
+    };
+    systemd = {
+      tmpfiles.rules = [
+        "d /run/local 0755 nginx nginx -"
+        "d /run/local/llama 0700 nginx nginx -"
+        "d /run/local/otelcol-contrib 0700 nginx nginx -"
+        "d /run/local/nginx 0700 nginx nginx -"
+        "d /run/local/nginx/mtls 0700 nginx nginx -"
+      ];
+      services.nginx = {
+        wantedBy = pkgs.lib.mkForce [ ];
+        serviceConfig.LoadCredential = [
+          "mtls.pem:/run/peer.pem"
+          "remote.pem:/run/remote.pem"
+        ];
+      };
     };
     services.nginx = {
       validateConfigFile = false;

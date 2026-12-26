@@ -5,7 +5,9 @@ let
   ];
 in
 {
-  nixos.environment.systemPackages = tools;
-  nixos.systemd.packages = tools;
-  nixos.nixpkgs.config.allowUnfreePackages = [ "cloudflare-warp-headless" ];
+  nixos = {
+    environment.systemPackages = tools;
+    systemd.packages = tools;
+    nixpkgs.config.allowUnfreePackages = [ "cloudflare-warp-headless" ];
+  };
 }

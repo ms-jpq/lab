@@ -11,11 +11,15 @@
       reload = true;
     }
   ];
-  nixos.systemd.services."1-vnet-link-" = {
-    overrideStrategy = "asDropin";
-    enableDefaultPath = false;
+  nixos = {
+    systemd = {
+      services."1-vnet-link-" = {
+        overrideStrategy = "asDropin";
+        enableDefaultPath = false;
+      };
+      network.enable = true;
+    };
+    environment.systemPackages = [ pkgs.socat ];
+    users.groups.netns-dns = { };
   };
-  nixos.systemd.network.enable = true;
-  nixos.environment.systemPackages = [ pkgs.socat ];
-  nixos.users.groups.netns-dns = { };
 }

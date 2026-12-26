@@ -7,8 +7,10 @@ in
   requiredFeatures.kvm = false;
   nodes.machine = {
     imports = [ (package router).nixos ];
-    environment.systemPackages = [ pkgs.dig ];
-    environment.etc."local/dnsdist".source = router + "/etc/local/dnsdist";
+    environment = {
+      systemPackages = [ pkgs.dig ];
+      etc."local/dnsdist".source = router + "/etc/local/dnsdist";
+    };
     systemd.packages = [
       (pkgs.linkFarm "dnsdist-overrides" {
         "lib/systemd/system/dnsdist.service.d/z-local.conf" =

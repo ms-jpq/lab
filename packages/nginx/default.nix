@@ -24,15 +24,19 @@ in
   ];
 
   nixos = {
-    environment.systemPackages = with pkgs; [
-      nginx
-    ];
+    environment = {
+      systemPackages = with pkgs; [
+        nginx
+      ];
+      etc = {
+        "local/nginx/fastcgi_params".source = "${nginx}/conf/fastcgi_params";
+        "local/nginx/http.d/0-mime.nginx".source = "${nginx}/conf/mime.types";
+      };
+    };
 
     services.nginx = {
       enable = true;
       package = nginx;
     };
-    environment.etc."local/nginx/fastcgi_params".source = "${nginx}/conf/fastcgi_params";
-    environment.etc."local/nginx/http.d/0-mime.nginx".source = "${nginx}/conf/mime.types";
   };
 }

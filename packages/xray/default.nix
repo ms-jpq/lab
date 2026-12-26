@@ -13,9 +13,11 @@
     }
   ];
 
-  nixos.environment.systemPackages = with pkgs; [ xray ];
-  nixos.services.xray = {
-    enable = true;
-    settings = { };
+  nixos = {
+    environment.systemPackages = with pkgs; [ xray ];
+    services.xray = {
+      enable = true;
+      settings = { };
+    };
   };
 }

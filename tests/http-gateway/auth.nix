@@ -16,18 +16,20 @@ in
         "local/nginx/js_import.nginx".source = gateway + "/js_import.nginx";
         "local/nginx/include/validate.nginx".source = gateway + "/include/validate.nginx";
       };
-      systemd.tmpfiles.rules = [
-        "d /run/local/nginx 0755 nginx nginx -"
-        "d /run/local/nginx/mtls 0755 nginx nginx -"
-      ];
-      systemd.services.nginx = {
-        serviceConfig.SetCredential = [
-          "gateway.htpasswd:spot:{PLAIN}dogs"
-          "gateway.htpasswd.js:export default Buffer.from('spot:{PLAIN}dogs')"
-          "llama.htpasswd:llama:{PLAIN}grass"
-          "otlp.htpasswd:otlp:{PLAIN}logs"
-          "allowlist.nginx.js:export default ['public.test/']"
+      systemd = {
+        tmpfiles.rules = [
+          "d /run/local/nginx 0755 nginx nginx -"
+          "d /run/local/nginx/mtls 0755 nginx nginx -"
         ];
+        services.nginx = {
+          serviceConfig.SetCredential = [
+            "gateway.htpasswd:spot:{PLAIN}dogs"
+            "gateway.htpasswd.js:export default Buffer.from('spot:{PLAIN}dogs')"
+            "llama.htpasswd:llama:{PLAIN}grass"
+            "otlp.htpasswd:otlp:{PLAIN}logs"
+            "allowlist.nginx.js:export default ['public.test/']"
+          ];
+        };
       };
       services.nginx = {
         validateConfigFile = false;

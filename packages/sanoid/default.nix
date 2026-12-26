@@ -12,6 +12,8 @@ let
   ];
 in
 {
-  nixos.environment.systemPackages = tools;
-  nixos.systemd.packages = [ templates ];
+  nixos = {
+    environment.systemPackages = tools;
+    systemd.packages = [ templates ];
+  };
 }

@@ -9,6 +9,8 @@ let
   ];
 in
 {
-  nixos.environment.systemPackages = tools;
-  nixos.systemd.packages = tools;
+  nixos = {
+    environment.systemPackages = tools;
+    systemd.packages = tools;
+  };
 }

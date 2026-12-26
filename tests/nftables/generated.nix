@@ -43,12 +43,16 @@ in
   name = "nftables-generated";
   requiredFeatures.kvm = false;
   nodes.machine = {
-    environment.systemPackages = [ pkgs.nftables ];
-    environment.etc."rules".source = pkgs.linkFarm "rules" (lib.listToAttrs (map render machines));
-    users.groups.squid = { };
-    users.users.squid = {
-      isSystemUser = true;
-      group = "squid";
+    environment = {
+      systemPackages = [ pkgs.nftables ];
+      etc."rules".source = pkgs.linkFarm "rules" (lib.listToAttrs (map render machines));
+    };
+    users = {
+      groups.squid = { };
+      users.squid = {
+        isSystemUser = true;
+        group = "squid";
+      };
     };
   };
   testScript = ''

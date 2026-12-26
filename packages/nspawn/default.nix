@@ -37,9 +37,11 @@
 
   nixos = {
     boot.kernelModules = [ "vhost_vsock" ];
-    environment.systemPackages = with pkgs; [ nftables ];
+    environment = {
+      systemPackages = with pkgs; [ nftables ];
 
-    environment.etc.nspawn.source = "/etc/local/nspawn/container.d";
+      etc.nspawn.source = "/etc/local/nspawn/container.d";
+    };
     systemd.services."systemd-nspawn@".aliases = [ "2-nspawnd@.service" ];
   };
 }

@@ -9,53 +9,65 @@ rec {
       firewall
       dnsmasq
     ];
-    networking.useDHCP = false;
-    networking.dhcpcd.denyInterfaces = [
-      "lan"
-      "wan"
-      "lan2"
-      "guest"
-    ];
-    environment.systemPackages = [ pkgs.dig ];
+    networking = {
+      useDHCP = false;
+      dhcpcd.denyInterfaces = [
+        "lan"
+        "wan"
+        "lan2"
+        "guest"
+      ];
+    };
+    environment = {
+      systemPackages = [ pkgs.dig ];
+      etc = {
+        "local/nftables/overlay.d/3-router.nft".source =
+          ../packages/router/etc/local/nftables/overlay.d/3-router.nft;
+        "local/nftables/overlay.d/3-dnsmasq-ports.nft".source =
+          dns + "/etc/local/nftables/overlay.d/3-dnsmasq-ports.nft";
+        "local/nftables/overlay.d/4-router-interfaces.nft".source =
+          pkgs.runCommand "router-interfaces.nft" { nativeBuildInputs = [ pkgs.gnum4 ]; }
+            ''
+              m4 --prefix-builtins --fatal-warnings -DENV_WAN_IF=wan -DENV_LAN_IFS=lan,lan2 \
+                ${../packages/unix/lib/libexec/m4}/prelude.m4 ${../packages/router/etc/local/nftables/overlay.d/4-router-interfaces.m4.nft} > "$out"
+            '';
+      };
+    };
     systemd.targets.fixture.requires = [ "2-dnsmasq@lan.service" ];
-    boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
-    boot.kernel.sysctl."net.ipv6.conf.all.forwarding" = 1;
-    environment.etc = {
-      "local/nftables/overlay.d/3-router.nft".source =
-        ../packages/router/etc/local/nftables/overlay.d/3-router.nft;
-      "local/nftables/overlay.d/3-dnsmasq-ports.nft".source =
-        dns + "/etc/local/nftables/overlay.d/3-dnsmasq-ports.nft";
-      "local/nftables/overlay.d/4-router-interfaces.nft".source =
-        pkgs.runCommand "router-interfaces.nft" { nativeBuildInputs = [ pkgs.gnum4 ]; }
-          ''
-            m4 --prefix-builtins --fatal-warnings -DENV_WAN_IF=wan -DENV_LAN_IFS=lan,lan2 \
-              ${../packages/unix/lib/libexec/m4}/prelude.m4 ${../packages/router/etc/local/nftables/overlay.d/4-router-interfaces.m4.nft} > "$out"
-          '';
+    boot.kernel.sysctl = {
+      "net.ipv4.ip_forward" = 1;
+      "net.ipv6.conf.all.forwarding" = 1;
     };
   };
 
   firewall = {
     imports = [ (package nft).nixos ];
-    systemd.packages = [ (pkgs.linkFarm "nftables-units" { lib = nft + "/lib"; }) ];
-    systemd.targets.sysinit.wants = [ "nftables@overlay.service" ];
-    environment.etc = {
-      "local/nftables/base.d".source = nft + "/etc/local/nftables/base.d";
-      "local/nftables/overlay.d/0-chains.nft".source = nft + "/etc/local/nftables/overlay.d/0-chains.nft";
+    systemd = {
+      packages = [ (pkgs.linkFarm "nftables-units" { lib = nft + "/lib"; }) ];
+      targets.sysinit.wants = [ "nftables@overlay.service" ];
     };
-    environment.systemPackages = [
-      pkgs.netcat-openbsd
-      pkgs.socat
-    ];
+    environment = {
+      etc = {
+        "local/nftables/base.d".source = nft + "/etc/local/nftables/base.d";
+        "local/nftables/overlay.d/0-chains.nft".source = nft + "/etc/local/nftables/overlay.d/0-chains.nft";
+      };
+      systemPackages = [
+        pkgs.netcat-openbsd
+        pkgs.socat
+      ];
+    };
   };
 
   dnsmasq = {
     imports = [ (package dns).nixos ];
-    environment.systemPackages = [
-      (pkgs.linkFarm "dnsmasq-helpers" { "lib/libexec" = dns + "/lib/libexec"; })
-      pkgs.gettext
-      pkgs.moreutils
-    ];
-    environment.etc."local/dnsmasq".source = dns + "/etc/local/dnsmasq";
+    environment = {
+      systemPackages = [
+        (pkgs.linkFarm "dnsmasq-helpers" { "lib/libexec" = dns + "/lib/libexec"; })
+        pkgs.gettext
+        pkgs.moreutils
+      ];
+      etc."local/dnsmasq".source = dns + "/etc/local/dnsmasq";
+    };
     systemd.units."2-dnsmasq@.service".text = builtins.readFile (
       dns + "/lib/systemd/system/2-dnsmasq@.service"
     );
