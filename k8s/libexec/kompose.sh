@@ -10,7 +10,6 @@ COMPOSE="$DIR/docker-compose.yml"
 export -- COMPOSE_PROJECT_NAME="$NAMESPACE"
 printf -- '%s\n' "@ $NAMESPACE" >&2
 
-HASH="$(find "$DIR" -type f -exec cat -- '{}' + | b3sum --no-names --length 32 --)"
 YQ=(./var/nix/bin/gojq --yaml-input --yaml-output --arg namespace "$NAMESPACE" --arg uuid "$(uuidgen)")
 
 read -r -d '' -- JQ_COMPOSE <<- 'JQ' || true
@@ -30,8 +29,9 @@ KOMPOSE=(
   --file "$DIR/kompose.yml"
 )
 
-SECRETS=("${YQ[@]}" --slurp --arg hash "$HASH" --from-file ./k8s/libexec/secrets.jq)
-"${KOMPOSE[@]}" | "${SECRETS[@]}" | ./var/nix/bin/kustomize build --load-restrictor LoadRestrictionsNone ./k8s/kustomize
+SECRETS=("${YQ[@]}" --slurp --from-file ./k8s/libexec/secrets.jq)
+KUSTOMIZE=(./var/nix/bin/kustomize build --load-restrictor LoadRestrictionsNone -- ./k8s/kustomize)
+"${KOMPOSE[@]}" | "${SECRETS[@]}" | "${KUSTOMIZE[@]}"
 
 ./var/nix/bin/envsubst < ./k8s/networkpolicy.k8s.yml
 ./var/nix/bin/gojq --yaml-input --raw-output '.["x-networkpolicy"][]?' "$COMPOSE" | while IFS= read -r -- PEER; do

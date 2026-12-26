@@ -48,9 +48,7 @@ let
     };
 
   stage = pkgs.linkFarm "sources" (collect src);
-
   renderer = (import ./utils.nix).renderer pkgs;
-
   machineHardware = builtins.findFile builtins.nixPath "hardware/${machine}";
 in
 {

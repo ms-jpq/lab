@@ -46,6 +46,20 @@ transformers:
     apiVersion: builtin
     kind: AnnotationsTransformer
     metadata:
+      name: conf-hash
+    annotations:
+      internal.config.kubernetes.io/needsHashSuffix: enabled
+    fieldSpecs:
+      - kind: ConfigMap
+        path: metadata/annotations
+        create: true
+      - kind: Secret
+        path: metadata/annotations
+        create: true
+  - |-
+    apiVersion: builtin
+    kind: AnnotationsTransformer
+    metadata:
       name: keel
     annotations:
       keel.sh/matchTag: "true"
