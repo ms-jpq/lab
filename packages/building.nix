@@ -13,31 +13,38 @@ let
   publicKeyring = lib.escapeShellArg "${encrypted}/machines/${machine}/public.gpg";
   gpgHome = lib.escapeShellArg (toString <gpg-home>);
 
-  gpgDecrypt = "gpg --homedir ${gpgHome} --no-permission-warning --batch --quiet --no-autostart --no-default-keyring --keyring ${publicKeyring} --decrypt";
-  decryptFacts = "${gpgDecrypt} < ${lib.escapeShellArg "${encrypted}/machines/${machine}/.env.asc"}";
-  onlySSHKey = ''sed -n -E -e "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\1/p" | tail -n 1'';
+  gpgDecrypt = lib.trim ''
+    gpg --homedir ${gpgHome} --no-permission-warning --batch --quiet --no-autostart --no-default-keyring --keyring ${publicKeyring} --decrypt
+  '';
+
+  decryptFacts = lib.trim ''
+    ${gpgDecrypt} < ${lib.escapeShellArg "${encrypted}/machines/${machine}/.env.asc"}
+  '';
+
+  onlySSHKey = lib.trim ''
+    sed -E -n -e "s/^ENV_SSH_PUBKEY='?([^']*)'?$/\1/p" | tail -n 1
+  '';
 
   ageEncrypt =
-    recipient: fileName:
+    fileName:
     lib.trim ''
       (
         DST="$out/etc/local/credentials"/${lib.escapeShellArg fileName}.age
         mkdir -p -- "''${DST%/*}"
-        SSH_PUBKEY="$(${recipient})"
-        exec {FD}> >(${pkgs.b3sum}/bin/b3sum --no-names > "$DST.hash")
-        PID=$!
-        tee "/dev/fd/$FD" | ${pkgs.age}/bin/age --armor --encrypt --recipient "$SSH_PUBKEY" > "$DST"
-        exec {FD}>&-
-        wait "$PID"
+        SSH_PUBKEY="$(${decryptFacts} | ${onlySSHKey})"
+        COMMANDS=(
+          "${pkgs.age}/bin/age --armor --encrypt --recipient ''${SSH_PUBKEY@Q} > ''${DST@Q}"
+          "${pkgs.b3sum}/bin/b3sum --no-names > ''${DST@Q}.hash"
+        )
+        ${pkgs.moreutils}/bin/pee --no-ignore-write-errors "''${COMMANDS[@]}"
       )
     '';
 
   vars = {
     inherit machine shellrc encrypted;
     shell = {
-      inherit decryptFacts gpgDecrypt;
+      inherit ageEncrypt decryptFacts gpgDecrypt;
       gpgEncrypt = "gpg --batch --default-recipient-self --armor --encrypt";
-      ageEncrypt = ageEncrypt "${decryptFacts} | ${onlySSHKey}";
     };
   };
 
@@ -62,7 +69,6 @@ let
   machineHardware = builtins.findFile builtins.nixPath "hardware/${machine}";
 in
 {
-  inherit ageEncrypt;
   package = package src;
   build =
     pkgs.runCommand "machine-${machine}"
