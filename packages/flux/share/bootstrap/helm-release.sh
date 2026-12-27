@@ -22,7 +22,7 @@ ARGV=(
   --arg release "$RELEASE"
 )
 
-cp -R -- "$SELF/helm-wrapper/." "$SCRATCH"
+cp -R -- "$SELF/../flux/helm-wrapper/." "$SCRATCH"
 {
   for FILE in /dev/stdin "$@"; do
     cat -- "$FILE"

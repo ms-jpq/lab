@@ -30,7 +30,6 @@ ExecStart               = k3s kubectl wait --timeout=5m --for=create crd/helmrel
 ExecStart               = k3s kubectl wait --timeout=5m --for=create crd/kustomizations.kustomize.toolkit.fluxcd.io
 ExecStart               = k3s kubectl wait --timeout=5m --for=condition=Established crd/buckets.source.toolkit.fluxcd.io crd/helmreleases.helm.toolkit.fluxcd.io crd/kustomizations.kustomize.toolkit.fluxcd.io
 
-ExecStart               = k3s kubectl apply --server-side -f %d/flux-init.yml
-ExecStart               = k3s kubectl wait --namespace=flux-system --timeout=5m --for=condition=Ready helmrelease.helm.toolkit.fluxcd.io/root
+ExecStart               = helm install --namespace flux-system --set-file secrets.init=%d/flux-init.yml -- root %t/current-system/sw/share/flux/helm-wrapper
 
 ExecStartPost           = touch -- ${STATE_DIRECTORY}/done
