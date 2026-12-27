@@ -10,7 +10,7 @@ in
   nodes.machine = {
     imports = [ (package ../../packages/nginx).nixos ];
     services.resolved.enable = true;
-    networking.extraHosts = "fd00:43::1c00 traefik.kube-system.svc.mein.home.arpa";
+    networking.extraHosts = "fd00:43::1c00 traefik.traefik.svc.mein.home.arpa";
     environment.etc = {
       "local/nginx/include/proxy-nginx.nginx".source = nginx + "/include/proxy-nginx.nginx";
       "local/nginx/http.d/0-proxy-headers.nginx".source = nginx + "/http.d/0-proxy-headers.nginx";

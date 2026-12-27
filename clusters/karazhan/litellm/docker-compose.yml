@@ -10,7 +10,7 @@ x-k8s:
     spec:
       parentRefs:
         - name: traefik-gateway
-          namespace: kube-system
+          namespace: traefik
       hostnames:
         - litellm.${DOMAIN}
       rules:

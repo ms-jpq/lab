@@ -1,6 +1,5 @@
 ---
 traefik:
-  namespaceOverride: kube-system
   service:
     spec:
       type: ClusterIP
