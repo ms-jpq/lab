@@ -119,6 +119,10 @@ in
   testScript = ''
     machine.wait_for_unit("multi-user.target")
     machine.wait_for_unit("1-ovpn-routes.timer")
+    from ipaddress import ip_network
+    udp6 = ip_network("fd42::/64").exploded
+    tcp6 = ip_network("fd43::/64").exploded
+    lan6 = ip_network("fd42:1::/64").exploded
     hostsdir = "/run/local/openvpn-server/dnsmasq.d"
     machine.succeed(
         "systemctl start resolver",
@@ -131,6 +135,8 @@ in
         "ip address add fd43::1/64 dev o-tcp0 nodad",
         "resolvectl domain o-tcp0 '~o-tcp0.machine.home.arpa'",
         "ip address add 192.168.42.1/24 dev lan0",
+        "ip route add 10.42.0.0/24 dev lan0",
+        "ip -6 route add fd42::/64 dev lan1",
         "ip address add fd42:1::1/64 dev lan1 nodad",
         "ip address add 192.0.2.1/24 dev lan0",
         "ip address add 2001:db8::1/64 dev lan1 nodad",
@@ -140,7 +146,7 @@ in
         "mkdir -p /run/local/ip /etc/local/mtls",
         "local-cert.sh --mode ca --name lab --out-cert /etc/local/mtls/ca.crt --out-key /run/ca.key --out-pem /run/ca.pem",
         "printf '%s\\n' IPV4_NETWORK=10.42.0.0 IPV4_NETMASK=255.255.255.0 IPV4_ADDR=10.42.0.1 "
-        "IPV6_NET=fd42::/64 IPV48_NET=fd42::/48 IPV6_ADDR=fd42::1 > /run/local/ip/o-udp0.env",
+        f"IPV6_NET={udp6} IPV48_NET=fd42::/48 IPV6_ADDR=fd42::1 > /run/local/ip/o-udp0.env",
     )
     for peer, fqdn in [("machine", "${server}"), ("spot", "spot.lan0.router.home.arpa")]:
         machine.succeed(
@@ -197,6 +203,7 @@ in
     query = "dig +short @127.0.0.1 -p 1053 "
     current = "/run/local/openvpn-server/routes/routes.conf"
     machine.succeed(f"grep -F 'o-tcp0.machine.home.arpa' {current}")
+    machine.succeed(f"grep -F 'route 10.42.0.0 255.255.255.0' {current}", f"grep -F 'route-ipv6 {udp6}' {current}")
     host = "spot.o-udp0.machine.home.arpa"
     machine.wait_until_succeeds(f"{query}{host} A | grep '^10[.]42[.]0[.]'", timeout=30)
     machine.wait_until_succeeds(f"{query}{host} AAAA | grep '^fd42:'")
@@ -207,11 +214,13 @@ in
     assert "dns server 0 resolve-domains lan0.machine.home.arpa" in reply
     assert "dns server 0 resolve-domains o-tcp0.machine.home.arpa" in reply
     assert "route 10.43.0.0 255.255.255.0" in reply
-    assert "route-ipv6 fd43::/64" in reply
+    assert f"route-ipv6 {tcp6}" in reply
+    assert "route 10.42.0.0 255.255.255.0" not in reply
+    assert f"route-ipv6 {udp6}" not in reply
     assert "dns server 0 resolve-domains home.arpa" not in reply
     assert "wan0.machine.home.arpa" not in reply
     assert "route 192.168.42.0 255.255.255.0" in reply
-    assert "route-ipv6 fd42:1::/64" in reply
+    assert f"route-ipv6 {lan6}" in reply
     assert "192.0.2.0" not in reply
     assert "2001:db8:" not in reply
     assert "172.16.42.0" not in reply
@@ -227,7 +236,7 @@ in
         "ip address del 192.168.42.1/24 dev lan0",
         "ip address add 192.168.43.1/24 dev lan0",
         "systemctl start 1-ovpn-routes.service",
-        f"grep -F 'route-ipv6 fd42:1::/64' {current}",
+        f"grep -F 'route-ipv6 {lan6}' {current}",
     )
     assert machine.succeed(f"stat -c %i {current}") != target
     updated = push + " | grep -F 'route 192.168.43.0'"

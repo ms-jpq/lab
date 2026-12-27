@@ -20,7 +20,9 @@ client-connect)
   : "${ifconfig_pool_remote_ip:?}"
   CLIENT_CONFIG="$4"
 
-  cp -- /run/local/openvpn-server/routes/routes.conf "$CLIENT_CONFIG"
+  V4="push \"route ${IPV4_NETWORK:?} ${IPV4_NETMASK:?}\""
+  V6="push \"route-ipv6 ${IPV6_NET:?}\""
+  awk -v V4="$V4" -v V6="$V6" '$0 != V4 && $0 != V6' < /run/local/openvpn-server/routes/routes.conf > "$CLIENT_CONFIG"
 
   umask 0022
   {

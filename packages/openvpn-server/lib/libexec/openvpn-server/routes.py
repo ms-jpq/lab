@@ -66,9 +66,9 @@ def _routes(patterns: tuple[str, ...]) -> Iterator[str]:
                 case _ if net in seen:
                     continue
                 case IPv6Network() if net.subnet_of(_ULA):
-                    yield f'push "route-ipv6 {net}"'
+                    yield f'push "route-ipv6 {net.exploded}"'
                 case IPv4Network() if any(net.subnet_of(n) for n in _RFC1918):
-                    yield f'push "route {net.network_address} {net.netmask}"'
+                    yield f'push "route {net.network_address.exploded} {net.netmask}"'
             seen.add(net)
 
 
