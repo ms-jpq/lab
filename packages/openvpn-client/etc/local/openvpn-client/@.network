@@ -1,6 +1,9 @@
 [Match]
 Name              = ${IFACE}
 
+[Link]
+RequiredForOnline = no
+
 [Network]
 KeepConfiguration = yes
 DNS               = ${DNS}
