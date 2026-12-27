@@ -19,7 +19,6 @@ let
 in
 {
   name = "console-cgi";
-  requiredFeatures.kvm = false;
   nodes.machine = {
     environment = {
       etc = {

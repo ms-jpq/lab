@@ -1,11 +1,9 @@
-args:
+{ network, ... }@args:
 let
-  network = import ../network.nix args;
   fixture = import ./permissions.nix args;
 in
 {
   name = "wireguard-server-handshake";
-  requiredFeatures.kvm = false;
   nodes.machine = {
     imports = [
       fixture.nodes.machine

@@ -28,7 +28,6 @@ let
 in
 {
   name = "openvpn-server-hosts";
-  requiredFeatures.kvm = false;
   nodes.machine = {
     users = (package ../../packages/openvpn).nixos.users;
     networking.useNetworkd = true;

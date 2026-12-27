@@ -1,6 +1,5 @@
-{ pkgs, ... }@args:
+{ pkgs, network, ... }:
 let
-  network = import ../network.nix args;
   client = pkgs.writeShellScript "lease" ''
     case "$1" in
       bound|renew) ip addr replace "$ip/24" dev "$interface" ;;
@@ -16,7 +15,6 @@ let
 in
 {
   name = "router-leases";
-  requiredFeatures.kvm = false;
   nodes.machine = {
     imports = [ network.router ];
     environment = {

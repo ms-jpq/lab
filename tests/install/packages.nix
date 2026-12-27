@@ -1,62 +1,16 @@
-{ pkgs, tools, ... }:
+{
+  pkgs,
+  tools,
+  fixturePackage,
+  renderer,
+  encrypted,
+  ...
+}:
 let
   inherit (pkgs) lib;
-  renderer = (import ../../packages/utils.nix).renderer pkgs;
-  inputs = import ../../packages/nix/etc/local/nix/libexec/build-inputs.nix;
-  package =
-    src:
-    import src (inputs {
-      inherit pkgs src vars;
-    });
-  vars = {
-    machine = "lab";
-    shellrc = "${tools}/share/sh";
-    inherit encrypted;
-    shell = {
-      gpgEncrypt = "cat";
-      gpgDecrypt = "cat";
-      decryptFacts = "cat ${encrypted}/facts";
-      ageEncrypt = fileName: ''
-        (
-          DST="$out/etc/local/credentials"/${lib.escapeShellArg fileName}.age
-          mkdir -p -- "''${DST%/*}"
-          cat > ./credential
-          ${pkgs.age}/bin/age --armor --encrypt --recipients-file ${encrypted}/host.pub < ./credential > "$DST"
-          ${pkgs.b3sum}/bin/b3sum --no-names < ./credential > "$DST.hash"
-        )
-      '';
-    };
-  };
-  encrypted =
-    pkgs.runCommand "lab-test-facts"
-      {
-        nativeBuildInputs = [
-          pkgs.openssh
-          (package ../../packages/mtls).passthru.init-mtls-ca
-          (package ../../packages/openvpn).passthru.init-tls-crypt
-          (package ../../packages/flux).passthru.init-flux-sops
-        ];
-      }
-      ''
-        set -Eeuo pipefail
-        shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
-
-        mkdir .encrypted
-        ssh-keygen -q -t ed25519 -N "" -f host
-        mv host.pub .encrypted/
-        {
-          echo ENV_MACHINE=lab
-          sed -n -E '/^(ENV|SEC)_/p' ${../../packages}/**/examples/*.env
-        } > .encrypted/facts
-        CLUSTER="$(sed -n 's/^ENV_K8S_CLUSTER=//p' .encrypted/facts)"
-        mtls-ca
-        ovpn-tls-crypt
-        flux-sops "$CLUSTER"
-        mv .encrypted "$out"
-      '';
   sources = pkgs.linkFarm "lab-packages" (
-    lib.genAttrs' (package ./machines/lab).imports (
-      src: lib.nameValuePair (baseNameOf src) ((package src).out or src)
+    lib.genAttrs' (fixturePackage ./machines/lab).imports (
+      src: lib.nameValuePair (baseNameOf src) ((fixturePackage src).out or src)
     )
   );
   machine = pkgs.runCommand "lab-install" { nativeBuildInputs = [ tools ]; } ''

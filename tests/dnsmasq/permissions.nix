@@ -1,10 +1,6 @@
-args:
-let
-  network = import ../network.nix args;
-in
+{ network, ... }:
 {
   name = "dnsmasq-permissions";
-  requiredFeatures.kvm = false;
   nodes.machine = {
     imports = [ network.dnsmasq ];
     systemd.targets.fixture = {

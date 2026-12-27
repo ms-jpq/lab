@@ -5,7 +5,6 @@ let
 in
 {
   name = "router-forward";
-  requiredFeatures.kvm = false;
 
   nodes = {
     lan = {

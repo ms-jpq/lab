@@ -4,7 +4,6 @@ let
 in
 {
   name = "router-dnsdist";
-  requiredFeatures.kvm = false;
   nodes.machine = {
     imports = [ (package router).nixos ];
     environment = {

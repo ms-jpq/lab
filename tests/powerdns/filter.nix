@@ -4,7 +4,6 @@ let
 in
 {
   name = "powerdns-filter";
-  requiredFeatures.kvm = false;
   nodes.machine = {
     imports = [
       (package powerdns).nixos

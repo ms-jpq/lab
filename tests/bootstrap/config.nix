@@ -45,7 +45,6 @@ assert !config.services.openssh.settings.PasswordAuthentication;
 assert !config.services.openssh.settings.KbdInteractiveAuthentication;
 {
   name = "bootstrap-config";
-  requiredFeatures.kvm = false;
   nodes.machine = {
     virtualisation = {
       emptyDiskImages = [ 6144 ];

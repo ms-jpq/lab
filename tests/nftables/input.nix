@@ -1,7 +1,6 @@
 { package, ... }:
 {
   name = "nftables-input";
-  requiredFeatures.kvm = false;
 
   nodes = {
     client = { };

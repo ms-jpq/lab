@@ -5,7 +5,6 @@ let
 in
 {
   name = "http-gateway-auth";
-  requiredFeatures.kvm = false;
 
   nodes.machine =
     { ... }:

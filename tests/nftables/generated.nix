@@ -43,7 +43,6 @@ let
 in
 {
   name = "nftables-generated";
-  requiredFeatures.kvm = false;
   nodes.machine = {
     environment = {
       systemPackages = [ pkgs.nftables ];

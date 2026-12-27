@@ -1,5 +1,7 @@
 {
-  inputs.nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
+  inputs = {
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
+  };
 
   outputs =
     { nixpkgs, ... }:
@@ -22,8 +24,8 @@
           networking.hostName = hostName;
 
           i18n.extraLocales = [
-            "zh_CN.UTF-8/UTF-8"
             "en_CA.UTF-8/UTF-8"
+            "zh_CN.UTF-8/UTF-8"
           ];
 
           systemd.tmpfiles.rules = [ "f /.die" ];

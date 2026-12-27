@@ -5,7 +5,6 @@ let
 in
 {
   name = "nftables-forward";
-  requiredFeatures.kvm = false;
   nodes.firewall = {
     networking = {
       useDHCP = false;

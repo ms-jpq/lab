@@ -1,17 +1,41 @@
-{ package, ... }:
+{ package, pkgs, ... }:
+let
+  nginx = ../../packages/nginx/etc/local/nginx;
+  gateway = pkgs.runCommand "services.nginx" { nativeBuildInputs = [ pkgs.gnum4 ]; } ''
+    m4 --prefix-builtins --fatal-warnings -DENV_K8S_CLUSTER=mein ${../../packages/unix/lib/libexec/m4}/prelude.m4 ${../../machines/droplet/etc/local/nginx/http.d/1-services.m4.nginx} > "$out"
+  '';
+in
 {
   name = "nginx-health";
-  requiredFeatures.kvm = false;
-
   nodes.machine = {
     imports = [ (package ../../packages/nginx).nixos ];
-    services.nginx.virtualHosts."localhost".locations."/health".extraConfig = "return 200 'ok';";
-  };
+    services.resolved.enable = true;
+    networking.extraHosts = "fd00:43::1c00 traefik.kube-system.svc.mein.home.arpa";
+    environment.etc = {
+      "local/nginx/include/proxy-nginx.nginx".source = nginx + "/include/proxy-nginx.nginx";
+      "local/nginx/http.d/0-proxy-headers.nginx".source = nginx + "/http.d/0-proxy-headers.nginx";
+    };
+    systemd.tmpfiles.rules = [ "d /run/local/nginx 0755 nginx nginx -" ];
+    services.nginx = {
+      validateConfigFile = false;
+      commonHttpConfig = ''
+        include ${nginx}/http.d/0-resolver.nginx;
+        include ${gateway};
 
+        server {
+          listen [::]:8000;
+          return 200 "$host $request_uri $http_upgrade";
+        }
+      '';
+    };
+  };
   testScript = ''
-    machine.start()
+    machine.wait_for_unit("systemd-resolved.service")
+    machine.succeed("ip -6 addr add fd00:43::1c00/128 dev lo nodad")
     machine.wait_for_unit("nginx.service")
-    machine.wait_for_open_port(80)
-    assert machine.succeed("curl -fsS http://localhost/health") == "ok"
+    curl = "curl -fsS --unix-socket /run/local/nginx/gateway-https.sock"
+    for upgrade in ["", "websocket"]:
+        result = machine.succeed(f"{curl} -H 'Upgrade: {upgrade}' 'http://dogs.test/health?dog=spot'")
+        assert result == f"dogs.test /health?dog=spot {upgrade}", result
   '';
 }

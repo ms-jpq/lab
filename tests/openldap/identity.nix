@@ -6,7 +6,6 @@ let
 in
 {
   name = "openldap-identity";
-  requiredFeatures.kvm = false;
   nodes.machine =
     { pkgs, ... }:
     {

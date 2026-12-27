@@ -5,7 +5,6 @@ let
 in
 {
   name = "guest-nix-daemon";
-  requiredFeatures.kvm = false;
   nodes.machine = {
     boot.kernelModules = [ "vsock_loopback" ];
     nix.enable = true;

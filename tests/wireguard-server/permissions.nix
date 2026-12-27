@@ -5,7 +5,6 @@ let
 in
 {
   name = "wireguard-server-permissions";
-  requiredFeatures.kvm = false;
   nodes.machine = {
     imports = [
       (package wg).nixos

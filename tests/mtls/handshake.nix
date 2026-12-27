@@ -33,7 +33,6 @@ let
 in
 {
   name = "mtls-handshake";
-  requiredFeatures.kvm = false;
   nodes.machine = {
     imports = [
       (package ../../packages/nginx).nixos

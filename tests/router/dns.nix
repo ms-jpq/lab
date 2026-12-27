@@ -1,10 +1,6 @@
-args:
-let
-  network = import ../network.nix args;
-in
+{ network, ... }:
 {
   name = "router-dns";
-  requiredFeatures.kvm = false;
   nodes.machine = {
     imports = [ network.router ];
     environment.etc."local/nftables/overlay.d/3-dnsmasq.nft".source =

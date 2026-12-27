@@ -1,10 +1,6 @@
-args:
-let
-  network = import ../network.nix args;
-in
+{ network, ... }:
 {
   name = "router-isolation";
-  requiredFeatures.kvm = false;
   nodes.machine = {
     imports = [ network.router ];
     environment.etc = {

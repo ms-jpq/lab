@@ -4,7 +4,6 @@ let
 in
 {
   name = "router-ipalloc";
-  requiredFeatures.kvm = false;
   nodes.machine = {
     systemd = {
       units."1-ip-alloc@.service".text = builtins.readFile (vnet + "/systemd/system/1-ip-alloc@.service");

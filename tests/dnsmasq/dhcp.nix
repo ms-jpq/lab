@@ -1,6 +1,5 @@
-{ pkgs, ... }@args:
+{ pkgs, network, ... }:
 let
-  network = import ../network.nix args;
   lease = pkgs.writeShellScript "lease" ''
     case "$1" in
       bound|renew)
@@ -12,7 +11,6 @@ let
 in
 {
   name = "dnsmasq-dhcp";
-  requiredFeatures.kvm = false;
   nodes.machine = {
     imports = [ network.router ];
   };

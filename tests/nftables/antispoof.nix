@@ -1,10 +1,6 @@
-args:
-let
-  network = import ../network.nix args;
-in
+{ network, ... }:
 {
   name = "nftables-antispoof";
-  requiredFeatures.kvm = false;
   nodes.machine = {
     imports = [ network.firewall ];
     networking.useDHCP = false;

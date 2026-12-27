@@ -1,0 +1,81 @@
+{ pkgs, tools, ... }@args:
+let
+  inherit (pkgs) lib;
+  inherit (lib) fileset;
+  renderer = (import ../packages/utils.nix).renderer pkgs;
+  inputs = import ../packages/nix/etc/local/nix/libexec/build-inputs.nix;
+  fixturePackage =
+    src:
+    import src (inputs {
+      inherit pkgs src vars;
+    });
+  vars = {
+    machine = "lab";
+    shellrc = "${tools}/share/sh";
+    inherit encrypted;
+    shell = {
+      gpgEncrypt = "cat";
+      gpgDecrypt = "cat";
+      decryptFacts = "cat ${encrypted}/facts";
+      ageEncrypt = fileName: ''
+        (
+          DST="$out/etc/local/credentials"/${lib.escapeShellArg fileName}.age
+          mkdir -p -- "''${DST%/*}"
+          cat > ./credential
+          ${pkgs.age}/bin/age --armor --encrypt --recipients-file ${encrypted}/host.pub < ./credential > "$DST"
+          ${pkgs.b3sum}/bin/b3sum --no-names < ./credential > "$DST.hash"
+        )
+      '';
+    };
+  };
+  encrypted =
+    pkgs.runCommand "lab-test-facts"
+      {
+        nativeBuildInputs = [
+          pkgs.openssh
+          (fixturePackage ../packages/mtls).passthru.init-mtls-ca
+          (fixturePackage ../packages/openvpn).passthru.init-tls-crypt
+          (fixturePackage ../packages/flux).passthru.init-flux-sops
+        ];
+      }
+      ''
+        set -Eeuo pipefail
+        shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
+
+        mkdir .encrypted
+        ssh-keygen -q -t ed25519 -N "" -f host
+        mv host host.pub .encrypted/
+        {
+          echo ENV_MACHINE=lab
+          sed -n -E '/^SEC_FLUX_K8S_S3_ENDPOINT=/d; /^(ENV|SEC)_/p' ${../packages}/**/examples/*.env
+          echo SEC_FLUX_K8S_S3_ENDPOINT=192.0.2.1:9000
+        } > .encrypted/facts
+        CLUSTER="$(sed -n 's/^ENV_K8S_CLUSTER=//p' .encrypted/facts)"
+        mtls-ca
+        ovpn-tls-crypt
+        flux-sops "$CLUSTER"
+        mv .encrypted "$out"
+      '';
+in
+{
+  inherit renderer encrypted fixturePackage;
+  network = import ./network.nix args;
+  run =
+    name: inputs: sources: script:
+    pkgs.runCommand "test-${name}"
+      {
+        nativeBuildInputs = inputs;
+        src = fileset.toSource {
+          root = ../.;
+          fileset = fileset.unions sources;
+        };
+      }
+      ''
+        set -Eeuo pipefail
+        shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
+
+        cd -- "$src"
+        ${script}
+        touch -- "$out"
+      '';
+}

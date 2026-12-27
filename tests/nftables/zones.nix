@@ -30,7 +30,6 @@ let
 in
 {
   name = "nftables-zones";
-  requiredFeatures.kvm = false;
   nodes.firewall = {
     networking.useDHCP = false;
     imports = [ (package ../../packages/nftables).nixos ];

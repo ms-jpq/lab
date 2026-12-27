@@ -5,7 +5,6 @@ let
 in
 {
   name = "netns-lifecycle";
-  requiredFeatures.kvm = false;
   nodes.machine = {
     imports = [ (package netns).nixos ];
     networking.useNetworkd = true;
