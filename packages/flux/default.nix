@@ -7,7 +7,7 @@
 let
   utils = import ../utils.nix;
   renderer = utils.renderer pkgs;
-  release = "bash ${./share/bootstrap}/helm-release.sh kube-system";
+  release = "bash ${./share/bootstrap}/helm-release.sh helm-native kube-system";
 in
 {
   imports = [ ../k3s ];

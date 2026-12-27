@@ -14,7 +14,7 @@ FACTS="$TMP/facts.env"
 XARGS=(xargs --null --no-run-if-empty --max-args=1 --max-procs=0 --)
 YQ=(./var/nix/bin/gojq --yaml-input --raw-output)
 TEMPLATES=(./libexec/render.sh --mode render --pubkey "" --credentials '*/@(.env|*.sec.*)' --facts "$FACTS")
-RELEASE=(./packages/flux/share/bootstrap/helm-release.sh flux-system root)
+RELEASE=(./packages/flux/share/bootstrap/helm-release.sh helm-native flux-system root)
 
 export -- HELM_CACHE_HOME="$PWD/var/helm/cache"
 export -- HELM_CONFIG_HOME="$PWD/var/helm/config"
