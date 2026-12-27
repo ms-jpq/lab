@@ -24,7 +24,11 @@ export -- HELM_DATA_HOME="$PWD/var/helm/data"
 XARGS=(xargs --null --no-run-if-empty --max-args=1 --max-procs=0 --)
 MANIFESTS=(./var/nix/bin/gojq --yaml-input --raw-output 'select(. != null) | .kind + "\t" + tojson')
 
-RELEASE=(./k8s/libexec/helm-release.sh "$WRAPPER" flux-system root)
+RELEASE=(
+  ./var/nix/bin/jq -e --raw-input --slurp --raw-output
+  --arg bucket "$CLUSTER" --arg namespace flux-system --arg release root
+  --from-file ./k8s/libexec/shard-secrets.jq
+)
 KUSTOMIZE=(./var/nix/bin/kustomize build --load-restrictor LoadRestrictionsNone -- ./k8s/kustomize/root)
 ENCRYPT=(./var/nix/bin/sops encrypt --input-type json --output-type yaml --encrypted-regex '^data$' -- /dev/stdin)
 
@@ -43,6 +47,7 @@ EOF
 } > "$FACTS"
 
 mkdir -p -- "$WORK/$CLUSTER" "$WRAPPER/crds"
+cp -R -- ./packages/flux/share/flux/helm-wrapper/{Chart.yaml,templates} "$WRAPPER/"
 cp -R --dereference -- ./k8sinfra "$WORK/"
 find "./clusters/$CLUSTER" -mindepth 1 -maxdepth 1 -type d -print0 | "${XARGS[@]}" ./k8s/libexec/compose.sh prep "$CLUSTER" "$WORK"
 ./libexec/render.sh --mode render --src . --dst "$WORK" --pubkey "" --credentials '*/@(.env|*.sec.*)' --facts "$FACTS"
@@ -79,12 +84,13 @@ for FILE in "$WORK"/{"$CLUSTER",k8sinfra}/*/@(docker-compose.yml|kustomization.y
         printf -- '---\n%s\n' "$OBJECT"
       fi
     done
+    printf -- '\0'
   )
   PIDS+=("$!")
   SHARDS+=("/dev/fd/$FD")
 done
 
-ENV_K8S_CLUSTER="$CLUSTER" "${RELEASE[@]}" "${SHARDS[@]:?}" | "${KUSTOMIZE[@]}" | "${MANIFESTS[@]}" | while IFS=$'\t' read -r -- KIND OBJECT; do
+"${RELEASE[@]}" "${SHARDS[@]:?}" | "${KUSTOMIZE[@]}" | "${MANIFESTS[@]}" | while IFS=$'\t' read -r -- KIND OBJECT; do
   printf -- '%s\n' '---'
   if [[ $KIND == Secret ]]; then
     printf -- '%s\n' "$OBJECT" | "${ENCRYPT[@]}"
@@ -97,5 +103,6 @@ for PID in "${PIDS[@]}"; do
   wait "$PID"
 done
 mkdir -p -- "$DST/manifests"
-mv -f -- "$WRAPPER" "$DST/"
+./var/nix/bin/helm package --destination "$WRAPPER" -- "$WRAPPER" >&2
+mv -f -- "$WRAPPER"/*.tgz "$DST/helm-wrapper.tgz"
 mv -f -- "$TMP/root.yaml" "$DST/manifests/root.yaml"

@@ -13,7 +13,7 @@
 
 ```tree
 s3://<bucket>/<cluster>/
-├── helm-wrapper/
+├── helm-wrapper.tgz/
 │   ├── Chart.yaml
 │   ├── crds/
 │   │   └── <shard>.yaml

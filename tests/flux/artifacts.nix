@@ -50,7 +50,7 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
   patchShebangs --build k8s libexec packages
   ln -s -- ${tools} var/nix
   grep '^SEC_FLUX_RO_' ${encrypted}/facts > .facts/k8s/mein.k8s.env
-  mkdir clusters/mein/probe
+  mkdir clusters/mein/{probe,crds}
   cat > clusters/mein/probe/kustomization.yaml <<'EOF'
   apiVersion: kustomize.config.k8s.io/v1beta1
   kind: Kustomization
@@ -61,6 +61,27 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
     - name: bucket-probe
       literals: [origin=bucket]
   EOF
+  cat > clusters/mein/crds/kustomization.yaml <<'EOF'
+  apiVersion: kustomize.config.k8s.io/v1beta1
+  kind: Kustomization
+  resources: [dogs.yaml]
+  EOF
+  cat > clusters/mein/crds/dogs.yaml <<'EOF'
+  apiVersion: apiextensions.k8s.io/v1
+  kind: CustomResourceDefinition
+  metadata:
+    name: dogs.example.org
+  spec:
+    group: example.org
+    names: {kind: Dog, plural: dogs}
+    scope: Namespaced
+    versions:
+      - name: v1
+        served: true
+        storage: true
+        schema:
+          openAPIV3Schema: {type: object}
+  EOF
 
   export GNUPGHOME="$TMPDIR/gnupg"
   mkdir -m 0700 -- "$GNUPGHOME"
@@ -68,7 +89,11 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
   gpg --batch --passphrase "" --quick-generate-key fixture default default 1d
   KEY=k8s/mein.sops.agekey.asc
   gpg --batch --encrypt --default-recipient-self --output ".encrypted/$KEY" ${encrypted}/"$KEY"
-  K8S_S3_ENDPOINT=https://192.0.2.1:9000 K8S_S3_BUCKET=flux ./k8s/libexec/compile.sh mein "$PWD/work" "$out/mein"
+  export K8S_S3_ENDPOINT=https://192.0.2.1:9000 K8S_S3_BUCKET=flux
+  ./k8s/libexec/compile.sh mein "$PWD/work" "$out/mein"
+  find "$out/mein" -type f -printf '%P\n' | sort | cmp - <(printf -- '%s\n' helm-wrapper.tgz manifests/root.yaml)
+  helm show crds "$out/mein/helm-wrapper.tgz" |
+    gojq --yaml-input -e '.kind == "CustomResourceDefinition" and .metadata.name == "dogs.example.org"'
 
   cp -- ${encrypted}/host host
   chmod 0600 host
@@ -80,14 +105,24 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
     .spec.cluster.domain == "cluster.home.arpa" and .spec.sync == null and
     (.spec.components | sort) == ["helm-controller","kustomize-controller","source-controller"]
   ' ${flux}/share/flux/instance.yml
-  helm template root ${flux}/share/flux/helm-wrapper --namespace flux-system --set-file "secrets.init=$out/flux-init.yml" |
-    gojq --yaml-input --slurp -e 'map(.kind + "/" + .metadata.name) | sort == ["Bucket/mein","Kustomization/mein","Secret/flux-s3","Secret/sops-age"]'
+  for CHART in ${flux}/share/flux/helm-wrapper "$out/mein/helm-wrapper.tgz"; do
+    helm template root "$CHART" --namespace flux-system --set-file "secrets.init=$out/flux-init.yml" |
+      gojq --yaml-input --slurp -e 'map(.kind + "/" + .metadata.name) | sort == ["Bucket/mein","Kustomization/mein","Secret/flux-s3","Secret/sops-age"]'
+  done
   gojq --yaml-input --slurp -e '
     map(select(.kind == "Secret")) as $shards |
     map(select(.kind == "HelmRelease")) as $releases |
     ($releases | length == 1) and
-    ($releases[0].spec.chart.spec | .sourceRef == {kind:"Bucket",name:"mein"} and .chart == "./mein/helm-wrapper") and
+    ($releases[0].spec.chart.spec | .sourceRef == {kind:"Bucket",name:"mein"} and .chart == "./mein/helm-wrapper.tgz") and
     ($releases[0].spec.valuesFrom | map(.name)) == ($shards | map(.metadata.name)) and
     ($shards | length == 2 and all(.data["secrets.yaml"] | startswith("ENC[")))
   ' "$out/mein/manifests/root.yaml"
+
+  mv clusters/mein/crds/dogs.yaml clusters/mein/crds/missing.yaml
+  mkdir failed
+  if ./k8s/libexec/compile.sh mein "$PWD/failed" "$PWD/partial" 2>failure.log; then
+    exit 1
+  fi
+  grep -q 'dogs.yaml' failure.log
+  test ! -e partial
 ''

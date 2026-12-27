@@ -28,7 +28,7 @@ def helm_release($filename):
     spec: {
       chart: {
         spec: {
-          chart: "./\($bucket)/helm-wrapper",
+          chart: "./\($bucket)/helm-wrapper.tgz",
           sourceRef: {kind: "Bucket", name: $bucket}
         }
       },
