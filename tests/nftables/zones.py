@@ -67,7 +67,6 @@ if __name__ == "__main__":
     ipv6 = "2001:db8::1" if zone == "external" else "fd42::1"
     allowed = {
         "external": {"exposed"},
-        "transit": {"exposed"},
         "masq": {"exposed", "masq"},
         "authorized_input": {"exposed", "restricted"},
     }[zone]

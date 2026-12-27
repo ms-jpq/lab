@@ -124,9 +124,8 @@ in
         "systemctl start resolver",
         f"touch {hostsdir}/.watch",
         "nft add table inet user",
-        "nft 'add set inet user transit_ifs { type ifname; flags interval; elements = { lan0 }; }'",
         "nft 'add set inet user authorized_input_ifs { type ifname; flags interval; elements = { lan1 }; }'",
-        "nft 'add set inet user masq_ifs { type ifname; elements = { lan1, o-udp0, o-tcp0 }; }'",
+        "nft 'add set inet user masq_ifs { type ifname; elements = { lan0, o-udp0, o-tcp0 }; }'",
         "for dev in lan0 lan1 wan0 o-tcp0; do ip link add $dev type dummy && ip link set $dev up; done",
         "ip address add 10.43.0.1/24 dev o-tcp0",
         "ip address add fd43::1/64 dev o-tcp0 nodad",
@@ -153,7 +152,7 @@ in
         "openvpn --genkey tls-crypt | systemd-creds encrypt --with-key=host --name=tls-crypt-v1-server.key - /run/tls-crypt.cred",
         "systemctl start 1-ovpn@udp",
         "test $(stat -c %U /run/local/openvpn-server/udp/ca.bundle.crt) = openvpn",
-        "test $(stat -c %U /run/local/openvpn-server/routes/current/transit.conf) = systemd-network",
+        "test $(stat -c %U /run/local/openvpn-server/routes/routes.conf) = systemd-network",
         f"test $(stat -c %U {hostsdir}) = openvpn",
         "systemctl is-active 1-ovpn-reload.path",
         "cat /etc/local/mtls/ca.crt /var/cache/local/local-certs/ovpn/ssl.crt | cmp - /run/local/openvpn-server/udp/ca.bundle.crt",
@@ -196,10 +195,8 @@ in
     after = machine.succeed("systemctl show -p After --value 1-ovpn-reload.path").split()
     assert "1-ovpn-routes.service" not in after
     query = "dig +short @127.0.0.1 -p 1053 "
-    current = "/run/local/openvpn-server/routes/current"
-    machine.succeed(f"grep -F 'o-tcp0.machine.home.arpa' {current}/transit.conf")
-    machine.fail(f"grep -F 'fd42:1::/64' {current}/transit.conf")
-    machine.fail(f"grep -E '192[.]168[.]42[.]0|lan0.machine.home.arpa' {current}/authorized.conf")
+    current = "/run/local/openvpn-server/routes/routes.conf"
+    machine.succeed(f"grep -F 'o-tcp0.machine.home.arpa' {current}")
     host = "spot.o-udp0.machine.home.arpa"
     machine.wait_until_succeeds(f"{query}{host} A | grep '^10[.]42[.]0[.]'", timeout=30)
     machine.wait_until_succeeds(f"{query}{host} AAAA | grep '^fd42:'")
@@ -221,18 +218,18 @@ in
     assert "fe80:" not in reply
     for record in ["A", "AAAA"]:
         assert not machine.succeed(f"{query}spot.home.arpa {record}").strip()
-    target = machine.succeed(f"readlink {current}")
+    target = machine.succeed(f"stat -c %i {current}")
     pid = "systemctl show -p MainPID --value 1-ovpn@udp.service"
     before = machine.succeed(pid)
     machine.succeed("systemctl start 1-ovpn-routes.service")
-    assert machine.succeed(f"readlink {current}") == target
+    assert machine.succeed(f"stat -c %i {current}") == target
     machine.succeed(
         "ip address del 192.168.42.1/24 dev lan0",
         "ip address add 192.168.43.1/24 dev lan0",
         "systemctl start 1-ovpn-routes.service",
-        f"grep -F 'route-ipv6 fd42:1::/64' {current}/authorized.conf",
+        f"grep -F 'route-ipv6 fd42:1::/64' {current}",
     )
-    assert machine.succeed(f"readlink {current}") != target
+    assert machine.succeed(f"stat -c %i {current}") != target
     updated = push + " | grep -F 'route 192.168.43.0'"
     machine.wait_until_succeeds(updated, timeout=90)
     assert "route 192.168.42.0" not in machine.succeed(updated)

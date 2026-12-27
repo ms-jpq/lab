@@ -13,7 +13,6 @@ in
       "net.ipv6.conf.all.forwarding" = 1;
     };
     environment.etc."local/nftables/overlay.d/4-interfaces.nft".text = ''
-      add element inet user transit_ifs { lan }
       add element inet user external_ifs { wan }
       add element inet user authorized_input_ifs { authorized }
       add element inet user masq_ifs { authorized, vb, vb2 }

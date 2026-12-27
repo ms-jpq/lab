@@ -64,8 +64,6 @@ in
             '';
         "local/nftables/base.d".source = rules + "/base.d";
         "local/nftables/overlay.d/0-chains.nft".source = rules + "/overlay.d/0-chains.nft";
-        "local/nftables/overlay.d/3-docker.nft".source =
-          ../../packages/docker/etc/local/nftables/overlay.d/3-docker.nft;
         "local/nftables/overlay.d/3-ipp.nft".source =
           ../../packages/cups/etc/local/nftables/overlay.d/3-ipp.nft;
         "local/nftables/overlay.d/3-k3s.nft".source =
@@ -139,10 +137,9 @@ in
             echo = f"echo local | {guest}socat -T2 - {transport}:192.0.2.2:{port}"
             firewall.wait_until_succeeds(echo + " | grep -qx local", timeout=15)
         firewall.succeed("nft delete element inet user masq_ifs '{ guest }'")
-        for interfaces in ["transit_ifs", "authorized_input_ifs"]:
-            firewall.succeed(f"nft add element inet user {interfaces} '{{ guest }}'")
-            firewall.fail(guest + "nc -zw2 192.0.2.2 53")
-            firewall.succeed(f"nft delete element inet user {interfaces} '{{ guest }}'")
+        firewall.succeed("nft add element inet user authorized_input_ifs '{ guest }'")
+        firewall.fail(guest + "nc -zw2 192.0.2.2 53")
+        firewall.succeed("nft delete element inet user authorized_input_ifs '{ guest }'")
 
     with subtest("Squid may only use the DNS port on the stub"):
         for transport in ["UDP", "TCP"]:
@@ -160,10 +157,9 @@ in
 
     with subtest("Squid may initiate HTTP connections only on WAN"):
         squid = "runuser -u squid -- nc -zw2 192.0.2.2 "
-        for interfaces in ["transit_ifs", "authorized_input_ifs"]:
-            firewall.succeed(f"nft add element inet user {interfaces} '{{ backend }}'")
-            firewall.fail(squid + "80", squid + "8008")
-            firewall.succeed(f"nft delete element inet user {interfaces} '{{ backend }}'")
+        firewall.succeed("nft add element inet user authorized_input_ifs '{ backend }'")
+        firewall.fail(squid + "80", squid + "8008")
+        firewall.succeed("nft delete element inet user authorized_input_ifs '{ backend }'")
         firewall.succeed("nft add element inet user external_ifs '{ backend }'")
         firewall.succeed(squid + "80", squid + "8008")
         firewall.succeed("nft delete element inet user external_ifs '{ backend }'")
@@ -180,7 +176,7 @@ in
             "nft delete element inet user authorized_input_ifs '{ guest }'",
         )
 
-    with subtest("Docker and K3s can forward traffic without accessing restricted services"):
+    with subtest("container interfaces have no implicit WAN or selected-port forwarding"):
         firewall.succeed("nft add element inet user forward_ports '{ tcp . 8008 }'")
         for port in [631, 10250]:
             firewall.succeed(f"socat TCP-LISTEN:{port},reuseaddr,fork EXEC:cat >&/dev/null &")
@@ -199,11 +195,10 @@ in
                     f"ip link set {name} up",
                 )
                 current = name
-                forward = firewall.fail if name in {"veth0", "cni1"} else firewall.succeed
-                forward(probe + "8008")
+                firewall.fail(probe + "8008")
                 firewall.fail(ipp, kubelet, probe + "22", probe + "29999", probe + "30000")
                 firewall.succeed("nft add element inet user external_ifs '{ backend }'")
-                forward(probe + "22", probe + "29999")
+                firewall.fail(probe + "22", probe + "29999")
                 firewall.succeed("nft delete element inet user external_ifs '{ backend }'")
 
     with subtest("Node-local DNS accepts TCP and UDP only from the pod bridge"):

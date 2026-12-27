@@ -3,11 +3,8 @@
 from argparse import ArgumentParser, Namespace
 from collections.abc import Iterator
 from fnmatch import fnmatchcase
-from functools import cache
 from ipaddress import IPv4Network, IPv6Network, ip_network
-from itertools import chain, repeat
 from json import loads
-from os import linesep
 from pathlib import Path
 from subprocess import check_output
 from typing import assert_never
@@ -21,7 +18,6 @@ _RFC1918 = (
 )
 
 
-@cache
 def _records(cmd: tuple[str, ...]) -> list[object]:
     match loads(check_output(cmd)):
         case {"nftables": list(items)} | list(items):
@@ -91,35 +87,15 @@ def _parse_args() -> Namespace:
 
 def _main() -> None:
     root = _parse_args().runtime_directory
-    current = root / "current"
-    a, b = root / "a", root / "b"
-
-    a.mkdir(exist_ok=True)
-    b.mkdir(exist_ok=True)
-    pending = b if current.resolve() == a.resolve() else a
-
-    authorized = set(_interfaces("authorized_input_ifs"))
-    transit = set(_interfaces("transit_ifs")) | set(_interfaces("masq_ifs"))
-    files = {
-        name: "".join(chain.from_iterable(zip(_push(tuple(patterns)), repeat(linesep))))
-        for name, patterns in (
-            ("transit.conf", transit - authorized),
-            ("authorized.conf", authorized),
-        )
-    }
-    if current.exists() and all(
-        (current / name).is_file() and (current / name).read_text() == data
-        for name, data in files.items()
-    ):
+    current = root / "routes.conf"
+    interfaces = set(_interfaces("authorized_input_ifs")) | set(_interfaces("masq_ifs"))
+    data = "".join(f"{line}\n" for line in _push(tuple(interfaces)))
+    if current.is_file() and current.read_text() == data:
         return
 
-    for name, data in files.items():
-        (pending / name).write_text(data)
-
-    link = pending / "next"
-    link.unlink(missing_ok=True)
-    link.symlink_to(pending.name)
-    link.replace(current)
+    pending = root / ".routes.conf.new"
+    pending.write_text(data)
+    pending.replace(current)
 
 
 if __name__ == "__main__":

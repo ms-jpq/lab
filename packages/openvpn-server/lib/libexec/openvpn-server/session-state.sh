@@ -20,10 +20,7 @@ client-connect)
   : "${ifconfig_pool_remote_ip:?}"
   CLIENT_CONFIG="$4"
 
-  (
-    cd -- /run/local/openvpn-server/routes/current
-    cat -- transit.conf authorized.conf
-  ) > "$CLIENT_CONFIG"
+  cp -- /run/local/openvpn-server/routes/routes.conf "$CLIENT_CONFIG"
 
   umask 0022
   {

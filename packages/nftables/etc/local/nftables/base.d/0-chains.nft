@@ -6,11 +6,6 @@ table inet user {
     flags interval
   }
 
-  set transit_ifs {
-    type  ifname
-    flags interval
-  }
-
   set quarantined_ifs {
     type  ifname
     flags interval

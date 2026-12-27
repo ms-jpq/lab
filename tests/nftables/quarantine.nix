@@ -25,7 +25,6 @@ in
     jail = "ip netns exec jail "
     other = "ip netns exec other "
     machine.succeed(
-        "nft add element inet user transit_ifs '{ jail }'",
         "nft add element inet user external_ifs '{ other }'",
         "nft add element inet user exposed_input_ports '{ udp . 9000 }'",
         "socat UDP4-RECVFROM:9000,fork EXEC:cat >/dev/null 2>&1 &",

@@ -5,8 +5,6 @@ table inet user {
     iifname "lo"                                                                        mark set mark | $MARK_ACCEPT comment "Allow local traffic"
     iifname @masq_ifs       oifname @external_ifs                                       mark set mark | $MARK_ACCEPT comment "Allow managed traffic to WAN"
     iifname @masq_ifs       ct original protocol . ct original proto-dst @forward_ports mark set mark | $MARK_ACCEPT comment "Allow managed forwarding on selected ports"
-    iifname @transit_ifs    oifname @external_ifs                                       mark set mark | $MARK_ACCEPT comment "Allow transit traffic to WAN"
-    iifname @transit_ifs    ct original protocol . ct original proto-dst @forward_ports mark set mark | $MARK_ACCEPT comment "Allow transit forwarding on selected ports"
 
     ct original protocol . ct original proto-dst . ct original ip  daddr @pass_v4 mark set mark | $MARK_ACCEPT comment "Pass IPv4"
     ct original protocol . ct original proto-dst . ct original ip6 daddr @pass_v6 mark set mark | $MARK_ACCEPT comment "Pass IPv6"

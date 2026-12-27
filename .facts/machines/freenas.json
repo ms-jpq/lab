@@ -25,7 +25,6 @@
   ],
   "ENV_PROMETHEUS_K3S_HOSTS": ["droplet.o-udp0.droplet.home.arpa"],
   "ENV_RCLONE_LOCAL": ["gray", "hao", "media", "wallpapers", "downloads/done"],
-  "ENV_TRANSIT_IFS": ["w-opnsense"],
   "ENV_WEB_EXPORTS": ["ENV_NFS_EXPORTS", "bt", "downloads", "media"],
   "ENV_WG_PEERS": [],
   "ENV_ZFS_MEM": 30,

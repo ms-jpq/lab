@@ -40,7 +40,6 @@ in
             machine.succeed("nft get element inet user masq_ifs '{ vb0 }'")
             machine.fail("nft get element inet user authorized_input_ifs '{ vb0 }'")
 
-    machine.succeed("nft add element inet user transit_ifs '{ guest }'")
     start_dnsmasq()
     machine.succeed("ip netns exec wan ping -c1 10.42.1.1")
     for transport in ["+tcp", "+notcp"]:
