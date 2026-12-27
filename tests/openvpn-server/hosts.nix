@@ -138,7 +138,7 @@ in
         "ip address add 192.0.2.1/24 dev lan0",
         "ip address add 2001:db8::1/64 dev lan1 nodad",
         "ip address add 172.16.42.1/24 dev wan0",
-        "resolvectl domain lan0 '~lan0.machine.home.arpa' '~home.arpa'",
+        "resolvectl domain lan0 '~lan0.machine.home.arpa' '~home.arpa' '~cluster.local' '~.'",
         "resolvectl domain wan0 '~wan0.machine.home.arpa'",
         "mkdir -p /run/local/ip /etc/local/mtls",
         "local-cert.sh --mode ca --name lab --out-cert /etc/local/mtls/ca.crt --out-key /run/ca.key --out-pem /run/ca.pem",
@@ -214,7 +214,9 @@ in
     assert f"route-ipv6 {tcp6}" in reply
     assert "route 10.42.0.0 255.255.255.0" not in reply
     assert f"route-ipv6 {udp6}" not in reply
-    assert "dns server 0 resolve-domains home.arpa" not in reply
+    assert "dns server 0 resolve-domains home.arpa" in reply
+    assert "dns server 0 resolve-domains cluster.local" in reply
+    assert "dns server 0 resolve-domains ." not in reply
     assert "wan0.machine.home.arpa" not in reply
     assert "route 192.168.42.0 255.255.255.0" in reply
     assert f"route-ipv6 {lan6}" in reply
@@ -268,6 +270,7 @@ in
             "resolvectl dns o-machine | grep -F 'fd42::1'",
             "resolvectl domain o-machine | grep -F '~machine.home.arpa'",
             "resolvectl domain o-machine | grep -F '~o-tcp0.machine.home.arpa'",
+            "resolvectl domain o-machine | grep -F '~cluster.local'",
             "resolvectl default-route o-machine | grep -w no",
             "systemctl is-active 2-ovpn-client@machine",
             r"systemctl is-active '1-tun@o\x2dmachine'",

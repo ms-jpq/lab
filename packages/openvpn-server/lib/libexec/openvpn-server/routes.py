@@ -36,7 +36,7 @@ def _domains(patterns: tuple[str, ...]) -> Iterator[str]:
             ):
                 for entry in entries:
                     match entry:
-                        case {"name": str(domain)} if domain.endswith(".home.arpa"):
+                        case {"name": str(domain)} if domain != ".":
                             yield domain
 
 
