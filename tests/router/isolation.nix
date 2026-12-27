@@ -23,7 +23,6 @@
     for stage in ["boot", "overlay", "base"]:
         with subtest(f"router interfaces after {stage}"):
             if stage != "boot":
-                # Remove only the LAN entries so stale membership cannot mask a missing registration.
                 for group in ["authorized_input_ifs", "masq_ifs"]:
                     machine.succeed(f"nft delete element inet user {group} '{{ lan, lan2 }}'")
                 machine.succeed(f"systemctl restart nftables@{stage}.service")
@@ -54,7 +53,6 @@
         ("UDP4", 8443),
     ]:
         address = "[2001:db8:42:1::1]" if protocol == "UDP6" else "10.42.1.1"
-        # NTP redirects to the ingress interface's address.
         for bind in [address, "10.42.3.1"] if port == 123 else [address]:
             machine.succeed(f"socat {protocol}-LISTEN:{port},bind={bind},reuseaddr,fork EXEC:cat >&/dev/null &")
         def probe(zone):

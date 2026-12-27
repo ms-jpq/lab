@@ -97,7 +97,6 @@ in
         machine.succeed(
             f"{kube} get secret/{key} -o json | gojq -er '.data[\"identity.agekey\"] | @base64d' > /run/key",
             f"flux build ks mein --path /run/tree/{sync['path']} > /run/manifests.yaml",
-            # flux build replaces encrypted Secret values with **SOPS**.
             f"cp /run/tree/{sync['path']}/root.yaml /run/root.yaml",
             """set -eo pipefail
             export SOPS_AGE_KEY_FILE=/run/key

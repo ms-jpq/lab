@@ -200,7 +200,6 @@ try {
               video.playbackRate = 8
               await video.play()
             })
-          // A 120-second GOP makes remove(currentTime - 30) delete the current GOP.
           for (const target of [0, 250.125, 40.033]) {
             if (target)
               await page

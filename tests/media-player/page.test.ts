@@ -405,8 +405,6 @@ const cases = [
         "SecurityError",
       )
       context["history"] = {
-        // WebKit's history quota is independent of localStorage availability.
-        // https://github.com/WebKit/WebKit/blob/main/Source/WebCore/page/History.cpp
         replaceState: () => {
           throw failure
         },

@@ -49,10 +49,6 @@ const cases = [
       const media = new Media()
       media.dataset["duration"] = declared
       const element = media as unknown as HTMLMediaElement
-      // Unknown initialization duration is Infinity; normal EOF supplies the
-      // buffered end. Reopening preserves it, while a new resource resets it.
-      // https://www.w3.org/TR/media-source-2/#initialization-segment-received
-      // https://html.spec.whatwg.org/multipage/media.html#media-element-load-algorithm
       const phases = [
         { name: "before metadata", duration: Number.NaN },
         { name: "unknown-duration initialization", duration: Infinity },

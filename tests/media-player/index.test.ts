@@ -861,7 +861,6 @@ const cases = [
         ok(buffer)
         const append = buffer.appendBuffer.bind(buffer)
         buffer.appendBuffer = (bytes) => {
-          // Retained duration represents bytes in this constant-bitrate model.
           const retained = buffer.buffered.values.reduce(
             (total, [start, end]) => total + end - start,
             0,
@@ -1399,7 +1398,6 @@ const cases = [
         ok(buffer)
         if (bodies.length === 0) {
           const append = buffer.appendBuffer.bind(buffer)
-          // Constant-bitrate capacity model: retained timeline duration represents bytes.
           buffer.appendBuffer = (bytes) => {
             attempts.push(bytes)
             const cutoff = Math.max(0, current.media.currentTime - 30)
@@ -1786,7 +1784,6 @@ const cases = [
           }
           await setImmediate()
 
-          // Model only ISO BMFF box framing and abort's parser reset, not decoding.
           let pending = new Uint8Array(0)
           let completed = 0
           buffer.abort = () => {
@@ -3170,8 +3167,6 @@ const cases = [
           get: () => src,
           set: (value: string) => {
             src = value
-            // Loading a new media resource sets paused=true, even after play().
-            // https://html.spec.whatwg.org/multipage/media.html#media-element-load-algorithm
             current.media.paused = true
           },
         })

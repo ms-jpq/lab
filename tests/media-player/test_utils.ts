@@ -24,7 +24,6 @@ export class EventTarget extends globalThis.EventTarget {
       options.signal &&
       !options.signal.aborted
     ) {
-      // Node can garbage-collect earlier signal-removal callbacks on one target.
       options.signal.addEventListener(
         "abort",
         () => this.removeEventListener(type, listener, options),
@@ -72,8 +71,6 @@ export const subtitle_fixture = () => {
         subtitle.readyState === subtitle.LOADING &&
         value !== requests.at(-1)
       ) {
-        // HTML queues an error when changing the URL of a loading text track.
-        // https://html.spec.whatwg.org/multipage/media.html#sourcing-out-of-band-text-tracks
         cancelled.push(() => finish("error"))
       }
       requests.push(value)

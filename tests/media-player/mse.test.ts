@@ -907,7 +907,6 @@ const cases = [
       try {
         buffer.updating = false
         Object.assign(source, { readyState: "closed" })
-        // Poison access to test ownership, not native getter exception semantics.
         Object.defineProperty(buffer, "timestampOffset", {
           get: () => {
             throw new Error("Read from a detached buffer")
@@ -1125,7 +1124,6 @@ const cases = [
           )
         deepEqual(mutations.length, before ? 0 : 1)
         Object.assign(source, { readyState: "closed" })
-        // Detachment changes readyState before its queued sourceclose event.
         const notified = setImmediate().then(() => {
           source.dispatchEvent(new Event("sourceclose"))
         })
