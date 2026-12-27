@@ -38,8 +38,13 @@ run "compose-readiness"
       spot:
         image: example/spot
         ports: [8000]
+        healthcheck:
+          start_period: 90s
+          interval: 10s
+          retries: 6
         labels:
           kompose.controller.type: statefulset
+          kompose.service.healthcheck.liveness.tcp_port: 8000
           kompose.service.healthcheck.readiness.http_get_path: /ready
           kompose.service.healthcheck.readiness.http_get_port: 9000
           kompose.volume.storage-class-name: nfs-hard
@@ -77,7 +82,10 @@ run "compose-readiness"
           ([.spec.volumeClaimTemplates[] | .metadata.name] | sort) == ["data", "shared"] and
           all(.spec.volumeClaimTemplates[]; .spec.storageClassName == "nfs-hard") and
           all(.spec.template.spec.volumes[]?; .persistentVolumeClaim == null)) and
-        ($containers | length == 5) and all($containers[]; .livenessProbe == null) and
+        ($containers | length == 5) and
+        ($containers | map(select(.livenessProbe != null) | [.name, .livenessProbe])) == [
+          ["spot", {tcpSocket: {port: 8000}, initialDelaySeconds: 90, periodSeconds: 10, failureThreshold: 6}]
+        ] and
         ($containers | map({key: .name, value: .readinessProbe}) | from_entries) == {
           rover: {tcpSocket: {port: 8080}},
           spot: {httpGet: {path: "/ready", port: 9000}},

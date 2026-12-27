@@ -18,9 +18,14 @@ services:
   # http://prowlarr.komposed-servarr.svc.cluster.home.arpa:9696
   prowlarr:
     image: lscr.io/linuxserver/prowlarr:latest
+    healthcheck: &arr-healthcheck
+      start_period: 90s
+      interval: 10s
+      retries: 6
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: prowlarr.servarr.${DOMAIN}
+      kompose.service.healthcheck.liveness.tcp_port: 9696
       kompose.volume.storage-class-name: nfs-hard
     environment:
       PROWLARR__AUTH__METHOD: External
@@ -39,9 +44,11 @@ services:
   # http://sonarr.komposed-servarr.svc.cluster.home.arpa:8989
   sonarr:
     image: lscr.io/linuxserver/sonarr:latest
+    healthcheck: *arr-healthcheck
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: sonarr.servarr.${DOMAIN}
+      kompose.service.healthcheck.liveness.tcp_port: 8989
       kompose.volume.storage-class-name: nfs-hard
     environment:
       SONARR__AUTH__METHOD: External
@@ -60,9 +67,11 @@ services:
   # http://radarr.komposed-servarr.svc.cluster.home.arpa:7878
   radarr:
     image: lscr.io/linuxserver/radarr:latest
+    healthcheck: *arr-healthcheck
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: radarr.servarr.${DOMAIN}
+      kompose.service.healthcheck.liveness.tcp_port: 7878
       kompose.volume.storage-class-name: nfs-hard
     environment:
       RADARR__AUTH__METHOD: External
@@ -81,9 +90,11 @@ services:
   # http://lidarr.komposed-servarr.svc.cluster.home.arpa:8686
   lidarr:
     image: lscr.io/linuxserver/lidarr:latest
+    healthcheck: *arr-healthcheck
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: lidarr.servarr.${DOMAIN}
+      kompose.service.healthcheck.liveness.tcp_port: 8686
       kompose.volume.storage-class-name: nfs-hard
     environment:
       LIDARR__AUTH__METHOD: External
@@ -102,9 +113,11 @@ services:
   # http://bazarr.komposed-servarr.svc.cluster.home.arpa:6767
   bazarr:
     image: lscr.io/linuxserver/bazarr:latest
+    healthcheck: *arr-healthcheck
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: bazarr.servarr.${DOMAIN}
+      kompose.service.healthcheck.liveness.tcp_port: 6767
       kompose.volume.storage-class-name: nfs-hard
     environment:
       POSTGRES_DATABASE: bazarr
