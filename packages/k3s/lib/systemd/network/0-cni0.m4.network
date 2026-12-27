@@ -9,10 +9,13 @@ RequiredForOnline = no
 [[Network]]
 KeepConfiguration = yes
 DNS               = DNS_V6 DNS_V4
-Domains           = ~cluster.home.arpa ~m5_literal([ENV_K8S_CLUSTER]).home.arpa
+Domains           = ~m5_literal([ENV_K8S_CLUSTER]).home.arpa
 DNSDefaultRoute   = no
 
 [[Route]]
-Destination       = DNS_V6/128
+Destination       = m5_literal([ENV_K8S_SERVICE_CIDR_V6])
+
+[[Route]]
+Destination       = m5_literal([ENV_K8S_SERVICE_CIDR_V4])
 # m4_popdef([DNS_V4])
 # m4_popdef([DNS_V6])
