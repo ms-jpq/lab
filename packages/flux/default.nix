@@ -12,7 +12,12 @@ in
   imports = [ ../k3s ];
 
   nixos.environment = {
-    systemPackages = [ pkgs.kubernetes-helm ];
+    systemPackages = [
+      (pkgs.writeShellScriptBin "helm" ''
+        export -- KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+        exec -- ${pkgs.kubernetes-helm}/bin/helm "$@"
+      '')
+    ];
     pathsToLink = [ "/share/flux" ];
   };
 

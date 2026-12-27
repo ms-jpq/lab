@@ -57,7 +57,7 @@ in
         return json.loads(machine.succeed(f"{kube} get {name} -o json"))
 
     def history():
-        releases = json.loads(machine.succeed("helm history root -n flux-system -o json"))
+        releases = json.loads(machine.succeed("env -u KUBECONFIG helm history root -n flux-system -o json"))
         return [(r["revision"], r["status"]) for r in releases]
 
     with subtest("local Helm installs revision 1 with no object store"):
