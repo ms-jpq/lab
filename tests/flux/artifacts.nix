@@ -50,6 +50,7 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
   patchShebangs --build k8s libexec packages
   ln -s -- ${tools} var/nix
   grep '^SEC_FLUX_RO_' ${encrypted}/facts > .facts/k8s/mein.k8s.env
+  echo SEC_DOMAIN=example.org >> .facts/k8s/mein.k8s.env
   mkdir clusters/mein/{probe,crds}
   cat > clusters/mein/probe/kustomization.yaml <<'EOF'
   apiVersion: kustomize.config.k8s.io/v1beta1
@@ -91,6 +92,14 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
   gpg --batch --encrypt --default-recipient-self --output ".encrypted/$KEY" ${encrypted}/"$KEY"
   export K8S_S3_ENDPOINT=https://192.0.2.1:9000 K8S_S3_BUCKET=flux
   ./k8s/libexec/compile.sh mein "$PWD/work" "$out/mein"
+  kustomize build work/render/k8sinfra/flux-system | gojq --yaml-input --slurp -e '
+    any(.[]; .kind == "Ingress" and .metadata.namespace == "flux-system" and
+      .spec.ingressClassName == "traefik" and .spec.rules[0].host == "flux.example.org" and
+      .spec.rules[0].http.paths[0].backend.service == {name:"flux-operator", port:{number:9080}}) and
+    any(.[]; .kind == "NetworkPolicy" and .spec.podSelector.matchLabels["app.kubernetes.io/name"] == "flux-operator" and
+      .spec.ingress[0].from[0].namespaceSelector.matchLabels["kubernetes.io/metadata.name"] == "traefik" and
+      .spec.ingress[0].ports == [{port:9080}])
+  '
   find "$out/mein" -type f -printf '%P\n' | sort | cmp - <(printf -- '%s\n' helm-wrapper.tgz manifests/root.yaml)
   helm show crds "$out/mein/helm-wrapper.tgz" |
     gojq --yaml-input -e '.kind == "CustomResourceDefinition" and .metadata.name == "dogs.example.org"'
