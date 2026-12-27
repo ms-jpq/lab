@@ -13,8 +13,8 @@ data:
   stub.server: |-
     #
   # TODO: https://github.com/coredns/coredns/pull/8664
-  external-names.server: |-
-    external-names.svc.cluster.local {
+  ext.server: |-
+    ext.svc.cluster.local {
       kubernetes cluster.local {
         fallthrough node.cluster.local
       }

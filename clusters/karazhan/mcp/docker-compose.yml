@@ -18,7 +18,7 @@ services:
       PLAYWRIGHT_MCP_ISOLATED: true
       PLAYWRIGHT_MCP_OUTPUT_DIR: /tmp/playwright-home
       PLAYWRIGHT_MCP_PORT: 8080
-      PLAYWRIGHT_MCP_PROXY_SERVER: socks5://cloudflare-warp.external-names.svc.cluster.local:1081
+      PLAYWRIGHT_MCP_PROXY_SERVER: socks5://cloudflare-warp.ext.svc.cluster.local:1081
     ports:
       - 8080
     volumes:
