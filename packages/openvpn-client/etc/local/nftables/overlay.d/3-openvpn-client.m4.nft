@@ -1,3 +1,0 @@
-# m5_for([PEER], [
-add element inet user quarantined_ifs { "o-PEER" }
-# ], m5_assert([ENV_OPENVPN_QUARANTINE]))

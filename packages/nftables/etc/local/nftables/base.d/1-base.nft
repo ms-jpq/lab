@@ -15,9 +15,6 @@ table inet user {
   }
 
   chain premangle_base {
-    iifname @quarantined_ifs ct state != established counter drop comment "Quarantine requires an established flow"
-    iifname @quarantined_ifs ct direction != reply   counter drop comment "Block even established flows initiated inside quarantine"
-
     ct state invalid meta nfproto . meta l4proto != { ipv6 . ipv6-icmp } counter drop comment "Only ICMPv6 can qualify for the multicast ping exception"
     ct state invalid icmpv6 type != { echo-reply }                       counter drop comment "Multicast ping replies can appear invalid"
   }
