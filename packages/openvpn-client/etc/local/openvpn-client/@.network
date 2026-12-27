@@ -1,0 +1,8 @@
+[Match]
+Name              = ${IFACE}
+
+[Network]
+KeepConfiguration = yes
+DNS               = ${DNS}
+Domains           = ${DOMAINS}
+DNSDefaultRoute   = no

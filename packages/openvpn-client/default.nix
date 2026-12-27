@@ -45,7 +45,8 @@ in
     {
       unit = "2-ovpn-client@";
       patterns = [
-        "lib/libexec/openvpn-client/profile[.]sh"
+        "lib/libexec/openvpn-client/.*[.]sh"
+        "etc/local/openvpn-client/@[.]network"
         "etc/local/openvpn/common[.]ovpn"
         "etc/local/openvpn/common-client[.]ovpn"
         "etc/local/openvpn/mtls-client[.]ovpn"

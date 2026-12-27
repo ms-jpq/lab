@@ -111,6 +111,7 @@ in
           chmod u+w "$out/mtls-client.ovpn"
           printf -- '%s\n' ifconfig-noexec route-noexec >> "$out/mtls-client.ovpn"
         '';
+        "local/openvpn-client".source = ../../packages/openvpn-client/etc/local/openvpn-client;
         "local/vnet".source = ../../packages/vnet/etc/local/vnet;
       };
     };
@@ -259,7 +260,12 @@ in
             "systemctl start 2-ovpn-client@machine",
         )
         machine.wait_until_succeeds(f"{query}{host} A | grep '^10[.]42[.]0[.]'", timeout=30)
+        machine.wait_until_succeeds("resolvectl dns o-machine | grep -F '10.42.0.1'", timeout=30)
         machine.succeed(
+            "resolvectl dns o-machine | grep -F 'fd42::1'",
+            "resolvectl domain o-machine | grep -F '~machine.home.arpa'",
+            "resolvectl domain o-machine | grep -F '~o-tcp0.machine.home.arpa'",
+            "resolvectl default-route o-machine | grep -w no",
             "systemctl is-active 2-ovpn-client@machine",
             r"systemctl is-active '1-tun@o\x2dmachine'",
             "grep -Fx 'dev o-machine' /run/local/openvpn-client/machine/mtls-client.ovpn",
@@ -268,6 +274,7 @@ in
             "systemctl stop 2-ovpn-client@machine",
         )
         machine.wait_until_succeeds("test ! -e /sys/class/net/o-machine")
+        machine.succeed("test ! -e /run/systemd/network/0-o-machine.network")
         machine.fail("systemctl is-active 2-ovpn-client@machine")
         machine.succeed("test ! -e /run/local/openvpn-client/machine/mtls-client.ovpn")
     machine.succeed("systemctl is-active resolver 1-ovpn@udp")
