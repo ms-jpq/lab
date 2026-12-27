@@ -11,6 +11,8 @@ patches:
       metadata:
         name: root
         namespace: flux-system
+        annotations:
+          kustomize.toolkit.fluxcd.io/prune: disabled
       spec:
         interval: 1m
         timeout: 10m

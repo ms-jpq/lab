@@ -10,6 +10,8 @@ TMP="$2"
 DST="$3"
 shift -- 3
 
+: "${K8S_S3_ENDPOINT:?}"
+
 FACTS="$TMP/facts.env"
 COMPOSE="$TMP/$CLUSTER"
 INFRA="$TMP/k8sinfra"
@@ -27,12 +29,18 @@ export -- HELM_CONFIG_HOME="$PWD/var/helm/config"
 export -- HELM_DATA_HOME="$PWD/var/helm/data"
 
 export -- SOPS_AGE_RECIPIENTS
-SOPS_AGE_RECIPIENTS="$(./var/nix/bin/gpg --batch --quiet --decrypt -- ".encrypted/k8s/$CLUSTER.sops.agekey.asc" | ./var/nix/bin/age-keygen -y)"
+AGE_KEY="$(./var/nix/bin/gpg --batch --quiet --decrypt -- ".encrypted/k8s/$CLUSTER.sops.agekey.asc" | sed -E -n -e '/^AGE-SECRET-KEY-/p')"
+SOPS_AGE_RECIPIENTS="$(./var/nix/bin/age-keygen -y <<< "$AGE_KEY")"
 
 mkdir -p -- "$COMPOSE" "$WRAPPER/crds"
 {
   ./libexec/read-facts.sh "./.facts/k8s/$CLUSTER.k8s"
-  printf -- 'ENV_K8S_CLUSTER=%s\n' "$CLUSTER"
+  tee -- <<- EOF
+ENV_K8S_CLUSTER=$CLUSTER
+SEC_FLUX_K8S_S3_BUCKET=${K8S_S3_BUCKET:?}
+SEC_FLUX_K8S_S3_ENDPOINT=${K8S_S3_ENDPOINT#https://}
+SEC_FLUX_SOPS_AGE_KEY=${AGE_KEY:?}
+EOF
 } > "$FACTS"
 
 cp -R --dereference -- ./k8sinfra "$INFRA"

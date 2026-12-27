@@ -44,6 +44,11 @@ in
       };
     };
 
+    systemd.services.k3s = {
+      name = pkgs.lib.mkForce "0-k3s.service";
+      aliases = [ "k3s.service" ];
+    };
+
     services.k3s = {
       enable = true;
       manifests = builtins.mapAttrs (name: _: {

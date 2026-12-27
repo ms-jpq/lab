@@ -3,9 +3,9 @@ Description             = Bootstrap Flux on K3s
 
 ConditionPathExists     = !%S/rancher/k3s/bootstrap/done
 
-After                   = k3s.service
-Requires                = k3s.service
-PartOf                  = k3s.service
+After                   = 0-k3s.service
+Requires                = 0-k3s.service
+PartOf                  = 0-k3s.service
 
 [Service]
 Type                    = oneshot

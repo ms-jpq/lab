@@ -20,7 +20,8 @@ while read -r LINE; do
   host)
     HOST="${LINE##*: }"
     ;;
-  *) ;;
+  *)
+    ;;
   esac
 done
 
@@ -31,5 +32,5 @@ Content-Type: text/plain; charset=utf-8
 EOF
 
 hr-run.sh cat -- /etc/rancher/k3s/k3s.yaml | sed -E -e '2a---' -e "s#https://\[::\]:6443#https://$HOST:6443#g"
-hr-run.sh systemctl --no-pager --full --lines 0 status -- k3s.service
+hr-run.sh systemctl --no-pager --full --lines 0 status -- 0-k3s.service
 hr-run.sh systemctl --no-pager --full --lines 0 status -- kubepods.slice

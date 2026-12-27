@@ -52,7 +52,7 @@ in
         FACTS="$(${vars.shell.decryptFacts})"
         export -- ENV_K8S_CLUSTER
         ENV_K8S_CLUSTER="$(sed -E -n -e 's/^ENV_K8S_CLUSTER=//p' <<< "$FACTS")"
-        AGE_KEY="$(${vars.shell.gpgDecrypt} < "${vars.encrypted}/k8s/''$ENV_K8S_CLUSTER.sops.agekey.asc" | base64 --wrap=0)"
+        AGE_KEY="$(${vars.shell.gpgDecrypt} < "${vars.encrypted}/k8s/''$ENV_K8S_CLUSTER.sops.agekey.asc" | sed -E -n -e '/^AGE-SECRET-KEY-/p')"
         M4=(${renderer}/packages/unix/lib/libexec/m4/m4.sh ${./share/bootstrap/etc/local/credentials/init.sec.m4.yml})
         KUSTOMIZE=(kustomize build --load-restrictor LoadRestrictionsNone -- ${../../k8s/kustomize/root})
 
