@@ -12,6 +12,13 @@ data:
     #
   stub.server: |-
     #
+  # TODO: https://github.com/coredns/coredns/pull/8664
+  external-names.server: |-
+    external-names.svc.cluster.local {
+      kubernetes cluster.local {
+        fallthrough node.cluster.local
+      }
+    }
   node.server: |-
     node.cluster.local node.m5_literal([ENV_K8S_CLUSTER]).home.arpa {
       rewrite name regex ^(.+)\.node\.(cluster\.local|m5_literal([ENV_K8S_CLUSTER])\.home\.arpa)\.$ {1}. answer auto

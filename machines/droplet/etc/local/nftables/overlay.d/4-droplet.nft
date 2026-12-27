@@ -19,4 +19,8 @@ table inet user {
     iifname != "lo" tcp dport nfs drop
     iifname "cni0"  tcp dport $BASIC_AUTH_PORT mark set mark | 0xb00b0000
   }
+
+  chain forward_overlay {
+    iifname "cni0" oifname @external_ifs mark set mark | 0xb00b0000
+  }
 }
