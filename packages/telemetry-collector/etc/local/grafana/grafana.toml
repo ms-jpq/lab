@@ -3,11 +3,10 @@
 provisioning = "/etc/local/grafana/provisioning"
 
 [server]
-protocol            = "socket"
+http_addr           = "127.0.0.53"
+http_port           = 3000
 root_url            = "http://localhost/grafana"
 serve_from_sub_path = true
-socket              = "/run/local/grafana/server.sock"
-socket_mode         = "0660"
 
 [log]
 level = "error"

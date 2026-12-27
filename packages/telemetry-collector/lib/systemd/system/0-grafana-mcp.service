@@ -1,0 +1,19 @@
+[Unit]
+Description    = Grafana MCP
+
+Requires       = grafana.service
+After          = grafana.service
+
+[Service]
+Restart        = on-failure
+RestartSec     = 5s
+
+DynamicUser    = yes
+Group          = telemetry
+IPAddressDeny  = any
+IPAddressAllow = localhost
+
+Environment    = GRAFANA_URL=http://127.0.0.53:3000/grafana
+
+ExecSearchPath = %t/current-system/sw/bin
+ExecStart      = mcp-grafana --transport streamable-http --address 127.0.0.53:3001 --allowed-hosts=* --usage-stats=disabled

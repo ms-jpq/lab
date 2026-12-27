@@ -4,6 +4,7 @@ let
   mtls = ../../packages/mtls/etc/local/nginx/include;
   nginx = ../../packages/nginx/etc/local/nginx;
   console = ../../packages/console/etc/local/nginx/http.d;
+  telemetry = ../../packages/telemetry-collector;
   declarations = pkgs.lib.fileset.toSource {
     root = ../..;
     fileset = pkgs.lib.fileset.unions [
@@ -40,6 +41,7 @@ in
     ];
     environment = {
       systemPackages = [
+        pkgs.mcp-grafana
         pkgs.openssl
         (pkgs.writeShellScriptBin "local-cert" (
           builtins.readFile ../../packages/local-certs/bin/local-cert.sh
@@ -56,7 +58,11 @@ in
         '';
       };
     };
+    users.groups.telemetry = { };
     systemd = {
+      units."0-grafana-mcp.service".text = builtins.readFile (
+        telemetry + "/lib/systemd/system/0-grafana-mcp.service"
+      );
       tmpfiles.rules = [
         "d /run/local 0755 nginx nginx -"
         "d /run/local/llama 0700 nginx nginx -"
@@ -65,6 +71,7 @@ in
         "d /run/local/nginx/mtls 0700 nginx nginx -"
       ];
       services.nginx = {
+        aliases = [ "grafana.service" ];
         wantedBy = pkgs.lib.mkForce [ ];
         serviceConfig.LoadCredential = [
           "mtls.pem:/run/peer.pem"
@@ -94,6 +101,13 @@ in
       '';
       commonHttpConfig = ''
         include ${console}/1-console.nginx;
+        server {
+          listen 127.0.0.53:3000;
+          location = /grafana/api/datasources {
+            default_type application/json;
+            return 200 '[{"uid":"dogs","name":"dogs","type":"prometheus"}]';
+          }
+        }
         include ${../../packages/journald/etc/local/nginx/http.d/1-systemd-journal-gatewayd.nginx};
         server {
           listen unix:/run/local/llama/server.sock;
@@ -187,6 +201,16 @@ in
 
     def portal(name, uri):
         return f"curl -fsS --max-time 5 --haproxy-protocol --resolve {name}:8443:127.0.0.1 https://{name}:8443{uri}"
+
+    with subtest("Grafana MCP portal requires a trusted client certificate"):
+        machine.succeed("systemctl start 0-grafana-mcp.service")
+        mcp = portal("grafana-mcp.${fqdn}", "/mcp") + " --cacert /run/lab.crt"
+        request = mcp + """ -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"list_datasources","arguments":{}},"id":1}'"""
+        authenticated = request + " --cert /run/client.pem"
+        result = machine.wait_until_succeeds(authenticated, timeout=30)
+        assert "dogs" in result and "prometheus" in result, result
+        machine.fail(request, request + " --cert /run/other.pem")
+        assert "dogs" in machine.succeed(authenticated + " -H 'Host: console.dogs.test'")
 
     console = portal("console.${fqdn}", "/admin")
     with subtest("unauthenticated requests never reach the console socket"):

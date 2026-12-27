@@ -33,7 +33,9 @@ in
     machine.wait_for_unit("systemd-resolved.service")
     machine.succeed("ip -6 addr add fd00:43::1c00/128 dev lo nodad")
     machine.wait_for_unit("nginx.service")
-    curl = "curl -fsS --unix-socket /run/local/nginx/gateway-https.sock"
+    socket = "/run/local/nginx/gateway-https.sock"
+    machine.wait_for_open_unix_socket(socket, timeout=30)
+    curl = f"curl -fsS --unix-socket {socket}"
     for upgrade in ["", "websocket"]:
         result = machine.succeed(f"{curl} -H 'Upgrade: {upgrade}' 'http://dogs.test/health?dog=spot'")
         assert result == f"dogs.test /health?dog=spot {upgrade}", result

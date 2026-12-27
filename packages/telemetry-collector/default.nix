@@ -16,6 +16,11 @@ in
 
   tracks = [
     (service "grafana" "grafana")
+    {
+      unit = "0-grafana-mcp";
+      patterns = [ "lib/systemd/system/0-grafana-mcp[.]service" ];
+      nixValues = [ pkgs.mcp-grafana ];
+    }
     (service "loki" "loki")
     (service "opentelemetry-collector" "otel-collector")
     (service "prometheus" "prometheus")
@@ -30,6 +35,7 @@ in
 
     environment = {
       systemPackages = with pkgs; [
+        mcp-grafana
         opentelemetry-collector-contrib
         prometheus
       ];
