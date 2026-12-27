@@ -11,14 +11,21 @@ case "$1" in
 up)
   SERVERS=()
   ROUTES=()
-  for KEY in "${!dns_server_1_address_@}"; do
-    SERVERS+=("${!KEY}")
-  done
-  for KEY in "${!dns_search_domain_@}" "${!dns_server_1_resolve_domain_@}"; do
-    if [[ ${!KEY} =~ ^[a-zA-Z0-9_.-]+\.home\.arpa$ ]]; then
+
+  for KEY in "${!dns_search_domain_@}" "${!dns_server_@}"; do
+    case "$KEY" in
+    dns_server_*_address_*)
+      SERVERS+=("${!KEY}")
+      ;;
+    dns_search_domain_* | dns_server_*_resolve_domain_*)
       ROUTES+=("~${!KEY}")
-    fi
+      ;;
+    *)
+      continue
+      ;;
+    esac
   done
+
   export -- IFACE DNS="${SERVERS[*]}" DOMAINS="${ROUTES[*]}"
   envsubst < /etc/local/openvpn-client/@.network > "$NETWORK"
   ;;
