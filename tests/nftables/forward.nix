@@ -54,13 +54,14 @@ in
       ];
       etc = {
         "local/vnet".source = ../../packages/vnet/etc/local/vnet;
-        "local/default/k8s-dns.vdummy.env".source =
-          pkgs.runCommand "k8s-dns.vdummy.env" { nativeBuildInputs = [ pkgs.gnum4 ]; }
+        "local/default/k8s-dns.vdummy.env".source = ../../packages/k3s/etc/local/default/k8s-dns.vdummy.env;
+        "systemd/network/0-cni0.network".source =
+          pkgs.runCommand "0-cni0.network" { nativeBuildInputs = [ pkgs.gnum4 ]; }
             ''
               set -Eeuo pipefail
               shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-              m4 --prefix-builtins --fatal-warnings -DENV_K8S_CLUSTER=mein -DENV_K8S_SERVICE_CIDR_V6=fd00:43::/112 -DENV_K8S_SERVICE_CIDR_V4=10.43.0.0/16 ${../../packages/unix/lib/libexec/m4}/prelude.m4 ${../../packages/k3s/etc/local/default/k8s-dns.vdummy.m4.env} > "$out"
+              m4 --prefix-builtins --fatal-warnings -DENV_K8S_CLUSTER=mein -DENV_K8S_SERVICE_CIDR_V6=fd00:43::/112 -DENV_K8S_SERVICE_CIDR_V4=10.43.0.0/16 ${../../packages/unix/lib/libexec/m4}/prelude.m4 ${../../packages/k3s/lib/systemd/network/0-cni0.m4.network} > "$out"
             '';
         "local/nftables/base.d".source = rules + "/base.d";
         "local/nftables/overlay.d/0-chains.nft".source = rules + "/overlay.d/0-chains.nft";
