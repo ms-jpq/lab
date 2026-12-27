@@ -12,7 +12,7 @@
   "ENV_MACHINES": [],
   "ENV_MTLS_CLIENTS": [],
   "ENV_MTLS_MODE": "server",
-  "ENV_OVPN_ROUTE_IFS": ["cni0"],
+  "ENV_OVPN_ROUTE_IFS": ["cni0", "flannel*"],
   "ENV_PRIVATE_SITES": [
     "bazarr.servarr",
     "claw",

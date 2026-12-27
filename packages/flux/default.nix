@@ -7,7 +7,11 @@
 let
   utils = import ../utils.nix;
   renderer = utils.renderer pkgs;
-  release = "bash ${./share/bootstrap}/helm-release.sh helm-native kube-system";
+  release = strategy: namespace: name: ''
+    {
+      TMP="$(mktemp -d)"
+      bash ${./share/bootstrap}/helm-release.sh ${strategy} "$TMP" ${namespace} ${name}
+    }'';
 in
 {
   imports = [ ../k3s ];
@@ -37,16 +41,23 @@ in
           gnum4
           gnupg
           jq
+          kustomize
         ];
       }
       ''
-        flux install --export --cluster-domain cluster.home.arpa --components source-controller,kustomize-controller,helm-controller | ${release} flux-install | ${vars.shell.ageEncrypt "flux-install.yml"}
+        flux install --export --cluster-domain cluster.home.arpa --components source-controller,kustomize-controller,helm-controller | ${
+          release "helm-native" "kube-system" "bootstrap"
+        } | ${vars.shell.ageEncrypt "flux-install.yml"}
 
         FACTS="$(${vars.shell.decryptFacts})"
-        CLUSTER="$(sed -E -n -e 's/^ENV_K8S_CLUSTER=//p' <<< "$FACTS")"
-        AGE_KEY="$(${vars.shell.gpgDecrypt} < "${vars.encrypted}/k8s/''${CLUSTER:?}.sops.agekey.asc" | base64 --wrap=0)"
+        export -- ENV_K8S_CLUSTER
+        ENV_K8S_CLUSTER="$(sed -E -n -e 's/^ENV_K8S_CLUSTER=//p' <<< "$FACTS")"
+        AGE_KEY="$(${vars.shell.gpgDecrypt} < "${vars.encrypted}/k8s/''$ENV_K8S_CLUSTER.sops.agekey.asc" | base64 --wrap=0)"
         M4=(${renderer}/packages/unix/lib/libexec/m4/m4.sh ${./share/bootstrap/etc/local/credentials/init.sec.m4.yml})
+        KUSTOMIZE=(kustomize build --load-restrictor LoadRestrictionsNone -- ${../../k8s/kustomize/root})
 
-        printf -- '%s\n' "$FACTS" "SEC_FLUX_SOPS_AGE_KEY=''${AGE_KEY:?}" | "''${M4[@]}" | ${release} flux-init | ${vars.shell.ageEncrypt "flux-init.yml"}
+        printf -- '%s\n' "$FACTS" "SEC_FLUX_SOPS_AGE_KEY=''${AGE_KEY:?}" | "''${M4[@]}" | ${
+          release "flux-crd" "flux-system" "root"
+        } | "''${KUSTOMIZE[@]}" | ${vars.shell.ageEncrypt "flux-init.yml"}
       '';
 }

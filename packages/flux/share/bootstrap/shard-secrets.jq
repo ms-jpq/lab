@@ -1,6 +1,3 @@
-def manifests:
-  [range($count) | $ARGS.named[tostring] | select(length > 0)];
-
 def padded_index($width):
   tostring | "0" * ($width - length) + .;
 
@@ -53,7 +50,9 @@ def helm_release($filename; $bucket):
   };
 
 "secrets.yaml" as $filename
-| manifests
+| split("\u0000")
+| .[-1] as $source
+| .[:-1] | map(select(length > 0))
 | shards
 | (.[] | secret($filename)),
   (if $action == "helm-native" then helm_chart($filename; $source) else helm_release($filename; $source) end)

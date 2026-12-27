@@ -16,6 +16,8 @@
 s3://<bucket>/<cluster>/
 ├── helm-wrapper/
 │   ├── Chart.yaml
+│   ├── crds/
+│   │   └── <shard>.yaml
 │   └── templates/
 │       └── resources.tpl
 └── manifests/
