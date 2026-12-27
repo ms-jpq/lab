@@ -1,7 +1,7 @@
 { package, pkgs, ... }:
 let
   rules = ../../packages/nftables/etc/local/nftables;
-  dnsUnit = "1-vdummy@k3s\\x2ddns.service";
+  dnsUnit = "1-vdummy@k8s\\x2ddns.service";
 in
 {
   name = "nftables-forward";
@@ -17,7 +17,7 @@ in
         "veth*"
         "cni*"
         "flannel*"
-        "k3s-dns"
+        "k8s-dns"
         "ordinary"
       ];
     };
@@ -28,7 +28,7 @@ in
       ];
       packages = [
         (pkgs.linkFarm "nftables-units" { lib = ../../packages/nftables/lib; })
-        (pkgs.linkFarm "k3s-dns-units" {
+        (pkgs.linkFarm "k8s-dns-units" {
           "lib/systemd/system/${dnsUnit}.d/0-overrides.conf" =
             ../../packages/k3s/lib/systemd/system + "/${dnsUnit}.d/0-overrides.conf";
         })
@@ -54,13 +54,13 @@ in
       ];
       etc = {
         "local/vnet".source = ../../packages/vnet/etc/local/vnet;
-        "local/default/k3s-dns.vdummy.env".source =
-          pkgs.runCommand "k3s-dns.vdummy.env" { nativeBuildInputs = [ pkgs.gnum4 ]; }
+        "local/default/k8s-dns.vdummy.env".source =
+          pkgs.runCommand "k8s-dns.vdummy.env" { nativeBuildInputs = [ pkgs.gnum4 ]; }
             ''
               set -Eeuo pipefail
               shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-              m4 --prefix-builtins --fatal-warnings -DENV_K3S_CLUSTER=mein -DENV_K3S_SERVICE_CIDR_V6=fd00:43::/112 -DENV_K3S_SERVICE_CIDR_V4=10.43.0.0/16 ${../../packages/unix/lib/libexec/m4}/prelude.m4 ${../../packages/k3s/etc/local/default/k3s-dns.vdummy.m4.env} > "$out"
+              m4 --prefix-builtins --fatal-warnings -DENV_K8S_CLUSTER=mein -DENV_K8S_SERVICE_CIDR_V6=fd00:43::/112 -DENV_K8S_SERVICE_CIDR_V4=10.43.0.0/16 ${../../packages/unix/lib/libexec/m4}/prelude.m4 ${../../packages/k3s/etc/local/default/k8s-dns.vdummy.m4.env} > "$out"
             '';
         "local/nftables/base.d".source = rules + "/base.d";
         "local/nftables/overlay.d/0-chains.nft".source = rules + "/overlay.d/0-chains.nft";
@@ -203,8 +203,8 @@ in
                 firewall.succeed("nft delete element inet user external_ifs '{ backend }'")
 
     with subtest("Node-local DNS accepts TCP and UDP only from the pod bridge"):
-        firewall.wait_until_succeeds("nft get element inet user k3s_dns_v4 '{ 169.254.1.53 }'")
-        firewall.wait_until_succeeds("nft get element inet user k3s_dns_v6 '{ fd00:53::53 }'")
+        firewall.wait_until_succeeds("nft get element inet user k8s_dns_v4 '{ 169.254.1.53 }'")
+        firewall.wait_until_succeeds("nft get element inet user k8s_dns_v6 '{ fd00:53::53 }'")
         firewall.succeed(
             "ip -n guest -6 addr add fd00:42:0:11::2/64 dev peer nodad",
             "ip -n guest -6 route add default via fd00:42:0:11::1",

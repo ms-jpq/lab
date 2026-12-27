@@ -6,15 +6,15 @@ metadata:
   namespace: kube-system
 data:
   cluster.override: |-
-    rewrite name exact m5_literal([ENV_K3S_CLUSTER]).home.arpa. cluster.local.
-    rewrite name suffix .m5_literal([ENV_K3S_CLUSTER]).home.arpa. .cluster.local. answer auto
+    rewrite name exact m5_literal([ENV_K8S_CLUSTER]).home.arpa. cluster.local.
+    rewrite name suffix .m5_literal([ENV_K8S_CLUSTER]).home.arpa. .cluster.local. answer auto
   log.override: |-
     #
   stub.server: |-
     #
   node.server: |-
-    node.cluster.local node.m5_literal([ENV_K3S_CLUSTER]).home.arpa {
-      rewrite name regex ^(.+)\.node\.(cluster\.local|m5_literal([ENV_K3S_CLUSTER])\.home\.arpa)\.$ {1}. answer auto
+    node.cluster.local node.m5_literal([ENV_K8S_CLUSTER]).home.arpa {
+      rewrite name regex ^(.+)\.node\.(cluster\.local|m5_literal([ENV_K8S_CLUSTER])\.home\.arpa)\.$ {1}. answer auto
 
       hosts /etc/coredns/NodeHosts . {
         169.254.1.53 host

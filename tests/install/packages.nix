@@ -48,7 +48,7 @@ let
           echo ENV_MACHINE=lab
           sed -n -E '/^(ENV|SEC)_/p' ${../../packages}/**/examples/*.env
         } > .encrypted/facts
-        CLUSTER="$(sed -n 's/^ENV_K3S_CLUSTER=//p' .encrypted/facts)"
+        CLUSTER="$(sed -n 's/^ENV_K8S_CLUSTER=//p' .encrypted/facts)"
         mtls-ca
         ovpn-tls-crypt
         flux-sops "$CLUSTER"

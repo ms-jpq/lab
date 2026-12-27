@@ -37,10 +37,10 @@ in
     ];
 
     users = {
-      groups.k3s-socks = { };
-      users.k3s-socks = {
+      groups.k8s-socks = { };
+      users.k8s-socks = {
         isSystemUser = true;
-        group = "k3s-socks";
+        group = "k8s-socks";
       };
     };
 

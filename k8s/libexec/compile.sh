@@ -26,7 +26,7 @@ SOPS_AGE_RECIPIENTS="$(./var/nix/bin/gpg --batch --quiet --decrypt -- ".encrypte
 mkdir -- "$TMP/$CLUSTER"
 {
   ./libexec/read-facts.sh "./.facts/k8s/$CLUSTER.k8s"
-  printf -- 'ENV_K3S_CLUSTER=%s\n' "$CLUSTER"
+  printf -- 'ENV_K8S_CLUSTER=%s\n' "$CLUSTER"
 } > "$FACTS"
 
 cp -R --dereference -- ./k8sinfra "$TMP/k8sinfra"

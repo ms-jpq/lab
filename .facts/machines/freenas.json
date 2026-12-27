@@ -23,7 +23,7 @@
     "freenas.enp1s0.pfsense.home.arpa",
     "ENV_JOURNAL_HOSTS"
   ],
-  "ENV_PROMETHEUS_K3S_HOSTS": ["droplet.o-udp0.droplet.home.arpa"],
+  "ENV_PROMETHEUS_K8S_HOSTS": ["droplet.o-udp0.droplet.home.arpa"],
   "ENV_RCLONE_LOCAL": ["gray", "hao", "media", "wallpapers", "downloads/done"],
   "ENV_WEB_EXPORTS": ["ENV_NFS_EXPORTS", "bt", "downloads", "media"],
   "ENV_WG_PEERS": [],

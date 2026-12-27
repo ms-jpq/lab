@@ -34,7 +34,7 @@ helm-native)
   tar --create --sort=name --gzip --file=- --directory="$BOOTSTRAP/helm-wrapper" . | base64 --wrap=0
   ;;
 flux-crd)
-  printf -- '%s' "${ENV_K3S_CLUSTER:?}"
+  printf -- '%s' "${ENV_K8S_CLUSTER:?}"
   ;;
 *)
   set -x
