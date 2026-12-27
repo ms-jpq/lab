@@ -24,8 +24,8 @@
           networking.hostName = hostName;
 
           i18n.extraLocales = [
-            "en_CA.UTF-8/UTF-8"
             "zh_CN.UTF-8/UTF-8"
+            "en_CA.UTF-8/UTF-8"
           ];
 
           systemd.tmpfiles.rules = [ "f /.die" ];

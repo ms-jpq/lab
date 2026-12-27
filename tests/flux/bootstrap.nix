@@ -97,15 +97,15 @@ in
         machine.succeed(
             f"{kube} get secret/{key} -o json | gojq -er '.data[\"identity.agekey\"] | @base64d' > /run/key",
             f"flux build ks mein --path /run/tree/{sync['path']} > /run/manifests.yaml",
+            # flux build replaces encrypted Secret values with **SOPS**.
+            f"cp /run/tree/{sync['path']}/root.yaml /run/root.yaml",
             """set -eo pipefail
             export SOPS_AGE_KEY_FILE=/run/key
-            gojq --yaml-input -c 'select(. != null)' /run/manifests.yaml | while read -r object; do
-              if gojq -e 'has("sops")' <<< "$object" >/dev/null; then
-                sops decrypt --input-type json --output-type json /dev/stdin <<< "$object" | k3s kubectl apply -f -
-              else
-                k3s kubectl apply -f - <<< "$object"
-              fi
+            gojq --yaml-input -ec 'select(.kind == "Secret")' /run/root.yaml | while read -r object; do
+              sops decrypt --input-type json --output-type json /dev/stdin <<< "$object" | k3s kubectl apply -f -
             done""",
+            """gojq --yaml-input -ec 'select(.kind == "HelmRelease")' /run/manifests.yaml > /run/release.json""",
+            "k3s kubectl apply -f /run/release.json",
         )
 
     with subtest("upgrade revision 1 using the HelmRelease chart and merged values"):
