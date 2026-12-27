@@ -13,6 +13,7 @@ in
 
   nixos.environment = {
     systemPackages = [
+      pkgs.fluxcd-operator
       (pkgs.writeShellScriptBin "helm" ''
         export -- KUBECONFIG=/etc/rancher/k3s/k3s.yaml
         exec -- ${pkgs.kubernetes-helm}/bin/helm "$@"
@@ -41,21 +42,15 @@ in
           filter = path: _: path != "${toString src}/share/bootstrap";
         };
         nativeBuildInputs = with pkgs; [
-          fluxcd
-          gawk
           gnum4
           gnupg
-          jq
         ];
       }
       ''
-        TMP="$(mktemp -d)"
-        flux install --export --cluster-domain cluster.home.arpa --components source-controller,kustomize-controller,helm-controller |
-          bash ${./share}/bootstrap/helm-release.sh helm-native "$TMP" kube-system bootstrap | ${vars.shell.ageEncrypt "flux-install.yml"}
-
         FACTS="$(${vars.shell.decryptFacts})"
         export -- ENV_K8S_CLUSTER
         ENV_K8S_CLUSTER="$(sed -E -n -e 's/^ENV_K8S_CLUSTER=//p' <<< "$FACTS")"
+
         AGE_KEY="$(${vars.shell.gpgDecrypt} < "${vars.encrypted}/k8s/''$ENV_K8S_CLUSTER.sops.agekey.asc" | sed -E -n -e '/^AGE-SECRET-KEY-/p')"
         M4=(${renderer}/packages/unix/lib/libexec/m4/m4.sh ${./share/bootstrap/etc/local/credentials/init.sec.m4.yml})
 

@@ -2,6 +2,26 @@
 let
   flux = fixturePackage ../../packages/flux;
   artifacts = import ./artifacts.nix args;
+  offlineInstaller = pkgs.writeShellScriptBin "flux-operator" ''
+    set -Eeuo pipefail
+    shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
+
+    [[ $# == 3 && $1 == install && $2 == -f ]]
+    ${pkgs.fluxcd-operator}/bin/flux-operator "$@" --help >/dev/null
+    test ! -e /run/fail-install
+
+    CONFIG=${pkgs.fluxcd-operator.src}/config
+    DIST="$(printf '%s\n' "$CONFIG"/data/flux/v* | sort -V | tail -1)"
+    CRDS=("$CONFIG/crd/bases/fluxcd.controlplane.io_fluxinstances.yaml")
+    for COMPONENT in $(gojq --yaml-input -er '.spec.components[]' "$3"); do
+      CRDS+=("$DIST/$COMPONENT.yaml")
+    done
+    gojq --yaml-input --slurp '{apiVersion:"v1",kind:"List",items:map(select(.kind == "CustomResourceDefinition"))}' "''${CRDS[@]}" > /run/crds.json
+    k3s kubectl apply --server-side -f /run/crds.json
+    k3s kubectl wait --for=condition=Established -f /run/crds.json
+    k3s kubectl create namespace flux-system
+    k3s kubectl apply -n flux-system --server-side --validate=strict -f "$3"
+  '';
 in
 {
   name = "flux-bootstrap";
@@ -35,8 +55,10 @@ in
     systemd.units."0-flux-bootstrap.service".text = ''
       ${builtins.readFile ../../packages/flux/lib/systemd/system/0-flux-bootstrap.service}
       [Service]
+      Restart=no
+      ExecSearchPath=
+      ExecSearchPath=${offlineInstaller}/bin:%t/current-system/sw/bin
       LoadCredentialEncrypted=
-      LoadCredential=flux-install.yml:${artifacts}/flux-install.yml
       LoadCredential=flux-init.yml:${artifacts}/flux-init.yml
     '';
     systemd.services.bucket = {
@@ -60,12 +82,18 @@ in
         releases = json.loads(machine.succeed("env -u KUBECONFIG helm history root -n flux-system -o json"))
         return [(r["revision"], r["status"]) for r in releases]
 
-    with subtest("local Helm installs revision 1 with no object store"):
+    with subtest("a failed operator install leaves bootstrap retryable"):
         machine.wait_for_unit("0-k3s.service")
+        machine.succeed("touch /run/fail-install")
+        machine.fail("systemctl start 0-flux-bootstrap.service")
+        machine.succeed("test ! -e /var/lib/rancher/k3s/bootstrap/done", "rm /run/fail-install")
+        assert not machine.succeed(f"{kube} get secret -l owner=helm,name=root -o name")
+
+    with subtest("local Helm installs revision 1 with no object store"):
         machine.succeed("systemctl start 0-flux-bootstrap.service", timeout=660)
         machine.succeed(
             "test -f /var/lib/rancher/k3s/bootstrap/done",
-            f"{kube} get bucket/mein kustomization/mein secret/flux-s3 secret/sops-age",
+            f"{kube} get fluxinstance/flux bucket/mein kustomization/mein secret/flux-s3 secret/sops-age",
         )
         assert history() == [(1, "deployed")]
         assert not machine.succeed(f"{kube} get helmrelease/root configmap/bucket-probe --ignore-not-found -o name")

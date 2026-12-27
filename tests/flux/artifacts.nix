@@ -72,16 +72,21 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
 
   cp -- ${encrypted}/host host
   chmod 0600 host
-  for NAME in flux-install.yml flux-init.yml; do
-    age --decrypt -i host ${flux}/etc/local/credentials/"$NAME.age" > "$out/$NAME"
-    b3sum --no-names < "$out/$NAME" | cmp - ${flux}/etc/local/credentials/"$NAME.age.hash"
-  done
+  age --decrypt -i host ${flux}/etc/local/credentials/flux-init.yml.age > "$out/flux-init.yml"
+  b3sum --no-names < "$out/flux-init.yml" | cmp - ${flux}/etc/local/credentials/flux-init.yml.age.hash
+  gojq --yaml-input -e '
+    .kind == "FluxInstance" and .metadata.name == "flux" and
+    .spec.cluster.networkPolicy == true and
+    .spec.cluster.domain == "cluster.home.arpa" and .spec.sync == null and
+    (.spec.components | sort) == ["helm-controller","kustomize-controller","source-controller"]
+  ' ${flux}/share/flux/instance.yml
   helm template root ${flux}/share/flux/helm-wrapper --namespace flux-system --set-file "secrets.init=$out/flux-init.yml" |
     gojq --yaml-input --slurp -e 'map(.kind + "/" + .metadata.name) | sort == ["Bucket/mein","Kustomization/mein","Secret/flux-s3","Secret/sops-age"]'
   gojq --yaml-input --slurp -e '
     map(select(.kind == "Secret")) as $shards |
     map(select(.kind == "HelmRelease")) as $releases |
     ($releases | length == 1) and
+    ($releases[0].spec.chart.spec | .sourceRef == {kind:"Bucket",name:"mein"} and .chart == "./mein/helm-wrapper") and
     ($releases[0].spec.valuesFrom | map(.name)) == ($shards | map(.metadata.name)) and
     ($shards | length == 2 and all(.data["secrets.yaml"] | startswith("ENC[")))
   ' "$out/mein/manifests/root.yaml"

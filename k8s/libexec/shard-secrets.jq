@@ -20,20 +20,7 @@ def secret($filename):
     data: {($filename): (.values | tojson | @base64)}
   };
 
-def helm_chart($filename; $chart):
-  {
-    apiVersion: "helm.cattle.io/v1",
-    kind: "HelmChart",
-    metadata: {namespace: $namespace, name: $release},
-    spec: {
-      chartContent: $chart,
-      targetNamespace: $namespace,
-      failurePolicy: "abort",
-      valuesSecrets: map({name: .name, keys: [$filename]})
-    }
-  };
-
-def helm_release($filename; $bucket):
+def helm_release($filename):
   {
     apiVersion: "helm.toolkit.fluxcd.io/v2",
     kind: "HelmRelease",
@@ -51,9 +38,7 @@ def helm_release($filename; $bucket):
 
 "secrets.yaml" as $filename
 | split("\u0000")
-| .[-1] as $source
-| .[:-1] | map(select(length > 0))
+| map(select(length > 0))
 | shards
-| (.[] | secret($filename)),
-  (if $action == "helm-native" then helm_chart($filename; $source) else helm_release($filename; $source) end)
+| (.[] | secret($filename)), helm_release($filename)
 | "---", .
