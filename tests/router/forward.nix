@@ -45,6 +45,8 @@ in
         environment.etc = {
           "local/nftables/base.d".source = rules + "/base.d";
           "local/nftables/overlay.d/0-chains.nft".source = rules + "/overlay.d/0-chains.nft";
+          "local/nftables/overlay.d/1-bastion.nft".source =
+            ../../packages/bastion/etc/local/nftables/overlay.d/1-bastion.nft;
           "local/nftables/overlay.d/3-dnsmasq.nft".source = overlay + "/3-dnsmasq.nft";
           "local/nftables/overlay.d/3-router.nft".source = overlay + "/3-router.nft";
           "local/nftables/overlay.d/4-interfaces.nft".text = ''

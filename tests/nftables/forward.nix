@@ -64,6 +64,8 @@ in
             '';
         "local/nftables/base.d".source = rules + "/base.d";
         "local/nftables/overlay.d/0-chains.nft".source = rules + "/overlay.d/0-chains.nft";
+        "local/nftables/overlay.d/1-bastion.nft".source =
+          ../../packages/bastion/etc/local/nftables/overlay.d/1-bastion.nft;
         "local/nftables/overlay.d/3-ipp.nft".source =
           ../../packages/cups/etc/local/nftables/overlay.d/3-ipp.nft;
         "local/nftables/overlay.d/3-k3s.nft".source =
@@ -176,8 +178,7 @@ in
             "nft delete element inet user authorized_input_ifs '{ guest }'",
         )
 
-    with subtest("container interfaces have no implicit WAN or selected-port forwarding"):
-        firewall.succeed("nft add element inet user forward_ports '{ tcp . 8008 }'")
+    with subtest("container interfaces have no implicit forwarding"):
         for port in [631, 10250]:
             firewall.succeed(f"socat TCP-LISTEN:{port},reuseaddr,fork EXEC:cat >&/dev/null &")
             firewall.wait_until_succeeds(f"nc -zw2 10.42.0.1 {port}", timeout=15)

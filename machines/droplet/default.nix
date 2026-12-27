@@ -2,6 +2,7 @@
 {
   imports = [
     ../../packages/_
+    ../../packages/bastion
     ../../packages/btrfs
     ../../packages/cloudflare-warp
     ../../packages/flux

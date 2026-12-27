@@ -28,8 +28,7 @@ rec {
         "local/nftables/overlay.d/4-router-interfaces.nft".source =
           pkgs.runCommand "router-interfaces.nft" { nativeBuildInputs = [ pkgs.gnum4 ]; }
             ''
-              m4 --prefix-builtins --fatal-warnings -DENV_WAN_IF=wan -DENV_LAN_IFS=lan,lan2 \
-                ${../packages/unix/lib/libexec/m4}/prelude.m4 ${../packages/router/etc/local/nftables/overlay.d/4-router-interfaces.m4.nft} > "$out"
+              m4 --prefix-builtins --fatal-warnings -DENV_WAN_IF=wan -DENV_LAN_IFS=lan,lan2 ${../packages/unix/lib/libexec/m4}/prelude.m4 ${../packages/bastion/etc/local/nftables/overlay.d/4-bastion.m4.nft} ${../packages/router/etc/local/nftables/overlay.d/4-router-interfaces.m4.nft} > "$out"
             '';
       };
     };
@@ -50,6 +49,8 @@ rec {
       etc = {
         "local/nftables/base.d".source = nft + "/etc/local/nftables/base.d";
         "local/nftables/overlay.d/0-chains.nft".source = nft + "/etc/local/nftables/overlay.d/0-chains.nft";
+        "local/nftables/overlay.d/1-bastion.nft".source =
+          ../packages/bastion/etc/local/nftables/overlay.d/1-bastion.nft;
       };
       systemPackages = [
         pkgs.netcat-openbsd

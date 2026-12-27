@@ -1,0 +1,63 @@
+#
+
+define MARK_ACCEPT = 0xb00b0000
+define MARK_TPROXY = 0xb00b0069
+
+table inet user {
+  set external_ifs {
+    type  ifname
+    flags interval
+  }
+
+  set pass_v4 {
+    type  inet_proto . inet_service . ipv4_addr
+    flags interval, timeout
+  }
+
+  set pass_v6 {
+    type  inet_proto . inet_service . ipv6_addr
+    flags interval, timeout
+  }
+
+  map hijack {
+    type  inet_proto . inet_service : inet_service
+    flags interval
+  }
+
+  map tproxy_ports {
+    type  inet_proto . inet_service : inet_service
+    flags interval
+  }
+
+  map fw_v4 {
+    type  inet_proto . inet_service : ipv4_addr . inet_service
+    flags interval, timeout
+  }
+
+  map fw_v6 {
+    type  inet_proto . inet_service : ipv6_addr . inet_service
+    flags interval, timeout
+  }
+
+  chain forward_overlay {
+    iifname @masq_ifs oifname @external_ifs mark set mark | $MARK_ACCEPT comment "Allow managed traffic to WAN"
+
+    ct original protocol . ct original proto-dst . ct original ip  daddr @pass_v4 mark set mark | $MARK_ACCEPT comment "Pass IPv4"
+    ct original protocol . ct original proto-dst . ct original ip6 daddr @pass_v6 mark set mark | $MARK_ACCEPT comment "Pass IPv6"
+  }
+
+  chain prerouting_overlay {
+    iifname @masq_ifs meta l4proto { tcp, udp } ct original protocol . th dport @hijack ct mark set ct mark | $MARK_ACCEPT redirect to ct original protocol . th dport map @hijack comment "Hijack"
+
+    iifname @external_ifs meta nfproto ipv4 meta l4proto { tcp, udp } ct original protocol . th dport @fw_v4 ct mark set ct mark | $MARK_ACCEPT dnat to ct original protocol . th dport map @fw_v4 comment "Forward IPv4"
+    iifname @external_ifs meta nfproto ipv6 meta l4proto { tcp, udp } ct original protocol . th dport @fw_v6 ct mark set ct mark | $MARK_ACCEPT dnat to ct original protocol . th dport map @fw_v6 comment "Forward IPv6"
+  }
+
+  chain premangle_overlay {
+    iifname @masq_ifs ct direction original meta l4proto { tcp, udp } fib daddr type unicast fib daddr oifname @external_ifs tproxy to :meta l4proto . th dport map @tproxy_ports mark set mark | $MARK_TPROXY comment "Transparent proxy"
+  }
+}
+
+flush set inet user external_ifs
+flush map inet user hijack
+flush map inet user tproxy_ports

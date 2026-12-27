@@ -44,6 +44,9 @@ in
         "local/nftables/base.d".source = rules + "/base.d";
         "local/nftables/overlay.d".source = pkgs.linkFarm "overlays" (
           lib.mergeAttrsList (map overlay ([ "nftables" ] ++ overlays))
+          // {
+            "1-bastion.nft" = ../../packages/bastion/etc/local/nftables/overlay.d/1-bastion.nft;
+          }
         );
         "zones.py".source = ./zones.py;
       };

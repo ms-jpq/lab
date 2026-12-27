@@ -1,6 +1,7 @@
 { pkgs, ... }:
 {
   imports = [
+    ../bastion
     ../chrony
     ../dnsmasq
     ../socks

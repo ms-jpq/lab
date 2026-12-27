@@ -1,3 +1,0 @@
-# NL
-
-add element inet user quarantined_ifs { "wg-qbt" }
