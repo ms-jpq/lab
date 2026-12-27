@@ -1,17 +1,14 @@
 [Unit]
 Description              = Publish OpenVPN routes
 
-After                    = nftables@overlay.service
 After                    = systemd-resolved.service
 
 [Service]
 Type                     = oneshot
 User                     = systemd-network
-AmbientCapabilities      = CAP_NET_ADMIN
-CapabilityBoundingSet    = CAP_NET_ADMIN
 
 RuntimeDirectory         = local/openvpn-server/routes
 RuntimeDirectoryPreserve = yes
 
 ExecSearchPath           = %t/current-system/sw/bin
-ExecStart                = %t/current-system/sw/lib/libexec/openvpn-server/routes.py ${RUNTIME_DIRECTORY}
+ExecStart                = %t/current-system/sw/lib/libexec/openvpn-server/routes.py ${RUNTIME_DIRECTORY}/routes.conf %E/local/openvpn/route-ifs.conf

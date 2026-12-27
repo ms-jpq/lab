@@ -5,6 +5,7 @@ from collections.abc import Iterator
 from fnmatch import fnmatchcase
 from ipaddress import IPv4Network, IPv6Network, ip_network
 from json import loads
+from os import linesep
 from pathlib import Path
 from subprocess import check_output
 from typing import assert_never
@@ -20,18 +21,10 @@ _RFC1918 = (
 
 def _records(cmd: tuple[str, ...]) -> list[object]:
     match loads(check_output(cmd)):
-        case {"nftables": list(items)} | list(items):
+        case list(items):
             return items
         case data:
             assert_never(data)
-
-
-def _interfaces(zone: str) -> Iterator[str]:
-    cmd = ("nft", "--json", "list", "set", "inet", "user", zone)
-    for item in _records(cmd):
-        match item:
-            case {"set": {"elem": list(names)}}:
-                yield from names
 
 
 def _domains(patterns: tuple[str, ...]) -> Iterator[str]:
@@ -81,19 +74,20 @@ def _push(patterns: tuple[str, ...]) -> Iterator[str]:
 
 def _parse_args() -> Namespace:
     parser = ArgumentParser()
-    parser.add_argument("runtime_directory", type=Path)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("route_ifs", type=Path)
     return parser.parse_args()
 
 
 def _main() -> None:
-    root = _parse_args().runtime_directory
-    current = root / "routes.conf"
-    interfaces = set(_interfaces("authorized_input_ifs")) | set(_interfaces("masq_ifs"))
-    data = "".join(f"{line}\n" for line in _push(tuple(interfaces)))
+    args = _parse_args()
+    current = args.output
+    patterns = tuple(args.route_ifs.read_text().splitlines())
+    data = "".join(line + linesep for line in _push(patterns))
     if current.is_file() and current.read_text() == data:
         return
 
-    pending = root / ".routes.conf.new"
+    pending = current.with_name(f".{current.name}.new")
     pending.write_text(data)
     pending.replace(current)
 

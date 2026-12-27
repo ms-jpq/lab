@@ -90,7 +90,6 @@ in
         gettext
         gnum4
         moreutils
-        nftables
         openssh
         openssl
         openvpn
@@ -108,6 +107,7 @@ in
         "local/openvpn".source = pkgs.runCommand "openvpn-profiles" { } ''
           mkdir -p "$out"
           cp -- ${../../packages/openvpn/etc/local/openvpn}/*.ovpn "$out/"
+          ${pkgs.gnum4}/bin/m4 --prefix-builtins --fatal-warnings '-DENV_OVPN_ROUTE_IFS=lan*' ${../../packages/unix/lib/libexec/m4/prelude.m4} ${vpn}/etc/local/openvpn/route-ifs.m4.conf > "$out/route-ifs.conf"
           chmod u+w "$out/mtls-client.ovpn"
           printf -- '%s\n' ifconfig-noexec route-noexec >> "$out/mtls-client.ovpn"
         '';
@@ -127,9 +127,6 @@ in
     machine.succeed(
         "systemctl start resolver",
         f"touch {hostsdir}/.watch",
-        "nft add table inet user",
-        "nft 'add set inet user authorized_input_ifs { type ifname; flags interval; elements = { lan1 }; }'",
-        "nft 'add set inet user masq_ifs { type ifname; elements = { lan0, o-udp0, o-tcp0 }; }'",
         "for dev in lan0 lan1 wan0 o-tcp0; do ip link add $dev type dummy && ip link set $dev up; done",
         "ip address add 10.43.0.1/24 dev o-tcp0",
         "ip address add fd43::1/64 dev o-tcp0 nodad",
