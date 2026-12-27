@@ -1,7 +1,17 @@
+include "utils";
+
 def container_defaults:
   .resources.requests.memory //= "1Mi"
   | (.securityContext.allowPrivilegeEscalation | select(. == null)) = false;
 
+def readiness:
+  [.ports[]? | select((.protocol // "TCP") == "TCP") | .containerPort] as $tcp
+  | if ($tcp | length) == 1 and .readinessProbe == null
+    then .readinessProbe.tcpSocket.port = $tcp[0]
+    else .
+    end;
+
 def defaults:
-  .initContainers[]?.imagePullPolicy = "Always"
-  | (.containers[]?, .initContainers[]?) |= container_defaults;
+  (workload_pod | .initContainers[]?).imagePullPolicy = "Always"
+  | (workload_pod | containers) |= container_defaults
+  | (service_pod | .containers[]?) |= readiness;

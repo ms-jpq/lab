@@ -26,12 +26,8 @@ render)
   COMPOSE="$DIR/docker-compose.yml"
   export -- COMPOSE_PROJECT_NAME="$NAMESPACE"
 
-  read -r -d '' -- JQ_COMPOSE <<- 'JQ' || true
-(.services[].environment | select(type == "object")) |=
-  with_entries(if .value == null and env[.key] != null then .value = $uuid else . end)
-JQ
-
-  YQ=(./var/nix/bin/gojq --yaml-input --yaml-output --arg namespace "$NAMESPACE" --arg uuid "$(uuidgen)")
+  YQ=(./var/nix/bin/gojq --yaml-input --yaml-output --library-path ./k8s/libexec --arg namespace "$NAMESPACE" --arg uuid "$(uuidgen)")
+  PREPARE=("${YQ[@]}" 'include "secrets"; mark_env_secrets')
   KOMPOSE=(
     env -C "$DIR" -- "$PWD/var/nix/bin/kompose" convert
     --stdout
@@ -41,12 +37,12 @@ JQ
     --namespace "$NAMESPACE"
     --file -
   )
-  SECRETS=("${YQ[@]}" --slurp --library-path ./k8s/libexec --from-file ./k8s/libexec/secrets.jq)
+  TRANSFORM=("${YQ[@]}" --slurp --from-file ./k8s/libexec/compose.jq)
   KUSTOMIZE=(./var/nix/bin/kustomize build --load-restrictor LoadRestrictionsNone -- ./k8s/kustomize/compose)
 
   printf -- '%s\n' "@ $NAMESPACE" >&2
   {
-    "${YQ[@]}" "$JQ_COMPOSE" < "$COMPOSE" | "${KOMPOSE[@]}" | "${SECRETS[@]}" | "${KUSTOMIZE[@]}"
+    "${PREPARE[@]}" < "$COMPOSE" | "${KOMPOSE[@]}" | "${TRANSFORM[@]}" | "${KUSTOMIZE[@]}"
     ./var/nix/bin/envsubst < ./k8s/traefik-policy.k8s.yml
     ./var/nix/bin/gojq --yaml-input --raw-output '.["x-networkpolicy"][]?' "$COMPOSE" | while IFS= read -r -- PEER; do
       PEER="$PEER" ./var/nix/bin/envsubst < ./k8s/peer.k8s.yml

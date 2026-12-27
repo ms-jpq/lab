@@ -1,5 +1,7 @@
 ---
 extensions:
+  health_check:
+    endpoint: ":13133"
   &cursor file_storage/journald:
     directory: /var/lib/otelcol-contrib
 receivers:
@@ -32,6 +34,7 @@ exporters:
     endpoint: http://opentelemetry-collector.opentelemetry-collector.svc.cluster.home.arpa:4318
 service:
   extensions:
+    - health_check
     - *cursor
   telemetry:
     logs:

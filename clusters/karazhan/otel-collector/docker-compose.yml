@@ -3,6 +3,8 @@ services:
   otel-collector:
     labels:
       kompose.controller.type: statefulset
+      kompose.service.healthcheck.readiness.http_get_path: /
+      kompose.service.healthcheck.readiness.http_get_port: 13133
     image: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib:latest
     environment:
       AWS_ACCESS_KEY_ID:

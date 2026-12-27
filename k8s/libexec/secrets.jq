@@ -1,10 +1,8 @@
-include "defaults";
+include "utils";
 
-def pod_spec: (.spec.template // .spec.jobTemplate.spec.template).spec;
-
-def workload_pod:
-  select(.kind | IN("CronJob", "DaemonSet", "Deployment", "Job", "ReplicaSet", "ReplicationController", "StatefulSet"))
-  | pod_spec;
+def mark_env_secrets:
+  (.services[].environment | objects) |=
+    with_entries(if .value == null and env[.key] != null then .value = $uuid else . end);
 
 def rewrite_secret_volumes($names):
   (.[] | workload_pod | .volumes[]? | select(.configMap.name | IN($names[]))) |= (
@@ -31,18 +29,18 @@ def inherit_env:
 
 def env_secrets:
   def placeholders:
-    .[] | pod_spec | (.containers[]?, .initContainers[]?) | .env[]? | select(.value == $uuid);
+    .[] | pod_spec | containers | .env[]? | select(.value == $uuid);
 
   ([placeholders | {key: .name, value: env[.name]}] | from_entries) as $data
   | placeholders |= {name, valueFrom: {secretKeyRef: {name: $namespace, key: .name}}}
-  | .[], ($data | select(length > 0) | {
+  | . + [$data | select(length > 0) | {
       apiVersion: "v1",
       kind: "Secret",
       metadata: {name: $namespace, namespace: $namespace},
       stringData: .
-    });
+    }];
 
-file_secrets
-| (.[] | workload_pod) |= inherit_env
-| env_secrets
-| workload_pod |= defaults
+def secrets:
+  file_secrets
+  | (.[] | workload_pod) |= inherit_env
+  | env_secrets;
