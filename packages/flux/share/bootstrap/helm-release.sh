@@ -7,7 +7,8 @@ ACTION="$1"
 NAMESPACE="$2"
 RELEASE="$3"
 shift -- 3
-set -- /dev/stdin "$@"
+exec {STDIN}<&0
+set -- "/dev/fd/$STDIN" "$@"
 
 BOOTSTRAP="$(dirname -- "$0")"
 
@@ -20,25 +21,23 @@ ARGV=(
   --arg namespace "$NAMESPACE"
   --arg release "$RELEASE"
   --argjson count "$#"
+  --rawfile source /dev/stdin
 )
-case "$ACTION" in
-helm-native)
-  CHART="$(tar --create --sort=name --gzip --file=- --directory="$BOOTSTRAP/helm-wrapper" . | base64 --wrap=0)"
-  ARGV+=(--arg source "${CHART:?}")
-  ;;
-flux-crd)
-  : "${ENV_K3S_CLUSTER:?}"
-  ARGV+=(--arg source "$ENV_K3S_CLUSTER")
-  ;;
-*)
-  set -x
-  exit 2
-  ;;
-esac
 
 INDEX=0
 for FILE in "$@"; do
   ARGV+=(--rawfile "$((INDEX++))" "$FILE")
 done
 
-exec -- "${ARGV[@]}"
+case "$ACTION" in
+helm-native)
+  tar --create --sort=name --gzip --file=- --directory="$BOOTSTRAP/helm-wrapper" . | base64 --wrap=0
+  ;;
+flux-crd)
+  printf -- '%s' "${ENV_K3S_CLUSTER:?}"
+  ;;
+*)
+  set -x
+  exit 2
+  ;;
+esac | "${ARGV[@]}"
