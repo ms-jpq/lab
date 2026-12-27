@@ -10,7 +10,7 @@ let
       dir = src + "/etc/local/nftables";
     in
     lib.optionals (builtins.pathExists dir) (
-      lib.filter (lib.hasSuffix ".nft") (lib.filesystem.listFilesRecursive dir)
+      lib.filter (file: lib.hasSuffix ".nft" (baseNameOf file)) (lib.filesystem.listFilesRecursive dir)
     );
   render =
     src:
@@ -24,15 +24,17 @@ let
       entry =
         file:
         let
-          path = "${baseNameOf (dirOf file)}/${baseNameOf file}";
+          filename = lib.removePrefix "!" (baseNameOf file);
+          path = "${baseNameOf (dirOf file)}/${filename}";
+          source = builtins.toFile filename (builtins.readFile file);
         in
         lib.nameValuePair (lib.replaceStrings [ ".m4." ] [ "." ] path) (
           if lib.hasSuffix ".m4.nft" path then
-            pkgs.runCommand "${name}-${baseNameOf file}" { nativeBuildInputs = [ pkgs.gnum4 ]; } ''
-              m4 --prefix-builtins --fatal-warnings ${lib.escapeShellArgs flags} ${../../packages/unix/lib/libexec/m4}/prelude.m4 ${file} > "$out"
+            pkgs.runCommand "${name}-${filename}" { nativeBuildInputs = [ pkgs.gnum4 ]; } ''
+              m4 --prefix-builtins --fatal-warnings ${lib.escapeShellArgs flags} ${../../packages/unix/lib/libexec/m4}/prelude.m4 ${source} > "$out"
             ''
           else
-            file
+            source
         );
     in
     lib.nameValuePair name (
