@@ -1,4 +1,4 @@
-set $traefik_dashboard http://traefik.kube-system.svc.cluster.local:8080;
+set $traefik_dashboard http://traefik.kube-system.svc.cluster.home.arpa:8080;
 
 location /api {
   proxy_pass $traefik_dashboard;

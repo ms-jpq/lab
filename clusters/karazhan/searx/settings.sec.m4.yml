@@ -18,7 +18,7 @@ outgoing:
   extra_proxy_timeout: 1
   proxies:
     all://:
-      - socks5://cloudflare-warp.ext.svc.cluster.local:1081
+      - socks5://cloudflare-warp.ext.svc.cluster.home.arpa:1081
 
 search:
   autocomplete: google

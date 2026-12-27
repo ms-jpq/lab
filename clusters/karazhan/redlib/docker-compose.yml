@@ -6,7 +6,7 @@ services:
       kompose.service.expose: bbs.${DOMAIN}
     environment: &anubis-env
       BIND: ":8080"
-      TARGET: http://redlib.${COMPOSE_PROJECT_NAME}.svc.cluster.local:8080
+      TARGET: http://redlib.${COMPOSE_PROJECT_NAME}.svc.cluster.home.arpa:8080
     ports:
       - 8080
 
@@ -16,12 +16,12 @@ services:
       kompose.service.expose: forum.${DOMAIN}
     environment:
       <<: *anubis-env
-      TARGET: http://bluelib.${COMPOSE_PROJECT_NAME}.svc.cluster.local:8080
+      TARGET: http://bluelib.${COMPOSE_PROJECT_NAME}.svc.cluster.home.arpa:8080
 
   redlib:
     image: &img ghcr.io/polak14/redlib:latest
     environment: &env
-      ALL_PROXY: socks5://cloudflare-warp.ext.svc.cluster.local:1081
+      ALL_PROXY: socks5://cloudflare-warp.ext.svc.cluster.home.arpa:1081
       REDLIB_AUTOPLAY_VIDEOS: on
       REDLIB_DEFAULT_AUTOPLAY_VIDEOS: on
       REDLIB_DEFAULT_BLUR_NSFW: on

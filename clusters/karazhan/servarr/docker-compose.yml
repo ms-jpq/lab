@@ -15,7 +15,7 @@ services:
     volumes:
       - ./index.sec.html:/usr/share/nginx/html/index.html:ro
 
-  # http://prowlarr.komposed-servarr.svc.cluster.local:9696
+  # http://prowlarr.komposed-servarr.svc.cluster.home.arpa:9696
   prowlarr:
     image: lscr.io/linuxserver/prowlarr:latest
     labels:
@@ -25,7 +25,7 @@ services:
     environment:
       PROWLARR__AUTH__METHOD: External
       PROWLARR__LOG__DBENABLED: false
-      PROWLARR__POSTGRES__HOST: &pg-host pg.${COMPOSE_PROJECT_NAME}.svc.cluster.local
+      PROWLARR__POSTGRES__HOST: &pg-host pg.${COMPOSE_PROJECT_NAME}.svc.cluster.home.arpa
       PROWLARR__POSTGRES__MAINDB: prowlarr
       PROWLARR__POSTGRES__PASSWORD: &pg-creds ${COMPOSE_PROJECT_NAME}
       PROWLARR__POSTGRES__PORT: &pg-port 5432
@@ -36,7 +36,7 @@ services:
     volumes:
       - prowlarr:/config
 
-  # http://sonarr.komposed-servarr.svc.cluster.local:8989
+  # http://sonarr.komposed-servarr.svc.cluster.home.arpa:8989
   sonarr:
     image: lscr.io/linuxserver/sonarr:latest
     labels:
@@ -57,7 +57,7 @@ services:
     volumes:
       - sonarr:/config
 
-  # http://radarr.komposed-servarr.svc.cluster.local:7878
+  # http://radarr.komposed-servarr.svc.cluster.home.arpa:7878
   radarr:
     image: lscr.io/linuxserver/radarr:latest
     labels:
@@ -78,7 +78,7 @@ services:
     volumes:
       - radarr:/config
 
-  # http://lidarr.komposed-servarr.svc.cluster.local:8686
+  # http://lidarr.komposed-servarr.svc.cluster.home.arpa:8686
   lidarr:
     image: lscr.io/linuxserver/lidarr:latest
     labels:
@@ -99,7 +99,7 @@ services:
     volumes:
       - lidarr:/config
 
-  # http://bazarr.komposed-servarr.svc.cluster.local:6767
+  # http://bazarr.komposed-servarr.svc.cluster.home.arpa:6767
   bazarr:
     image: lscr.io/linuxserver/bazarr:latest
     labels:
@@ -118,12 +118,12 @@ services:
     volumes:
       - bazarr:/config
 
-  # http://byparr.komposed-servarr.svc.cluster.local:8191
+  # http://byparr.komposed-servarr.svc.cluster.home.arpa:8191
   byparr:
     image: ghcr.io/thephaseless/byparr:latest
     environment:
       HOST: ""
-      PROXY_SERVER: socks5://cloudflare-warp.ext.svc.cluster.local:1081
+      PROXY_SERVER: socks5://cloudflare-warp.ext.svc.cluster.home.arpa:1081
     ports:
       - 8191
 

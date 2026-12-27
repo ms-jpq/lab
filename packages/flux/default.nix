@@ -40,7 +40,7 @@ in
         ];
       }
       ''
-        flux install --export --components source-controller,kustomize-controller,helm-controller | ${release} flux-install | ${vars.shell.ageEncrypt "flux-install.yml"}
+        flux install --export --cluster-domain cluster.home.arpa --components source-controller,kustomize-controller,helm-controller | ${release} flux-install | ${vars.shell.ageEncrypt "flux-install.yml"}
 
         FACTS="$(${vars.shell.decryptFacts})"
         CLUSTER="$(sed -E -n -e 's/^ENV_K8S_CLUSTER=//p' <<< "$FACTS")"

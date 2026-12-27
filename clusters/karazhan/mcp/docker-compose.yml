@@ -18,7 +18,7 @@ services:
       PLAYWRIGHT_MCP_ISOLATED: true
       PLAYWRIGHT_MCP_OUTPUT_DIR: /tmp/playwright-home
       PLAYWRIGHT_MCP_PORT: 8080
-      PLAYWRIGHT_MCP_PROXY_SERVER: socks5://cloudflare-warp.ext.svc.cluster.local:1081
+      PLAYWRIGHT_MCP_PROXY_SERVER: socks5://cloudflare-warp.ext.svc.cluster.home.arpa:1081
     ports:
       - 8080
     volumes:
@@ -58,7 +58,7 @@ services:
       - |-
         pip install -- fastmcp
         tee -- /tmp/mcp.json <<- 'JSON'
-        {"mcpServers": {"crawl4ai": {"url": "http://crawl4ai.komposed-crawl4ai.svc.cluster.local:11235/mcp/sse", "transport": "sse", "headers": {"Authorization": "Bearer crawl4ai"}}}}
+        {"mcpServers": {"crawl4ai": {"url": "http://crawl4ai.komposed-crawl4ai.svc.cluster.home.arpa:11235/mcp/sse", "transport": "sse", "headers": {"Authorization": "Bearer crawl4ai"}}}}
         JSON
         exec fastmcp run /tmp/mcp.json --transport http --host ''
 

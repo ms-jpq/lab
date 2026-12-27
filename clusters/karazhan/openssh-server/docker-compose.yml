@@ -3,7 +3,7 @@ x-networkpolicy:
   - servarr
 
 x-k8s:
-  # openssh-server-fwd.komposed-openssh-server.svc.cluster.local
+  # openssh-server-fwd.komposed-openssh-server.svc.cluster.home.arpa
   - apiVersion: v1
     kind: Service
     metadata:

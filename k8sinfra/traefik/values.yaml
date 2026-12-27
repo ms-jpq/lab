@@ -34,7 +34,7 @@ traefik:
       enabled: true
       http:
         enabled: true
-        endpoint: http://opentelemetry-collector.opentelemetry-collector.svc.cluster.local:4318
+        endpoint: http://opentelemetry-collector.opentelemetry-collector.svc.cluster.home.arpa:4318
   tracing:
     capturedRequestHeaders:
       - x-real-ip

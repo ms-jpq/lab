@@ -22,7 +22,7 @@ services:
     image: ghcr.io/techarohq/anubis:latest
     environment:
       BIND: ":8080"
-      TARGET: http://searxng.${COMPOSE_PROJECT_NAME}.svc.cluster.local:8080
+      TARGET: http://searxng.${COMPOSE_PROJECT_NAME}.svc.cluster.home.arpa:8080
     ports:
       - 8080
 
@@ -60,8 +60,8 @@ services:
     environment:
       MCP_HTTP_HOST: "::"
       MCP_HTTP_PORT: 8080
-      SEARXNG_URL: http://searxng.${COMPOSE_PROJECT_NAME}.svc.cluster.local:8080
-      URL_READER_HTTP_PROXY: http://cloudflare-warp.ext.svc.cluster.local:1081
+      SEARXNG_URL: http://searxng.${COMPOSE_PROJECT_NAME}.svc.cluster.home.arpa:8080
+      URL_READER_HTTP_PROXY: http://cloudflare-warp.ext.svc.cluster.home.arpa:1081
     ports:
       - 8080
 

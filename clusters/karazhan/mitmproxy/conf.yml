@@ -1,6 +1,6 @@
 # https://docs.mitmproxy.org/stable/concepts/options/
 ---
 mode:
-  - upstream:http://cloudflare-warp.ext.svc.cluster.local:1081
+  - upstream:http://cloudflare-warp.ext.svc.cluster.home.arpa:1081
 web_host: "*"
 web_password: komposed-mitmproxy

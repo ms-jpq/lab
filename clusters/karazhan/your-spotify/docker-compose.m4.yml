@@ -50,7 +50,7 @@ services:
       API_ENDPOINT: *api
       CLIENT_ENDPOINT: &client https://spotify.${DOMAIN}
       CORS: *client
-      MONGO_ENDPOINT: mongodb://mongo.${COMPOSE_PROJECT_NAME}.svc.cluster.local:27017/
+      MONGO_ENDPOINT: mongodb://mongo.${COMPOSE_PROJECT_NAME}.svc.cluster.home.arpa:27017/
       SPOTIFY_PUBLIC:
       SPOTIFY_SECRET:
     ports:

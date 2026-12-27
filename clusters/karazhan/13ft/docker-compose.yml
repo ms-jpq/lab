@@ -5,6 +5,6 @@ services:
     labels:
       kompose.service.expose: 12ft.${DOMAIN}
     environment:
-      HTTP_PROXY: http://cloudflare-warp.ext.svc.cluster.local:1081
+      HTTP_PROXY: http://cloudflare-warp.ext.svc.cluster.home.arpa:1081
     ports:
       - 5000

@@ -29,7 +29,7 @@ processors:
         [set(resource.attributes["service.instance.id"], resource.attributes["cloudwatch.log.stream"])]
 exporters:
   &output otlp_http:
-    endpoint: http://opentelemetry-collector.opentelemetry-collector.svc.cluster.local:4318
+    endpoint: http://opentelemetry-collector.opentelemetry-collector.svc.cluster.home.arpa:4318
 service:
   extensions:
     - *cursor

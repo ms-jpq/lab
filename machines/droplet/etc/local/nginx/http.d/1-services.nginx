@@ -3,7 +3,7 @@ server {
   listen            unix:/run/local/nginx/gateway-https.sock;
 
   set               $nginx_backend
-    http://traefik.kube-system.svc.cluster.local:8000;
+    http://traefik.kube-system.svc.cluster.home.arpa:8000;
   proxy_set_header  Accept-Encoding "";
   proxy_pass_header Content-Security-Policy;
   include           /etc/local/nginx/http.d/0-proxy-headers.nginx;

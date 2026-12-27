@@ -12,10 +12,10 @@ services:
       JWT_SECRET:
       LLAMA_API_BASE:
       LLAMA_API_KEY:
-      MONGO_URI: mongodb://mongo.komposed-librechat.svc.cluster.local:27017/
+      MONGO_URI: mongodb://mongo.komposed-librechat.svc.cluster.home.arpa:27017/
       NO_INDEX: true
       OPENROUTER_KEY:
-      REDIS_URI: redis://redis.komposed-librechat.svc.cluster.local:6379
+      REDIS_URI: redis://redis.komposed-librechat.svc.cluster.home.arpa:6379
       USE_REDIS: true
       XAI_API_KEY:
     ports:

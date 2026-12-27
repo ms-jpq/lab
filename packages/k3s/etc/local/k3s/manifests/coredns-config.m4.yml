@@ -6,22 +6,22 @@ metadata:
   namespace: kube-system
 data:
   cluster.override: |-
-    rewrite name exact m5_literal([ENV_K8S_CLUSTER]).home.arpa. cluster.local.
-    rewrite name suffix .m5_literal([ENV_K8S_CLUSTER]).home.arpa. .cluster.local. answer auto
+    rewrite name exact m5_literal([ENV_K8S_CLUSTER]).home.arpa. cluster.home.arpa.
+    rewrite name suffix .m5_literal([ENV_K8S_CLUSTER]).home.arpa. .cluster.home.arpa. answer auto
   log.override: |-
     #
   stub.server: |-
     #
   # TODO: https://github.com/coredns/coredns/pull/8664
   ext.server: |-
-    ext.svc.cluster.local {
-      kubernetes cluster.local {
-        fallthrough node.cluster.local
+    ext.svc.cluster.home.arpa {
+      kubernetes cluster.home.arpa {
+        fallthrough node.cluster.home.arpa
       }
     }
   node.server: |-
-    node.cluster.local node.m5_literal([ENV_K8S_CLUSTER]).home.arpa {
-      rewrite name regex ^(.+)\.node\.(cluster\.local|m5_literal([ENV_K8S_CLUSTER])\.home\.arpa)\.$ {1}. answer auto
+    node.cluster.home.arpa node.m5_literal([ENV_K8S_CLUSTER]).home.arpa {
+      rewrite name regex ^(.+)\.node\.(cluster\.home\.arpa|m5_literal([ENV_K8S_CLUSTER])\.home\.arpa)\.$ {1}. answer auto
 
       hosts /etc/coredns/NodeHosts . {
         169.254.1.53 host

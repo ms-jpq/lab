@@ -40,7 +40,7 @@ default_user_preferences:
     - reddit
 
 http_proxy:
-  host: cloudflare-warp.ext.svc.cluster.local
+  host: cloudflare-warp.ext.svc.cluster.home.arpa
   password:
   port: 1081
   user:

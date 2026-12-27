@@ -9,7 +9,7 @@ services:
       kompose.service.expose: redis.${DOMAIN}
     environment:
       ADDRESS: "::"
-      REDIS_HOSTS: lo:redis.${COMPOSE_PROJECT_NAME}.svc.cluster.local:6379:0:${COMPOSE_PROJECT_NAME}
+      REDIS_HOSTS: lo:redis.${COMPOSE_PROJECT_NAME}.svc.cluster.home.arpa:6379:0:${COMPOSE_PROJECT_NAME}
     ports:
       - 8081
 
@@ -42,7 +42,7 @@ services:
       - |-
         pip install -- fastmcp redis-mcp-server
         tee -- /tmp/mcp.json <<- 'JSON'
-        {"mcpServers": {"redis": {"command": "redis-mcp-server", "args": ["--url", "redis://redis.${COMPOSE_PROJECT_NAME}.svc.cluster.local:6379"]}}}
+        {"mcpServers": {"redis": {"command": "redis-mcp-server", "args": ["--url", "redis://redis.${COMPOSE_PROJECT_NAME}.svc.cluster.home.arpa:6379"]}}}
         JSON
         exec fastmcp run /tmp/mcp.json --transport http --host ''
     ports:
