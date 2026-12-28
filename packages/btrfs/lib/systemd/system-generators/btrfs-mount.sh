@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-RUN="${1:?}"
+RUN="$1"
 WANTS="$RUN/local-fs.target.wants"
 TIMERS="$RUN/timers.target.wants"
 BTRFS_MNTS="$(/run/current-system/sw/bin/read-list.sh btrfs)"
