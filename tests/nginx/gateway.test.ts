@@ -92,16 +92,6 @@ before(async () => {
     await writeFile(join(dir, file), source)
   }
   await writeFile(
-    join(dir, "mail.domain.js"),
-    execFileSync("m4", [
-      "--prefix-builtins",
-      "--fatal-warnings",
-      `-DSEC_DOMAIN=${host}`,
-      "packages/unix/lib/libexec/m4/prelude.m4",
-      resolve(mail, "../credentials/mail.domain.m4.js"),
-    ]),
-  )
-  await writeFile(
     join(dir, "allowlist.nginx.js"),
     'export default ["dogs.test/public/*", "llama.*", "otlp.*"]',
   )
@@ -189,6 +179,7 @@ const accounts = new Map([
   [`Spot@${host}:${mailPassword}`, "gateway"],
   [`spot@${host}:${mailPassword}`, "gateway"],
   [`spot@cats.test:${otherMailPassword}`, "gateway"],
+  [`spot@localhost:${mailPassword}`, "gateway"],
   ["llama:grass", "llama"],
   ["otlp:logs", "otlp"],
   ["rover:bones", "llama-extra,otlp-extra,gateway-extra"],
@@ -203,7 +194,27 @@ const sessionCookie = (payload: string, key = sessionKey): string => {
 const future = Date.now() + 3_600_000
 const validSession = sessionCookie(`spot:gateway,media:${future}`)
 
-const start = async (key = sessionKey): Promise<void> => {
+const renderMail = (file: string, domains: string) =>
+  execFileSync(
+    "m4",
+    [
+      "--prefix-builtins",
+      "--fatal-warnings",
+      `-DSEC_MAIL_DOMAINS=${domains}`,
+      "packages/unix/lib/libexec/m4/prelude.m4",
+      resolve(mail, "../credentials", file),
+    ],
+    { encoding: "utf8" },
+  )
+
+const start = async (
+  key = sessionKey,
+  domains = `${host},cats.test`,
+): Promise<void> => {
+  await writeFile(
+    join(dir, "mail.domain.js"),
+    renderMail("mail.domain.m4.js", domains),
+  )
   await writeFile(
     join(dir, "gateway.session.js"),
     `export default Buffer.from("${key}", "hex")`,
@@ -685,6 +696,20 @@ for (const user of ["spot", "Spot", "spot@", "spot@dogs.test"]) {
     equal(headers["set-cookie"], undefined)
   })
 }
+
+test("IMAP, Exim and Dovecot use the first mail domain or localhost", async () => {
+  equal(renderMail("mail.m4.domain", "dogs.test,cats.test"), "dogs.test")
+  equal(renderMail("mail.m4.domain", ""), "localhost")
+  await stop()
+  try {
+    await start(sessionKey, "")
+    const { headers } = await imapAuth({})
+    equal(headers["auth-user"], "spot@localhost")
+  } finally {
+    await stop()
+    await start()
+  }
+})
 
 test("IMAP preserves the domain of a qualified mailbox", async () => {
   const { headers } = await imapAuth({

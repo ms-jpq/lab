@@ -1,7 +1,7 @@
 /// <reference path="../../../../../../node_modules/njs-types/ngx_http_js_module.d.ts" />
 
 import { parseUser } from "./utils.js"
-import { validatePassword } from "./validate.js"
+import { authenticatePassword } from "./ldap.js"
 // @ts-expect-error
 import defaultDomain from "/run/credentials/nginx.service/mail.domain.js"
 
@@ -16,17 +16,13 @@ const decode = (value) => {
 
 /** @param {string} user */
 const mailbox = (user) => {
-  switch (true) {
-    case !parseUser(user):
-    case user.startsWith("@"):
-      return undefined
-    case !user.includes("@"):
-      return `${user}@${defaultDomain}`
-    case user.endsWith("@"):
-      return user + defaultDomain
-    default:
-      return user
+  if (!parseUser(user) || user.startsWith("@")) {
+    return undefined
   }
+  if (!user.includes("@")) {
+    return `${user}@${defaultDomain}`
+  }
+  return user.endsWith("@") ? user + defaultDomain : user
 }
 
 /** @param {NginxHTTPRequest} r */
@@ -65,13 +61,17 @@ export default {
       headers["Auth-Method"] !== "plain" ||
       !user ||
       !password ||
-      password.includes("\x00") ||
-      (await validatePassword(r, user, password)) !== user
+      password.includes("\x00")
     ) {
       return deny(r)
     }
 
-    r.headersOut["Auth-User"] = user
+    const identity = await authenticatePassword(r, user, password)
+    if (!identity) {
+      return deny(r)
+    }
+
+    r.headersOut["Auth-User"] = identity.user
     return route(r, "2443")
   },
 }
