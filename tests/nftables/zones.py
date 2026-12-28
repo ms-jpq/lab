@@ -1,5 +1,5 @@
+import sys
 from errno import EINPROGRESS
-from os import setns
 from select import select
 from socket import (
     AF_INET,
@@ -10,7 +10,6 @@ from socket import (
     SOL_SOCKET,
     socket,
 )
-from sys import argv
 
 _PORTS = {
     SOCK_STREAM: {
@@ -40,6 +39,9 @@ _PORTS = {
 
 
 def probe(address: str, *, port: int, kind: int) -> bool:
+    assert sys.platform == "linux"
+    from os import setns
+
     family = AF_INET6 if ":" in address else AF_INET
     with socket(family, kind) as listener:
         listener.setsockopt(SOL_SOCKET, SO_REUSEADDR, 1)
@@ -63,7 +65,7 @@ def probe(address: str, *, port: int, kind: int) -> bool:
 
 
 if __name__ == "__main__":
-    zone = argv[1]
+    zone = sys.argv[1]
     ipv6 = "2001:db8::1" if zone == "external" else "fd42::1"
     allowed = {
         "external": {"exposed"},
