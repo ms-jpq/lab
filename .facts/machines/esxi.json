@@ -6,6 +6,7 @@
   "ENV_MTLS_MODE": "peer",
   "ENV_NFS_EXPORTS": [],
   "ENV_NFS_MNTS": [],
+  "ENV_QEMU_USB_IDS": ["8087:0033", "046d:c52b", "304e:000a", "2040:72a0"],
   "ENV_SMB_EXPORTS": [
     "gray-bucket",
     "hao-bucket",

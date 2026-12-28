@@ -1,0 +1,6 @@
+# m5_for([USB_ID], [
+# m4_pushdef([VENDOR], m4_regexp(USB_ID, [^[^:]+], [\&]))
+# m4_pushdef([PRODUCT], m4_regexp(USB_ID, [:\(.+\)$], [\1]))
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="VENDOR", ATTR{idProduct}=="PRODUCT", GROUP="qemu"
+# m4_popdef([PRODUCT], [VENDOR])
+# ], m5_or([ENV_QEMU_USB_IDS], []))
