@@ -38,27 +38,34 @@ export const escapeHtml = (value) =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
 
-/**
- * @param {string} s
- * @param {string} sep
- * @param {boolean} [last]
- * @returns {[string, string] | undefined}
- */
-export const partition = (s, sep, last) => {
-  const i = last ? s.lastIndexOf(sep) : s.indexOf(sep)
-  return i < 0 ? undefined : [s.slice(0, i), s.slice(i + sep.length)]
-}
-
 /** @param {string | string[] | undefined} v */
 export const stringOrEmpty = (v) => (typeof v === "string" ? v : "")
 
-const INVALID_FORWARDED_USER_CHAR_RE = /[:\x00-\x1f\x7f]/
+const INVALID_IDENTITY_CHAR_RE = /[:\x00-\x1f\x7f]/
 
 /** @param {string} user */
 export const parseUser = (user) =>
-  user && user === user.trim() && !INVALID_FORWARDED_USER_CHAR_RE.test(user)
+  user && user === user.trim() && !INVALID_IDENTITY_CHAR_RE.test(user)
     ? user
     : undefined
+
+/**
+ * @param {NginxHeadersOut[string]} user
+ * @param {NginxHeadersOut[string]} groups
+ * @param {string} group
+ */
+export const parseIdentity = (user, groups, group) => {
+  if (typeof user !== "string" || !parseUser(user)) {
+    return undefined
+  }
+  if (typeof groups !== "string" || INVALID_IDENTITY_CHAR_RE.test(groups)) {
+    return undefined
+  }
+  if (!groups.split(",").includes(group)) {
+    return undefined
+  }
+  return { user, groups }
+}
 
 const LOCAL_PATH_RE = /^\/(?![\/\\])/
 const TAB_OR_NEWLINE_RE = /[\t\n\r]/
@@ -71,5 +78,6 @@ export const localRedirect = (requested, origin) => {
   const path = requested.startsWith(origin + "/")
     ? requested.slice(origin.length)
     : requested
+
   return LOCAL_PATH_RE.test(path) && !TAB_OR_NEWLINE_RE.test(path) ? path : "/"
 }

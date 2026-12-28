@@ -147,14 +147,12 @@ before(async () => {
       ssl_certificate_key key;
       map $http_upgrade $connection_upgrade { default upgrade; '' ""; }
       map $http_authorization $groups {
-        "Basic ${Buffer.from("spot:mismatch").toString("base64")}" gateway;
-        "Basic ${Buffer.from("spot@dogs.test:mismatch").toString("base64")}" gateway;
         default "";
         ${Array.from(accounts, ([credentials, groups]) => `"Basic ${Buffer.from(credentials).toString("base64")}" "${groups}";`).join("\n")}
       }
       map $http_authorization $identity {
-        default rover;
-        ${Array.from(accounts.keys(), (credentials) => `"Basic ${Buffer.from(credentials).toString("base64")}" "${credentials.split(":")[0]}";`).join("\n")}
+        default "";
+        ${Array.from(accounts.keys(), (credentials) => `"Basic ${Buffer.from(credentials).toString("base64")}" "${credentials.split(":")[0]?.toLowerCase()}";`).join("\n")}
       }
       server {
         listen unix:${dir}/openldap.sock;
@@ -187,6 +185,8 @@ const mailPassword = `${password} +%`
 const otherMailPassword = randomBytes(16).toString("hex")
 const accounts = new Map([
   [`spot:${password}`, "gateway,media"],
+  [`Spot:${password}`, "gateway,media"],
+  [`Spot@${host}:${mailPassword}`, "gateway"],
   [`spot@${host}:${mailPassword}`, "gateway"],
   [`spot@cats.test:${otherMailPassword}`, "gateway"],
   ["llama:grass", "llama"],
@@ -354,7 +354,6 @@ for (const [reason, headers] of [
 }
 for (const [reason, body] of [
   ["wrong password", form("/", "wrong")],
-  ["a different LDAP identity", form("/", "mismatch")],
   ["empty form", ""],
   ["missing username", new URLSearchParams({ password }).toString()],
   ["missing password", "username=spot"],
@@ -434,6 +433,18 @@ test("secure sessions are host bound and excluded from upstream cookies", async 
     401,
   )
   equal((await send("/private", { headers, secure: false })).status, 401)
+})
+test("login uses the username returned by LDAP", async () => {
+  const res = await send(login, {
+    headers: { Origin: "https://dogs.test" },
+    body: new URLSearchParams({ username: "Spot", password }).toString(),
+  })
+  const Cookie = res.headers["set-cookie"]?.[0]?.split(";")[0]
+  ok(Cookie)
+  equal(
+    (await send("/private", { headers: { Cookie } })).body,
+    "spot|gateway,media||",
+  )
 })
 test("sessions survive restarts until the signing key changes", async () => {
   const res = await send(login, {
@@ -663,7 +674,7 @@ const imapAuth = (headers: Record<string, string>): Promise<Response> =>
     ...headers,
   })
 
-for (const user of ["spot", "spot@", "spot@dogs.test"]) {
+for (const user of ["spot", "Spot", "spot@", "spot@dogs.test"]) {
   test(`IMAP routes ${user} to the verified mailbox`, async () => {
     const { status, headers } = await imapAuth({ "Auth-User": user })
     equal(status, 200)
@@ -686,7 +697,6 @@ test("IMAP preserves the domain of a qualified mailbox", async () => {
 
 for (const [reason, input] of [
   ["wrong password", { "Auth-Pass": "wrong" }],
-  ["a different LDAP identity", { "Auth-Pass": "mismatch" }],
   ["empty password", { "Auth-Pass": "" }],
   ["unknown mailbox", { "Auth-User": "rover" }],
   ["another domain's password", { "Auth-User": "spot@cats.test" }],
