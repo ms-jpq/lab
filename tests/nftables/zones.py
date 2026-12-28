@@ -1,3 +1,4 @@
+import os
 import sys
 from errno import EINPROGRESS
 from select import select
@@ -38,10 +39,14 @@ _PORTS = {
 }
 
 
-def probe(address: str, *, port: int, kind: int) -> bool:
-    assert sys.platform == "linux"
-    from os import setns
+def _setns(fd: int) -> None:
+    if sys.platform == "linux":
+        os.setns(fd)
+    else:
+        raise NotImplementedError
 
+
+def probe(address: str, *, port: int, kind: int) -> bool:
     family = AF_INET6 if ":" in address else AF_INET
     with socket(family, kind) as listener:
         listener.setsockopt(SOL_SOCKET, SO_REUSEADDR, 1)
@@ -50,7 +55,7 @@ def probe(address: str, *, port: int, kind: int) -> bool:
         if kind == SOCK_STREAM:
             listener.listen()
         with open("/proc/self/ns/net") as host, open("/run/netns/client") as client:
-            setns(client.fileno())
+            _setns(client.fileno())
             try:
                 with socket(family, kind) as sender:
                     if kind == SOCK_STREAM:
@@ -61,7 +66,7 @@ def probe(address: str, *, port: int, kind: int) -> bool:
                         sender.sendto(b"probe", (address, port))
                     return bool(select([listener], [], [], 0.2)[0])
             finally:
-                setns(host.fileno())
+                _setns(host.fileno())
 
 
 if __name__ == "__main__":

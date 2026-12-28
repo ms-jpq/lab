@@ -9,7 +9,7 @@ include: file:///etc/schema/cosine.ldif
 
 dn: olcDatabase=ldif,commonName=config
 objectClass: olcLdifConfig
-olcDbDirectory: /etc/local/openldap/data
+olcDbDirectory: /run/openldap/data
 olcSuffix: domainComponent=arpa
 olcReadOnly: TRUE
 olcAccess: to attrs=userPassword by anonymous auth

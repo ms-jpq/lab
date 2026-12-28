@@ -1,7 +1,6 @@
 { ... }:
 let
   src = ../../packages/openldap;
-  data = "local/openldap/data";
   base = "dc=arpa";
 in
 {
@@ -17,29 +16,20 @@ in
       systemd.tmpfiles.rules = [ "d /run/local/nginx 0755 nginx nginx -" ];
       environment.etc = {
         "local/openldap/slapd.ldif".source = "${src}/etc/local/openldap/slapd.ldif";
-        "${data}/${base}.ldif".source = "${src}/etc/${data}/${base}.ldif";
-        "${data}/${base}/cn=media.ldif".text = ''
-          dn: cn=media
-          objectClass: groupOfNames
-          structuralObjectClass: groupOfNames
-          cn: media
-          member: uid=testuser,${base}
-        '';
-        "${data}/${base}/cn=root.ldif".text = ''
-          dn: cn=root
-          objectClass: groupOfNames
-          structuralObjectClass: groupOfNames
-          cn: root
-          member: uid=other,${base}
-        '';
-        "${data}/${base}/uid=testuser.ldif".text = ''
-          dn: uid=testuser
-          objectClass: account
-          objectClass: simpleSecurityObject
-          structuralObjectClass: account
-          uid: testuser
-          userPassword: {SSHA}zvWzX6K/WFImjDvKqLHI099OmZPmdMXX
-        '';
+        "local/openldap/data.ldif".source =
+          pkgs.runCommand "openldap-fixture.ldif"
+            {
+              nativeBuildInputs = with pkgs; [
+                gnum4
+                libossp_uuid
+                openldap
+              ];
+            }
+            ''
+              set -Eeuo pipefail
+              m4 --prefix-builtins --fatal-warnings -DENV_LDAP_GROUPS=media,root,med -DENV_LDAP_USERS=testuser@media,ungrouped@ ${../../packages/unix/lib/libexec/m4/prelude.m4} ${src}/etc/local/openldap/data.m4.ldif |
+                sed 's/^userPassword: .*/userPassword: {SSHA}zvWzX6K\/WFImjDvKqLHI099OmZPmdMXX/' > "$out"
+            '';
       };
       systemd = {
         packages = [ (pkgs.linkFarm "openldap-units" { lib = src + "/lib"; }) ];
@@ -87,6 +77,9 @@ in
         assert "204" in headers[0], headers
         assert "x-forwarded-user: testuser" in headers, headers
         assert "x-forwarded-groups: media" in headers, headers
+    headers = machine.succeed(f"{curl} -u ungrouped:test-only").lower().splitlines()
+    assert "204" in headers[0] and "x-forwarded-user: ungrouped" in headers, headers
+    assert "x-forwarded-groups:" in [h.strip() for h in headers], headers
     for auth in ["", "-u testuser:", "-u testuser:wrong", "-u other:test-only", "-H 'Authorization: Bearer invalid'"]:
         response = machine.succeed(f"{curl} {auth}").lower()
         assert "401" in response.splitlines()[0] and "x-forwarded-" not in response, response
