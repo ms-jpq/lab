@@ -5,7 +5,7 @@ shopt -s inherit_errexit
 
 CONF=/var/lib/local/certbot
 LOG=/var/cache/local/certbot/logs
-ACME='/run/local/nginx/acme'
+ACME='/run/local/certbot/acme'
 
 mkdir -v -p -- "$LOG"
 

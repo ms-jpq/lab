@@ -11,6 +11,6 @@ server {
   }
 
   location /.well-known/acme-challenge/ {
-    root /run/local/nginx/acme;
+    root /run/local/certbot/acme;
   }
 }

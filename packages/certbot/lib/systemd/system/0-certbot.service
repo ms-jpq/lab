@@ -1,20 +1,23 @@
 [Unit]
-Description    = Certbot renew
+Description          = Certbot renew
 
-Requires       = nginx.service
-After          = nginx.service
+Requires             = nginx.service
+After                = nginx.service
 
 [Service]
-Type           = oneshot
-ReadWritePaths = %t/local/nginx
+Type                 = oneshot
+User                 = certbot
+Group                = certbot
+RuntimeDirectory     = local/certbot/acme
+RuntimeDirectoryMode = 0750
+StateDirectory       = local/%J
+StateDirectoryMode   = 0750
+CacheDirectory       = local/%J
 
-User           = nginx
-Group          = nginx
-StateDirectory = local/%J
-CacheDirectory = local/%J
+Environment          = HOSTNAME=%H.home.arpa
 
-Environment    = HOSTNAME=%H.home.arpa
-
-ExecStart      = %t/current-system/sw/lib/libexec/certbot/certonly.sh
-ExecSearchPath = %t/current-system/sw/bin
-ExecStartPost  = +systemctl reload -- nginx.service
+ExecStart            = %t/current-system/sw/lib/libexec/certbot/certonly.sh
+ExecSearchPath       = %t/current-system/sw/bin
+ExecStartPost        = systemd-tmpfiles --create %E/local/certbot/permissions.conf
+ExecStartPost        = +systemctl reload -- nginx.service
+ExecStopPost         = systemd-tmpfiles --create %E/local/certbot/permissions.conf
