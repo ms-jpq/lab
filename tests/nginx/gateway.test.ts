@@ -337,8 +337,12 @@ for (const hostname of [
   "api.spotify.example.test",
 ]) {
   test(`public route ${hostname} filters gateway credentials and identity`, async () => {
+    const cookie = sessionCookie({}, sessionKey, hostname).replace(
+      "__Secure-",
+      "",
+    )
     const headers = {
-      Cookie: "gateway=old; __Secure-gateway=old; theme=dark",
+      Cookie: `${cookie}; __Secure-gateway=old; theme=dark`,
       "X-Forwarded-User": "spot",
       "X-Forwarded-Groups": "root",
     }
@@ -803,6 +807,15 @@ test("a session without gateway access falls back to LDAP", async () => {
     headers: { Cookie, Authorization: basic },
   })
   equal(res.body, "spot|gateway,media||")
+})
+
+test("failed Basic fallback preserves an authenticated session's 403", async () => {
+  const Cookie = sessionCookie({ groups: ["media"] })
+  const res = await send("/private", {
+    headers: { Cookie, Authorization: "Basic invalid" },
+  })
+  equal(res.status, 403)
+  equal(res.headers["www-authenticate"], undefined)
 })
 
 test("an expired session falls back to verified Basic credentials", async () => {

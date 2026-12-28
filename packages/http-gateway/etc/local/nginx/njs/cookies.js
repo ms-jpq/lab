@@ -21,11 +21,11 @@ const cookie_domain = (r) => r.variables["optimistic_host"] ?? ""
 
 /**
  * @param {NginxHTTPRequest} r
+ * @param {{verify: boolean}} options
  * @returns {{sessions: Identity[], forwarded: string}}
  */
-export const request_cookies = (r) => {
-  const domain = cookie_domain(r)
-  const name = cookie_name(is_secure(r))
+export const request_cookies = (r, { verify }) => {
+  const name = verify ? cookie_name(is_secure(r)) : undefined
   const forwarded = []
   const sessions = []
 
@@ -38,7 +38,7 @@ export const request_cookies = (r) => {
       continue
     }
     const { user, groups, exp } =
-      verified_json(HMAC_SECRET, domain, value) ?? {}
+      verified_json(HMAC_SECRET, cookie_domain(r), value) ?? {}
 
     if (!Number.isFinite(exp) || exp <= Date.now()) {
       continue

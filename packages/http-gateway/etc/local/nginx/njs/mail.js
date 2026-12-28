@@ -7,10 +7,7 @@ import domains from "/run/credentials/nginx.service/mail.domain.js"
 
 const LDAP_GROUP = "email"
 
-const default_domain = (() => {
-  const [first_domain] = domains.split(",")
-  return first_domain || "localhost"
-})()
+const default_domain = domains.split(",").at(0) || "localhost"
 
 /** @param {string | undefined} value */
 const decode = (value) => {

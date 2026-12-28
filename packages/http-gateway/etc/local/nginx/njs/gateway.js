@@ -64,28 +64,46 @@ const logout = (r) => {
   return r.return(307, "/")
 }
 
+/**
+ * @param {NginxHTTPRequest} r
+ * @param {{sessions: import("./cookies.js").Identity[], basic: string}} credentials
+ */
+const resolve_identity = async (r, { sessions, basic }) => {
+  const { auth_group: group } = r.variables
+  /** @param {import("./cookies.js").Identity} identity */
+  const member = ({ groups }) => Boolean(group && groups.includes(group))
+  const session = sessions.find(member)
+  if (session) {
+    return { identity: session, authenticated: true }
+  }
+
+  const account = basic ? await authenticate(r, basic) : undefined
+  return {
+    identity: account && member(account) ? account : undefined,
+    authenticated: sessions.length > 0 || Boolean(account),
+  }
+}
+
 /** @param {NginxHTTPRequest} r */
 const authorize = async (r) => {
-  const { auth_group: group = "" } = r.variables
   const { Authorization: header = "" } = r.headersIn
-  const basic = /^\s*Basic(?:\s|$)/i.test(header)
-  const { sessions, forwarded } = request_cookies(r)
+  const basic = /^\s*Basic(?:\s|$)/i.test(header) ? header : ""
+  const anonymous = r.variables["gateway_allow_anonymous"] === "1"
+  const { sessions, forwarded } = request_cookies(r, { verify: !anonymous })
+
   r.variables["gateway_filtered_authorization"] = basic ? "" : header
   r.variables["gateway_filtered_cookies"] = forwarded
 
-  if (r.variables["gateway_allow_anonymous"] === "1") {
+  if (anonymous) {
     return
   }
 
-  const session = sessions.find(({ groups }) => groups.includes(group))
-  const identity =
-    session ?? (basic ? await authenticate(r, header) : undefined)
-
+  const { identity, authenticated } = await resolve_identity(r, {
+    sessions,
+    basic,
+  })
   if (!identity) {
-    return sessions.length ? r.return(403) : login_or_401(r)
-  }
-  if (!group || !identity.groups.includes(group)) {
-    return r.return(403)
+    return authenticated ? r.return(403) : login_or_401(r)
   }
 
   r.variables["gateway_verified_user"] = identity.user
