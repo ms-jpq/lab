@@ -38,10 +38,8 @@ done
 
 if ((WRITE_NETWORK)); then
   mkdir -p -- "$SYSTEMD_NETWORK"
-  rm -fr -- "$HOST0" "$MVLAN"
-  IPV4="$IPV4/24" IPV6="$IPV6/64" envsubst < "$BASE/host0.network" > "$HOST0"
-  envsubst < "$BASE/macvlan.network" > "$MVLAN"
-  chmod -- o+r "$HOST0" "$MVLAN"
+  IPV4="$IPV4/24" IPV6="$IPV6/64" envsubst < "$BASE/host0.network" | install -m 0644 -T -- /dev/stdin "$HOST0"
+  envsubst < "$BASE/macvlan.network" | install -m 0644 -T -- /dev/stdin "$MVLAN"
 fi
 
 ARGV=(

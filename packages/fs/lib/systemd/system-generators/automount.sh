@@ -19,8 +19,7 @@ for MOUNT in /etc/systemd/system/*.mount; do
   if [[ $AUTO == sys-*.automount ]] || [[ -e /etc/systemd/system/$AUTO ]]; then
     continue
   fi
-  cp -v -f -- /etc/local/automount/mount.automount "$RUN/$AUTO"
-  chmod g+r,o+r -- "$RUN/$AUTO"
+  install -m 0644 -T -- /etc/local/automount/mount.automount "$RUN/$AUTO"
 
   if grep -E -e '^Type\s*=\s*nfs' -e '_netdev' -- "$MOUNT"; then
     WANTS="$REMOTE"

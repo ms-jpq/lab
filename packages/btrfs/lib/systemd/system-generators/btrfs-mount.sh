@@ -19,9 +19,8 @@ for MOUNT in "${MOUNTS[@]}"; do
   DIR="$(systemd-escape --path -- "${MOUNT#*':'}")"
   MNT="$RUN/$DIR.mount"
   AUTO="$DIR.automount"
-  LABEL="$LABEL" envsubst < /etc/local/btrfs/btrfs.mount > "$MNT"
-  cp -v -f -- /etc/local/btrfs/btrfs.automount "$RUN/$AUTO"
-  chmod g+r,o+r -- "$MNT" "$RUN/$AUTO"
+  LABEL="$LABEL" envsubst < /etc/local/btrfs/btrfs.mount | install -m 0644 -T -- /dev/stdin "$MNT"
+  install -m 0644 -T -- /etc/local/btrfs/btrfs.automount "$RUN/$AUTO"
   ln -v -sTnfr -- "$RUN/$AUTO" "$WANTS/$AUTO"
   ln -v -sTnfr -- /etc/systemd/system/btrfs-scrub@.timer "$TIMERS/btrfs-scrub@$DIR.timer"
 done

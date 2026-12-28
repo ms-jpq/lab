@@ -19,8 +19,7 @@ for MOUNT in "${MOUNTS[@]}"; do
   DIR="$(systemd-escape -- "${MOUNT#*':/'}")"
   MNT="$RUN/$DIR.mount"
   AUTO="$DIR.automount"
-  NFS_SERVER="$NFS_SERVER" envsubst < /etc/local/nfs-client/nfs.mount > "$MNT"
-  cp -v -f -- /etc/local/nfs-client/nfs.automount "$RUN/$AUTO"
-  chmod g+r,o+r -- "$MNT" "$RUN/$AUTO"
+  NFS_SERVER="$NFS_SERVER" envsubst < /etc/local/nfs-client/nfs.mount | install -m 0644 -T -- /dev/stdin "$MNT"
+  install -m 0644 -T -- /etc/local/nfs-client/nfs.automount "$RUN/$AUTO"
   ln -v -sTnf -- "../$AUTO" "$WANTS/$AUTO"
 done

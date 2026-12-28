@@ -24,6 +24,6 @@ Environment               = ENV_SSHFWD_IDENTITY=%I
 Environment               = ENV_SSHFWD_ARGV=
 
 ExecSearchPath            = %t/current-system/sw/bin
-ExecStartPre              = +chown -- ssh-fwd:ssh-fwd %S/local/ssh-fwd/${ENV_SSHFWD_IDENTITY}
-ExecStartPre              = +chmod -- 0400 %S/local/ssh-fwd/${ENV_SSHFWD_IDENTITY}
+ExecStartPre              = +systemd-tmpfiles --create --inline -- "z %S/local/ssh-fwd/${ENV_SSHFWD_IDENTITY} 0400 ssh-fwd ssh-fwd"
+ExecStartPre              = test -f %S/local/ssh-fwd/${ENV_SSHFWD_IDENTITY}
 ExecStart                 = %t/current-system/sw/lib/libexec/ssh-fwd/connect.sh ${ENV_SSHFWD_TARGET} ${ENV_SSHFWD_PORT} %S/local/ssh-fwd/${ENV_SSHFWD_IDENTITY} $ENV_SSHFWD_ARGV

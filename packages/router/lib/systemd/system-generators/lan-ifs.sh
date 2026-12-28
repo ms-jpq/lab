@@ -25,8 +25,7 @@ for NAME in "${INTERFACES[@]}"; do
   PREV="ENV_IFS=${SEEN[*]}"
   unset -- IFS
   OVERRIDE="$ALLOCD/0-overrides.conf"
-  "$M4" /etc/local/router/1-ip-alloc.m4@.service <<< "$PREV" > "$OVERRIDE"
-  chmod g+r,o+r -- "$OVERRIDE"
+  "$M4" /etc/local/router/1-ip-alloc.m4@.service <<< "$PREV" | install -m 0644 -T -- /dev/stdin "$OVERRIDE"
   ln -v -sTnfr -- /etc/systemd/system/1-lan@.service "$WANTS/1-lan@$NAME.service"
   SEEN+=("$NAME")
 done
