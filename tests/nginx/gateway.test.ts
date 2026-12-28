@@ -155,11 +155,15 @@ before(async () => {
       }
       server {
         listen unix:${dir}/backend;
+        location = /backend-denied {
+          add_header WWW-Authenticate 'Bearer realm="app"' always;
+          return 401 "backend denied";
+        }
         add_header X-Received-Host $http_host;
         add_header X-Received-Authorization $http_authorization;
         add_header X-Received-Cookie $http_cookie;
         add_header X-Received-Groups $http_x_forwarded_groups;
-        return 204;
+        location / { return 204; }
       }
       include http.d/*.nginx;
       server {
@@ -391,6 +395,7 @@ for (const [reason, body] of [
       body,
     })
     equal(res.status, 401)
+    equal(res.headers["www-authenticate"], 'Basic realm="-"')
     equal(res.headers["set-cookie"], undefined)
   })
 }
@@ -496,6 +501,19 @@ test("sessions survive restarts until the signing key changes", async () => {
   }
 })
 for (const realm of ["llama", "otlp"]) {
+  test(`${realm} preserves the upstream challenge`, async () => {
+    const credentials = realm === "llama" ? "llama:grass" : "otlp:logs"
+    const res = await send("/backend-denied", {
+      hostname: realm + ".test",
+      headers: {
+        Authorization: "Basic " + Buffer.from(credentials).toString("base64"),
+      },
+      secure: false,
+    })
+    equal(res.status, 401)
+    equal(res.headers["www-authenticate"], 'Bearer realm="app"')
+    equal(res.body, "backend denied")
+  })
   test(`${realm} requires its own LDAP group`, async () => {
     for (const [credentials, groups] of accounts) {
       const headers = {
@@ -510,6 +528,10 @@ for (const realm of ["llama", "otlp"]) {
       })
       const allowed = groups.split(",").includes(realm)
       equal(res.status, allowed ? 204 : 401, groups)
+      equal(
+        res.headers["www-authenticate"],
+        allowed ? undefined : `Basic realm="${realm}"`,
+      )
       equal(res.headers["x-received-authorization"], undefined)
       equal(res.headers["x-received-cookie"], undefined)
       equal(
