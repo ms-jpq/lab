@@ -1,0 +1,17 @@
+[Unit]
+Description      = ttyd recovery console
+
+[Service]
+User             = root
+WorkingDirectory = ~
+Restart          = on-failure
+UMask            = 0007
+RuntimeDirectory = local/ttyd
+UnsetEnvironment = INVOCATION_ID
+
+EnvironmentFile  = -%E/local/default/ttyd.env
+Environment      = TTYD_THEME={}
+Environment      = HOSTNAME=%H
+
+ExecSearchPath   = %t/current-system/sw/bin
+ExecStart        = ttyd --interface ${RUNTIME_DIRECTORY}/ttyd.sock --socket-owner root:ttyd --check-origin --ping-interval 6 -t disableLeaveAlert=true -t fontSize=14 -t theme=${TTYD_THEME} --writable -- ${SHELL} --login

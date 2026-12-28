@@ -1,5 +1,7 @@
 { pkgs, ... }:
 {
+  imports = [ ../mtls ];
+
   tracks = [
     {
       unit = "ttyd";
@@ -10,11 +12,7 @@
   ];
 
   nixos = {
-    environment.systemPackages = with pkgs; [ ttyd ];
-
-    services.ttyd = {
-      enable = true;
-      writeable = true;
-    };
+    environment.systemPackages = [ pkgs.ttyd ];
+    users.groups.ttyd = { };
   };
 }
