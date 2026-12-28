@@ -3,12 +3,7 @@
 import fs from "fs"
 import qs from "querystring"
 import { authenticate, authenticate_password } from "./ldap.js"
-import {
-  clear_session,
-  cookie_identity,
-  filtered_cookies,
-  set_session,
-} from "./cookies.js"
+import { clear_session, request_cookies, set_session } from "./cookies.js"
 import {
   escape_html,
   local_redirect,
@@ -36,13 +31,15 @@ const login_page = async (
     escape_html(token === "@USER" ? user : redirect),
   )
 
-  delete r.headersOut["WWW-Authenticate"]
   r.headersOut["Content-Type"] = "text/html; charset=utf-8"
   return r.return(401, rendered)
 }
 
-/** @param {NginxHTTPRequest} r */
-const login = async (r) => {
+/**
+ * @param {NginxHTTPRequest} r
+ * @param {string} group
+ */
+const login = async (r, group) => {
   const origin = same_origin(r)
   if (!origin) {
     return r.return(403)
@@ -56,8 +53,7 @@ const login = async (r) => {
     user,
     string_or_empty(password),
   )
-  const group = r.variables["auth_group"]
-  if (!group || !identity?.groups.includes(group)) {
+  if (!identity?.groups.includes(group)) {
     return login_page(r, path, user)
   }
 
@@ -67,36 +63,29 @@ const login = async (r) => {
 
 /** @param {NginxHTTPRequest} r */
 const access = async (r) => {
-  const { auth_group: group } = r.variables
-  if (r.uri === "/_gateway/welcome") {
-    return login(r)
-  }
-
   if (r.uri === "/_gateway/die") {
     clear_session(r)
     return r.return(307, "/")
   }
 
+  const { auth_group: group } = r.variables
+  if (!group) {
+    return login_page(r)
+  }
+  if (r.uri === "/_gateway/welcome") {
+    return login(r, group)
+  }
+
   const { Authorization: header = "" } = r.headersIn
   const basic = /^\s*Basic(?:\s|$)/i.test(header)
-  const identity = await (async () => {
-    if (!group) {
-      return undefined
-    }
-    const session = cookie_identity(r, group)
-    if (session || !basic) {
-      return session
-    }
-    const account = await authenticate(r, header)
-    return account?.groups.includes(group) ? account : undefined
-  })()
-
-  if (!identity) {
+  const { session, forwarded } = request_cookies(r, group)
+  const identity = session ?? (basic ? await authenticate(r, header) : undefined)
+  if (!identity?.groups.includes(group)) {
     return login_page(r)
   }
 
   r.variables["gateway_filtered_authorization"] = basic ? "" : header
-  r.variables["gateway_filtered_cookies"] = filtered_cookies(r)
+  r.variables["gateway_filtered_cookies"] = forwarded
   r.variables["gateway_verified_user"] = identity.user
   r.variables["gateway_verified_groups"] = identity.groups.join(",")
 }

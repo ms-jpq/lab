@@ -22,14 +22,20 @@ const cookie_domain = (r) => r.variables["optimistic_host"] ?? ""
 /**
  * @param {NginxHTTPRequest} r
  * @param {string} group
- * @returns {Identity | undefined}
+ * @returns {{session: Identity | undefined, forwarded: string}}
  */
-export const cookie_identity = (r, group) => {
+export const request_cookies = (r, group) => {
   const domain = cookie_domain(r)
   const name = cookie_name(is_secure(r))
+  const forwarded = []
+  let session
 
-  for (const { name: key, value } of cookies(r)) {
-    if (key !== name) {
+  for (const { name: key, value, raw } of cookies(r)) {
+    if (!session_cookies.has(key)) {
+      forwarded.push(raw)
+      continue
+    }
+    if (session || key !== name) {
       continue
     }
     const { user, groups, exp } =
@@ -42,10 +48,10 @@ export const cookie_identity = (r, group) => {
       continue
     }
     if (Array.isArray(groups) && groups.includes(group)) {
-      return { user, groups }
+      session = { user, groups }
     }
   }
-  return undefined
+  return { session, forwarded: forwarded.join("; ") }
 }
 
 /**
@@ -89,13 +95,3 @@ export const clear_session = (r) => {
   ]
 }
 
-/** @param {NginxHTTPRequest} r */
-export const filtered_cookies = (r) => {
-  const forwarded = []
-  for (const { name, raw } of cookies(r)) {
-    if (!session_cookies.has(name)) {
-      forwarded.push(raw)
-    }
-  }
-  return forwarded.join("; ")
-}
