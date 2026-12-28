@@ -61,10 +61,10 @@ before(async () => {
     ["machines/pfsense/etc/local/nginx", "http.d/1-otlp.nginx"],
     [gateway, "http.d/1-http-gateway.nginx"],
     [gateway, "njs/cookies.js"],
-    [gateway, "njs/http_proxy_auth.js"],
+    [gateway, "njs/gateway.js"],
     [gateway, "njs/mail.js"],
     [gateway, "njs/utils.js"],
-    [gateway, "njs/validate.js"],
+    [gateway, "njs/ldap.js"],
     [mail, "http.d/1-mail-auth.nginx"],
     [mail, "include/mail-imap.nginx"],
     [mail, "include/mail-smtp.nginx"],
@@ -147,11 +147,13 @@ before(async () => {
       ssl_certificate_key key;
       map $http_upgrade $connection_upgrade { default upgrade; '' ""; }
       map $http_authorization $groups {
+        "Basic ${Buffer.from("spot:mismatch").toString("base64")}" gateway;
+        "Basic ${Buffer.from("spot@dogs.test:mismatch").toString("base64")}" gateway;
         default "";
         ${Array.from(accounts, ([credentials, groups]) => `"Basic ${Buffer.from(credentials).toString("base64")}" "${groups}";`).join("\n")}
       }
       map $http_authorization $identity {
-        default "";
+        default rover;
         ${Array.from(accounts.keys(), (credentials) => `"Basic ${Buffer.from(credentials).toString("base64")}" "${credentials.split(":")[0]}";`).join("\n")}
       }
       server {
@@ -352,6 +354,7 @@ for (const [reason, headers] of [
 }
 for (const [reason, body] of [
   ["wrong password", form("/", "wrong")],
+  ["a different LDAP identity", form("/", "mismatch")],
   ["empty form", ""],
   ["missing username", new URLSearchParams({ password }).toString()],
   ["missing password", "username=spot"],
@@ -683,6 +686,7 @@ test("IMAP preserves the domain of a qualified mailbox", async () => {
 
 for (const [reason, input] of [
   ["wrong password", { "Auth-Pass": "wrong" }],
+  ["a different LDAP identity", { "Auth-Pass": "mismatch" }],
   ["empty password", { "Auth-Pass": "" }],
   ["unknown mailbox", { "Auth-User": "rover" }],
   ["another domain's password", { "Auth-User": "spot@cats.test" }],

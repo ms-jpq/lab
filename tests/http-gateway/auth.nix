@@ -33,7 +33,7 @@ in
         commonHttpConfig = ''
           include ${nginx}/http.d/0-js.nginx;
           include ${nginx}/http.d/0-optimistic-host.nginx;
-          js_import gateway from /etc/local/nginx/njs/http_proxy_auth.js;
+          js_import gateway from /etc/local/nginx/njs/gateway.js;
           server {
             listen unix:/run/local/nginx/frontend.sock;
             include /etc/local/nginx/njs/gateway.nginx;

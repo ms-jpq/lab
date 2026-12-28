@@ -1,4 +1,4 @@
-js_import gateway from /etc/local/nginx/njs/http_proxy_auth.js;
+js_import gateway from /etc/local/nginx/njs/gateway.js;
 
 server {
   listen            [::]:443 default_server ipv6only=off ssl reuseport;
