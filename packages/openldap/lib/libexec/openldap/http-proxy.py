@@ -15,7 +15,6 @@ from ldap import (
     INVALID_CREDENTIALS,
     SCOPE_BASE,
     SCOPE_ONELEVEL,
-    LDAPError,
     initialize,
 )
 from ldap.dn import escape_dn_chars
@@ -49,13 +48,27 @@ def _directory(*, timeout: float = 3) -> Iterator[LDAPObject]:
         d.unbind_s()
 
 
-def _fuck(user: bytes, password: bytes) -> tuple[bytes, bytes]:
-    raise NotImplemented
+def _groups(d: LDAPObject, *, user: str, password: bytes) -> Iterator[str]:
+    match d.search_s("", SCOPE_BASE, attrlist=["namingContexts"]):
+        case [(_, {"namingContexts": [suffix]})]:
+            base = suffix.decode()
+        case _:
+            return
+
+    d.simple_bind_s(f"uid={escape_dn_chars(user)},{base}", password)
+    for entry in d.search_s(base, SCOPE_ONELEVEL, "(cn=*)", ["cn"]):
+        match entry:
+            case _, {"cn": [name, *_]}:
+                yield name.decode()
 
 
-def _authenticate(header: str) -> tuple[str, str] | None:
-    with _directory() as d:
-        return None
+def _authenticate(header: str) -> tuple[str, list[str]] | None:
+    match _credentials(header):
+        case user, password:
+            with suppress(INVALID_CREDENTIALS), _directory() as d:
+                if groups := tuple(_groups(d, user=user, password=password)):
+                    return user, sorted(groups, key=strxfrm)
+    return None
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -74,7 +87,7 @@ class _Handler(BaseHTTPRequestHandler):
             user, groups = auth
             self.send_response(HTTPStatus.NO_CONTENT)
             self.send_header("X-Forwarded-User", user)
-            self.send_header("X-Forwarded-Groups", groups)
+            self.send_header("X-Forwarded-Groups", ",".join(groups))
         else:
             self.send_response(HTTPStatus.UNAUTHORIZED)
             self.send_header("WWW-Authenticate", 'Basic realm="LDAP"')
