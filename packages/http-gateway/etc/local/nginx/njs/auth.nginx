@@ -1,3 +1,4 @@
+js_import        gateway from /etc/local/nginx/njs/gateway.js;
 include          /etc/local/nginx/njs/ldap_location.nginx;
 js_access        gateway.access;
 

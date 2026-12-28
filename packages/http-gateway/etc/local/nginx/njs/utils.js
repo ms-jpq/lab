@@ -34,23 +34,6 @@ const timing_safe_equal = (a, b) => {
   return mismatch === 0
 }
 
-/** @param {string} glob */
-export const host_path_glob_to_regexp = (glob) => {
-  const slash = glob.indexOf("/")
-  const pattern = Array.from(glob, (char, index) => {
-    const wildcard = slash === -1 || index < slash ? "[^/?]" : "."
-    switch (char) {
-      case "*":
-        return wildcard + "*"
-      case "?":
-        return wildcard
-      default:
-        return /[.+^${}()|[\]\\]/.test(char) ? "\\" + char : char
-    }
-  }).join("")
-  return new RegExp(`^${pattern}${slash === -1 ? "/.*" : ""}$`)
-}
-
 /** @param {string} value */
 export const escape_html = (value) =>
   value

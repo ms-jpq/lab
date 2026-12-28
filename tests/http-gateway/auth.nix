@@ -25,7 +25,6 @@ in
         services.nginx = {
           serviceConfig.SetCredential = [
             "gateway.session.js:export default Buffer.alloc(32, 1)"
-            "allowlist.nginx.js:export default ['public.test/']"
           ];
         };
       };
@@ -34,25 +33,20 @@ in
         commonHttpConfig = ''
           include ${nginx}/http.d/0-js.nginx;
           include ${nginx}/http.d/0-optimistic-host.nginx;
-          js_import gateway from /etc/local/nginx/njs/gateway.js;
           server {
             listen unix:/run/local/nginx/frontend.sock;
             include /etc/local/nginx/njs/gateway.nginx;
           }
           server {
             listen unix:/run/local/nginx/gateway-https.sock default_server;
+            listen unix:/run/local/nginx/mtls/llama.orthanc.enp1s0.opnsense.home.arpa.sock;
+            listen unix:/run/local/nginx/mtls/otlp.freenas.enp1s0.pfsense.home.arpa.sock;
             add_header X-Forwarded-User $http_x_forwarded_user;
             add_header X-Forwarded-Groups $http_x_forwarded_groups;
             return 204;
           }
           include ${../../machines/opnsense/etc/local/nginx/http.d/1-llama.nginx};
           include ${../../machines/pfsense/etc/local/nginx/http.d/1-otlp.nginx};
-
-          server {
-            listen unix:/run/local/nginx/mtls/llama.orthanc.enp1s0.opnsense.home.arpa.sock;
-            listen unix:/run/local/nginx/mtls/otlp.freenas.enp1s0.pfsense.home.arpa.sock;
-            return 204;
-          }
         '';
       };
     };
@@ -60,14 +54,14 @@ in
   testScript = ''
     machine.wait_for_unit("nginx.service")
     machine.wait_for_open_unix_socket("/run/openldap-auth/http.sock")
-    with subtest("gateway credentials are private to nginx"):
-        for name in ["gateway.session.js", "allowlist.nginx.js"]:
-            path = f"/run/credentials/nginx.service/{name}"
-            machine.succeed(f"runuser -u nginx -- cat {path} >/dev/null")
-            for user in ["systemd-network", "nobody"]:
-                machine.fail(f"runuser -u {user} -- cat {path} >/dev/null")
+    with subtest("the session key is private to nginx"):
+        path = "/run/credentials/nginx.service/gateway.session.js"
+        machine.succeed(f"runuser -u nginx -- cat {path} >/dev/null")
+        for user in ["systemd-network", "nobody"]:
+            machine.fail(f"runuser -u {user} -- cat {path} >/dev/null")
 
-    probe = "curl -sS --unix-socket /run/local/nginx/frontend.sock -o /dev/null -w '%{http_code}:%header{x-forwarded-user}:%header{x-forwarded-groups}'"
+    curl = "curl -sS --unix-socket /run/local/nginx/frontend.sock"
+    probe = curl + " -o /dev/null -w '%{http_code}:%header{x-forwarded-user}:%header{x-forwarded-groups}'"
     with subtest("each realm accepts only its own credentials"):
         accounts = {"gateway": "spot", "llama": "llama", "otlp": "otlp"}
         for realm in accounts:
@@ -75,11 +69,29 @@ in
                 status = machine.succeed(f"{probe} -u {user}:test-only http://{realm}.test/").split(":")[0]
                 assert status == ("204" if realm == owner else "401"), (realm, owner, status)
 
+    for realm, user in accounts.items():
+        with subtest(f"{realm} browser and API authentication"):
+            site = f"http://{realm}.dogs.test"
+            challenge = machine.succeed(f"{curl} -o /dev/null -w '%header{{www-authenticate}}' {site}/")
+            assert challenge == f'Basic realm="{realm}"', challenge
+            browser = f"{curl} -H 'Accept: text/html' -H 'Origin: {site}' -c /tmp/session"
+            page = machine.succeed(f"{browser} -i {site}/fetch?dog=spot")
+            assert "401" in page and "www-authenticate:" not in page.lower(), page
+            assert 'action="/_gateway/welcome"' in page and 'value="/fetch?dog=spot"' in page, page
+            login = f"{browser} -d 'username={user}&password=test-only&redirect=/fetch?dog=spot'"
+            status = machine.succeed(f"{login} -o /dev/null -w '%{{http_code}}:%header{{location}}' {site}/_gateway/welcome")
+            assert status == "303:/fetch?dog=spot", status
+            for target in accounts:
+                actual = machine.succeed(f"{probe} -b /tmp/session http://{target}.dogs.test/fetch")
+                assert actual == (f"204:{user}:{realm}" if target == realm else "401::"), actual
+            machine.succeed(f"{browser} -b /tmp/session -o /dev/null {site}/_gateway/die")
+            assert machine.succeed(f"{probe} -b /tmp/session {site}/") == "401::"
+
     for request, expected in [
         ("http://dogs.test/", "401::"),
         ("-u spot:wrong http://dogs.test/", "401::"),
         ("-u spot:test-only http://dogs.test/", "204:spot:gateway"),
-        ("http://public.test/", "204::"),
+        ("http://public.test/", "401::"),
     ]:
         actual = machine.succeed(f"{probe} {request}")
         assert actual == expected, (request, actual, expected)
