@@ -137,6 +137,10 @@ ARGV=(
   -name "$NAME,debug-threads=on"
 )
 
+if ((EUID == 0)); then
+  ARGV+=(-run-with user=qemu)
+fi
+
 if [[ -n ${CREDENTIALS_DIRECTORY:-} ]]; then
   SMBIOS="$(mktemp)"
   {

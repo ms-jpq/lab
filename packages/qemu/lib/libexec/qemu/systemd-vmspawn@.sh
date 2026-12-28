@@ -63,7 +63,7 @@ if [[ -z ${CPUS:-} ]]; then
   CPUS="$((NPROCS > 1 ? NPROCS / 2 : 1))"
 fi
 
-ARGV=(-compat 'deprecated-input=crash')
+ARGV=(-run-with user=qemu -compat 'deprecated-input=crash')
 
 ARGV+=(
   -monitor "unix:$RUNTIME_DIRECTORY/mon.sock,server=on,wait=off"

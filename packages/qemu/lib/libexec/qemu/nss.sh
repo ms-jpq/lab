@@ -13,6 +13,7 @@ DOMAIN="$4"
 LO64="$(/run/current-system/sw/lib/libexec/vnet/ip64alloc.sh <<< "$MACHINE")"
 IPV6="$IPV6_NETWORK:$LO64"
 
+umask 0022
 cp -v -- /etc/local/qemu/dhcp.conf "$DNSMASQ_CONF/dhcp.conf"
 
 sponge -- "$HOSTS/qemu" <<- EOF

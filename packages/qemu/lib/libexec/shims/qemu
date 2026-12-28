@@ -3,6 +3,16 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
+VMSPAWN_DIR="${RUNTIME_DIRECTORY:?}/${MACHINE:?}"
+if compgen -G "$VMSPAWN_DIR/sock-*" > /dev/null; then
+  VIRTIOFS=(
+    "z $RUNTIME_DIRECTORY 0710 root qemu"
+    "z $VMSPAWN_DIR 0710 root qemu"
+    "z $VMSPAWN_DIR/sock-* 0620 root qemu"
+  )
+  systemd-tmpfiles --create --inline -- "${VIRTIOFS[@]}"
+fi
+
 ARGV=("$@")
 read -r -a TAPS <<< "${MAC_VTAPS:-}"
 

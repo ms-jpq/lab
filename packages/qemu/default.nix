@@ -45,6 +45,15 @@ in
     ++ guests "winspawn"
     ++ [
       {
+        unit = "1-vtap-qemu@";
+        patterns = [
+          "etc/local/vnet/@TAP[.]netdev"
+          "etc/local/vnet/@TAP[.]network"
+          "etc/local/qemu/@TAP[.]netdev[.]d/0-overrides[.]conf"
+        ];
+        replace = true;
+      }
+      {
         unit = "2-fs-alloc-qemu@";
         patterns = [ "bin/fs-alloc[.]sh" ];
         replace = true;
@@ -67,6 +76,12 @@ in
     ];
 
   nixos = {
+    users.groups.qemu = { };
+    users.users.qemu = {
+      isSystemUser = true;
+      group = "qemu";
+    };
+
     environment = {
       systemPackages = with pkgs; [
         e2fsprogs
