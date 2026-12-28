@@ -90,11 +90,14 @@ in
             session = f"{headers} -b /tmp/session -b dog=spot"
             bearer = machine.succeed(f"{session} -H 'Authorization: Bearer app' {site}/")
             assert bearer == "204:dog=spot:Bearer app", bearer
-            basic = machine.succeed(f"{session} -u {user}:test-only {site}/")
+            basic = machine.succeed(f"{session} -u {user}:wrong {site}/")
             assert basic == "204:dog=spot:", basic
-            for target in accounts:
-                actual = machine.succeed(f"{probe} -b /tmp/session http://{target}.dogs.test/fetch")
+            for target, account in accounts.items():
+                url = f"http://{target}.dogs.test/fetch"
+                actual = machine.succeed(f"{probe} -b /tmp/session {url}")
                 assert actual == (f"204:{user}:{realm}" if target == realm else "401::"), actual
+                fallback = machine.succeed(f"{probe} -b /tmp/session -u {account}:test-only {url}")
+                assert fallback == f"204:{account}:{target}", fallback
             machine.succeed(f"{browser} -b /tmp/session -o /dev/null {site}/_gateway/die")
             assert machine.succeed(f"{probe} -b /tmp/session {site}/") == "401::"
 

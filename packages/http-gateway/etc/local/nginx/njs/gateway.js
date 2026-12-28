@@ -12,7 +12,7 @@ import {
 } from "./utils.js"
 
 /** @param {NginxHTTPRequest} r */
-const login_page = async (
+const login_or_401 = async (
   r,
   redirect = r.variables.request_uri ?? "/",
   user = "",
@@ -54,7 +54,7 @@ const login = async (r, group) => {
     string_or_empty(password),
   )
   if (!identity?.groups.includes(group)) {
-    return login_page(r, path, user)
+    return login_or_401(r, path, user)
   }
 
   set_session(r, identity)
@@ -68,10 +68,7 @@ const access = async (r) => {
     return r.return(307, "/")
   }
 
-  const { auth_group: group } = r.variables
-  if (!group) {
-    return login_page(r)
-  }
+  const { auth_group: group = "" } = r.variables
   if (r.uri === "/_gateway/welcome") {
     return login(r, group)
   }
@@ -79,9 +76,11 @@ const access = async (r) => {
   const { Authorization: header = "" } = r.headersIn
   const basic = /^\s*Basic(?:\s|$)/i.test(header)
   const { session, forwarded } = request_cookies(r, group)
-  const identity = session ?? (basic ? await authenticate(r, header) : undefined)
+  const identity =
+    session ?? (basic ? await authenticate(r, header) : undefined)
+
   if (!identity?.groups.includes(group)) {
-    return login_page(r)
+    return login_or_401(r)
   }
 
   r.variables["gateway_filtered_authorization"] = basic ? "" : header

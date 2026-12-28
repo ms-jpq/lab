@@ -94,4 +94,3 @@ export const clear_session = (r) => {
     build_cookie(r, undefined, true),
   ]
 }
-
