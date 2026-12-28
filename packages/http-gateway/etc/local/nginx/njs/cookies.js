@@ -57,9 +57,9 @@ export const request_cookies = (r, group) => {
 /**
  * @param {NginxHTTPRequest} r
  * @param {Identity | undefined} identity
- * @param {boolean} [secure]
+ * @param {boolean} secure
  */
-const build_cookie = (r, identity, secure = is_secure(r)) => {
+const build_cookie = (r, identity, secure) => {
   const ttl = identity ? COOKIE_TTL : 0
   const domain = cookie_domain(r)
   const exp = Date.now() + ttl * 1000
@@ -84,7 +84,7 @@ const build_cookie = (r, identity, secure = is_secure(r)) => {
  * @param {Identity} identity
  */
 export const set_session = (r, identity) => {
-  r.headersOut["Set-Cookie"] = [build_cookie(r, identity)]
+  r.headersOut["Set-Cookie"] = [build_cookie(r, identity, is_secure(r))]
 }
 
 /** @param {NginxHTTPRequest} r */

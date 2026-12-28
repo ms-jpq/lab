@@ -14,7 +14,6 @@ in
         (import ../openldap/identity.nix { }).nodes.machine
       ];
       environment.etc = {
-        "local/nginx/include/https.nginx".text = "listen unix:/run/local/nginx/frontend.sock;";
         "local/nginx/njs".source = gateway + "/njs";
         "local/nginx/http.d/0-proxy-headers.nginx".source = nginx + "/http.d/0-proxy-headers.nginx";
       };
@@ -64,40 +63,35 @@ in
 
     curl = "curl -sS --unix-socket /run/local/nginx/frontend.sock"
     probe = curl + " -o /dev/null -w '%{http_code}:%header{x-forwarded-user}:%header{x-forwarded-groups}'"
-    with subtest("each realm accepts only its own credentials"):
-        accounts = {"gateway": "spot", "llama": "llama", "otlp": "otlp"}
-        for realm in accounts:
-            for owner, user in {**accounts, "none": "ungrouped"}.items():
-                status = machine.succeed(f"{probe} -u {user}:test-only http://{realm}.test/").split(":")[0]
-                assert status == ("204" if realm == owner else "401"), (realm, owner, status)
-
-    for realm, user in accounts.items():
-        with subtest(f"{realm} browser and API authentication"):
-            site = f"http://{realm}.dogs.test"
+    services = ["gateway", "llama", "otlp"]
+    for service in services:
+        with subtest(f"{service} requires gateway membership"):
+            site = f"http://{service}.dogs.test"
+            for user in ["llama", "otlp", "ungrouped"]:
+                actual = machine.succeed(f"{probe} -u {user}:test-only {site}/")
+                assert actual == "401::", (service, user, actual)
             challenge = machine.succeed(f"{curl} -o /dev/null -w '%header{{www-authenticate}}' {site}/")
-            assert challenge == f'Basic realm="{realm}"', challenge
+            assert challenge == 'Basic realm="gateway"', challenge
             browser = f"{curl} -H 'Accept: text/html' -H 'Origin: {site}' -c /tmp/session"
             page = machine.succeed(f"{browser} -i {site}/fetch?dog=spot")
             assert "401" in page and "www-authenticate:" not in page.lower(), page
             assert 'action="/_gateway/welcome"' in page and 'value="/fetch?dog=spot"' in page, page
-            login = f"{browser} -d 'username={user}&password=test-only&redirect=/fetch?dog=spot'"
+            login = f"{browser} -d 'username=spot&password=test-only&redirect=/fetch?dog=spot'"
             status = machine.succeed(f"{login} -o /dev/null -w '%{{http_code}}:%header{{location}}' {site}/_gateway/welcome")
             assert status in ("303:/fetch?dog=spot", f"303:{site}/fetch?dog=spot"), status
             headers = curl + " -o /dev/null -w '%{http_code}:%header{x-cookie}:%header{x-authorization}'"
             cookies = "dog=spot; gateway=invalid; __Secure-gateway=invalid; toy=ball"
-            basic = machine.succeed(f"{headers} -u {user}:test-only -H 'Cookie: {cookies}' {site}/")
+            basic = machine.succeed(f"{headers} -u spot:test-only -H 'Cookie: {cookies}' {site}/")
             assert basic == "204:dog=spot; toy=ball:", basic
             session = f"{headers} -b /tmp/session -b dog=spot"
             bearer = machine.succeed(f"{session} -H 'Authorization: Bearer app' {site}/")
             assert bearer == "204:dog=spot:Bearer app", bearer
-            basic = machine.succeed(f"{session} -u {user}:wrong {site}/")
+            basic = machine.succeed(f"{session} -u spot:wrong {site}/")
             assert basic == "204:dog=spot:", basic
-            for target, account in accounts.items():
+            for target in services:
                 url = f"http://{target}.dogs.test/fetch"
                 actual = machine.succeed(f"{probe} -b /tmp/session {url}")
-                assert actual == (f"204:{user}:{realm}" if target == realm else "401::"), actual
-                fallback = machine.succeed(f"{probe} -b /tmp/session -u {account}:test-only {url}")
-                assert fallback == f"204:{account}:{target}", fallback
+                assert actual == "204:spot:gateway", (target, actual)
             machine.succeed(f"{browser} -b /tmp/session -o /dev/null {site}/_gateway/die")
             assert machine.succeed(f"{probe} -b /tmp/session {site}/") == "401::"
 

@@ -45,7 +45,7 @@ before(async () => {
     "-subj",
     "/CN=dogs.test",
     "-addext",
-    "subjectAltName=DNS:dogs.test,DNS:cats.test",
+    "subjectAltName=DNS:dogs.test,DNS:cats.test,DNS:llama.test,DNS:otlp.test",
     "-keyout",
     join(dir, "key"),
     "-out",
@@ -53,8 +53,7 @@ before(async () => {
   ])
   const files = [
     [gateway, "njs/gateway.nginx"],
-    [gateway, "include/https.nginx"],
-    [gateway, "njs/js_access.nginx"],
+    [gateway, "njs/auth.nginx"],
     ["packages/openldap/etc/local/nginx", "include/openldap.nginx"],
     [gateway, "njs/ldap_location.nginx"],
     [gateway, "njs/login.html"],
@@ -101,10 +100,6 @@ before(async () => {
       )
     }
   }
-  await writeFile(
-    join(dir, "allowlist.nginx.js"),
-    'export default ["dogs.test/public/*", "llama.test/public/*"]',
-  )
   await writeFile(
     join(dir, "nginx.conf"),
     `
@@ -327,16 +322,16 @@ test("private requests require validation", async () => {
     headers: { "X-Forwarded-User": "guest" },
   })
   equal(res.status, 401)
-  equal(res.headers["www-authenticate"], 'Basic realm="-"')
+  equal(res.headers["www-authenticate"], 'Basic realm="gateway"')
 })
-test("the allowlist applies to its configured host and path", async () => {
-  equal((await send("/public/dogs")).status, 200)
+test("the gateway requires authentication regardless of host and path", async () => {
+  equal((await send("/public/dogs")).status, 401)
   equal((await send("/public/dogs", { hostname: "cats.test" })).status, 401)
   equal((await send("/publicity")).status, 401)
   equal((await send("/private?next=/public/dogs")).status, 401)
   equal((await send("/public")).status, 401)
 })
-test("public routes receive no claimed identity or session cookies", async () => {
+test("the gateway replaces claimed identity and strips both session cookies", async () => {
   const res = await send("/public/dogs", {
     headers: {
       "X-Forwarded-User": "guest",
@@ -345,7 +340,7 @@ test("public routes receive no claimed identity or session cookies", async () =>
     },
   })
   equal(res.status, 200)
-  equal(res.body, "|||theme=dark; token=a=b==; lang=en")
+  equal(res.body, "spot|gateway,media||theme=dark; token=a=b==; lang=en")
 })
 for (const [reason, Authorization] of [
   ["missing credentials", "Basic"],
@@ -358,18 +353,17 @@ for (const [reason, Authorization] of [
       headers: { Authorization, "X-Forwarded-User": "guest" },
     })
     equal(res.status, 401)
-    equal(res.headers["www-authenticate"], 'Basic realm="-"')
+    equal(res.headers["www-authenticate"], 'Basic realm="gateway"')
     equal(res.headers["set-cookie"], undefined)
   })
 }
-test("LDAP can accept a non-Basic authorization header", async () => {
+test("a Bearer token cannot authenticate to the gateway", async () => {
   const res = await send("/private", {
     headers: { Authorization: "Bearer " + basic.slice(6) },
   })
-  equal(res.status, 200)
-  equal(res.body, "spot|gateway,media||")
+  equal(res.status, 401)
 })
-test("only the verified identity reaches the backend", async () => {
+test("Basic authentication preserves application cookies and replaces claimed identity", async () => {
   const res = await send("/private", {
     headers: {
       Authorization: basic,
@@ -379,7 +373,7 @@ test("only the verified identity reaches the backend", async () => {
     },
   })
   equal(res.status, 200)
-  equal(res.body, "spot|gateway,media||")
+  equal(res.body, "spot|gateway,media||theme=dark; lang=en")
 })
 for (const [reason, headers] of [
   ["missing origin and referer", {}],
@@ -416,7 +410,7 @@ for (const [reason, body] of [
       body,
     })
     equal(res.status, 401)
-    equal(res.headers["www-authenticate"], 'Basic realm="-"')
+    equal(res.headers["www-authenticate"], 'Basic realm="gateway"')
     equal(res.headers["set-cookie"], undefined)
   })
 }
@@ -478,16 +472,16 @@ test("secure sessions are host bound and excluded from upstream cookies", async 
     },
   })
   equal(mixed.status, 200)
-  equal(mixed.body, "spot|gateway,media||")
+  equal(mixed.body, "spot|gateway,media||theme=dark==; lang=en")
   equal(
     (await send("/private", { headers, hostname: "cats.test" })).status,
     401,
   )
   equal((await send("/private", { headers, secure: false })).status, 401)
 })
-test("the configured group governs login and sessions independently of the public allowlist", async () => {
+test("the configured group governs login and sessions", async () => {
   const socket = "alternate"
-  equal((await send("/public/dogs", { socket })).status, 200)
+  equal((await send("/public/dogs", { socket })).status, 401)
   equal(
     (await send("/private", { socket, headers: { Cookie: validSession } }))
       .status,
@@ -548,71 +542,63 @@ test("sessions survive restarts until the signing key changes", async () => {
     await start()
   }
 })
-test("a public path on a service skips its group check", async () => {
+test("the gateway protects formerly public service paths", async () => {
   const res = await send("/public/dogs", {
     hostname: "llama.test",
     secure: false,
     headers: { Authorization: "Bearer app", Cookie: "theme=dark" },
   })
-  equal(res.status, 204)
-  equal(res.headers["x-received-authorization"], "Bearer app")
-  equal(res.headers["x-received-cookie"], "theme=dark")
+  equal(res.status, 401)
+  equal(res.headers["www-authenticate"], 'Basic realm="gateway"')
   equal(res.headers["x-received-groups"], undefined)
 })
 
-for (const realm of ["llama", "otlp"]) {
-  test(`${realm} accepts its group from a signed session`, async () => {
-    const hostname = realm + ".test"
-    const Cookie = sessionCookie(
-      { groups: [realm] },
-      sessionKey,
-      hostname,
-    ).replace("__Secure-", "")
+for (const service of ["llama", "otlp"]) {
+  test(`${service} accepts a gateway session`, async () => {
+    const hostname = service + ".test"
+    const Cookie = sessionCookie({}, sessionKey, hostname)
     const res = await send("/", {
       hostname,
-      secure: false,
       headers: { Cookie },
     })
     equal(res.status, 204)
-    equal(res.headers["x-received-groups"], realm)
+    equal(res.headers["x-received-groups"], "gateway,media")
     equal(res.headers["x-received-cookie"], undefined)
   })
-  test(`${realm} preserves the upstream challenge`, async () => {
-    const credentials = realm === "llama" ? "llama:grass" : "otlp:logs"
+  test(`${service} preserves the upstream challenge`, async () => {
     const res = await send("/backend-denied", {
-      hostname: realm + ".test",
-      headers: {
-        Authorization: "Basic " + Buffer.from(credentials).toString("base64"),
-      },
-      secure: false,
+      hostname: service + ".test",
+      headers: { Authorization: basic },
     })
     equal(res.status, 401)
     equal(res.headers["www-authenticate"], 'Bearer realm="app"')
     equal(res.body, "backend denied")
   })
-  test(`${realm} requires its own LDAP group`, async () => {
+  test(`${service} requires the gateway LDAP group`, async () => {
     for (const [credentials, groups] of accounts) {
       const headers = {
         Authorization: "Basic " + Buffer.from(credentials).toString("base64"),
         Cookie: "theme=dark",
-        "X-Forwarded-Groups": realm,
+        "X-Forwarded-Groups": "gateway",
       }
       const res = await send("/", {
-        hostname: realm + ".test",
+        hostname: service + ".test",
         headers,
-        secure: false,
       })
-      const allowed = groups.split(",").includes(realm)
+      const allowed = groups.split(",").includes("gateway")
       equal(res.status, allowed ? 204 : 401, groups)
       equal(
         res.headers["www-authenticate"],
-        allowed ? undefined : `Basic realm="${realm}"`,
+        allowed ? undefined : 'Basic realm="gateway"',
       )
       equal(res.headers["x-received-authorization"], undefined)
-      equal(res.headers["x-received-cookie"], undefined)
+      equal(
+        res.headers["x-received-cookie"],
+        allowed ? "theme=dark" : undefined,
+      )
       equal(
         res.headers["x-received-host"],
-        allowed ? realm + ".test" : undefined,
+        allowed ? service + ".test" : undefined,
       )
       equal(res.headers["x-received-groups"], allowed ? groups : undefined)
     }
@@ -681,16 +667,19 @@ test("upgrade requests still require authentication", async () => {
   equal((await send("/private", { headers })).status, 401)
 })
 
-test("only public routes forward application credentials", async () => {
+test("authenticated routes forward application credentials", async () => {
   const headers = {
     Authorization: "Bearer application",
     Cookie: `${validSession}; theme=dark`,
   }
   equal(
     (await send("/public/dogs", { headers })).body,
-    "||Bearer application|theme=dark",
+    "spot|gateway,media|Bearer application|theme=dark",
   )
-  equal((await send("/private", { headers })).body, "spot|gateway,media||")
+  equal(
+    (await send("/private", { headers })).body,
+    "spot|gateway,media|Bearer application|theme=dark",
+  )
 })
 test("a current signed session supplies only its verified identity", async () => {
   const res = await send("/private", {
@@ -749,7 +738,7 @@ test("an expired cookie cannot hide a current session", async () => {
   const Cookie = `${expiredSession}; ${validSession}; theme=dark`
   const res = await send("/private", { headers: { Cookie } })
   equal(res.status, 200)
-  equal(res.body, "spot|gateway,media||")
+  equal(res.body, "spot|gateway,media||theme=dark")
 })
 
 test("a gateway session takes precedence over authorization credentials", async () => {
