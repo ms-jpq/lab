@@ -26,7 +26,7 @@ render)
   COMPOSE="$DIR/docker-compose.yml"
   export -- COMPOSE_PROJECT_NAME="$NAMESPACE"
 
-  YQ=(./var/nix/bin/gojq --yaml-input --yaml-output --library-path ./k8s/libexec --arg namespace "$NAMESPACE" --arg uuid "$(uuidgen)")
+  YQ=(./var/nix/bin/gojq --yaml-input --yaml-output --library-path ./k8s/libexec --arg namespace "$NAMESPACE" --arg uuid "$(./var/nix/bin/uuid -v 4)")
   PREPARE=("${YQ[@]}" 'include "secrets"; mark_env_secrets')
   KOMPOSE=(
     env -C "$DIR" -- "$PWD/var/nix/bin/kompose" convert

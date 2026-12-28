@@ -88,6 +88,7 @@ in
         dig
         gettext
         gnum4
+        libossp_uuid
         moreutils
         openssh
         openssl

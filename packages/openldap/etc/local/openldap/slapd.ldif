@@ -1,0 +1,15 @@
+dn: commonName=config
+objectClass: olcGlobal
+
+dn: commonName=schema,commonName=config
+objectClass: olcSchemaConfig
+
+include: file:///etc/schema/core.ldif
+include: file:///etc/schema/cosine.ldif
+
+dn: olcDatabase=ldif,commonName=config
+objectClass: olcLdifConfig
+olcDbDirectory: /etc/local/openldap/data
+olcSuffix: domainComponent=home,domainComponent=arpa
+olcReadOnly: TRUE
+olcAccess: to attrs=userPassword by anonymous auth

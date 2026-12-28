@@ -11,12 +11,13 @@ in
     {
       imports = [ (import src { inherit pkgs; }).nixos ];
       environment.etc = {
-        "local/openldap/slapd.conf".source = "${src}/etc/local/openldap/slapd.conf";
+        "local/openldap/slapd.ldif".source = "${src}/etc/local/openldap/slapd.ldif";
         "${data}/${base}.ldif".source = "${src}/etc/${data}/${base}.ldif";
         "${data}/${base}/uid=testuser.ldif".text = ''
           dn: uid=testuser
           objectClass: account
           objectClass: simpleSecurityObject
+          structuralObjectClass: account
           uid: testuser
           userPassword: {SSHA}zvWzX6K/WFImjDvKqLHI099OmZPmdMXX
         '';
@@ -26,6 +27,7 @@ in
 
   testScript = ''
     machine.wait_for_unit("slapd.service")
+    machine.succeed("slapschema -F /run/openldap/slapd.d -b ${base}")
     uri = "ldapi://%2Frun%2Fopenldap%2Fldapi"
     base = "${base}"
     user = f"uid=testuser,{base}"
@@ -34,6 +36,8 @@ in
     search = f"ldapsearch -LLL -H {uri} -b {user} -s base"
     for auth in ["-x", "-Q -Y EXTERNAL"]:
         assert not machine.succeed(f"{search} {auth}").strip()
+        error = machine.fail(f"ldapsearch -LLL -H {uri} {auth} -b cn=config -s base 2>&1")
+        assert "(32)" in error, error
     error = machine.fail(f"ldapdelete -H {uri} -Q -Y EXTERNAL {user} 2>&1")
     assert "(53)" in error, error
     machine.succeed("systemctl restart slapd.service")

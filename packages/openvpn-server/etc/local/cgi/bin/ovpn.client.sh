@@ -10,7 +10,7 @@ if ! [[ -t 1 ]]; then
   exec <&3 >&3
 fi
 
-NAME="$(uuidgen).ovpn"
+NAME="$(uuid -v 4).ovpn"
 
 tee -- <<- EOF
 HTTP/1.0 200 OK
@@ -25,7 +25,7 @@ WORK="$(mktemp -d)"
 trap 'rm -rf -- "$WORK"' EXIT
 CLIENT_TLS_CRYPT="$WORK/tls-crypt.key"
 
-CLIENT="$(uuidgen)"
+CLIENT="$(uuid -v 4)"
 local-cert.sh --mode client --name "$CLIENT" --in-ca-pem "$CREDENTIALS_DIRECTORY/ssl.pem" --out-cert "$WORK/client.crt" --out-key "$WORK/client.key"
 openvpn --tls-crypt-v2 "$SERVER_TLS_CRYPT" --genkey tls-crypt-v2-client "$CLIENT_TLS_CRYPT"
 

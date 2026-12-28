@@ -25,6 +25,7 @@
       ipcalc
       iproute2
       jq
+      libossp_uuid
       lsof
       m4
       moreutils

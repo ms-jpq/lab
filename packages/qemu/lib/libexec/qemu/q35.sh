@@ -7,7 +7,7 @@ LONG_OPTS='name:,cpu:,cpu-flags:,mem:,qmp:,monitor:,qga:,boot:,tpm:,vnc-dir:,tap
 GO="$(getopt --options='' --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
 eval -- set -- "$GO"
 
-NAME="$(uuidgen)"
+NAME="$(uuid -v 4)"
 CPU_FLAGS=()
 TAPS=()
 DRIVES=()

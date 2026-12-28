@@ -17,7 +17,6 @@
             name = "ubuntu-guest-tools";
             extraOutputsToInstall = [ "man" ];
             paths = [
-              (linkFarm "uuidgen" { "bin/uuidgen" = "${util-linux.bin}/bin/uuidgen"; })
               acl
               bat
               bind.dnsutils
@@ -35,6 +34,7 @@
               iproute2
               jq
               less
+              libossp_uuid
               lsof
               man
               man-pages

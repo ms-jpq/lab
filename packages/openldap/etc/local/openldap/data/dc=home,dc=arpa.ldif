@@ -1,3 +1,4 @@
 dn: domainComponent=home
 objectClass: domain
+structuralObjectClass: domain
 domainComponent: home
