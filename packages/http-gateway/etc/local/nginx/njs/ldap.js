@@ -1,6 +1,6 @@
 /// <reference path="../../../../../../node_modules/njs-types/ngx_http_js_module.d.ts" />
 
-import { parse_identity } from "./utils.js"
+import { array_values, string_or_empty } from "./utils.js"
 
 /**
  * @param {NginxHTTPRequest} r
@@ -19,7 +19,8 @@ export const authenticate = async (r, auth_header) => {
   if (status !== 204) {
     return undefined
   }
-  return parse_identity(user, groups)
+
+  return { user: string_or_empty(user), groups: array_values(groups) }
 }
 
 /**

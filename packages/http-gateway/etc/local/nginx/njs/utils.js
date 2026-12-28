@@ -59,17 +59,25 @@ export const escape_html = (value) =>
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
 
-/** @param {string | string[] | undefined} v */
+/** @param {NginxHeadersOut[string]} v */
 export const string_or_empty = (v) => (typeof v === "string" ? v : "")
+
+/** @param {NginxHeadersOut[string]} v */
+export const array_values = (v) =>
+  (Array.isArray(v) ? v : (v ?? "").split(","))
+    .map((v) => v.trim())
+    .filter((v) => v)
 
 /** @param {NginxHTTPRequest} r */
 export const same_origin = (r) => {
   const { scheme, host } = r.variables
   const { Origin: request_origin, Referer: referer = "" } = r.headersIn
+
   const origin = `${scheme}://${host}`
   const matches = request_origin
     ? request_origin === origin
     : referer.startsWith(origin + "/")
+
   return matches ? origin : undefined
 }
 
@@ -85,18 +93,6 @@ export const local_redirect = (requested, origin) => {
 
   return LOCAL_PATH_RE.test(path) ? path : "/"
 }
-
-/**
- * @param {NginxHeadersOut[string]} user
- * @param {NginxHeadersOut[string]} raw_groups
- */
-export const parse_identity = (user, raw_groups) => ({
-  user: string_or_empty(user),
-  groups: (Array.isArray(raw_groups)
-    ? raw_groups
-    : (raw_groups ?? "").split(",")
-  ).filter((g) => g),
-})
 
 /**
  * @param {string} s
