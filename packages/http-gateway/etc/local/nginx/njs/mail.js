@@ -56,16 +56,19 @@ export default {
 
   /** @param {NginxHTTPRequest} r */
   imap: async (r) => {
-    const headers = r.headersIn
-    const user = mailbox(decode(headers["Auth-User"]))
-    const password = decode(headers["Auth-Pass"])
+    const {
+      "Auth-Protocol": protocol,
+      "Auth-Method": method,
+      "Auth-User": login,
+      "Auth-Pass": pass,
+    } = r.headersIn
+    if (protocol !== "imap" || method !== "plain") {
+      return deny(r)
+    }
 
-    if (
-      headers["Auth-Protocol"] !== "imap" ||
-      headers["Auth-Method"] !== "plain" ||
-      !user ||
-      !password
-    ) {
+    const user = mailbox(decode(login))
+    const password = decode(pass)
+    if (!user || !password) {
       return deny(r)
     }
 

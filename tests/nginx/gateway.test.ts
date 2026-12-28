@@ -654,6 +654,22 @@ test("an expired cookie cannot hide a current session", async () => {
   equal(res.body, "spot|gateway,media||")
 })
 
+test("a gateway session takes precedence over authorization credentials", async () => {
+  const Cookie = sessionCookie({ user: "rover" })
+  const res = await send("/private", {
+    headers: { Cookie, Authorization: basic },
+  })
+  equal(res.body, "rover|gateway,media||")
+})
+
+test("a session without gateway access falls back to LDAP", async () => {
+  const Cookie = sessionCookie({ groups: ["media"] })
+  const res = await send("/private", {
+    headers: { Cookie, Authorization: basic },
+  })
+  equal(res.body, "spot|gateway,media||")
+})
+
 test("an expired session falls back to verified Basic credentials", async () => {
   const res = await send("/private", {
     headers: { Cookie: expiredSession, Authorization: basic },

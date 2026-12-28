@@ -14,20 +14,7 @@ const cookie_name = (secure) =>
 
 const session_cookies = new Set([cookie_name(true), cookie_name(false)])
 
-/**
- * @param {string} domain
- * @param {string} value
- */
-const decode_session = (domain, value) => {
-  const { user, groups, exp } = verified_json(HMAC_SECRET, domain, value) ?? {}
-  if (!Number.isFinite(exp) || exp <= Date.now()) {
-    return undefined
-  }
-  if (typeof user !== "string" || !user || !Array.isArray(groups)) {
-    return undefined
-  }
-  return { user, groups }
-}
+/** @typedef {{user: string, groups: string[]}} Identity */
 
 /** @param {NginxHTTPRequest} r */
 const cookie_domain = (r) => r.variables["optimistic_host"] ?? ""
@@ -35,17 +22,27 @@ const cookie_domain = (r) => r.variables["optimistic_host"] ?? ""
 /**
  * @param {NginxHTTPRequest} r
  * @param {string} group
+ * @returns {Identity | undefined}
  */
 export const cookie_identity = (r, group) => {
   const domain = cookie_domain(r)
   const name = cookie_name(is_secure(r))
+
   for (const { name: key, value } of cookies(r)) {
     if (key !== name) {
       continue
     }
-    const identity = decode_session(domain, value)
-    if (identity?.groups.includes(group)) {
-      return identity
+    const { user, groups, exp } =
+      verified_json(HMAC_SECRET, domain, value) ?? {}
+
+    if (!Number.isFinite(exp) || exp <= Date.now()) {
+      continue
+    }
+    if (typeof user !== "string" || !user) {
+      continue
+    }
+    if (Array.isArray(groups) && groups.includes(group)) {
+      return { user, groups }
     }
   }
   return undefined
@@ -53,7 +50,7 @@ export const cookie_identity = (r, group) => {
 
 /**
  * @param {NginxHTTPRequest} r
- * @param {{user:string, groups:string[]} | undefined} identity
+ * @param {Identity | undefined} identity
  * @param {boolean} [secure]
  */
 const build_cookie = (r, identity, secure = is_secure(r)) => {
@@ -78,7 +75,7 @@ const build_cookie = (r, identity, secure = is_secure(r)) => {
 
 /**
  * @param {NginxHTTPRequest} r
- * @param {{user:string, groups:string[]}} identity
+ * @param {Identity} identity
  */
 export const set_session = (r, identity) => {
   r.headersOut["Set-Cookie"] = [build_cookie(r, identity)]
