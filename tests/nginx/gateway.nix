@@ -9,6 +9,7 @@ run "nginx-gateway"
   [
     ../../package.json
     ../../packages/nginx/etc/local/nginx
+    ../../packages/openldap/etc/local/nginx/include/openldap.nginx
     ../../packages/http-gateway/etc/local/nginx
     ../../packages/http-gateway/etc/local/credentials/gateway.session.m4.js
     ../../machines/opnsense/etc/local/nginx/http.d/1-llama.nginx

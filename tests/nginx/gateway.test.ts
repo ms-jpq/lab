@@ -3,7 +3,7 @@ import { execFileSync, spawn } from "node:child_process"
 import { createHmac, randomBytes } from "node:crypto"
 import { once } from "node:events"
 import { existsSync, readFileSync } from "node:fs"
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
+import { mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises"
 import { type IncomingHttpHeaders, request as http } from "node:http"
 import { request as https } from "node:https"
 import { tmpdir } from "node:os"
@@ -26,7 +26,7 @@ after(async () => {
   await rm(dir, { recursive: true, force: true })
 })
 const host = "dogs.test"
-const login = "/-_-auth-_-/-_-"
+const login = "/_gateway/welcome"
 const password = randomBytes(16).toString("hex")
 const basic = "Basic " + Buffer.from("spot:" + password).toString("base64")
 const gateway = "packages/http-gateway/etc/local/nginx"
@@ -52,18 +52,16 @@ before(async () => {
     join(dir, "cert"),
   ])
   const files = [
-    [gateway, "auth.nginx"],
-    [gateway, "js_import.nginx"],
-    [gateway, "auth/index.html"],
-    [gateway, "include/validate.nginx"],
-    [gateway, "include/group.nginx"],
+    [gateway, "njs/auth.nginx"],
+    ["packages/openldap/etc/local/nginx", "include/openldap.nginx"],
+    [gateway, "njs/validate.nginx"],
+    [gateway, "njs/login.html"],
     ["machines/opnsense/etc/local/nginx", "http.d/1-llama.nginx"],
     ["machines/pfsense/etc/local/nginx", "http.d/1-otlp.nginx"],
     [gateway, "http.d/0-auth.nginx"],
     [gateway, "http.d/1-http-gateway.nginx"],
     [gateway, "njs/cookies.js"],
     [gateway, "njs/http_proxy_auth.js"],
-    [gateway, "njs/login_page.js"],
     [gateway, "njs/mail.js"],
     [gateway, "njs/utils.js"],
     [gateway, "njs/validate.js"],
@@ -73,13 +71,12 @@ before(async () => {
     [nginx, "http.d/0-optimistic-host.nginx"],
     [nginx, "http.d/0-js.nginx"],
     [nginx, "http.d/0-proxy-headers.nginx"],
-    [nginx, "include/proxy-nginx.nginx"],
   ] as const
-  for (const sub of ["http.d", "njs", "auth", "include"])
-    await mkdir(join(dir, sub))
+  for (const sub of ["http.d", "njs", "include"]) await mkdir(join(dir, sub))
   for (const [base, file] of files) {
     const source = readFileSync(join(base, file), "utf8")
       .replaceAll("/etc/local/nginx", dir)
+      .replaceAll("/run/openldap-auth/http.sock", join(dir, "openldap.sock"))
       .replaceAll("/run/credentials/nginx.service", dir)
       .replaceAll(/\/run\/local\/nginx\/mtls\/[^;]+/g, join(dir, "backend"))
       .replaceAll("/run/local/nginx", dir)
@@ -153,8 +150,13 @@ before(async () => {
         default "";
         ${Array.from(accounts, ([credentials, groups]) => `"Basic ${Buffer.from(credentials).toString("base64")}" "${groups}";`).join("\n")}
       }
+      map $http_authorization $identity {
+        default "";
+        ${Array.from(accounts.keys(), (credentials) => `"Basic ${Buffer.from(credentials).toString("base64")}" "${credentials.split(":")[0]}";`).join("\n")}
+      }
       server {
         listen unix:${dir}/openldap.sock;
+        add_header X-Forwarded-User $identity;
         if ($groups = "") { return 401; }
         add_header X-Forwarded-Groups $groups;
         return 204;
@@ -166,6 +168,7 @@ before(async () => {
       include http.d/*.nginx;
       server {
         listen unix:${dir}/gateway-https.sock default_server;
+        if ($uri = /backend-denied) { return 401 "backend denied"; }
         return 200 "$http_x_forwarded_user|$http_authorization|$http_cookie";
       }
     }
@@ -253,6 +256,17 @@ const send = async (
 const form = (redirect = "/", pass = password): string =>
   new URLSearchParams({ username: "spot", password: pass, redirect }).toString()
 
+test("LDAP socket outages deny access and recover without restarting nginx", async () => {
+  const socket = join(dir, "openldap.sock")
+  const probe = () => send("/private", { headers: { Authorization: basic } })
+  await rename(socket, socket + ".offline")
+  try {
+    equal((await probe()).status, 401)
+  } finally {
+    await rename(socket + ".offline", socket)
+  }
+  equal((await probe()).status, 200)
+})
 test("private requests require validation", async () => {
   const res = await send("/private", {
     headers: { "X-Forwarded-User": "guest" },
@@ -350,7 +364,22 @@ test("failed browser login shows the form again with the original destination", 
   equal(res.headers["set-cookie"], undefined)
   equal(res.headers["www-authenticate"], undefined)
   match(res.body, /name="password"/)
+  match(res.body, /name="username"\s+value="spot"/)
+  equal(res.body.includes("wrong"), false)
   match(res.body, /value="\/private\?a=1&amp;b=2"/)
+})
+test("login escapes the username and substitutes each field once", async () => {
+  const res = await send(login, {
+    headers: { Origin: "https://dogs.test", Accept: "text/html" },
+    body: new URLSearchParams({
+      username: 'spot"<&@REDIRECT',
+      password: "wrong",
+      redirect: "/@USER",
+    }).toString(),
+  })
+  equal(res.status, 401)
+  match(res.body, /value="spot&quot;&lt;&amp;@REDIRECT"/)
+  match(res.body, /value="\/@USER"/)
 })
 test("secure sessions are host bound and excluded from upstream cookies", async () => {
   const res = await send(login, {
@@ -453,7 +482,7 @@ for (const [redirect, path] of [
   })
 }
 test("logout clears both cookies", async () => {
-  const res = await send("/die/die/die")
+  const res = await send("/_gateway/die")
   equal(res.status, 307)
   const cookies = res.headers["set-cookie"] ?? []
   deepEqual(
@@ -467,7 +496,28 @@ test("login page escapes the requested URI", async () => {
     headers: { Accept: "text/html" },
   })
   equal(res.status, 401)
+  ok(res.body.includes(`action="${login}" method="POST"`))
+  equal(res.headers["www-authenticate"], undefined)
   match(res.body, /value="\/private\?a=1&amp;b=2"/)
+})
+test("browser login handles a bad password without a Basic prompt", async () => {
+  const res = await send("/private", {
+    headers: { Accept: "text/html", Authorization: "Basic c3BvdDp3cm9uZw==" },
+  })
+  equal(res.status, 401)
+  equal(res.headers["www-authenticate"], undefined)
+  match(res.body, /name="password"/)
+})
+test("the gateway preserves backend authentication failures", async () => {
+  const res = await send("/backend-denied", {
+    headers: { Accept: "text/html", Authorization: basic },
+  })
+  equal(res.status, 401)
+  equal(res.body, "backend denied")
+})
+test("upgrade requests still require authentication", async () => {
+  const headers = { Connection: "upgrade", Upgrade: "websocket" }
+  equal((await send("/private", { headers })).status, 401)
 })
 
 test("a current signed session supplies only its verified identity", async () => {

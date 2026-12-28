@@ -15,8 +15,6 @@ in
       ];
       environment.etc = {
         "local/nginx/njs".source = gateway + "/njs";
-        "local/nginx/js_import.nginx".source = gateway + "/js_import.nginx";
-        "local/nginx/include".source = gateway + "/include";
       };
       systemd = {
         tmpfiles.rules = [

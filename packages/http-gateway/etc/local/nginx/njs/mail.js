@@ -66,7 +66,7 @@ export default {
       !user ||
       !password ||
       password.includes("\x00") ||
-      !(await validatePassword(r, user, password))
+      (await validatePassword(r, user, password)) !== user
     ) {
       return deny(r)
     }

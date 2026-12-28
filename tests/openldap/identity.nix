@@ -15,6 +15,7 @@ in
       };
       systemd.tmpfiles.rules = [ "d /run/local/nginx 0755 nginx nginx -" ];
       environment.etc = {
+        "local/nginx/include/openldap.nginx".source = src + "/etc/local/nginx/include/openldap.nginx";
         "local/openldap/slapd.ldif".source = "${src}/etc/local/openldap/slapd.ldif";
         "local/openldap/data.ldif".source =
           pkgs.runCommand "openldap-fixture.ldif"

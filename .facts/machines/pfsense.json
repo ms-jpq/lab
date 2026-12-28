@@ -1,7 +1,7 @@
 {
   "ENV_DDNS_TYPE": "nat",
   "ENV_HOST_FORWARD_LIST": [],
-  "ENV_INDEX": ["/die/die/die"],
+  "ENV_INDEX": ["/_gateway/die"],
   "ENV_INTERNAL_FQDN": "pfsense.o-udp0.pfsense.home.arpa",
   "ENV_IPV4_RESERVE": "10.255.16.0/20",
   "ENV_LAN_IFS": ["enp1s0"],
