@@ -3,7 +3,8 @@
   "ENV_GATEWAY_ROUTES": [
     "public:*.x.ENV_DOMAIN",
     "public:ENV_DOMAIN",
-    "m5_for([SUB_DOMAIN], [public:SUB_DOMAIN.ENV_DOMAIN,], ENV_PUBLIC_SITES)"
+    "m5_for([SUB_DOMAIN], [root:SUB_DOMAIN.*,], ENV_PRIVATE_SITES)",
+    "m5_for([SUB_DOMAIN], [public:SUB_DOMAIN.*,], ENV_PUBLIC_SITES)"
   ],
   "ENV_INDEX": [],
   "ENV_INTERNAL_FQDN": "droplet.o-udp0.droplet.home.arpa",
