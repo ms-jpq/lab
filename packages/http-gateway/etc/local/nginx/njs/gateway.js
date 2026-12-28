@@ -42,14 +42,18 @@ const access = async (r) => {
 
   let identity = is_gateway ? cookie_identity(r, group) : undefined
   if (!identity && group && header) {
-    identity = await authenticate(r, header)
+    const account = await authenticate(r, header)
+    if (account?.groups.includes(group)) {
+      identity = account
+    }
   }
-  if (!group || !identity?.groups.includes(group)) {
+  if (!identity) {
     if (!is_gateway) {
       r.headersOut["WWW-Authenticate"] = `Basic realm="${group}"`
     }
     return r.return(401)
   }
+
   r.variables["gateway_verified_user"] = identity.user
   r.variables["gateway_verified_groups"] = identity.groups.join(",")
 }
@@ -66,14 +70,11 @@ const login_page = (
   }
 
   const html = fs.readFileSync("/etc/local/nginx/njs/login.html", "utf8")
-  r.headersOut["Content-Type"] = "text/html; charset=utf-8"
-
-  return r.return(
-    401,
-    html.replace(/@REDIRECT|@USER/g, (token) =>
-      escape_html(token === "@USER" ? user : redirect),
-    ),
+  const rendered = html.replace(/@REDIRECT|@USER/g, (token) =>
+    escape_html(token === "@USER" ? user : redirect),
   )
+  r.headersOut["Content-Type"] = "text/html; charset=utf-8"
+  return r.return(401, rendered)
 }
 
 export default {
