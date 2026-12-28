@@ -31,7 +31,7 @@ def _credentials(header: str) -> tuple[str, bytes] | None:
         encoded = token.strip().encode()
         decoded = b64decode(encoded, validate=True)
         match decoded.partition(b":"):
-            case login, b":", password:
+            case login, b":", password if password:
                 return login.decode(), password
 
     return None
@@ -66,8 +66,9 @@ def _authenticate(header: str) -> tuple[str, list[str]] | None:
     match _credentials(header):
         case user, password:
             with suppress(INVALID_CREDENTIALS), _directory() as d:
-                if groups := tuple(_groups(d, user=user, password=password)):
-                    return user, sorted(groups, key=strxfrm)
+                match tuple(_groups(d, user=user, password=password)):
+                    case tuple() as groups:
+                        return user, sorted(groups, key=strxfrm)
     return None
 
 
