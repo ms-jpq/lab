@@ -1,20 +1,6 @@
 location / {
   set                $auth_group gateway;
-  include            /etc/local/nginx/njs/js_access.nginx;
-  error_page         401 = @login;
+  include            /etc/local/nginx/njs/auth.nginx;
   proxy_http_version 1.1;
   proxy_pass         http://unix:/run/local/nginx/gateway-https.sock;
-}
-
-location @login {
-  js_content gateway.login_page;
-}
-
-location = /_gateway/welcome {
-  set        $auth_group gateway;
-  js_content gateway.login;
-}
-
-location = /_gateway/die {
-  js_content gateway.logout;
 }

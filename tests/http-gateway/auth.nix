@@ -43,6 +43,8 @@ in
             listen unix:/run/local/nginx/mtls/otlp.freenas.enp1s0.pfsense.home.arpa.sock;
             add_header X-Forwarded-User $http_x_forwarded_user;
             add_header X-Forwarded-Groups $http_x_forwarded_groups;
+            add_header X-Cookie $http_cookie;
+            add_header X-Authorization $http_authorization;
             return 204;
           }
           include ${../../machines/opnsense/etc/local/nginx/http.d/1-llama.nginx};
@@ -80,7 +82,16 @@ in
             assert 'action="/_gateway/welcome"' in page and 'value="/fetch?dog=spot"' in page, page
             login = f"{browser} -d 'username={user}&password=test-only&redirect=/fetch?dog=spot'"
             status = machine.succeed(f"{login} -o /dev/null -w '%{{http_code}}:%header{{location}}' {site}/_gateway/welcome")
-            assert status == "303:/fetch?dog=spot", status
+            assert status in ("303:/fetch?dog=spot", f"303:{site}/fetch?dog=spot"), status
+            headers = curl + " -o /dev/null -w '%{http_code}:%header{x-cookie}:%header{x-authorization}'"
+            cookies = "dog=spot; gateway=invalid; __Secure-gateway=invalid; toy=ball"
+            basic = machine.succeed(f"{headers} -u {user}:test-only -H 'Cookie: {cookies}' {site}/")
+            assert basic == "204:dog=spot; toy=ball:", basic
+            session = f"{headers} -b /tmp/session -b dog=spot"
+            bearer = machine.succeed(f"{session} -H 'Authorization: Bearer app' {site}/")
+            assert bearer == "204:dog=spot:Bearer app", bearer
+            basic = machine.succeed(f"{session} -u {user}:test-only {site}/")
+            assert basic == "204:dog=spot:", basic
             for target in accounts:
                 actual = machine.succeed(f"{probe} -b /tmp/session http://{target}.dogs.test/fetch")
                 assert actual == (f"204:{user}:{realm}" if target == realm else "401::"), actual
