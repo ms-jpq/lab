@@ -27,7 +27,7 @@ in
             }
             ''
               set -Eeuo pipefail
-              m4 --prefix-builtins --fatal-warnings -DENV_LDAP_GROUPS=media,root,med -DENV_LDAP_USERS=testuser@media,ungrouped@ ${../../packages/unix/lib/libexec/m4/prelude.m4} ${src}/etc/local/openldap/data.m4.ldif |
+              m4 --prefix-builtins --fatal-warnings -DENV_LDAP_GROUPS=media,root,med,gateway,llama,otlp -DENV_LDAP_USERS=testuser@media,ungrouped@,spot@gateway,llama@llama,otlp@otlp ${../../packages/unix/lib/libexec/m4/prelude.m4} ${src}/etc/local/openldap/data.m4.ldif |
                 sed 's/^userPassword: .*/userPassword: {SSHA}zvWzX6K\/WFImjDvKqLHI099OmZPmdMXX/' > "$out"
             '';
       };

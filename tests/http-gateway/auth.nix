@@ -9,23 +9,22 @@ in
   nodes.machine =
     { ... }:
     {
-      imports = [ (package ../../packages/nginx).nixos ];
+      imports = [
+        (package ../../packages/nginx).nixos
+        (import ../openldap/identity.nix { }).nodes.machine
+      ];
       environment.etc = {
         "local/nginx/njs".source = gateway + "/njs";
         "local/nginx/js_import.nginx".source = gateway + "/js_import.nginx";
-        "local/nginx/include/validate.nginx".source = gateway + "/include/validate.nginx";
+        "local/nginx/include".source = gateway + "/include";
       };
       systemd = {
         tmpfiles.rules = [
-          "d /run/local/nginx 0755 nginx nginx -"
           "d /run/local/nginx/mtls 0755 nginx nginx -"
         ];
         services.nginx = {
           serviceConfig.SetCredential = [
-            "gateway.htpasswd:spot:{PLAIN}dogs"
-            "gateway.htpasswd.js:export default Buffer.from('spot:{PLAIN}dogs')"
-            "llama.htpasswd:llama:{PLAIN}grass"
-            "otlp.htpasswd:otlp:{PLAIN}logs"
+            "gateway.session.js:export default Buffer.alloc(32, 1)"
             "allowlist.nginx.js:export default ['public.test/']"
           ];
         };
@@ -50,26 +49,27 @@ in
 
   testScript = ''
     machine.wait_for_unit("nginx.service")
+    machine.wait_for_open_unix_socket("/run/openldap-auth/http.sock")
     with subtest("gateway credentials are private to nginx"):
-        for name in ["gateway.htpasswd", "gateway.htpasswd.js", "llama.htpasswd", "otlp.htpasswd", "allowlist.nginx.js"]:
+        for name in ["gateway.session.js", "allowlist.nginx.js"]:
             path = f"/run/credentials/nginx.service/{name}"
             machine.succeed(f"runuser -u nginx -- cat {path} >/dev/null")
             for user in ["systemd-network", "nobody"]:
                 machine.fail(f"runuser -u {user} -- cat {path} >/dev/null")
 
     with subtest("each realm accepts only its own credentials"):
-        accounts = {"gateway": "spot:dogs", "llama": "llama:grass", "otlp": "otlp:logs"}
+        accounts = {"gateway": "spot", "llama": "llama", "otlp": "otlp"}
         for realm in accounts:
-            socket = "htaccess" if realm == "gateway" else "gateway-https"
-            for owner, credentials in accounts.items():
-                status = machine.succeed(f"curl -sS --unix-socket /run/local/nginx/{socket}.sock -o /dev/null -w '%{{http_code}}' -u {credentials} http://{realm}.test/")
+            socket = "direct_auth" if realm == "gateway" else "gateway-https"
+            for owner, user in {**accounts, "none": "ungrouped"}.items():
+                status = machine.succeed(f"curl -sS --unix-socket /run/local/nginx/{socket}.sock -o /dev/null -w '%{{http_code}}' -u {user}:test-only http://{realm}.test/")
                 assert status == ("204" if realm == owner else "401"), (realm, owner, status)
 
     probe = "curl -sS --unix-socket /run/local/nginx/direct_auth.sock -o /dev/null -w '%{http_code}:%header{x-forwarded-user}'"
     for request, expected in [
         ("http://dogs.test/", "401:"),
         ("-u spot:wrong http://dogs.test/", "401:"),
-        ("-u spot:dogs http://dogs.test/", "204:spot"),
+        ("-u spot:test-only http://dogs.test/", "204:spot"),
         ("http://public.test/", "204:"),
     ]:
         actual = machine.succeed(f"{probe} {request}")

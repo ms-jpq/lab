@@ -56,6 +56,9 @@ before(async () => {
     [gateway, "js_import.nginx"],
     [gateway, "auth/index.html"],
     [gateway, "include/validate.nginx"],
+    [gateway, "include/group.nginx"],
+    ["machines/opnsense/etc/local/nginx", "http.d/1-llama.nginx"],
+    ["machines/pfsense/etc/local/nginx", "http.d/1-otlp.nginx"],
     [gateway, "http.d/0-auth.nginx"],
     [gateway, "http.d/1-http-gateway.nginx"],
     [gateway, "njs/cookies.js"],
@@ -78,6 +81,7 @@ before(async () => {
     const source = readFileSync(join(base, file), "utf8")
       .replaceAll("/etc/local/nginx", dir)
       .replaceAll("/run/credentials/nginx.service", dir)
+      .replaceAll(/\/run\/local\/nginx\/mtls\/[^;]+/g, join(dir, "backend"))
       .replaceAll("/run/local/nginx", dir)
       .replace(
         /listen\s+\[::\]:443 .*ssl reuseport;/,
@@ -102,7 +106,7 @@ before(async () => {
   )
   await writeFile(
     join(dir, "allowlist.nginx.js"),
-    'export default ["dogs.test/public/*"]',
+    'export default ["dogs.test/public/*", "llama.*", "otlp.*"]',
   )
   await writeFile(
     join(dir, "nginx.conf"),
@@ -145,9 +149,23 @@ before(async () => {
       ssl_certificate cert;
       ssl_certificate_key key;
       map $http_upgrade $connection_upgrade { default upgrade; '' ""; }
+      map $http_authorization $groups {
+        default "";
+        ${Array.from(accounts, ([credentials, groups]) => `"Basic ${Buffer.from(credentials).toString("base64")}" "${groups}";`).join("\n")}
+      }
+      server {
+        listen unix:${dir}/openldap.sock;
+        if ($groups = "") { return 401; }
+        add_header X-Forwarded-Groups $groups;
+        return 204;
+      }
+      server {
+        listen unix:${dir}/backend;
+        return 204;
+      }
       include http.d/*.nginx;
       server {
-        listen unix:${dir}/gateway-https.sock;
+        listen unix:${dir}/gateway-https.sock default_server;
         return 200 "$http_x_forwarded_user|$http_authorization|$http_cookie";
       }
     }
@@ -158,38 +176,29 @@ before(async () => {
 
 const mailPassword = `${password} +%`
 const otherMailPassword = randomBytes(16).toString("hex")
-const accounts = [
-  `spot:{PLAIN}${password}`,
-  `spot@${host}:{PLAIN}${mailPassword}`,
-  `spot@cats.test:{PLAIN}${otherMailPassword}`,
-  "",
-].join("\n")
-const sessionCookie = (payload: string, key = accounts): string => {
-  const signature = createHmac("sha256", key)
+const accounts = new Map([
+  [`spot:${password}`, "gateway,media"],
+  [`spot@${host}:${mailPassword}`, "gateway"],
+  [`spot@cats.test:${otherMailPassword}`, "gateway"],
+  ["llama:grass", "llama"],
+  ["otlp:logs", "otlp"],
+  ["rover:bones", "llama-extra,otlp-extra,gateway-extra"],
+])
+const sessionKey = randomBytes(32).toString("hex")
+const sessionCookie = (payload: string, key = sessionKey): string => {
+  const signature = createHmac("sha256", Buffer.from(key, "hex"))
     .update(`\x00${host}\x00${payload}`)
     .digest("base64")
-  return `__Secure-htpasswd=${signature}.${Buffer.from(payload).toString("base64")}`
+  return `__Secure-gateway=${signature}.${Buffer.from(payload).toString("base64")}`
 }
 const future = Date.now() + 3_600_000
 const validSession = sessionCookie(`spot:${future}`)
 
-const start = async (htpasswd = accounts): Promise<void> => {
-  const credentials = join(dir, "machines/test/etc/local/credentials")
-  await mkdir(credentials, { recursive: true })
-  await writeFile(join(credentials, "gateway.htpasswd"), htpasswd)
-  const secret = execFileSync(
-    "m4",
-    [
-      "--prefix-builtins",
-      "--fatal-warnings",
-      "-DENV_MACHINE=test",
-      resolve("packages/unix/lib/libexec/m4/prelude.m4"),
-      resolve(gateway, "../credentials/gateway.htpasswd.m4.js"),
-    ],
-    { cwd: dir },
+const start = async (key = sessionKey): Promise<void> => {
+  await writeFile(
+    join(dir, "gateway.session.js"),
+    `export default Buffer.from("${key}", "hex")`,
   )
-  await writeFile(join(dir, "gateway.htpasswd.js"), secret)
-  await writeFile(join(dir, "gateway.htpasswd"), htpasswd)
   child = spawn("nginx", ["-p", dir, "-c", "nginx.conf", "-e", "stderr"], {
     stdio: "inherit",
   })
@@ -262,7 +271,7 @@ test("public routes receive no claimed identity or session cookies", async () =>
   const res = await send("/public/dogs", {
     headers: {
       "X-Forwarded-User": "guest",
-      Cookie: `theme=dark; ${validSession}; htpasswd=old`,
+      Cookie: `theme=dark; ${validSession}; gateway=old`,
     },
   })
   equal(res.status, 200)
@@ -288,7 +297,7 @@ test("only the verified identity reaches the backend", async () => {
     headers: {
       Authorization: basic,
       "X-Forwarded-User": "guest",
-      Cookie: "theme=dark; htpasswd=old; __Secure-htpasswd=old; lang=en",
+      Cookie: "theme=dark; gateway=old; __Secure-gateway=old; lang=en",
     },
   })
   equal(res.status, 200)
@@ -352,7 +361,7 @@ test("secure sessions are host bound and excluded from upstream cookies", async 
   equal(res.headers.location, "https://dogs.test/profile")
   const cookie = res.headers["set-cookie"]?.[0]
   ok(cookie)
-  match(cookie, /^__Secure-htpasswd=/)
+  match(cookie, /^__Secure-gateway=/)
   for (const flag of [
     "Secure",
     "HttpOnly",
@@ -368,7 +377,7 @@ test("secure sessions are host bound and excluded from upstream cookies", async 
   equal(valid.body, "spot||")
   const mixed = await send("/private", {
     headers: {
-      Cookie: `__Secure-htpasswd=invalid; theme=dark==; ${headers.Cookie}; lang=en`,
+      Cookie: `__Secure-gateway=invalid; theme=dark==; ${headers.Cookie}; lang=en`,
     },
   })
   equal(mixed.status, 200)
@@ -379,7 +388,7 @@ test("secure sessions are host bound and excluded from upstream cookies", async 
   )
   equal((await send("/private", { headers, secure: false })).status, 401)
 })
-test("sessions survive restarts until the gateway account list changes", async () => {
+test("sessions survive restarts until the signing key changes", async () => {
   const res = await send(login, {
     headers: { Origin: "https://dogs.test" },
     body: form(),
@@ -392,7 +401,7 @@ test("sessions survive restarts until the gateway account list changes", async (
   equal((await probe()).status, 200)
   await stop()
   try {
-    await start(accounts + "rover:{PLAIN}bones\n")
+    await start(randomBytes(32).toString("hex"))
     equal((await probe()).status, 401)
     equal(
       (await send("/private", { headers: { Authorization: basic } })).status,
@@ -403,26 +412,22 @@ test("sessions survive restarts until the gateway account list changes", async (
     await start()
   }
 })
-test("an empty account list leaves public routes available and denies login", async () => {
-  await stop()
-  try {
-    await start("")
-    equal((await send("/public/dogs")).status, 200)
-    const Cookie = sessionCookie(`spot:${Date.now() + 60_000}`, "")
-    equal((await send("/private", { headers: { Cookie } })).status, 401)
-    const res = await send(login, {
-      headers: { Origin: "https://dogs.test" },
-      body: form(),
-    })
-    equal(res.status, 401)
-    equal(res.headers["set-cookie"], undefined)
-    const headers = { Authorization: basic }
-    equal((await send("/private", { headers })).status, 401)
-  } finally {
-    await stop()
-    await start()
-  }
-})
+for (const realm of ["llama", "otlp"]) {
+  test(`${realm} requires its own LDAP group`, async () => {
+    for (const [credentials, groups] of accounts) {
+      const headers = {
+        Authorization: "Basic " + Buffer.from(credentials).toString("base64"),
+        "X-Forwarded-Groups": realm,
+      }
+      const res = await send("/", {
+        hostname: realm + ".test",
+        headers,
+        secure: false,
+      })
+      equal(res.status, groups.split(",").includes(realm) ? 204 : 401, groups)
+    }
+  })
+}
 for (const [redirect, path] of [
   ["/profile?dog=spot&age=3", "/profile?dog=spot&age=3"],
   ["https://dogs.test/home", "/home"],
@@ -453,7 +458,7 @@ test("logout clears both cookies", async () => {
   const cookies = res.headers["set-cookie"] ?? []
   deepEqual(
     cookies.map((value) => value.split("=")[0]),
-    ["htpasswd", "__Secure-htpasswd"],
+    ["gateway", "__Secure-gateway"],
   )
   for (const cookie of cookies) match(cookie, /; Max-Age=0;/)
 })
@@ -474,9 +479,9 @@ test("a current signed session supplies only its verified identity", async () =>
 })
 
 for (const [reason, Cookie] of [
-  ["missing signature separator", "__Secure-htpasswd=invalid"],
-  ["short signature", "__Secure-htpasswd=AA==.AA=="],
-  ["different key", sessionCookie(`spot:${future}`, "old accounts")],
+  ["missing signature separator", "__Secure-gateway=invalid"],
+  ["short signature", "__Secure-gateway=AA==.AA=="],
+  ["different key", sessionCookie(`spot:${future}`, "ab".repeat(32))],
   ["empty payload", sessionCookie("")],
   ["missing separator", sessionCookie("spot")],
   ["missing expiry", sessionCookie("spot:")],
