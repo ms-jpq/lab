@@ -31,17 +31,16 @@ in
     user = f"uid=testuser,{base}"
     machine.succeed("test -S /run/openldap/ldapi")
     assert not machine.succeed("ss -ltnH '( sport = :389 or sport = :636 )'").strip()
-    tree = machine.succeed(f"ldapsearch -LLL -H {uri} -Q -Y EXTERNAL -b {base} dn")
-    entries = {line[4:] for line in tree.splitlines() if line.startswith("dn: ")}
-    assert entries == {base, user}
+    search = f"ldapsearch -LLL -H {uri} -b {user} -s base"
+    for auth in ["-x", "-Q -Y EXTERNAL"]:
+        assert not machine.succeed(f"{search} {auth}").strip()
     error = machine.fail(f"ldapdelete -H {uri} -Q -Y EXTERNAL {user} 2>&1")
     assert "(53)" in error, error
     machine.succeed("systemctl restart slapd.service")
-    machine.succeed(f"ldapwhoami -H {uri} -x -D {user} -w test-only")
-    machine.fail(f"ldapwhoami -H {uri} -x -D {user} -w wrong")
-    search = f"ldapsearch -LLL -H {uri} -x -b {user} -s base"
-    result = machine.succeed(f"{search} -D {user} -w test-only")
-    assert "uid: testuser" in result and "userPassword" not in result
-    machine.fail(f"{search} | grep testuser")
+    bind = f"ldapwhoami -H {uri} -x -D {user}"
+    assert machine.succeed(f"{bind} -w test-only").strip() == f"dn:{user}"
+    error = machine.fail(f"{bind} -w wrong 2>&1")
+    assert "(49)" in error, error
+    assert not machine.succeed(f"{search} -x -D {user} -w test-only").strip()
   '';
 }

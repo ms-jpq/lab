@@ -5,7 +5,7 @@
   nixos = {
     environment = {
       systemPackages = [ pkgs.openldap ];
-      etc."local/openldap/schema".source = "${pkgs.openldap}/etc/schema";
+      etc.schema.source = "${pkgs.openldap}/etc/schema";
     };
     systemd = {
       packages = [ pkgs.openldap ];
