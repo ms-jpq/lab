@@ -4,13 +4,15 @@
 
   nixos = {
     environment = {
-      systemPackages = [ pkgs.openldap ];
       etc.schema.source = "${pkgs.openldap}/etc/schema";
+      systemPackages = [
+        pkgs.openldap
+        (pkgs.writers.writePython3Bin "openldap-auth" {
+          libraries = [ pkgs.python3Packages.python-ldap ];
+        } (builtins.readFile ./lib/libexec/openldap/http-proxy.py))
+      ];
     };
-    systemd = {
-      packages = [ pkgs.openldap ];
-      targets.multi-user.wants = [ "slapd.service" ];
-    };
+    systemd.packages = [ pkgs.openldap ];
     users = {
       groups.openldap = { };
       users.openldap = {

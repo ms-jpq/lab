@@ -1,0 +1,16 @@
+[Unit]
+Wants                = slapd.service
+After                = slapd.service
+
+[Service]
+DynamicUser          = yes
+Group                = nginx
+PrivateNetwork       = yes
+RuntimeDirectory     = openldap-auth
+
+RuntimeDirectoryMode = 0750
+UMask                = 0117
+
+Restart              = on-failure
+ExecSearchPath       = %t/current-system/sw/bin
+ExecStart            = openldap-auth

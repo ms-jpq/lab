@@ -2,7 +2,7 @@
 let
   src = ../../packages/openldap;
   data = "local/openldap/data";
-  base = "dc=home,dc=arpa";
+  base = "dc=arpa";
 in
 {
   name = "openldap-identity";
@@ -10,9 +10,28 @@ in
     { pkgs, ... }:
     {
       imports = [ (import src { inherit pkgs; }).nixos ];
+      services.nginx = {
+        enable = true;
+        commonHttpConfig = builtins.readFile (src + "/etc/local/nginx/http.d/1-openldap.nginx");
+      };
+      systemd.tmpfiles.rules = [ "d /run/local/nginx 0755 nginx nginx -" ];
       environment.etc = {
         "local/openldap/slapd.ldif".source = "${src}/etc/local/openldap/slapd.ldif";
         "${data}/${base}.ldif".source = "${src}/etc/${data}/${base}.ldif";
+        "${data}/${base}/cn=media.ldif".text = ''
+          dn: cn=media
+          objectClass: groupOfNames
+          structuralObjectClass: groupOfNames
+          cn: media
+          member: uid=testuser,${base}
+        '';
+        "${data}/${base}/cn=root.ldif".text = ''
+          dn: cn=root
+          objectClass: groupOfNames
+          structuralObjectClass: groupOfNames
+          cn: root
+          member: uid=other,${base}
+        '';
         "${data}/${base}/uid=testuser.ldif".text = ''
           dn: uid=testuser
           objectClass: account
@@ -22,7 +41,12 @@ in
           userPassword: {SSHA}zvWzX6K/WFImjDvKqLHI099OmZPmdMXX
         '';
       };
-      systemd.packages = [ (pkgs.linkFarm "openldap-units" { lib = src + "/lib"; }) ];
+      systemd = {
+        packages = [ (pkgs.linkFarm "openldap-units" { lib = src + "/lib"; }) ];
+        targets =
+          (import ../../packages/nix/etc/local/nix/libexec/utils.nix { inherit (pkgs) lib; }).systemdTargets
+            (src + "/lib/systemd/system");
+      };
     };
 
   testScript = ''
@@ -46,5 +70,19 @@ in
     error = machine.fail(f"{bind} -w wrong 2>&1")
     assert "(49)" in error, error
     assert not machine.succeed(f"{search} -x -D {user} -w test-only").strip()
+    groups = f"ldapsearch -LLL -H {uri} -x -b {base} -s one"
+    assert not machine.succeed(f"{groups} '(cn=*)'").strip()
+    visible = machine.succeed(f"{groups} -D {user} -w test-only '(cn=*)'").strip()
+    assert visible.splitlines() == [f"dn: cn=media,{base}", "cn: media"], visible
+    machine.wait_for_open_unix_socket("/run/openldap-auth/http.sock")
+    machine.wait_for_open_unix_socket("/run/local/nginx/openldap.sock")
+    curl = "curl -si --unix-socket /run/local/nginx/openldap.sock -H 'X-Forwarded-Groups: root' -H 'X-Forwarded-User: other' http://localhost/"
+    headers = machine.succeed(f"{curl} -u testuser:test-only").lower().splitlines()
+    assert "204" in headers[0], headers
+    assert "x-forwarded-user: testuser" in headers, headers
+    assert "x-forwarded-groups: media" in headers, headers
+    for auth in ["", "-u testuser:", "-u testuser:wrong", "-u other:test-only"]:
+        response = machine.succeed(f"{curl} {auth}").lower()
+        assert "401" in response.splitlines()[0] and "x-forwarded-" not in response, response
   '';
 }

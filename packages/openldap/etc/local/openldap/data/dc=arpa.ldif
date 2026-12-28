@@ -1,4 +1,4 @@
-dn: domainComponent=home
+dn: domainComponent=arpa
 objectClass: domain
 structuralObjectClass: domain
-domainComponent: home
+domainComponent: arpa
