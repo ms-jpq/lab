@@ -97,8 +97,8 @@ before(async () => {
       "--prefix-builtins",
       "--fatal-warnings",
       "-DENV_DOMAIN=example.test",
-      "-DENV_SITES=blog,api.spotify",
-      "-DENV_GATEWAY_ROUTES=llama:dogs.test/llama/*,otlp:llama.*/logs/*,llama:llama.*,otlp:otlp.*,gateway:dogs.test,public:*.x.ENV_DOMAIN/*,public:ENV_DOMAIN/*,m5_for([SUB_DOMAIN], [public:SUB_DOMAIN.ENV_DOMAIN/*,], ENV_SITES)",
+      "-DENV_PUBLIC_SITES=blog,api.spotify",
+      "-DENV_GATEWAY_ROUTES=llama:dogs.test/llama/*,otlp:llama.*/logs/*,llama:llama.*,otlp:otlp.*,gateway:dogs.test,public:s3.*,public:*.x.ENV_DOMAIN/*,public:ENV_DOMAIN/*,m5_for([SUB_DOMAIN], [public:SUB_DOMAIN.ENV_DOMAIN/*,], ENV_PUBLIC_SITES)",
       "packages/unix/lib/libexec/m4/prelude.m4",
       join(gateway, "http.d/0-auth.m4.nginx"),
     ]),
@@ -331,6 +331,7 @@ test("a public-looking path alone grants no access", async () => {
   equal((await send("/public")).status, 401)
 })
 for (const hostname of [
+  "s3.dogs.test",
   "example.test",
   "chat.x.example.test",
   "blog.example.test",
@@ -350,6 +351,10 @@ for (const hostname of [
       })
     equal((await request(basic)).body, "|||theme=dark")
     equal((await request("Bearer app")).body, "||Bearer app|theme=dark")
+    equal(
+      (await request("AWS4-HMAC-SHA256 test")).body,
+      "||AWS4-HMAC-SHA256 test|theme=dark",
+    )
   })
 }
 test("the gateway replaces claimed identity and strips both session cookies", async () => {

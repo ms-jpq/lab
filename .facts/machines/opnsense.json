@@ -1,5 +1,6 @@
 {
   "ENV_DDNS_TYPE": "nat",
+  "ENV_GATEWAY_ROUTES": ["llama:llama.*", "public:s3.*"],
   "ENV_HOST_FORWARD_LIST": [
     "XBOX.enp1s0.opnsense.home.arpa@tcp*3074",
     "XBOX.enp1s0.opnsense.home.arpa@udp*3074"
@@ -61,6 +62,5 @@
     "pfsense.o-udp0.pfsense.home.arpa@m5_assert([SEC_PFSENSE_DOMAIN])"
   ],
   "SEC_OVPN_SERVER_NAME": "SEC_WG_SERVER_NAME",
-  "SEC_PUBLIC_SITES": ["s3.*"],
   "SEC_WG_SERVER_NAME": "SEC_DOMAIN"
 }
