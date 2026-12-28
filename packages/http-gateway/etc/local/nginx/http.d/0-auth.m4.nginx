@@ -1,0 +1,17 @@
+# m4_pushdef([AUTH_GLOB], [m4_patsubst(m4_patsubst(m4_patsubst([$1], [\.], [\\.]), [?], [[$2]]), [\*], [$2*])])
+
+map "$host$uri" $auth_group {
+  # m5_for([ROUTE], [
+  # m4_ifelse(m4_regexp(ROUTE, [^[a-zA-Z0-9_-]+:[a-z0-9_.*?-]+\(/[a-zA-Z0-9_./*?-]*\)?$]), [-1], [m4_errprint([invalid ENV_GATEWAY_ROUTES entry: ]ROUTE)m4_m4exit([1])])
+  # m4_pushdef([GROUP], m4_regexp(ROUTE, [^[^:]+], [\&]))
+  # m4_pushdef([HOST], m4_regexp(ROUTE, [:\([^/]+\)], [\1]))
+  # m4_pushdef([PATH], m4_regexp(ROUTE, [/.*$], [\&]))
+  # m4_pushdef([HOST_RE], [AUTH_GLOB(HOST, [[[^/]]])])
+  # m4_pushdef([PATH_RE], [AUTH_GLOB(m4_ifelse(PATH, [], [/*], PATH), [.])])
+  ~^HOST_RE[]PATH_RE$ GROUP;
+  # m4_popdef([PATH_RE], [HOST_RE], [PATH], [HOST], [GROUP])
+  # ], m5_assert([ENV_GATEWAY_ROUTES]))
+  default             root;
+}
+
+# m4_popdef([AUTH_GLOB])
