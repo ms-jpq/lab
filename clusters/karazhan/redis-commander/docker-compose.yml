@@ -15,9 +15,6 @@ services:
 
   redis:
     image: ghcr.io/valkey-io/valkey:latest
-    labels:
-      kompose.service.nodeport.port: 30001
-      kompose.service.type: nodeport
     command:
       - redis-server
       # - --requirepass

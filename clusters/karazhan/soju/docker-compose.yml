@@ -2,9 +2,6 @@
 services:
   soju:
     image: codeberg.org/emersion/soju:latest
-    labels:
-      kompose.service.nodeport.port: 30002
-      kompose.service.type: nodeport
     ports:
       - 6667
     configs:

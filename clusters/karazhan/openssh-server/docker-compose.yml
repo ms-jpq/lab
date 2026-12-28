@@ -45,9 +45,6 @@ x-k8s:
 services:
   openssh-server:
     image: lscr.io/linuxserver/openssh-server:latest
-    labels:
-      kompose.service.nodeport.port: 30022
-      kompose.service.type: nodeport
     environment:
       PUBLIC_KEY_DIR: /srv
     ports:
