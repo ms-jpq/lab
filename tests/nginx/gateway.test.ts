@@ -137,10 +137,12 @@ before(async () => {
       ssl_certificate_key key;
       map $http_upgrade $connection_upgrade { default upgrade; '' ""; }
       map $http_authorization $groups {
+        "Bearer ${basic.slice(6)}" "gateway,media";
         default "";
         ${Array.from(accounts, ([credentials, groups]) => `"Basic ${Buffer.from(credentials).toString("base64")}" "${groups}";`).join("\n")}
       }
       map $http_authorization $identity {
+        "Bearer ${basic.slice(6)}" "spot";
         default "";
         ${Array.from(accounts.keys(), (credentials) => `"Basic ${Buffer.from(credentials).toString("base64")}" "${credentials.split(":")[0]?.toLowerCase()}";`).join("\n")}
       }
@@ -322,7 +324,7 @@ test("public routes receive no claimed identity or session cookies", async () =>
 })
 for (const [reason, Authorization] of [
   ["missing credentials", "Basic"],
-  ["wrong scheme", "Bearer " + basic.slice(6)],
+  ["invalid token", "Bearer invalid"],
   ["wrong password", "Basic " + Buffer.from("spot:wrong").toString("base64")],
   ["missing password", "Basic " + Buffer.from("spot:").toString("base64")],
 ] as const) {
@@ -335,6 +337,13 @@ for (const [reason, Authorization] of [
     equal(res.headers["set-cookie"], undefined)
   })
 }
+test("LDAP can accept a non-Basic authorization header", async () => {
+  const res = await send("/private", {
+    headers: { Authorization: "Bearer " + basic.slice(6) },
+  })
+  equal(res.status, 200)
+  equal(res.body, "spot|gateway,media||")
+})
 test("only the verified identity reaches the backend", async () => {
   const res = await send("/private", {
     headers: {

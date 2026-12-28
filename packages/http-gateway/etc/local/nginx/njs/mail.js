@@ -1,6 +1,7 @@
 /// <reference path="../../../../../../node_modules/njs-types/ngx_http_js_module.d.ts" />
 
 import { authenticate_password } from "./ldap.js"
+
 // @ts-expect-error
 import domains from "/run/credentials/nginx.service/mail.domain.js"
 
