@@ -1,42 +1,11 @@
 /// <reference path="../../../../../../node_modules/njs-types/ngx_http_js_module.d.ts" />
 
-import { createHmac } from "crypto"
-import { parseUser, partition, timingSafeEqual } from "./utils.js"
+import { cookies, isSecure, signJSON, verifiedJSON } from "./utils.js"
 // @ts-expect-error
-import HMAC_SECRET from "/run/credentials/nginx.service/gateway.htpasswd.js"
+import HMAC_SECRET from "/run/credentials/nginx.service/gateway.session.js"
 
-const hasAccounts = /^[^#:\s][^:\r\n]*:[^:\s]+/m.test(HMAC_SECRET.toString())
-
-const ALGORITHM = "sha256"
-const COOKIE_NAME = "htpasswd"
+const COOKIE_NAME = "gateway"
 const COOKIE_TTL = 60 * 60 * 24 * 7
-
-/** @param {string} header */
-const cookies = function* (header) {
-  for (const part of header.split(";")) {
-    const raw = part.trim()
-    const pair = partition(raw, "=")
-    if (!pair) continue
-    const [name, value] = pair
-    if (name) yield { name: name.trim(), value: value.trim(), raw }
-  }
-  return
-}
-
-/**
- * @param {string} domain
- * @param {Buffer} plain
- */
-const digest = (domain, plain) =>
-  Buffer.from(
-    createHmac(ALGORITHM, HMAC_SECRET)
-      .update(`\x00${domain}\x00`)
-      .update(plain)
-      .digest(),
-  )
-
-/** @param {NginxHTTPRequest} r */
-const isSecure = (r) => (r.variables.scheme ?? "").toLowerCase() !== "http"
 
 /** @param {boolean} secure */
 const cookieName = (secure) =>
@@ -46,50 +15,36 @@ const sessionCookies = new Set([cookieName(true), cookieName(false)])
 
 /**
  * @param {string} domain
- * @param {string} data
- */
-const encodeCookieValue = (domain, data) => {
-  const buf = Buffer.from(data)
-  const sig = digest(domain, buf).toString("base64")
-  const plain = buf.toString("base64")
-  return `${sig}.${plain}`
-}
-
-/**
- * @param {string} domain
  * @param {string} value
  */
-const decodeCookieValue = (domain, value) => {
-  const sigPlain = partition(value, ".")
-  if (!sigPlain) {
+const decodeSession = (domain, value) => {
+  const { user, groups, exp } = verifiedJSON(HMAC_SECRET, domain, value) ?? {}
+  if (!Number.isFinite(exp) || exp <= Date.now()) {
     return undefined
   }
-  const [signature, payload] = sigPlain
-  const sig = Buffer.from(signature, "base64")
-  const plain = Buffer.from(payload, "base64")
-  return timingSafeEqual(sig, digest(domain, plain))
-    ? plain.toString()
-    : undefined
+  if (typeof user !== "string" || !user || !Array.isArray(groups)) {
+    return undefined
+  }
+  return { user, groups }
 }
 
 /** @param {NginxHTTPRequest} r */
 const cookieDomain = (r) => r.variables["optimistic_host"] ?? ""
 
-/** @param {NginxHTTPRequest} r */
-export const cookieUser = (r) => {
-  if (!hasAccounts) {
-    return undefined
-  }
+/**
+ * @param {NginxHTTPRequest} r
+ * @param {string} group
+ */
+export const cookieIdentity = (r, group) => {
   const domain = cookieDomain(r)
   const name = cookieName(isSecure(r))
-  for (const cookie of cookies(r.headersIn["Cookie"] ?? "")) {
-    if (cookie.name !== name) continue
-    const plain = decodeCookieValue(domain, cookie.value)
-    const [username, expiry] = partition(plain ?? "", ":", true) ?? []
-    const exp = Number(expiry)
-    const user = parseUser(username ?? "")
-    if (Number.isFinite(exp) && exp > Date.now() && user !== undefined) {
-      return user
+  for (const { name: key, value } of cookies(r)) {
+    if (key !== name) {
+      continue
+    }
+    const identity = decodeSession(domain, value)
+    if (identity?.groups.includes(group)) {
+      return identity
     }
   }
   return undefined
@@ -97,16 +52,18 @@ export const cookieUser = (r) => {
 
 /**
  * @param {NginxHTTPRequest} r
- * @param {string} user
- * @param {number} ttl
+ * @param {{user:string, groups:string[]} | undefined} identity
  * @param {boolean} [secure]
  */
-const buildCookie = (r, user, ttl, secure = isSecure(r)) => {
+const buildCookie = (r, identity, secure = isSecure(r)) => {
+  const ttl = identity ? COOKIE_TTL : 0
   const domain = cookieDomain(r)
   const exp = Date.now() + ttl * 1000
-  const value = ttl === 0 ? "" : encodeCookieValue(domain, `${user}:${exp}`)
+  const value = identity
+    ? signJSON(HMAC_SECRET, domain, { ...identity, exp })
+    : ""
 
-  const morsels = [
+  return [
     `${cookieName(secure)}=${value}`,
     `Domain=${domain}`,
     `Expires=${new Date(exp).toUTCString()}`,
@@ -115,35 +72,32 @@ const buildCookie = (r, user, ttl, secure = isSecure(r)) => {
     "SameSite=Strict",
     "HttpOnly",
     ...(secure ? ["Secure"] : []),
-  ]
-
-  return morsels.join("; ")
+  ].join("; ")
 }
 
 /**
  * @param {NginxHTTPRequest} r
- * @param {string} user
+ * @param {{user:string, groups:string[]}} identity
  */
-export const setSession = (r, user) => {
-  if (!hasAccounts) {
-    return
-  }
-  r.headersOut["Set-Cookie"] = [buildCookie(r, user, COOKIE_TTL)]
+export const setSession = (r, identity) => {
+  r.headersOut["Set-Cookie"] = [buildCookie(r, identity)]
 }
 
 /** @param {NginxHTTPRequest} r */
 export const clearSession = (r) => {
   r.headersOut["Set-Cookie"] = [
-    buildCookie(r, "", 0, false),
-    buildCookie(r, "", 0, true),
+    buildCookie(r, undefined, false),
+    buildCookie(r, undefined, true),
   ]
 }
 
 /** @param {NginxHTTPRequest} r */
-export const upstreamCookie = (r) => {
+export const filteredCookies = (r) => {
   const forwarded = []
-  for (const { name, raw } of cookies(r.headersIn["Cookie"] ?? "")) {
-    if (!sessionCookies.has(name)) forwarded.push(raw)
+  for (const { name, raw } of cookies(r)) {
+    if (!sessionCookies.has(name)) {
+      forwarded.push(raw)
+    }
   }
   return forwarded.join("; ")
 }

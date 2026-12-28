@@ -4,6 +4,8 @@ import { authenticatePassword } from "./ldap.js"
 // @ts-expect-error
 import domains from "/run/credentials/nginx.service/mail.domain.js"
 
+const LDAP_GROUP = "email"
+
 const defaultDomain = (() => {
   const [firstDomain] = domains.split(",")
   return firstDomain || "localhost"
@@ -67,7 +69,7 @@ export default {
     }
 
     const identity = await authenticatePassword(r, user, password)
-    if (!identity?.groups.includes("email")) {
+    if (!identity?.groups.includes(LDAP_GROUP)) {
       return deny(r)
     }
 

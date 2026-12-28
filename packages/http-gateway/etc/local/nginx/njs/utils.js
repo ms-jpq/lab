@@ -137,7 +137,7 @@ export const signJSON = (key, context, data) => {
  * @param {string} context
  * @param {string} value
  */
-export const verifyJSON = (key, context, value) => {
+export const verifiedJSON = (key, context, value) => {
   const parts = partition(value, ".")
   if (!parts) {
     return undefined
