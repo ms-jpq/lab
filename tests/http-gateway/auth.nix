@@ -52,6 +52,19 @@ in
             add_header X-Authorization $http_authorization;
             return 204;
           }
+          server {
+            listen unix:/run/local/nginx/mtls/console.freenas.enp1s0.pfsense.home.arpa.sock;
+            location /media/ {
+              add_header Set-Cookie "app=spot; Path=/media/";
+              return 200 "$request_uri";
+            }
+            location /bt/ {
+              add_header Set-Cookie "app=spot; Path=/";
+              return 200 "$request_uri";
+            }
+          }
+          include ${../../machines/pfsense/etc/local/nginx/http.d/1-bt.nginx};
+          include ${../../machines/pfsense/etc/local/nginx/http.d/1-media.nginx};
           include ${../../machines/opnsense/etc/local/nginx/http.d/1-llama.nginx};
           include ${../../machines/pfsense/etc/local/nginx/http.d/1-otlp.nginx};
         '';
@@ -69,6 +82,13 @@ in
 
     curl = "curl -sS --unix-socket /run/local/nginx/frontend.sock"
     probe = curl + " -o /dev/null -w '%{http_code}:%header{x-forwarded-user}:%header{x-forwarded-groups}'"
+    with subtest("FreeNAS apps serve their hostname root"):
+        backend = "curl -fsS --unix-socket /run/local/nginx/gateway-https.sock"
+        for app in ["bt", "media"]:
+            for path in ["/", "/dogs/spot?format=json"]:
+                response = machine.succeed(f"{backend} -w '|%header{{set-cookie}}' http://{app}.dogs.test{path}")
+                assert response == f"/{app}{path}|app=spot; Path=/", response
+
     services = {"gateway": "spot", "llama": "llama", "otlp": "otlp"}
     for service, user in services.items():
         with subtest(f"{service} requires its own group"):

@@ -12,10 +12,6 @@ run "nginx-gateway"
     ../../packages/openldap/etc/local/nginx/include/openldap.nginx
     ../../packages/http-gateway/etc/local/nginx
     ../../packages/http-gateway/etc/local/credentials/gateway.session.m4.js
-    ../../machines/opnsense/etc/local/nginx/http.d/1-llama.nginx
-    ../../machines/pfsense/etc/local/nginx/http.d/1-bt.nginx
-    ../../machines/pfsense/etc/local/nginx/http.d/1-media.nginx
-    ../../machines/pfsense/etc/local/nginx/http.d/1-otlp.nginx
     ../../packages/mail/etc/local/nginx
     ../../packages/mail/etc/local/credentials/mail.domain.m4.js
     ../../packages/mail/etc/local/credentials/mail.m4.domain
