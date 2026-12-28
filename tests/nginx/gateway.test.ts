@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from "node:fs"
 import { mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises"
 import { type IncomingHttpHeaders, request as http } from "node:http"
 import { request as https } from "node:https"
+import { env } from "node:process"
 import { tmpdir } from "node:os"
 import { connect } from "node:net"
 import { join, resolve } from "node:path"
@@ -90,16 +91,10 @@ before(async () => {
       )
     ok(!/^\s*listen\s+(?!unix:)\S/m.test(source), "expected private sockets")
     await writeFile(join(dir, file), source)
-    if (file === "njs/gateway.nginx") {
-      await writeFile(
-        join(dir, "njs/alternate.nginx"),
-        source.replaceAll(
-          /set\s+\$auth_group gateway;/g,
-          "set $auth_group llama;",
-        ),
-      )
-    }
   }
+  const { AUTH_MAP } = env
+  ok(AUTH_MAP)
+  await writeFile(join(dir, "http.d/0-auth.nginx"), readFileSync(AUTH_MAP))
   await writeFile(
     join(dir, "nginx.conf"),
     `
@@ -171,10 +166,6 @@ before(async () => {
         location / { return 204; }
       }
       include http.d/*.nginx;
-      server {
-        listen unix:${dir}/alternate ssl;
-        include njs/alternate.nginx;
-      }
       server {
         listen unix:${dir}/gateway-https.sock default_server;
         if ($uri = /backend-denied) { return 401 "backend denied"; }
@@ -479,32 +470,42 @@ test("secure sessions are host bound and excluded from upstream cookies", async 
   )
   equal((await send("/private", { headers, secure: false })).status, 401)
 })
-test("the configured group governs login and sessions", async () => {
-  const socket = "alternate"
-  equal((await send("/public/dogs", { socket })).status, 401)
-  equal(
-    (await send("/private", { socket, headers: { Cookie: validSession } }))
-      .status,
-    401,
-  )
-  const headers = { Origin: "https://dogs.test" }
-  equal((await send(login, { socket, headers, body: form() })).status, 401)
+test("login issues a session before the destination checks membership", async () => {
   const res = await send(login, {
-    socket,
-    headers,
+    headers: { Origin: "https://dogs.test" },
     body: new URLSearchParams({
       username: "llama",
       password: "grass",
+      redirect: "/llama/chat",
     }).toString(),
   })
   equal(res.status, 303)
+  equal(res.headers.location, "https://dogs.test/llama/chat")
   const Cookie = res.headers["set-cookie"]?.[0]?.split(";")[0]
   ok(Cookie)
-  equal(
-    (await send("/private", { socket, headers: { Cookie } })).body,
-    "llama|llama||",
-  )
+  const headers = { Cookie, Accept: "text/html" }
+  equal((await send("/llama/chat", { headers })).body, "llama|llama||")
+  const denied = await send("/private", { headers })
+  equal(denied.status, 403)
+  equal(denied.headers["www-authenticate"], undefined)
 })
+
+for (const [hostname, path, group] of [
+  ["dogs.test", "/llama/chat", "llama"],
+  ["dogs.test", "/llama", "gateway"],
+  ["dogs.test", "/Llama/chat", "gateway"],
+  ["dogsXtest", "/llama/chat", "gateway"],
+  ["dogs.test", "/private?next=/llama/chat", "gateway"],
+  ["llama.dogs.test", "/logs/stream", "otlp"],
+  ["llama.dogs.test", "/chat", "llama"],
+  ["otlp.dogs.test", "/v1/logs", "otlp"],
+] as const) {
+  test(`group for ${hostname}${path} is ${group}`, async () => {
+    const res = await send(path, { hostname, secure: false })
+    equal(res.status, 401)
+    equal(res.headers["www-authenticate"], `Basic realm="${group}"`)
+  })
+}
 
 test("login uses the username returned by LDAP", async () => {
   const res = await send(login, {
@@ -549,48 +550,48 @@ test("the gateway protects formerly public service paths", async () => {
     headers: { Authorization: "Bearer app", Cookie: "theme=dark" },
   })
   equal(res.status, 401)
-  equal(res.headers["www-authenticate"], 'Basic realm="gateway"')
+  equal(res.headers["www-authenticate"], 'Basic realm="llama"')
   equal(res.headers["x-received-groups"], undefined)
 })
 
 for (const service of ["llama", "otlp"]) {
-  test(`${service} accepts a gateway session`, async () => {
+  test(`${service} accepts a session with its group`, async () => {
     const hostname = service + ".test"
-    const Cookie = sessionCookie({}, sessionKey, hostname)
+    const Cookie = sessionCookie({ groups: [service] }, sessionKey, hostname)
     const res = await send("/", {
       hostname,
       headers: { Cookie },
     })
     equal(res.status, 204)
-    equal(res.headers["x-received-groups"], "gateway,media")
+    equal(res.headers["x-received-groups"], service)
     equal(res.headers["x-received-cookie"], undefined)
   })
   test(`${service} preserves the upstream challenge`, async () => {
+    const hostname = service + ".test"
     const res = await send("/backend-denied", {
-      hostname: service + ".test",
-      headers: { Authorization: basic },
+      hostname,
+      headers: {
+        Cookie: sessionCookie({ groups: [service] }, sessionKey, hostname),
+      },
     })
     equal(res.status, 401)
     equal(res.headers["www-authenticate"], 'Bearer realm="app"')
     equal(res.body, "backend denied")
   })
-  test(`${service} requires the gateway LDAP group`, async () => {
+  test(`${service} requires its own LDAP group`, async () => {
     for (const [credentials, groups] of accounts) {
       const headers = {
         Authorization: "Basic " + Buffer.from(credentials).toString("base64"),
         Cookie: "theme=dark",
-        "X-Forwarded-Groups": "gateway",
+        "X-Forwarded-Groups": service,
       }
       const res = await send("/", {
         hostname: service + ".test",
         headers,
       })
-      const allowed = groups.split(",").includes("gateway")
-      equal(res.status, allowed ? 204 : 401, groups)
-      equal(
-        res.headers["www-authenticate"],
-        allowed ? undefined : 'Basic realm="gateway"',
-      )
+      const allowed = groups.split(",").includes(service)
+      equal(res.status, allowed ? 204 : 403, groups)
+      equal(res.headers["www-authenticate"], undefined)
       equal(res.headers["x-received-authorization"], undefined)
       equal(
         res.headers["x-received-cookie"],
@@ -705,7 +706,6 @@ for (const [reason, Cookie] of [
   ["legacy session", signedCookie(`spot:gateway,media:${future}`)],
   ["malformed JSON", signedCookie("{")],
   ["null payload", signedCookie("null")],
-  ["missing gateway group", sessionCookie({ groups: ["media", "root"] })],
   ["string groups", sessionCookie({ groups: "gateway" })],
   [
     "tampered groups",

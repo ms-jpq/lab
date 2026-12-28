@@ -4,6 +4,27 @@
   package,
   ...
 }:
+let
+  authMap = pkgs.writeText "auth-map.nginx" (
+    import ../../packages/http-gateway/auth-map.nix {
+      inherit (pkgs) lib;
+      machines = [
+        "opnsense"
+        "pfsense"
+      ];
+      rules = [
+        {
+          glob = "dogs.test/llama/*";
+          group = "llama";
+        }
+        {
+          glob = "llama.*/logs/*";
+          group = "otlp";
+        }
+      ];
+    }
+  );
+in
 run "nginx-gateway"
   [ pkgs.nodejs pkgs.openssl pkgs.gnum4 (package ../../packages/nginx).nixos.services.nginx.package ]
   [
@@ -22,5 +43,5 @@ run "nginx-gateway"
     ./gateway.test.ts
   ]
   ''
-    node --test tests/nginx/*.test.ts
+    AUTH_MAP=${authMap} node --test tests/nginx/*.test.ts
   ''

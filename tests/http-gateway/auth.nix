@@ -7,7 +7,7 @@ in
   name = "http-gateway-auth";
 
   nodes.machine =
-    { ... }:
+    { lib, ... }:
     {
       imports = [
         (package ../../packages/nginx).nixos
@@ -30,6 +30,13 @@ in
       services.nginx = {
         validateConfigFile = false;
         commonHttpConfig = ''
+          ${import ../../packages/http-gateway/auth-map.nix {
+            inherit lib;
+            machines = [
+              "opnsense"
+              "pfsense"
+            ];
+          }}
           include ${nginx}/http.d/0-js.nginx;
           include ${nginx}/http.d/0-optimistic-host.nginx;
           server {
@@ -63,35 +70,36 @@ in
 
     curl = "curl -sS --unix-socket /run/local/nginx/frontend.sock"
     probe = curl + " -o /dev/null -w '%{http_code}:%header{x-forwarded-user}:%header{x-forwarded-groups}'"
-    services = ["gateway", "llama", "otlp"]
-    for service in services:
-        with subtest(f"{service} requires gateway membership"):
+    services = {"gateway": "spot", "llama": "llama", "otlp": "otlp"}
+    for service, user in services.items():
+        with subtest(f"{service} requires its own group"):
             site = f"http://{service}.dogs.test"
-            for user in ["llama", "otlp", "ungrouped"]:
-                actual = machine.succeed(f"{probe} -u {user}:test-only {site}/")
-                assert actual == "401::", (service, user, actual)
+            for account in services.values():
+                actual = machine.succeed(f"{probe} -u {account}:test-only {site}/")
+                expected = f"204:{account}:{service}" if account == user else "403::"
+                assert actual == expected, (service, account, actual)
             challenge = machine.succeed(f"{curl} -o /dev/null -w '%header{{www-authenticate}}' {site}/")
-            assert challenge == 'Basic realm="gateway"', challenge
+            assert challenge == f'Basic realm="{service}"', challenge
             browser = f"{curl} -H 'Accept: text/html' -H 'Origin: {site}' -c /tmp/session"
             page = machine.succeed(f"{browser} -i {site}/fetch?dog=spot")
             assert "401" in page and "www-authenticate:" not in page.lower(), page
             assert 'action="/_gateway/welcome"' in page and 'value="/fetch?dog=spot"' in page, page
-            login = f"{browser} -d 'username=spot&password=test-only&redirect=/fetch?dog=spot'"
+            login = f"{browser} -d 'username={user}&password=test-only&redirect=/fetch?dog=spot'"
             status = machine.succeed(f"{login} -o /dev/null -w '%{{http_code}}:%header{{location}}' {site}/_gateway/welcome")
             assert status in ("303:/fetch?dog=spot", f"303:{site}/fetch?dog=spot"), status
             headers = curl + " -o /dev/null -w '%{http_code}:%header{x-cookie}:%header{x-authorization}'"
             cookies = "dog=spot; gateway=invalid; __Secure-gateway=invalid; toy=ball"
-            basic = machine.succeed(f"{headers} -u spot:test-only -H 'Cookie: {cookies}' {site}/")
+            basic = machine.succeed(f"{headers} -u {user}:test-only -H 'Cookie: {cookies}' {site}/")
             assert basic == "204:dog=spot; toy=ball:", basic
             session = f"{headers} -b /tmp/session -b dog=spot"
             bearer = machine.succeed(f"{session} -H 'Authorization: Bearer app' {site}/")
             assert bearer == "204:dog=spot:Bearer app", bearer
-            basic = machine.succeed(f"{session} -u spot:wrong {site}/")
+            basic = machine.succeed(f"{session} -u {user}:wrong {site}/")
             assert basic == "204:dog=spot:", basic
             for target in services:
                 url = f"http://{target}.dogs.test/fetch"
                 actual = machine.succeed(f"{probe} -b /tmp/session {url}")
-                assert actual == "204:spot:gateway", (target, actual)
+                assert actual == (f"204:{user}:{service}" if target == service else "403::"), (target, actual)
             machine.succeed(f"{browser} -b /tmp/session -o /dev/null {site}/_gateway/die")
             assert machine.succeed(f"{probe} -b /tmp/session {site}/") == "401::"
 

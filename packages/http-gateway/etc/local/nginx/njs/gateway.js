@@ -35,11 +35,8 @@ const login_or_401 = async (
   return r.return(401, rendered)
 }
 
-/**
- * @param {NginxHTTPRequest} r
- * @param {string} group
- */
-const login = async (r, group) => {
+/** @param {NginxHTTPRequest} r */
+const login = async (r) => {
   const origin = same_origin(r)
   if (!origin) {
     return r.return(403)
@@ -53,7 +50,7 @@ const login = async (r, group) => {
     user,
     string_or_empty(password),
   )
-  if (!identity?.groups.includes(group)) {
+  if (!identity) {
     return login_or_401(r, path, user)
   }
 
@@ -62,25 +59,26 @@ const login = async (r, group) => {
 }
 
 /** @param {NginxHTTPRequest} r */
-const access = async (r) => {
-  if (r.uri === "/_gateway/die") {
-    clear_session(r)
-    return r.return(307, "/")
-  }
+const logout = (r) => {
+  clear_session(r)
+  return r.return(307, "/")
+}
 
+/** @param {NginxHTTPRequest} r */
+const authorize = async (r) => {
   const { auth_group: group = "" } = r.variables
-  if (r.uri === "/_gateway/welcome") {
-    return login(r, group)
-  }
-
   const { Authorization: header = "" } = r.headersIn
   const basic = /^\s*Basic(?:\s|$)/i.test(header)
-  const { session, forwarded } = request_cookies(r, group)
+  const { sessions, forwarded } = request_cookies(r)
+  const session = sessions.find(({ groups }) => groups.includes(group))
   const identity =
     session ?? (basic ? await authenticate(r, header) : undefined)
 
-  if (!identity?.groups.includes(group)) {
-    return login_or_401(r)
+  if (!identity) {
+    return sessions.length ? r.return(403) : login_or_401(r)
+  }
+  if (!group || !identity.groups.includes(group)) {
+    return r.return(403)
   }
 
   r.variables["gateway_filtered_authorization"] = basic ? "" : header
@@ -89,4 +87,16 @@ const access = async (r) => {
   r.variables["gateway_verified_groups"] = identity.groups.join(",")
 }
 
-export default { access }
+export default {
+  /** @param {NginxHTTPRequest} r */
+  access: (r) => {
+    switch (r.uri) {
+      case "/_gateway/welcome":
+        return login(r)
+      case "/_gateway/die":
+        return logout(r)
+      default:
+        return authorize(r)
+    }
+  },
+}
