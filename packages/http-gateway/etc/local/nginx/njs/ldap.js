@@ -4,22 +4,22 @@ import { parseIdentity } from "./utils.js"
 
 /**
  * @param {NginxHTTPRequest} r
- * @param {string} authorization
- * @param {string} group
+ * @param {string} auth_header
  */
-export const authenticate = async (r, authorization, group = "gateway") => {
-  r.variables["gateway_authz"] = authorization
-  const { status, headersOut } = await r.subrequest("/_gateway/ldap", {
+export const authenticate = async (r, auth_header) => {
+  r.variables["gateway_authz"] = auth_header
+
+  const {
+    status,
+    headersOut: { "X-Forwarded-User": user, "X-Forwarded-Groups": groups },
+  } = await r.subrequest("/_gateway/ldap", {
     method: "GET",
   })
+
   if (status !== 204) {
     return undefined
   }
-  return parseIdentity(
-    headersOut["X-Forwarded-User"],
-    headersOut["X-Forwarded-Groups"],
-    group,
-  )
+  return parseIdentity(user, groups)
 }
 
 /**

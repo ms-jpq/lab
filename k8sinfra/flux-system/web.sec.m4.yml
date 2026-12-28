@@ -7,7 +7,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: flux.m5_literal([SEC_DOMAIN])
+    - host: flux.m5_assert([SEC_DOMAIN])
       http:
         paths:
           - path: /

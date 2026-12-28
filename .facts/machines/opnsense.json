@@ -31,7 +31,7 @@
     "roku.enp1s0.opnsense"
   ],
   "ENV_MTLS_CLIENTS": [
-    "console.droplet.o-udp0.droplet.home.arpa@m5_literal([ENV_DROPLET_DOMAIN])",
+    "console.droplet.o-udp0.droplet.home.arpa@m5_assert([ENV_DROPLET_DOMAIN])",
     "console.esxi.enp1s0.opnsense.home.arpa@esxi.enp1s0.opnsense.home.arpa",
     "console.orthanc.enp1s0.opnsense.home.arpa@orthanc.enp1s0.opnsense.home.arpa",
     "console.roku.enp1s0.opnsense.home.arpa@roku.enp1s0.opnsense.home.arpa",
@@ -57,8 +57,8 @@
     "m5_for([SITE], [SITE=_gateway.home.arpa,], SEC_CERTBOT_SITES)"
   ],
   "SEC_OPENVPN_REMOTES": [
-    "droplet.o-udp0.droplet.home.arpa@m5_literal([ENV_DROPLET_DOMAIN])",
-    "pfsense.o-udp0.pfsense.home.arpa@m5_literal([SEC_PFSENSE_DOMAIN])"
+    "droplet.o-udp0.droplet.home.arpa@m5_assert([ENV_DROPLET_DOMAIN])",
+    "pfsense.o-udp0.pfsense.home.arpa@m5_assert([SEC_PFSENSE_DOMAIN])"
   ],
   "SEC_OVPN_SERVER_NAME": "SEC_WG_SERVER_NAME",
   "SEC_PUBLIC_SITES": ["llama.*", "s3.*"],

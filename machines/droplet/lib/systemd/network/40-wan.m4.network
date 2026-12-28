@@ -1,16 +1,16 @@
 [[Match]]
-Name          = m5_literal([ENV_WAN_IF])
+Name          = m5_assert([ENV_WAN_IF])
 
 [[Network]]
 DHCP          = ipv4
 
 # TODO: OVH lmao
 [[Address]]
-Address       = m5_literal([ENV_WAN_IPV6_ADDR])
+Address       = m5_assert([ENV_WAN_IPV6_ADDR])
 
 [[Route]]
 Destination   = ::/0
-Gateway       = m5_literal([ENV_WAN_IPV6_GATEWAY])
+Gateway       = m5_assert([ENV_WAN_IPV6_GATEWAY])
 GatewayOnLink = yes
 
 

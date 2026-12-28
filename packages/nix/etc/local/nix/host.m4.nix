@@ -1,1 +1,1 @@
-"m5_literal([ENV_MACHINE])"
+"m5_assert([ENV_MACHINE])"

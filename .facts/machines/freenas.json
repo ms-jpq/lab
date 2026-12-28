@@ -32,8 +32,8 @@
   "ENV_ZFS_SCRUB_WEEKLY": ["black", "red"],
   "ENV_ZFS_TRIM_WEEKLY": ["black"],
   "SEC_OPENVPN_REMOTES": [
-    "droplet.o-udp0.droplet.home.arpa@m5_literal([ENV_DROPLET_DOMAIN])",
-    "opnsense.o-udp0.opnsense.home.arpa@m5_literal([SEC_OPNSENSE_DOMAIN])"
+    "droplet.o-udp0.droplet.home.arpa@m5_assert([ENV_DROPLET_DOMAIN])",
+    "opnsense.o-udp0.opnsense.home.arpa@m5_assert([SEC_OPNSENSE_DOMAIN])"
   ],
   "SEC_WG_SERVER_NAME": "SEC_DOMAIN"
 }

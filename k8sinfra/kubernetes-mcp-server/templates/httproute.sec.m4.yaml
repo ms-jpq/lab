@@ -9,7 +9,7 @@ spec:
     - name: traefik-gateway
       namespace: traefik
   hostnames:
-    - k8s.mcp.m5_literal([SEC_DOMAIN])
+    - k8s.mcp.m5_assert([SEC_DOMAIN])
   rules:
     - backendRefs:
         - name: *service

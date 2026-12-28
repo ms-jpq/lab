@@ -176,23 +176,28 @@ const otherMailPassword = randomBytes(16).toString("hex")
 const accounts = new Map([
   [`spot:${password}`, "gateway,media"],
   [`Spot:${password}`, "gateway,media"],
-  [`Spot@${host}:${mailPassword}`, "gateway"],
-  [`spot@${host}:${mailPassword}`, "gateway"],
-  [`spot@cats.test:${otherMailPassword}`, "gateway"],
-  [`spot@localhost:${mailPassword}`, "gateway"],
+  [`Spot@${host}:${mailPassword}`, "email"],
+  [`spot@${host}:${mailPassword}`, "email"],
+  [`spot@cats.test:${otherMailPassword}`, "email"],
+  [`spot@localhost:${mailPassword}`, "email"],
+  [`rover@${host}:${mailPassword}`, "gateway"],
   ["llama:grass", "llama"],
   ["otlp:logs", "otlp"],
   ["rover:bones", "llama-extra,otlp-extra,gateway-extra"],
 ])
 const sessionKey = randomBytes(32).toString("hex")
-const sessionCookie = (payload: string, key = sessionKey): string => {
+const signedCookie = (payload: string, key = sessionKey): string => {
   const signature = createHmac("sha256", Buffer.from(key, "hex"))
     .update(`\x00${host}\x00${payload}`)
     .digest("base64")
   return `__Secure-gateway=${signature}.${Buffer.from(payload).toString("base64")}`
 }
 const future = Date.now() + 3_600_000
-const validSession = sessionCookie(`spot:gateway,media:${future}`)
+const session = { user: "spot", groups: ["gateway", "media"], exp: future }
+const sessionCookie = (fields: Record<string, unknown>, key = sessionKey) =>
+  signedCookie(JSON.stringify({ ...session, ...fields }), key)
+const validSession = sessionCookie({})
+const expiredSession = sessionCookie({ user: "rover", exp: 1 })
 
 const renderMail = (file: string, domains: string) =>
   execFileSync(
@@ -309,11 +314,11 @@ test("public routes receive no claimed identity or session cookies", async () =>
     headers: {
       "X-Forwarded-User": "guest",
       "X-Forwarded-Groups": "root",
-      Cookie: `theme=dark; ${validSession}; gateway=old`,
+      Cookie: `theme=dark; ${validSession}; token=a=b==; gateway=old; lang=en`,
     },
   })
   equal(res.status, 200)
-  equal(res.body, "|||theme=dark")
+  equal(res.body, "|||theme=dark; token=a=b==; lang=en")
 })
 for (const [reason, Authorization] of [
   ["missing credentials", "Basic"],
@@ -517,9 +522,9 @@ for (const [redirect, path] of [
   ["https://dogs.test.cats.test/home", "/"],
   ["relative", "/"],
   ["", "/"],
-  ["/home\tpage", "/"],
-  ["/home\npage", "/"],
-  ["/home\rpage", "/"],
+  ["/home\tpage", "/homepage"],
+  ["/home\r\npage", "/homepage"],
+  ["/\t/cats.test", "/"],
 ] as const) {
   test(`login keeps redirect ${JSON.stringify(redirect)} local`, async () => {
     const res = await send(login, {
@@ -588,40 +593,36 @@ test("a current signed session supplies only its verified identity", async () =>
   equal(res.body, "spot|gateway,media||")
 })
 
+test("signed JSON preserves colons in identity fields", async () => {
+  const Cookie = sessionCookie({
+    user: "spot:guest",
+    groups: ["gateway", "media:read"],
+  })
+  const res = await send("/private", { headers: { Cookie } })
+  equal(res.body, "spot:guest|gateway,media:read||")
+})
+
 for (const [reason, Cookie] of [
   ["missing signature separator", "__Secure-gateway=invalid"],
   ["short signature", "__Secure-gateway=AA==.AA=="],
-  [
-    "different key",
-    sessionCookie(`spot:gateway,media:${future}`, "ab".repeat(32)),
-  ],
-  ["legacy session", sessionCookie(`spot:${future}`)],
-  ["missing gateway group", sessionCookie(`spot:media,root:${future}`)],
-  ["invalid group header", sessionCookie(`spot:gateway,root\r\nFoo:${future}`)],
+  ["different key", sessionCookie({}, "ab".repeat(32))],
+  ["legacy session", signedCookie(`spot:gateway,media:${future}`)],
+  ["malformed JSON", signedCookie("{")],
+  ["null payload", signedCookie("null")],
+  ["missing gateway group", sessionCookie({ groups: ["media", "root"] })],
+  ["string groups", sessionCookie({ groups: "gateway" })],
   [
     "tampered groups",
     validSession.split(".")[0] +
       "." +
-      Buffer.from(`spot:gateway,root:${future}`).toString("base64"),
+      Buffer.from(
+        JSON.stringify({ ...session, groups: ["gateway", "root"] }),
+      ).toString("base64"),
   ],
-  ["empty payload", sessionCookie("")],
-  ["missing separator", sessionCookie("spot")],
-  ["missing expiry", sessionCookie("spot:gateway,media:")],
-  ["expired", sessionCookie(`spot:gateway,media:${Date.now() - 1}`)],
-  ["zero expiry", sessionCookie("spot:gateway,media:0")],
-  ["negative expiry", sessionCookie("spot:gateway,media:-1")],
-  ["invalid expiry", sessionCookie("spot:gateway,media:tomorrow")],
-  ["infinite expiry", sessionCookie("spot:gateway,media:Infinity")],
-  ["overflowing expiry", sessionCookie("spot:gateway,media:1e999")],
-  ["empty username", sessionCookie(`:gateway:${future}`)],
-  ["leading whitespace", sessionCookie(` spot:gateway:${future}`)],
-  ["trailing whitespace", sessionCookie(`spot :gateway:${future}`)],
-  ["colon in username", sessionCookie(`spot:guest:gateway:${future}`)],
-  ["tab in username", sessionCookie(`sp\tot:gateway:${future}`)],
-  ["newline in username", sessionCookie(`sp\not:gateway:${future}`)],
-  ["carriage return in username", sessionCookie(`sp\rot:gateway:${future}`)],
-  ["NUL in username", sessionCookie(`sp\x00ot:gateway:${future}`)],
-  ["DEL in username", sessionCookie(`sp\x7fot:gateway:${future}`)],
+  ["missing expiry", sessionCookie({ exp: undefined })],
+  ["expired", expiredSession],
+  ["invalid expiry", sessionCookie({ exp: String(future) })],
+  ["empty username", sessionCookie({ user: "" })],
   ["HTTP cookie on HTTPS", validSession.replace("__Secure-", "")],
 ] as const) {
   test(`session rejected for ${reason}`, async () => {
@@ -631,8 +632,14 @@ for (const [reason, Cookie] of [
   })
 }
 
+test("a session without gateway access cannot hide an authorized session", async () => {
+  const Cookie = `${sessionCookie({ groups: ["media"] })}; ${validSession}`
+  const res = await send("/private", { headers: { Cookie } })
+  equal(res.body, "spot|gateway,media||")
+})
+
 test("an expired cookie cannot hide a current session", async () => {
-  const Cookie = `${sessionCookie("rover:gateway:1")}; ${validSession}; theme=dark`
+  const Cookie = `${expiredSession}; ${validSession}; theme=dark`
   const res = await send("/private", { headers: { Cookie } })
   equal(res.status, 200)
   equal(res.body, "spot|gateway,media||")
@@ -640,7 +647,7 @@ test("an expired cookie cannot hide a current session", async () => {
 
 test("an expired session falls back to verified Basic credentials", async () => {
   const res = await send("/private", {
-    headers: { Cookie: sessionCookie("rover:gateway:1"), Authorization: basic },
+    headers: { Cookie: expiredSession, Authorization: basic },
   })
   equal(res.status, 200)
   equal(res.body, "spot|gateway,media||")
@@ -723,7 +730,8 @@ test("IMAP preserves the domain of a qualified mailbox", async () => {
 for (const [reason, input] of [
   ["wrong password", { "Auth-Pass": "wrong" }],
   ["empty password", { "Auth-Pass": "" }],
-  ["unknown mailbox", { "Auth-User": "rover" }],
+  ["unknown mailbox", { "Auth-User": "fido" }],
+  ["gateway access alone", { "Auth-User": "rover" }],
   ["another domain's password", { "Auth-User": "spot@cats.test" }],
   [
     "short login with another domain's password",

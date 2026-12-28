@@ -4,7 +4,7 @@ version: 1.3.9
 
 mcpSettings:
   allowedDomains:
-    - "*.m5_literal([SEC_DOMAIN])"
+    - "*.m5_assert([SEC_DOMAIN])"
     - "*.svc.cluster.home.arpa"
 
 mcpServers:

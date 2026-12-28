@@ -33,8 +33,8 @@
     "m5_for([MACH], [MACH.SEC_TLD=_gateway.home.arpa,], ENV_MACHINES)"
   ],
   "SEC_OPENVPN_REMOTES": [
-    "opnsense.o-udp0.opnsense.home.arpa@m5_literal([SEC_OPNSENSE_DOMAIN])",
-    "droplet.o-udp0.droplet.home.arpa@m5_literal([ENV_DROPLET_DOMAIN])"
+    "opnsense.o-udp0.opnsense.home.arpa@m5_assert([SEC_OPNSENSE_DOMAIN])",
+    "droplet.o-udp0.droplet.home.arpa@m5_assert([ENV_DROPLET_DOMAIN])"
   ],
   "SEC_OVPN_SERVER_NAME": "SEC_WG_SERVER_NAME",
   "SEC_PUBLIC_SITES": ["otlp.*", "s3.*"],

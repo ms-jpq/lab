@@ -1,5 +1,5 @@
 # m5_for([MACH], [
-# m4_pushdef([SOCKET], m4_ifelse(MACH.home.arpa, m5_literal([ENV_INTERNAL_FQDN]), [console.sock], [mtls/console.MACH.home.arpa.sock]))
+# m4_pushdef([SOCKET], m4_ifelse(MACH.home.arpa, m5_assert([ENV_INTERNAL_FQDN]), [console.sock], [mtls/console.MACH.home.arpa.sock]))
 server {
   server_name       MACH.*;
   listen            unix:/run/local/nginx/gateway-https.sock;

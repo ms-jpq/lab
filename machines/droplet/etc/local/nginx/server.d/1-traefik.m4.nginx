@@ -1,5 +1,5 @@
 set $traefik_dashboard
-  http://traefik.traefik.svc.m5_literal([ENV_K8S_CLUSTER]).home.arpa:8080;
+  http://traefik.traefik.svc.m5_assert([ENV_K8S_CLUSTER]).home.arpa:8080;
 
 location /api {
   proxy_pass $traefik_dashboard;

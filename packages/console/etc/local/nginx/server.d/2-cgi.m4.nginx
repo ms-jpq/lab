@@ -13,4 +13,4 @@ location = /cgi/SCRIPT/ {
   gzip                      off;
   proxy_pass                http://unix:/run/local/cgi/SCRIPT.sock:/;
 }
-# ], m5_esyscmd([find -H packages machines/]m5_literal([ENV_MACHINE])[ -path '*/etc/local/cgi/bin/*' -type f -executable -printf '%f\n' | sort | tr -- '\n' ,]))
+# ], m5_esyscmd([find -H packages machines/]m5_assert([ENV_MACHINE])[ -path '*/etc/local/cgi/bin/*' -type f -executable -printf '%f\n' | sort | tr -- '\n' ,]))

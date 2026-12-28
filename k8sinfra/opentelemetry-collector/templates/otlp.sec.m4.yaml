@@ -5,6 +5,6 @@ metadata:
   name: otlp
   namespace: "{{ .Release.Namespace }}"
 stringData:
-  OTLP_ENDPOINT: m5_literal([SEC_OTLP_ENDPOINT])
+  OTLP_ENDPOINT: m5_assert([SEC_OTLP_ENDPOINT])
   OTLP_AUTHORIZATION: >-
-    Basic {{ `otlp:m5_literal([SEC_OTLP_PASSWORD])` | b64enc }}
+    Basic {{ `otlp:m5_assert([SEC_OTLP_PASSWORD])` | b64enc }}

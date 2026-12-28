@@ -1,5 +1,5 @@
-# m4_pushdef([DNS_V6], m4_patsubst(m5_literal([ENV_K8S_SERVICE_CIDR_V6]), [:/[0-9]+$], [:a]))
-# m4_pushdef([DNS_V4], m4_patsubst(m5_literal([ENV_K8S_SERVICE_CIDR_V4]), [[.]0/[0-9]+$], [.10]))
+# m4_pushdef([DNS_V6], m4_patsubst(m5_assert([ENV_K8S_SERVICE_CIDR_V6]), [:/[0-9]+$], [:a]))
+# m4_pushdef([DNS_V4], m4_patsubst(m5_assert([ENV_K8S_SERVICE_CIDR_V4]), [[.]0/[0-9]+$], [.10]))
 [[Match]]
 Name              = cni0
 
@@ -9,13 +9,13 @@ RequiredForOnline = no
 [[Network]]
 KeepConfiguration = yes
 DNS               = DNS_V6 DNS_V4
-Domains           = ~m5_literal([ENV_K8S_CLUSTER]).home.arpa
+Domains           = ~m5_assert([ENV_K8S_CLUSTER]).home.arpa
 DNSDefaultRoute   = no
 
 [[Route]]
-Destination       = m5_literal([ENV_K8S_SERVICE_CIDR_V6])
+Destination       = m5_assert([ENV_K8S_SERVICE_CIDR_V6])
 
 [[Route]]
-Destination       = m5_literal([ENV_K8S_SERVICE_CIDR_V4])
+Destination       = m5_assert([ENV_K8S_SERVICE_CIDR_V4])
 # m4_popdef([DNS_V4])
 # m4_popdef([DNS_V6])

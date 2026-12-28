@@ -2,7 +2,6 @@ server {
   listen           unix:/run/local/nginx/mail-auth.sock;
   set_real_ip_from unix:;
   real_ip_header   Client-IP;
-  set              $mail_backend 127.0.0.53;
 
   include          /etc/local/nginx/njs/ldap_location.nginx;
   js_import        mail from /etc/local/nginx/njs/mail.js;
