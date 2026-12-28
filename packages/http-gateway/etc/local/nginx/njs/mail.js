@@ -1,14 +1,14 @@
 /// <reference path="../../../../../../node_modules/njs-types/ngx_http_js_module.d.ts" />
 
-import { authenticatePassword } from "./ldap.js"
+import { authenticate_password } from "./ldap.js"
 // @ts-expect-error
 import domains from "/run/credentials/nginx.service/mail.domain.js"
 
 const LDAP_GROUP = "email"
 
-const defaultDomain = (() => {
-  const [firstDomain] = domains.split(",")
-  return firstDomain || "localhost"
+const default_domain = (() => {
+  const [first_domain] = domains.split(",")
+  return first_domain || "localhost"
 })()
 
 /** @param {string | undefined} value */
@@ -26,9 +26,9 @@ const mailbox = (user) => {
     return undefined
   }
   if (!user.includes("@")) {
-    return `${user}@${defaultDomain}`
+    return `${user}@${default_domain}`
   }
-  return user.endsWith("@") ? `${user}${defaultDomain}` : user
+  return user.endsWith("@") ? `${user}${default_domain}` : user
 }
 
 /** @param {NginxHTTPRequest} r */
@@ -68,7 +68,7 @@ export default {
       return deny(r)
     }
 
-    const identity = await authenticatePassword(r, user, password)
+    const identity = await authenticate_password(r, user, password)
     if (!identity?.groups.includes(LDAP_GROUP)) {
       return deny(r)
     }

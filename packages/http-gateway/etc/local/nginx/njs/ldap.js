@@ -1,6 +1,6 @@
 /// <reference path="../../../../../../node_modules/njs-types/ngx_http_js_module.d.ts" />
 
-import { parseIdentity } from "./utils.js"
+import { parse_identity } from "./utils.js"
 
 /**
  * @param {NginxHTTPRequest} r
@@ -19,7 +19,7 @@ export const authenticate = async (r, auth_header) => {
   if (status !== 204) {
     return undefined
   }
-  return parseIdentity(user, groups)
+  return parse_identity(user, groups)
 }
 
 /**
@@ -27,7 +27,7 @@ export const authenticate = async (r, auth_header) => {
  * @param {string} username
  * @param {string} password
  */
-export const authenticatePassword = (r, username, password) => {
+export const authenticate_password = (r, username, password) => {
   const token = Buffer.from(`${username}:${password}`).toString("base64")
   return authenticate(r, `Basic ${token}`)
 }

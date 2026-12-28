@@ -16,14 +16,14 @@ const digest = (key, context, plain) =>
   )
 
 /** @param {NginxHTTPRequest} r */
-export const isSecure = (r) =>
+export const is_secure = (r) =>
   (r.variables.scheme ?? "").toLowerCase() !== "http"
 
 /**
  * @param {Buffer} a
  * @param {Buffer} b
  */
-const timingSafeEqual = (a, b) => {
+const timing_safe_equal = (a, b) => {
   if (a.length !== b.length) {
     return false
   }
@@ -35,7 +35,7 @@ const timingSafeEqual = (a, b) => {
 }
 
 /** @param {string} glob */
-export const hostPathGlobToRegExp = (glob) => {
+export const host_path_glob_to_regexp = (glob) => {
   const slash = glob.indexOf("/")
   const pattern = Array.from(glob, (char, index) => {
     const wildcard = slash === -1 || index < slash ? "[^/?]" : "."
@@ -52,7 +52,7 @@ export const hostPathGlobToRegExp = (glob) => {
 }
 
 /** @param {string} value */
-export const escapeHtml = (value) =>
+export const escape_html = (value) =>
   value
     .replace(/&/g, "&amp;")
     .replace(/"/g, "&quot;")
@@ -60,14 +60,16 @@ export const escapeHtml = (value) =>
     .replace(/>/g, "&gt;")
 
 /** @param {string | string[] | undefined} v */
-export const stringOrEmpty = (v) => (typeof v === "string" ? v : "")
+export const string_or_empty = (v) => (typeof v === "string" ? v : "")
 
 /** @param {NginxHTTPRequest} r */
-export const sameOrigin = (r) => {
+export const same_origin = (r) => {
   const { scheme, host } = r.variables
-  const { Origin, Referer = "" } = r.headersIn
+  const { Origin: request_origin, Referer: referer = "" } = r.headersIn
   const origin = `${scheme}://${host}`
-  const matches = Origin ? Origin === origin : Referer.startsWith(origin + "/")
+  const matches = request_origin
+    ? request_origin === origin
+    : referer.startsWith(origin + "/")
   return matches ? origin : undefined
 }
 
@@ -77,7 +79,7 @@ const LOCAL_PATH_RE = /^\/(?![\/\\])/
  * @param {string} requested
  * @param {string} origin
  */
-export const localRedirect = (requested, origin) => {
+export const local_redirect = (requested, origin) => {
   const url = requested.replace(/[\t\n\r]/g, "")
   const path = url.startsWith(origin + "/") ? url.slice(origin.length) : url
 
@@ -86,12 +88,12 @@ export const localRedirect = (requested, origin) => {
 
 /**
  * @param {NginxHeadersOut[string]} user
- * @param {NginxHeadersOut[string]} rawGroups
+ * @param {NginxHeadersOut[string]} raw_groups
  */
-export const parseIdentity = (user, rawGroups) => ({
-  user: stringOrEmpty(user),
+export const parse_identity = (user, raw_groups) => ({
+  user: string_or_empty(user),
   groups:
-    typeof rawGroups === "string" ? rawGroups.split(",") : (rawGroups ?? []),
+    typeof raw_groups === "string" ? raw_groups.split(",") : (raw_groups ?? []),
 })
 
 /**
@@ -126,7 +128,7 @@ export const cookies = function* (r) {
  * @param {string} context
  * @param {object} data
  */
-export const signJSON = (key, context, data) => {
+export const sign_json = (key, context, data) => {
   const plain = Buffer.from(JSON.stringify(data))
   const signature = digest(key, context, plain)
   return `${signature.toString("base64")}.${plain.toString("base64")}`
@@ -137,7 +139,7 @@ export const signJSON = (key, context, data) => {
  * @param {string} context
  * @param {string} value
  */
-export const verifiedJSON = (key, context, value) => {
+export const verified_json = (key, context, value) => {
   const parts = partition(value, ".")
   if (!parts) {
     return undefined
@@ -145,7 +147,7 @@ export const verifiedJSON = (key, context, value) => {
   const [signature, payload] = parts
   const sig = Buffer.from(signature, "base64")
   const plain = Buffer.from(payload, "base64")
-  if (!timingSafeEqual(sig, digest(key, context, plain))) {
+  if (!timing_safe_equal(sig, digest(key, context, plain))) {
     return undefined
   }
 
