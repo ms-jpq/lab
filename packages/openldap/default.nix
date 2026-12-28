@@ -2,6 +2,13 @@
 {
   imports = [ ../mtls ];
 
+  tracks = [
+    {
+      unit = "slapd";
+      patterns = [ "etc/local/credentials/data[.]ldif[.]age[.]hash" ];
+    }
+  ];
+
   nixos = {
     environment = {
       etc.schema.source = "${pkgs.openldap}/etc/schema";

@@ -7,6 +7,22 @@ in
   name = "openldap-identity";
   nodes.machine =
     { pkgs, ... }:
+    let
+      data =
+        pkgs.runCommand "openldap-fixture.ldif"
+          {
+            nativeBuildInputs = with pkgs; [
+              gnum4
+              libossp_uuid
+              openldap
+            ];
+          }
+          ''
+            set -Eeuo pipefail
+            m4 --prefix-builtins --fatal-warnings -DENV_LDAP_GROUPS=media,root,med,gateway,llama,otlp -DENV_LDAP_USERS=testuser@media,ungrouped@,spot@gateway,llama@llama,otlp@otlp ${../../packages/unix/lib/libexec/m4/prelude.m4} ${src}/etc/local/credentials/data.m4.ldif |
+              sed 's/^userPassword: .*/userPassword: {SSHA}zvWzX6K\/WFImjDvKqLHI099OmZPmdMXX/' > "$out"
+          '';
+    in
     {
       imports = [ (import src { inherit pkgs; }).nixos ];
       services.nginx = {
@@ -17,22 +33,15 @@ in
       environment.etc = {
         "local/nginx/include/openldap.nginx".source = src + "/etc/local/nginx/include/openldap.nginx";
         "local/openldap/slapd.ldif".source = "${src}/etc/local/openldap/slapd.ldif";
-        "local/openldap/data.ldif".source =
-          pkgs.runCommand "openldap-fixture.ldif"
-            {
-              nativeBuildInputs = with pkgs; [
-                gnum4
-                libossp_uuid
-                openldap
-              ];
-            }
-            ''
-              set -Eeuo pipefail
-              m4 --prefix-builtins --fatal-warnings -DENV_LDAP_GROUPS=media,root,med,gateway,llama,otlp -DENV_LDAP_USERS=testuser@media,ungrouped@,spot@gateway,llama@llama,otlp@otlp ${../../packages/unix/lib/libexec/m4/prelude.m4} ${src}/etc/local/openldap/data.m4.ldif |
-                sed 's/^userPassword: .*/userPassword: {SSHA}zvWzX6K\/WFImjDvKqLHI099OmZPmdMXX/' > "$out"
-            '';
       };
       systemd = {
+        services.slapd = {
+          overrideStrategy = "asDropin";
+          serviceConfig = {
+            LoadCredentialEncrypted = "";
+            LoadCredential = "data.ldif:${data}";
+          };
+        };
         packages = [ (pkgs.linkFarm "openldap-units" { lib = src + "/lib"; }) ];
         targets =
           (import ../../packages/nix/etc/local/nix/libexec/utils.nix { inherit (pkgs) lib; }).systemdTargets
@@ -44,6 +53,9 @@ in
     from base64 import b64encode
 
     machine.wait_for_unit("slapd.service")
+    machine.succeed("test ! -e /etc/local/openldap/data.ldif")
+    machine.succeed("runuser -u openldap -- test -r /run/credentials/slapd.service/data.ldif")
+    machine.fail("runuser -u nobody -- test -r /run/credentials/slapd.service/data.ldif")
     machine.succeed("slapschema -F /run/openldap/slapd.d -b ${base}")
     uri = "ldapi://%2Frun%2Fopenldap%2Fldapi"
     base = "${base}"

@@ -3,10 +3,12 @@ map $host $auth_group {
   default root;
 
   # m5_for([ROUTE], [
+  # m4_ifelse(ROUTE, [], [], [
   # m4_pushdef([GROUP], m4_regexp(ROUTE, [^[^:]+], [\&]))
   # m4_pushdef([HOST], m4_regexp(ROUTE, [:\(.+\)$], [\1]))
   HOST    GROUP;
   # m4_popdef([HOST], [GROUP])
+  # ])
   # ], m5_assert([ENV_GATEWAY_ROUTES]))
 }
 

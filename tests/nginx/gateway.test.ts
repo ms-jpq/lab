@@ -93,7 +93,7 @@ before(async () => {
     execFileSync("m4", [
       "--prefix-builtins",
       "--fatal-warnings",
-      "-DENV_GATEWAY_ROUTES=llama:llama.*,otlp:otlp.*,gateway:dogs.test,public:s3.*,public:*.x.example.test,public:example.test,root:private.x.example.test,public:blog.example.test,public:api.spotify.example.test",
+      "-DENV_GATEWAY_ROUTES=llama:llama.*,otlp:otlp.*,gateway:dogs.test,public:s3.*,public:*.x.example.test,public:example.test,root:private.x.example.test,public:blog.*,public:api.spotify.*,public:draw.*,root:draw.mcp.*",
       "packages/unix/lib/libexec/m4/prelude.m4",
       join(gateway, "http.d/0-auth.m4.nginx"),
     ]),
@@ -138,6 +138,7 @@ before(async () => {
       scgi_temp_path scgi;
       ssl_certificate cert;
       ssl_certificate_key key;
+      map_hash_bucket_size 128;
       map $http_upgrade $connection_upgrade { default upgrade; '' ""; }
       map $http_authorization $groups {
         "Bearer ${basic.slice(6)}" "gateway,media";
@@ -331,6 +332,8 @@ for (const hostname of [
   "example.test",
   "chat.x.example.test",
   "blog.example.test",
+  "blog.example.test.other",
+  "draw.example.test",
   "api.spotify.example.test",
 ]) {
   test(`public route ${hostname} filters gateway credentials and identity`, async () => {
@@ -527,7 +530,7 @@ for (const [hostname, path, group] of [
   ["dogsXtest", "/llama/chat", "root"],
   ["private.example.test", "/", "root"],
   ["private.x.example.test", "/", "root"],
-  ["blog.example.test.other", "/", "root"],
+  ["draw.mcp.example.test", "/", "root"],
   ["dogs.test", "/private?next=/llama/chat", "gateway"],
   ["llama.dogs.test", "/logs/stream", "llama"],
   ["llama.dogs.test", "/chat", "llama"],
