@@ -70,6 +70,13 @@ const authorize = async (r) => {
   const { Authorization: header = "" } = r.headersIn
   const basic = /^\s*Basic(?:\s|$)/i.test(header)
   const { sessions, forwarded } = request_cookies(r)
+  r.variables["gateway_filtered_authorization"] = basic ? "" : header
+  r.variables["gateway_filtered_cookies"] = forwarded
+
+  if (r.variables["gateway_allow_anonymous"] === "1") {
+    return
+  }
+
   const session = sessions.find(({ groups }) => groups.includes(group))
   const identity =
     session ?? (basic ? await authenticate(r, header) : undefined)
@@ -81,8 +88,6 @@ const authorize = async (r) => {
     return r.return(403)
   }
 
-  r.variables["gateway_filtered_authorization"] = basic ? "" : header
-  r.variables["gateway_filtered_cookies"] = forwarded
   r.variables["gateway_verified_user"] = identity.user
   r.variables["gateway_verified_groups"] = identity.groups.join(",")
 }

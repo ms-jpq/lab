@@ -9,3 +9,8 @@ map $host $auth_group {
   # m4_popdef([HOST], [GROUP])
   # ], m5_assert([ENV_GATEWAY_ROUTES]))
 }
+
+map $auth_group $gateway_allow_anonymous {
+  default 0;
+  public  1;
+}
