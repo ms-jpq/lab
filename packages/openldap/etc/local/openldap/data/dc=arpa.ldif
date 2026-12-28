@@ -1,4 +1,0 @@
-dn: domainComponent=arpa
-objectClass: domain
-structuralObjectClass: domain
-domainComponent: arpa

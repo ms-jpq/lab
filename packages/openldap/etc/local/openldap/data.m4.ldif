@@ -1,0 +1,38 @@
+# m4_pushdef([LDAP_BASE], [domainComponent=arpa])
+# m4_pushdef([LDAP_UID], [m4_regexp(ACCOUNT, [^[^@]+], [\&])])
+# m4_pushdef([LDAP_USER_DN], [uid=LDAP_UID,LDAP_BASE])
+# m4_pushdef([LDAP_GROUPS], [m4_regexp(ACCOUNT, [@\(.*\)$], [\1])])
+
+dn: LDAP_BASE
+objectClass: domain
+domainComponent: arpa
+
+##########
+# Groups #
+##########
+
+# m5_for([GROUP], [
+dn: commonName=GROUP,LDAP_BASE
+objectClass: groupOfNames
+commonName: GROUP
+# m5_for([ACCOUNT], [m4_ifelse(m4_index(:LDAP_GROUPS:, :GROUP:), [-1], [], [m4_define([HAS_MEMBER])
+member: LDAP_USER_DN])], m5_assert([ENV_LDAP_USERS]))
+# m4_ifdef([HAS_MEMBER], [m4_undefine([HAS_MEMBER])], [
+member: commonName=m5_esyscmd([uuid -v 4 | tr -d -- '\n']),LDAP_BASE
+# ])
+
+# ], m5_assert([ENV_LDAP_GROUPS]))
+
+#########
+# Users #
+#########
+
+# m5_for([ACCOUNT], [
+dn: LDAP_USER_DN
+objectClass: account
+objectClass: simpleSecurityObject
+uid: LDAP_UID
+userPassword: m5_esyscmd([uuid -v 4 | tr -d -- '\n' | slappasswd -n -T /dev/stdin])
+
+# ], m5_assert([ENV_LDAP_USERS]))
+# m4_popdef([LDAP_GROUPS], [LDAP_USER_DN], [LDAP_UID], [LDAP_BASE])

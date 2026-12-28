@@ -1,5 +1,0 @@
-dn: commonName=root
-objectClass: groupOfNames
-structuralObjectClass: groupOfNames
-commonName: root
-member: commonName=m5_esyscmd([uuid -v 4 | tr -d -- '\n']),domainComponent=arpa

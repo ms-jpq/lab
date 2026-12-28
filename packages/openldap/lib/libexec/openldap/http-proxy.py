@@ -48,14 +48,7 @@ def _directory(*, timeout: float = 3) -> Iterator[LDAPObject]:
         d.unbind_s()
 
 
-def _groups(d: LDAPObject, *, user: str, password: bytes) -> Iterator[str]:
-    match d.search_s("", SCOPE_BASE, attrlist=["namingContexts"]):
-        case [(_, {"namingContexts": [suffix]})]:
-            base = suffix.decode()
-        case _:
-            return
-
-    d.simple_bind_s(f"uid={escape_dn_chars(user)},{base}", password)
+def _groups(d: LDAPObject, *, base: str) -> Iterator[str]:
     for entry in d.search_s(base, SCOPE_ONELEVEL, "(cn=*)", ["cn"]):
         match entry:
             case _, {"cn": [name, *_]}:
@@ -66,9 +59,13 @@ def _authenticate(header: str) -> tuple[str, list[str]] | None:
     match _credentials(header):
         case user, password:
             with suppress(INVALID_CREDENTIALS), _directory() as d:
-                match tuple(_groups(d, user=user, password=password)):
-                    case tuple() as groups:
-                        return user, sorted(groups, key=strxfrm)
+                root = d.search_s("", SCOPE_BASE, attrlist=["namingContexts"])
+                match root:
+                    case [("", {"namingContexts": [suffix]})] if suffix:
+                        base = suffix.decode()
+                        dn = f"uid={escape_dn_chars(user)},{base}"
+                        d.simple_bind_s(dn, password)
+                        return user, sorted(_groups(d, base=base), key=strxfrm)
     return None
 
 

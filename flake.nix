@@ -46,6 +46,7 @@
           kubernetes-helm
           kustomize
           nixos-anywhere
+          openldap
           opentofu
           python3
           rsync
