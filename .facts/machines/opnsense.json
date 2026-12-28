@@ -21,7 +21,7 @@
   "ENV_INTERNAL_FQDN": "opnsense.o-udp0.opnsense.home.arpa",
   "ENV_IPV4_RESERVE": "10.255.0.0/20",
   "ENV_LAN_IFS": ["enp1s0"],
-  "ENV_LDAP_GROUPS": ["root"],
+  "ENV_LDAP_GROUPS": ["gateway", "llama", "root"],
   "ENV_LDAP_USERS": [],
   "ENV_MACHINES": [
     "droplet.o-udp0.droplet",
@@ -61,6 +61,6 @@
     "pfsense.o-udp0.pfsense.home.arpa@m5_literal([SEC_PFSENSE_DOMAIN])"
   ],
   "SEC_OVPN_SERVER_NAME": "SEC_WG_SERVER_NAME",
-  "SEC_PUBLIC_SITES": ["s3.*"],
+  "SEC_PUBLIC_SITES": ["llama.*", "s3.*"],
   "SEC_WG_SERVER_NAME": "SEC_DOMAIN"
 }
