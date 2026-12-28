@@ -55,7 +55,7 @@ in
     };
   };
   testScript = ''
-    machine.wait_for_open_port(80)
+    machine.wait_for_unit("systemd-tmpfiles-setup.service")
     cache = "/var/cache/local/wireguard-server"
     state = "/var/lib/local/wireguard-server"
     netdev = "/run/systemd/network/0-test.netdev"

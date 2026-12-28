@@ -10,6 +10,7 @@ in
       network.firewall
     ];
     systemd.network.enable = true;
+    services.nginx.virtualHosts.localhost.locations."/".extraConfig = "return 200 'ok';";
     networking = {
       useDHCP = false;
       extraHosts = "10.42.2.1 wg.example.test";
@@ -29,7 +30,8 @@ in
     };
   };
   testScript = network.links + ''
-    machine.wait_for_open_port(80)
+    machine.wait_for_unit("nginx.service")
+    machine.succeed("curl -fsS http://localhost/")
     machine.succeed("systemctl start fixture@test.service", "networkctl reload")
     machine.wait_until_succeeds("wg show test listen-port | grep -x 51820", timeout=20)
     link("wan", 2)
