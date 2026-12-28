@@ -7,14 +7,12 @@ let
       gojq
       kompose
       kustomize
+      libossp_uuid
     ];
   };
 in
 run "compose-readiness"
-  [
-    tools
-    (if pkgs.stdenv.hostPlatform.isLinux then pkgs.util-linux else pkgs.e2fsprogs)
-  ]
+  [ tools ]
   [
     ../../k8s
   ]
