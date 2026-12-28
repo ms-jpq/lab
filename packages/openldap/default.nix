@@ -1,5 +1,7 @@
 { pkgs, ... }:
 {
+  imports = [ ../mtls ];
+
   nixos = {
     environment = {
       systemPackages = [ pkgs.openldap ];

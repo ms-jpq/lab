@@ -77,10 +77,9 @@ remove)
     set +x
 
     ETC_ID="$ROOT/fs/etc/machine-id"
-    if [[ -f $ETC_ID ]]; then
-      MACH_ID="$(< "$ETC_ID")"
-      if [[ -n $MACH_ID ]]; then
-        rm -v -fr -- "/var/log/journal/$MACH_ID"
+    if [[ -f $ETC_ID ]] && MACH_ID="$(< "$ETC_ID")"; then
+      if [[ $MACH_ID =~ ^[0-9a-f]{32}$ ]] && HOST_ID="$(< /etc/machine-id)" && [[ $MACH_ID != "$HOST_ID" ]]; then
+        rm -v -fr --one-file-system -- "/var/log/journal/$MACH_ID"
       fi
     fi
 

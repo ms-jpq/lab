@@ -2,7 +2,7 @@
 on:
   push:
   schedule:
-    - cron: "0 0 * * *" # daily
+    - cron: "37 7 * * *" # daily
 
 defaults:
   run:
