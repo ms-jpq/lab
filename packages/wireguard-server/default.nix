@@ -55,7 +55,7 @@
       done
     '';
 
-    users.groups.wireguard.members = [ "nginx" ];
+    users.groups.wireguard = { };
     environment.systemPackages = with pkgs; [
       qrencode
       wireguard-tools

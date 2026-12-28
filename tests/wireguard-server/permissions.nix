@@ -30,12 +30,7 @@ in
         '';
       };
     };
-    services.nginx = {
-      enable = true;
-      virtualHosts.localhost.extraConfig = builtins.readFile (
-        wg + "/etc/local/nginx/server.d/1-wireguard-server.nginx"
-      );
-    };
+    services.nginx.enable = true;
     environment = {
       systemPackages = with pkgs; [
         b3sum
@@ -76,14 +71,14 @@ in
         machine.succeed(f"test -z \"$(find {cache} -type f ! -perm 0640 -print -quit)\"")
         machine.succeed(f"test $(stat -c %a {netdev}) = 600")
         machine.succeed(f"runuser -u systemd-network -- test -r {netdev}")
-        machine.succeed(f"runuser -u nginx -- test -r {cache}/0-spot.netdev")
+        machine.succeed(f"runuser -u systemd-network -- test -s {cache}/0-spot.txt")
+        machine.fail(f"runuser -u nginx -- test -r {cache}/0-spot.netdev", f"runuser -u nginx -- test -r {cache}/0-spot.txt")
         machine.fail(f"runuser -u nobody -- test -r {cache}/0-spot.txt")
         machine.fail(f"runuser -u nginx -- test -r {state}/self.key", f"runuser -u nginx -- test -r {netdev}")
         machine.succeed(f"runuser -u dnsmasq -- grep -q 'spot[.]wg' {hosts}")
         machine.succeed(f"test $(stat -c %a {hosts}) = 644")
         for user in ["dnsmasq", "nobody"]:
             machine.fail(f"runuser -u {user} -- test -w {hosts}", f"runuser -u {user} -- test -w {hostsdir}")
-        machine.succeed(f"curl -fsS http://localhost/wireguard/0-spot.txt | cmp - {cache}/0-spot.txt")
     machine.succeed("systemctl stop fixture@test.service", f"test ! -e {netdev}")
   '';
 }
