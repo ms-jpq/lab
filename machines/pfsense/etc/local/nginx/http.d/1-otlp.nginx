@@ -1,6 +1,6 @@
 server {
   server_name otlp.*;
-  listen      unix:/run/local/nginx/gateway-https.sock;
+  include     /etc/local/nginx/include/https.nginx;
 
   location / {
     set                $auth_group otlp;

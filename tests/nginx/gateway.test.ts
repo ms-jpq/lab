@@ -53,6 +53,7 @@ before(async () => {
   ])
   const files = [
     [gateway, "njs/gateway.nginx"],
+    [gateway, "include/https.nginx"],
     [gateway, "njs/js_access.nginx"],
     ["packages/openldap/etc/local/nginx", "include/openldap.nginx"],
     [gateway, "njs/ldap_location.nginx"],
@@ -81,19 +82,28 @@ before(async () => {
       .replaceAll(/\/run\/local\/nginx\/mtls\/[^;]+/g, join(dir, "backend"))
       .replaceAll("/run/local/nginx", dir)
       .replace(
-        /listen\s+\[::\]:443 .*ssl reuseport;/,
+        /listen\s+\[::\]:443 .*ssl(?: reuseport)?;/,
         `listen unix:${dir}/tls ssl;`,
       )
       .replace(
-        /listen\s+\[::\]:443 .*quic reuseport;/,
+        /listen\s+\[::\]:443 .*quic(?: reuseport)?;/,
         `listen unix:${dir}/http;`,
       )
     ok(!/^\s*listen\s+(?!unix:)\S/m.test(source), "expected private sockets")
     await writeFile(join(dir, file), source)
+    if (file === "njs/gateway.nginx") {
+      await writeFile(
+        join(dir, "njs/alternate.nginx"),
+        source.replaceAll(
+          /set\s+\$auth_group gateway;/g,
+          "set $auth_group llama;",
+        ),
+      )
+    }
   }
   await writeFile(
     join(dir, "allowlist.nginx.js"),
-    'export default ["dogs.test/public/*", "llama.*", "otlp.*"]',
+    'export default ["dogs.test/public/*", "llama.test/public/*"]',
   )
   await writeFile(
     join(dir, "nginx.conf"),
@@ -168,8 +178,7 @@ before(async () => {
       include http.d/*.nginx;
       server {
         listen unix:${dir}/alternate ssl;
-        include njs/gateway.nginx;
-        set $auth_group llama;
+        include njs/alternate.nginx;
       }
       server {
         listen unix:${dir}/gateway-https.sock default_server;
@@ -197,16 +206,23 @@ const accounts = new Map([
   ["rover:bones", "llama-extra,otlp-extra,gateway-extra"],
 ])
 const sessionKey = randomBytes(32).toString("hex")
-const signedCookie = (payload: string, key = sessionKey): string => {
+const signedCookie = (
+  payload: string,
+  key = sessionKey,
+  domain = host,
+): string => {
   const signature = createHmac("sha256", Buffer.from(key, "hex"))
-    .update(`\x00${host}\x00${payload}`)
+    .update(`\x00${domain}\x00${payload}`)
     .digest("base64")
   return `__Secure-gateway=${signature}.${Buffer.from(payload).toString("base64")}`
 }
 const future = Date.now() + 3_600_000
 const session = { user: "spot", groups: ["gateway", "media"], exp: future }
-const sessionCookie = (fields: Record<string, unknown>, key = sessionKey) =>
-  signedCookie(JSON.stringify({ ...session, ...fields }), key)
+const sessionCookie = (
+  fields: Record<string, unknown>,
+  key = sessionKey,
+  domain = host,
+) => signedCookie(JSON.stringify({ ...session, ...fields }), key, domain)
 const validSession = sessionCookie({})
 const expiredSession = sessionCookie({ user: "rover", exp: 1 })
 
@@ -532,7 +548,35 @@ test("sessions survive restarts until the signing key changes", async () => {
     await start()
   }
 })
+test("a public path on a service skips its group check", async () => {
+  const res = await send("/public/dogs", {
+    hostname: "llama.test",
+    secure: false,
+    headers: { Authorization: "Bearer app", Cookie: "theme=dark" },
+  })
+  equal(res.status, 204)
+  equal(res.headers["x-received-authorization"], "Bearer app")
+  equal(res.headers["x-received-cookie"], "theme=dark")
+  equal(res.headers["x-received-groups"], undefined)
+})
+
 for (const realm of ["llama", "otlp"]) {
+  test(`${realm} accepts its group from a signed session`, async () => {
+    const hostname = realm + ".test"
+    const Cookie = sessionCookie(
+      { groups: [realm] },
+      sessionKey,
+      hostname,
+    ).replace("__Secure-", "")
+    const res = await send("/", {
+      hostname,
+      secure: false,
+      headers: { Cookie },
+    })
+    equal(res.status, 204)
+    equal(res.headers["x-received-groups"], realm)
+    equal(res.headers["x-received-cookie"], undefined)
+  })
   test(`${realm} preserves the upstream challenge`, async () => {
     const credentials = realm === "llama" ? "llama:grass" : "otlp:logs"
     const res = await send("/backend-denied", {

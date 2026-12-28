@@ -14,6 +14,7 @@ in
         (import ../openldap/identity.nix { }).nodes.machine
       ];
       environment.etc = {
+        "local/nginx/include/https.nginx".text = "listen unix:/run/local/nginx/frontend.sock;";
         "local/nginx/njs".source = gateway + "/njs";
         "local/nginx/http.d/0-proxy-headers.nginx".source = nginx + "/http.d/0-proxy-headers.nginx";
       };
@@ -24,7 +25,7 @@ in
         services.nginx = {
           serviceConfig.SetCredential = [
             "gateway.session.js:export default Buffer.alloc(32, 1)"
-            "allowlist.nginx.js:export default ['public.test/', 'llama.*', 'otlp.*']"
+            "allowlist.nginx.js:export default ['public.test/']"
           ];
         };
       };

@@ -11,6 +11,7 @@ location @login {
 }
 
 location = /_gateway/welcome {
+  set        $auth_group gateway;
   js_content gateway.login;
 }
 
