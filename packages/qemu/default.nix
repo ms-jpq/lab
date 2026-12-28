@@ -19,6 +19,7 @@ let
           "lib/libexec/qemu/nss[.]sh"
           "lib/libexec/vnet/ip64alloc[.]sh"
           "etc/local/qemu/dhcp[.]conf"
+          "etc/local/qemu/tmpfiles[.]d/${suffix}[.]conf"
         ];
         nixValues = with pkgs; [
           qemu
