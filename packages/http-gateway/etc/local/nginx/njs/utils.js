@@ -92,8 +92,10 @@ export const local_redirect = (requested, origin) => {
  */
 export const parse_identity = (user, raw_groups) => ({
   user: string_or_empty(user),
-  groups:
-    typeof raw_groups === "string" ? raw_groups.split(",") : (raw_groups ?? []),
+  groups: (Array.isArray(raw_groups)
+    ? raw_groups
+    : (raw_groups ?? "").split(",")
+  ).filter((g) => g),
 })
 
 /**

@@ -167,6 +167,11 @@ before(async () => {
       }
       include http.d/*.nginx;
       server {
+        listen unix:${dir}/alternate ssl;
+        include njs/gateway.nginx;
+        set $auth_group llama;
+      }
+      server {
         listen unix:${dir}/gateway-https.sock default_server;
         if ($uri = /backend-denied) { return 401 "backend denied"; }
         return 200 "$http_x_forwarded_user|$http_x_forwarded_groups|$http_authorization|$http_cookie";
@@ -464,6 +469,33 @@ test("secure sessions are host bound and excluded from upstream cookies", async 
   )
   equal((await send("/private", { headers, secure: false })).status, 401)
 })
+test("the configured group governs login and sessions independently of the public allowlist", async () => {
+  const socket = "alternate"
+  equal((await send("/public/dogs", { socket })).status, 200)
+  equal(
+    (await send("/private", { socket, headers: { Cookie: validSession } }))
+      .status,
+    401,
+  )
+  const headers = { Origin: "https://dogs.test" }
+  equal((await send(login, { socket, headers, body: form() })).status, 401)
+  const res = await send(login, {
+    socket,
+    headers,
+    body: new URLSearchParams({
+      username: "llama",
+      password: "grass",
+    }).toString(),
+  })
+  equal(res.status, 303)
+  const Cookie = res.headers["set-cookie"]?.[0]?.split(";")[0]
+  ok(Cookie)
+  equal(
+    (await send("/private", { socket, headers: { Cookie } })).body,
+    "llama|llama||",
+  )
+})
+
 test("login uses the username returned by LDAP", async () => {
   const res = await send(login, {
     headers: { Origin: "https://dogs.test" },
