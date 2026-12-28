@@ -2,7 +2,6 @@
 Type                     = oneshot
 
 User                     = avahi
-Group                    = avahi
 RuntimeDirectory         = avahi/services
 RuntimeDirectoryPreserve = yes
 

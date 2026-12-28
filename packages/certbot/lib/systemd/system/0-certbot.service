@@ -7,7 +7,6 @@ After                = nginx.service
 [Service]
 Type                 = oneshot
 User                 = certbot
-Group                = certbot
 RuntimeDirectory     = local/certbot/acme
 RuntimeDirectoryMode = 0750
 StateDirectory       = local/%J

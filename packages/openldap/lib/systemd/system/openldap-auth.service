@@ -3,8 +3,7 @@ Wants                = slapd.service
 After                = slapd.service
 
 [Service]
-DynamicUser          = yes
-Group                = nginx
+User                 = openldap
 PrivateNetwork       = yes
 RuntimeDirectory     = openldap-auth
 

@@ -10,7 +10,6 @@ Restart                   = on-failure
 RestartSec                = 9
 
 User                      = ssh-fwd
-Group                     = ssh-fwd
 
 StateDirectory            = local/ssh-fwd/%I
 

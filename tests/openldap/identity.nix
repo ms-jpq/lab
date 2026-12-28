@@ -77,6 +77,8 @@ in
     visible = machine.succeed(f"{groups} -D {user} -w test-only '(cn=*)'").strip()
     assert visible.splitlines() == [f"dn: cn=media,{base}", "cn: media"], visible
     machine.wait_for_open_unix_socket("/run/openldap-auth/http.sock")
+    machine.succeed("test $(stat -c %U:%G /run/openldap-auth/http.sock) = openldap:openldap")
+    machine.fail("runuser -u nobody -- test -w /run/openldap-auth/http.sock")
     machine.wait_for_open_unix_socket("/run/local/nginx/openldap.sock")
     curl = "curl -si --unix-socket /run/local/nginx/openldap.sock -H 'X-Forwarded-Groups: root' -H 'X-Forwarded-User: other' http://localhost/"
     token = b64encode(b"testuser:test-only").decode()
