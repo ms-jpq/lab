@@ -45,7 +45,7 @@ before(async () => {
     "-subj",
     "/CN=dogs.test",
     "-addext",
-    "subjectAltName=DNS:dogs.test,DNS:cats.test,DNS:llama.test,DNS:otlp.test",
+    "subjectAltName=DNS:dogs.test,DNS:cats.test,DNS:llama.test,DNS:otlp.test,DNS:bt.test,DNS:media.test",
     "-keyout",
     join(dir, "key"),
     "-out",
@@ -58,6 +58,8 @@ before(async () => {
     [gateway, "njs/ldap_location.nginx"],
     [gateway, "njs/login.html"],
     ["machines/opnsense/etc/local/nginx", "http.d/1-llama.nginx"],
+    ["machines/pfsense/etc/local/nginx", "http.d/1-bt.nginx"],
+    ["machines/pfsense/etc/local/nginx", "http.d/1-media.nginx"],
     ["machines/pfsense/etc/local/nginx", "http.d/1-otlp.nginx"],
     [gateway, "http.d/1-http-gateway.nginx"],
     [gateway, "njs/cookies.js"],
@@ -78,7 +80,7 @@ before(async () => {
       .replaceAll("/etc/local/nginx", dir)
       .replaceAll("/run/openldap-auth/http.sock", join(dir, "openldap.sock"))
       .replaceAll("/run/credentials/nginx.service", dir)
-      .replaceAll(/\/run\/local\/nginx\/mtls\/[^;]+/g, join(dir, "backend"))
+      .replaceAll(/\/run\/local\/nginx\/mtls\/[^:;]+/g, join(dir, "backend"))
       .replaceAll("/run/local/nginx", dir)
       .replace(
         /listen\s+\[::\]:443 .*ssl(?: reuseport)?;/,
@@ -98,7 +100,7 @@ before(async () => {
       "--fatal-warnings",
       "-DENV_DOMAIN=example.test",
       "-DENV_PUBLIC_SITES=blog,api.spotify",
-      "-DENV_GATEWAY_ROUTES=llama:dogs.test/llama/*,otlp:llama.*/logs/*,llama:llama.*,otlp:otlp.*,gateway:dogs.test,public:s3.*,public:*.x.ENV_DOMAIN/*,public:ENV_DOMAIN/*,m5_for([SUB_DOMAIN], [public:SUB_DOMAIN.ENV_DOMAIN/*,], ENV_PUBLIC_SITES)",
+      "-DENV_GATEWAY_ROUTES=llama:llama.*,otlp:otlp.*,gateway:dogs.test,public:s3.*,public:*.x.ENV_DOMAIN,public:ENV_DOMAIN,root:private.x.example.test,m5_for([SUB_DOMAIN], [public:SUB_DOMAIN.ENV_DOMAIN,], ENV_PUBLIC_SITES)",
       "packages/unix/lib/libexec/m4/prelude.m4",
       join(gateway, "http.d/0-auth.m4.nginx"),
     ]),
@@ -163,6 +165,10 @@ before(async () => {
       }
       server {
         listen unix:${dir}/backend;
+        location ~ ^/(bt|media)/ {
+          add_header Set-Cookie "app=spot; Path=/$1/";
+          return 200 "$request_uri";
+        }
         location = /backend-denied {
           add_header WWW-Authenticate 'Bearer realm="app"' always;
           return 401 "backend denied";
@@ -519,21 +525,21 @@ test("login issues a session before the destination checks membership", async ()
   const Cookie = res.headers["set-cookie"]?.[0]?.split(";")[0]
   ok(Cookie)
   const headers = { Cookie, Accept: "text/html" }
-  equal((await send("/llama/chat", { headers })).body, "llama|llama||")
-  const denied = await send("/private", { headers })
+  const denied = await send("/llama/chat", { headers })
   equal(denied.status, 403)
   equal(denied.headers["www-authenticate"], undefined)
 })
 
 for (const [hostname, path, group] of [
-  ["dogs.test", "/llama/chat", "llama"],
+  ["dogs.test", "/llama/chat", "gateway"],
   ["dogs.test", "/llama", "gateway"],
   ["dogs.test", "/Llama/chat", "gateway"],
   ["dogsXtest", "/llama/chat", "root"],
   ["private.example.test", "/", "root"],
+  ["private.x.example.test", "/", "root"],
   ["blog.example.test.other", "/", "root"],
   ["dogs.test", "/private?next=/llama/chat", "gateway"],
-  ["llama.dogs.test", "/logs/stream", "otlp"],
+  ["llama.dogs.test", "/logs/stream", "llama"],
   ["llama.dogs.test", "/chat", "llama"],
   ["otlp.dogs.test", "/v1/logs", "otlp"],
 ] as const) {
@@ -541,6 +547,19 @@ for (const [hostname, path, group] of [
     const res = await send(path, { hostname, secure: false })
     equal(res.status, 401)
     equal(res.headers["www-authenticate"], `Basic realm="${group}"`)
+  })
+}
+
+for (const service of ["bt", "media"]) {
+  test(`${service} serves the app at the hostname root`, async () => {
+    const hostname = service + ".test"
+    const Cookie = sessionCookie({ groups: ["root"] }, sessionKey, hostname)
+    for (const path of ["/", "/dogs/spot?format=json"]) {
+      const res = await send(path, { hostname, headers: { Cookie } })
+      equal(res.status, 200)
+      equal(res.body, "/" + service + path)
+      deepEqual(res.headers["set-cookie"], ["app=spot; Path=/"])
+    }
   })
 }
 
