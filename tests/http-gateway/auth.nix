@@ -7,7 +7,7 @@ in
   name = "http-gateway-auth";
 
   nodes.machine =
-    { lib, ... }:
+    { pkgs, ... }:
     {
       imports = [
         (package ../../packages/nginx).nixos
@@ -30,13 +30,12 @@ in
       services.nginx = {
         validateConfigFile = false;
         commonHttpConfig = ''
-          ${import ../../packages/http-gateway/auth-map.nix {
-            inherit lib;
-            machines = [
-              "opnsense"
-              "pfsense"
-            ];
-          }}
+          include ${
+            pkgs.runCommand "auth.nginx" { nativeBuildInputs = [ pkgs.gnum4 ]; } ''
+              set -Eeuo pipefail
+              m4 --prefix-builtins --fatal-warnings '-DENV_GATEWAY_ROUTES=gateway:gateway.*,gateway:dogs.test,llama:llama.*,otlp:otlp.*' ${../../packages/unix/lib/libexec/m4/prelude.m4} ${gateway}/http.d/0-auth.m4.nginx > "$out"
+            ''
+          };
           include ${nginx}/http.d/0-js.nginx;
           include ${nginx}/http.d/0-optimistic-host.nginx;
           server {

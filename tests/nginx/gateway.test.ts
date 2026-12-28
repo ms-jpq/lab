@@ -6,7 +6,6 @@ import { existsSync, readFileSync } from "node:fs"
 import { mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises"
 import { type IncomingHttpHeaders, request as http } from "node:http"
 import { request as https } from "node:https"
-import { env } from "node:process"
 import { tmpdir } from "node:os"
 import { connect } from "node:net"
 import { join, resolve } from "node:path"
@@ -92,9 +91,18 @@ before(async () => {
     ok(!/^\s*listen\s+(?!unix:)\S/m.test(source), "expected private sockets")
     await writeFile(join(dir, file), source)
   }
-  const { AUTH_MAP } = env
-  ok(AUTH_MAP)
-  await writeFile(join(dir, "http.d/0-auth.nginx"), readFileSync(AUTH_MAP))
+  await writeFile(
+    join(dir, "http.d/0-auth.nginx"),
+    execFileSync("m4", [
+      "--prefix-builtins",
+      "--fatal-warnings",
+      "-DENV_DOMAIN=example.test",
+      "-DENV_SITES=blog,api.spotify",
+      "-DENV_GATEWAY_ROUTES=llama:dogs.test/llama/*,otlp:llama.*/logs/*,llama:llama.*,otlp:otlp.*,gateway:dogs.test,public:*.x.ENV_DOMAIN/*,public:ENV_DOMAIN/*,m5_for([SUB_DOMAIN], [public:SUB_DOMAIN.ENV_DOMAIN/*,], ENV_SITES)",
+      "packages/unix/lib/libexec/m4/prelude.m4",
+      join(gateway, "http.d/0-auth.m4.nginx"),
+    ]),
+  )
   await writeFile(
     join(dir, "nginx.conf"),
     `
@@ -315,13 +323,35 @@ test("private requests require validation", async () => {
   equal(res.status, 401)
   equal(res.headers["www-authenticate"], 'Basic realm="gateway"')
 })
-test("the gateway requires authentication regardless of host and path", async () => {
+test("a public-looking path alone grants no access", async () => {
   equal((await send("/public/dogs")).status, 401)
   equal((await send("/public/dogs", { hostname: "cats.test" })).status, 401)
   equal((await send("/publicity")).status, 401)
   equal((await send("/private?next=/public/dogs")).status, 401)
   equal((await send("/public")).status, 401)
 })
+for (const hostname of [
+  "example.test",
+  "chat.x.example.test",
+  "blog.example.test",
+  "api.spotify.example.test",
+]) {
+  test(`public route ${hostname} filters gateway credentials and identity`, async () => {
+    const headers = {
+      Cookie: "gateway=old; __Secure-gateway=old; theme=dark",
+      "X-Forwarded-User": "spot",
+      "X-Forwarded-Groups": "root",
+    }
+    const request = (Authorization: string) =>
+      send("/dogs", {
+        hostname,
+        secure: false,
+        headers: { ...headers, Authorization },
+      })
+    equal((await request(basic)).body, "|||theme=dark")
+    equal((await request("Bearer app")).body, "||Bearer app|theme=dark")
+  })
+}
 test("the gateway replaces claimed identity and strips both session cookies", async () => {
   const res = await send("/public/dogs", {
     headers: {
@@ -494,7 +524,9 @@ for (const [hostname, path, group] of [
   ["dogs.test", "/llama/chat", "llama"],
   ["dogs.test", "/llama", "gateway"],
   ["dogs.test", "/Llama/chat", "gateway"],
-  ["dogsXtest", "/llama/chat", "gateway"],
+  ["dogsXtest", "/llama/chat", "root"],
+  ["private.example.test", "/", "root"],
+  ["blog.example.test.other", "/", "root"],
   ["dogs.test", "/private?next=/llama/chat", "gateway"],
   ["llama.dogs.test", "/logs/stream", "otlp"],
   ["llama.dogs.test", "/chat", "llama"],
@@ -506,6 +538,18 @@ for (const [hostname, path, group] of [
     equal(res.headers["www-authenticate"], `Basic realm="${group}"`)
   })
 }
+
+test("unmatched hosts require root membership", async () => {
+  const hostname = "cats.test"
+  for (const [group, status] of [
+    ["gateway", 403],
+    ["root", 200],
+  ] as const) {
+    const Cookie = sessionCookie({ groups: [group] }, sessionKey, hostname)
+    const res = await send("/", { hostname, headers: { Cookie } })
+    equal(res.status, status, group)
+  }
+})
 
 test("login uses the username returned by LDAP", async () => {
   const res = await send(login, {
