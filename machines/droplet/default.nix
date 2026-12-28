@@ -9,6 +9,7 @@
     ../../packages/http-gateway
     ../../packages/mail
     ../../packages/nfs-server
+    ../../packages/openldap
     ../../packages/openvpn-server
     ../../packages/service-monitor
     ../../packages/vnet
