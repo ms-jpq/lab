@@ -15,6 +15,7 @@ in
       ];
       environment.etc = {
         "local/nginx/njs".source = gateway + "/njs";
+        "local/nginx/http.d/0-proxy-headers.nginx".source = nginx + "/http.d/0-proxy-headers.nginx";
       };
       systemd = {
         tmpfiles.rules = [
@@ -23,7 +24,7 @@ in
         services.nginx = {
           serviceConfig.SetCredential = [
             "gateway.session.js:export default Buffer.alloc(32, 1)"
-            "allowlist.nginx.js:export default ['public.test/']"
+            "allowlist.nginx.js:export default ['public.test/', 'llama.*', 'otlp.*']"
           ];
         };
       };
@@ -32,7 +33,17 @@ in
         commonHttpConfig = ''
           include ${nginx}/http.d/0-js.nginx;
           include ${nginx}/http.d/0-optimistic-host.nginx;
-          include ${gateway}/http.d/0-auth.nginx;
+          js_import gateway from /etc/local/nginx/njs/http_proxy_auth.js;
+          server {
+            listen unix:/run/local/nginx/frontend.sock;
+            include /etc/local/nginx/njs/gateway.nginx;
+          }
+          server {
+            listen unix:/run/local/nginx/gateway-https.sock default_server;
+            add_header X-Forwarded-User $http_x_forwarded_user;
+            add_header X-Forwarded-Groups $http_x_forwarded_groups;
+            return 204;
+          }
           include ${../../machines/opnsense/etc/local/nginx/http.d/1-llama.nginx};
           include ${../../machines/pfsense/etc/local/nginx/http.d/1-otlp.nginx};
 
@@ -55,20 +66,19 @@ in
             for user in ["systemd-network", "nobody"]:
                 machine.fail(f"runuser -u {user} -- cat {path} >/dev/null")
 
+    probe = "curl -sS --unix-socket /run/local/nginx/frontend.sock -o /dev/null -w '%{http_code}:%header{x-forwarded-user}:%header{x-forwarded-groups}'"
     with subtest("each realm accepts only its own credentials"):
         accounts = {"gateway": "spot", "llama": "llama", "otlp": "otlp"}
         for realm in accounts:
-            socket = "direct_auth" if realm == "gateway" else "gateway-https"
             for owner, user in {**accounts, "none": "ungrouped"}.items():
-                status = machine.succeed(f"curl -sS --unix-socket /run/local/nginx/{socket}.sock -o /dev/null -w '%{{http_code}}' -u {user}:test-only http://{realm}.test/")
+                status = machine.succeed(f"{probe} -u {user}:test-only http://{realm}.test/").split(":")[0]
                 assert status == ("204" if realm == owner else "401"), (realm, owner, status)
 
-    probe = "curl -sS --unix-socket /run/local/nginx/direct_auth.sock -o /dev/null -w '%{http_code}:%header{x-forwarded-user}'"
     for request, expected in [
-        ("http://dogs.test/", "401:"),
-        ("-u spot:wrong http://dogs.test/", "401:"),
-        ("-u spot:test-only http://dogs.test/", "204:spot"),
-        ("http://public.test/", "204:"),
+        ("http://dogs.test/", "401::"),
+        ("-u spot:wrong http://dogs.test/", "401::"),
+        ("-u spot:test-only http://dogs.test/", "204:spot:gateway"),
+        ("http://public.test/", "204::"),
     ]:
         actual = machine.succeed(f"{probe} {request}")
         assert actual == expected, (request, actual, expected)

@@ -4,9 +4,8 @@ server {
 
   location / {
     set                $auth_group otlp;
-    include            /etc/local/nginx/njs/auth.nginx;
+    include            /etc/local/nginx/njs/js_access.nginx;
     proxy_http_version 1.1;
-    proxy_set_header   Authorization "";
     proxy_pass         http://unix:/run/local/nginx/mtls/otlp.freenas.enp1s0.pfsense.home.arpa.sock;
   }
 }

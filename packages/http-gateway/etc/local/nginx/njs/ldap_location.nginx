@@ -1,0 +1,7 @@
+js_var $gateway_authz;
+
+location = /_gateway/ldap {
+  internal;
+  include          /etc/local/nginx/include/openldap.nginx;
+  proxy_set_header Authorization $gateway_authz;
+}

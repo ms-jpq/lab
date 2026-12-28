@@ -15,7 +15,7 @@ run "nginx-gateway"
     ../../machines/opnsense/etc/local/nginx/http.d/1-llama.nginx
     ../../machines/pfsense/etc/local/nginx/http.d/1-otlp.nginx
     ../../packages/mail/etc/local/nginx
-    ../../packages/mail/etc/local/credentials/mail.domain.m4.js
+    ../../packages/mail/etc/local/credentials/mail.m4.domain
     ../../packages/unix/lib/libexec/m4/prelude.m4
     ../../packages/openvpn-server/etc/local/nginx/njs/ssh_proxy.js
     ./gateway.test.ts

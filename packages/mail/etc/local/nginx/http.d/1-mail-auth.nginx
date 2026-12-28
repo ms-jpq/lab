@@ -3,9 +3,9 @@ server {
   set_real_ip_from unix:;
   real_ip_header   Client-IP;
   set              $mail_backend 127.0.0.53;
-  js_path          "/etc/local/nginx/njs";
-  js_import        mail from mail.js;
-  include          /etc/local/nginx/include/validate.nginx;
+
+  include          /etc/local/nginx/njs/ldap_location.nginx;
+  js_import        mail from /etc/local/nginx/njs/mail.js;
 
   location = /smtp {
     js_content mail.smtp;

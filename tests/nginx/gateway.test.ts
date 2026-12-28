@@ -52,13 +52,13 @@ before(async () => {
     join(dir, "cert"),
   ])
   const files = [
-    [gateway, "njs/auth.nginx"],
+    [gateway, "njs/gateway.nginx"],
+    [gateway, "njs/js_access.nginx"],
     ["packages/openldap/etc/local/nginx", "include/openldap.nginx"],
-    [gateway, "njs/validate.nginx"],
+    [gateway, "njs/ldap_location.nginx"],
     [gateway, "njs/login.html"],
     ["machines/opnsense/etc/local/nginx", "http.d/1-llama.nginx"],
     ["machines/pfsense/etc/local/nginx", "http.d/1-otlp.nginx"],
-    [gateway, "http.d/0-auth.nginx"],
     [gateway, "http.d/1-http-gateway.nginx"],
     [gateway, "njs/cookies.js"],
     [gateway, "njs/http_proxy_auth.js"],
@@ -163,13 +163,17 @@ before(async () => {
       }
       server {
         listen unix:${dir}/backend;
+        add_header X-Received-Host $http_host;
+        add_header X-Received-Authorization $http_authorization;
+        add_header X-Received-Cookie $http_cookie;
+        add_header X-Received-Groups $http_x_forwarded_groups;
         return 204;
       }
       include http.d/*.nginx;
       server {
         listen unix:${dir}/gateway-https.sock default_server;
         if ($uri = /backend-denied) { return 401 "backend denied"; }
-        return 200 "$http_x_forwarded_user|$http_authorization|$http_cookie";
+        return 200 "$http_x_forwarded_user|$http_x_forwarded_groups|$http_authorization|$http_cookie";
       }
     }
   `,
@@ -195,7 +199,7 @@ const sessionCookie = (payload: string, key = sessionKey): string => {
   return `__Secure-gateway=${signature}.${Buffer.from(payload).toString("base64")}`
 }
 const future = Date.now() + 3_600_000
-const validSession = sessionCookie(`spot:${future}`)
+const validSession = sessionCookie(`spot:gateway,media:${future}`)
 
 const start = async (key = sessionKey): Promise<void> => {
   await writeFile(
@@ -267,6 +271,12 @@ test("LDAP socket outages deny access and recover without restarting nginx", asy
   }
   equal((await probe()).status, 200)
 })
+test("the LDAP subrequest is private", async () => {
+  const res = await send("/_gateway/ldap", {
+    headers: { Authorization: basic },
+  })
+  equal(res.status, 404)
+})
 test("private requests require validation", async () => {
   const res = await send("/private", {
     headers: { "X-Forwarded-User": "guest" },
@@ -285,11 +295,12 @@ test("public routes receive no claimed identity or session cookies", async () =>
   const res = await send("/public/dogs", {
     headers: {
       "X-Forwarded-User": "guest",
+      "X-Forwarded-Groups": "root",
       Cookie: `theme=dark; ${validSession}; gateway=old`,
     },
   })
   equal(res.status, 200)
-  equal(res.body, "||theme=dark")
+  equal(res.body, "|||theme=dark")
 })
 for (const [reason, Authorization] of [
   ["missing credentials", "Basic"],
@@ -311,11 +322,12 @@ test("only the verified identity reaches the backend", async () => {
     headers: {
       Authorization: basic,
       "X-Forwarded-User": "guest",
+      "X-Forwarded-Groups": "root",
       Cookie: "theme=dark; gateway=old; __Secure-gateway=old; lang=en",
     },
   })
   equal(res.status, 200)
-  equal(res.body, "spot||theme=dark; lang=en")
+  equal(res.body, "spot|gateway,media||")
 })
 for (const [reason, headers] of [
   ["missing origin and referer", {}],
@@ -400,17 +412,20 @@ test("secure sessions are host bound and excluded from upstream cookies", async 
     "Max-Age=604800",
   ])
     ok(cookie.split("; ").includes(flag))
-  const headers = { Cookie: cookie.split(";")[0] ?? "" }
+  const headers = {
+    Cookie: cookie.split(";")[0] ?? "",
+    "X-Forwarded-Groups": "root",
+  }
   const valid = await send("/private", { headers })
   equal(valid.status, 200)
-  equal(valid.body, "spot||")
+  equal(valid.body, "spot|gateway,media||")
   const mixed = await send("/private", {
     headers: {
       Cookie: `__Secure-gateway=invalid; theme=dark==; ${headers.Cookie}; lang=en`,
     },
   })
   equal(mixed.status, 200)
-  equal(mixed.body, "spot||theme=dark==; lang=en")
+  equal(mixed.body, "spot|gateway,media||")
   equal(
     (await send("/private", { headers, hostname: "cats.test" })).status,
     401,
@@ -446,6 +461,7 @@ for (const realm of ["llama", "otlp"]) {
     for (const [credentials, groups] of accounts) {
       const headers = {
         Authorization: "Basic " + Buffer.from(credentials).toString("base64"),
+        Cookie: "theme=dark",
         "X-Forwarded-Groups": realm,
       }
       const res = await send("/", {
@@ -453,7 +469,15 @@ for (const realm of ["llama", "otlp"]) {
         headers,
         secure: false,
       })
-      equal(res.status, groups.split(",").includes(realm) ? 204 : 401, groups)
+      const allowed = groups.split(",").includes(realm)
+      equal(res.status, allowed ? 204 : 401, groups)
+      equal(res.headers["x-received-authorization"], undefined)
+      equal(res.headers["x-received-cookie"], undefined)
+      equal(
+        res.headers["x-received-host"],
+        allowed ? realm + ".test" : undefined,
+      )
+      equal(res.headers["x-received-groups"], allowed ? groups : undefined)
     }
   })
 }
@@ -520,36 +544,59 @@ test("upgrade requests still require authentication", async () => {
   equal((await send("/private", { headers })).status, 401)
 })
 
+test("only public routes forward application credentials", async () => {
+  const headers = {
+    Authorization: "Bearer application",
+    Cookie: `${validSession}; theme=dark`,
+  }
+  equal(
+    (await send("/public/dogs", { headers })).body,
+    "||Bearer application|theme=dark",
+  )
+  equal((await send("/private", { headers })).body, "spot|gateway,media||")
+})
 test("a current signed session supplies only its verified identity", async () => {
   const res = await send("/private", {
     headers: { Cookie: validSession, "X-Forwarded-User": "guest" },
   })
   equal(res.status, 200)
-  equal(res.body, "spot||")
+  equal(res.body, "spot|gateway,media||")
 })
 
 for (const [reason, Cookie] of [
   ["missing signature separator", "__Secure-gateway=invalid"],
   ["short signature", "__Secure-gateway=AA==.AA=="],
-  ["different key", sessionCookie(`spot:${future}`, "ab".repeat(32))],
+  [
+    "different key",
+    sessionCookie(`spot:gateway,media:${future}`, "ab".repeat(32)),
+  ],
+  ["legacy session", sessionCookie(`spot:${future}`)],
+  ["missing gateway group", sessionCookie(`spot:media,root:${future}`)],
+  ["invalid group header", sessionCookie(`spot:gateway,root\r\nFoo:${future}`)],
+  [
+    "tampered groups",
+    validSession.split(".")[0] +
+      "." +
+      Buffer.from(`spot:gateway,root:${future}`).toString("base64"),
+  ],
   ["empty payload", sessionCookie("")],
   ["missing separator", sessionCookie("spot")],
-  ["missing expiry", sessionCookie("spot:")],
-  ["expired", sessionCookie(`spot:${Date.now() - 1}`)],
-  ["zero expiry", sessionCookie("spot:0")],
-  ["negative expiry", sessionCookie("spot:-1")],
-  ["invalid expiry", sessionCookie("spot:tomorrow")],
-  ["infinite expiry", sessionCookie("spot:Infinity")],
-  ["overflowing expiry", sessionCookie("spot:1e999")],
-  ["empty username", sessionCookie(`:${future}`)],
-  ["leading whitespace", sessionCookie(` spot:${future}`)],
-  ["trailing whitespace", sessionCookie(`spot :${future}`)],
-  ["colon in username", sessionCookie(`spot:guest:${future}`)],
-  ["tab in username", sessionCookie(`sp\tot:${future}`)],
-  ["newline in username", sessionCookie(`sp\not:${future}`)],
-  ["carriage return in username", sessionCookie(`sp\rot:${future}`)],
-  ["NUL in username", sessionCookie(`sp\x00ot:${future}`)],
-  ["DEL in username", sessionCookie(`sp\x7fot:${future}`)],
+  ["missing expiry", sessionCookie("spot:gateway,media:")],
+  ["expired", sessionCookie(`spot:gateway,media:${Date.now() - 1}`)],
+  ["zero expiry", sessionCookie("spot:gateway,media:0")],
+  ["negative expiry", sessionCookie("spot:gateway,media:-1")],
+  ["invalid expiry", sessionCookie("spot:gateway,media:tomorrow")],
+  ["infinite expiry", sessionCookie("spot:gateway,media:Infinity")],
+  ["overflowing expiry", sessionCookie("spot:gateway,media:1e999")],
+  ["empty username", sessionCookie(`:gateway:${future}`)],
+  ["leading whitespace", sessionCookie(` spot:gateway:${future}`)],
+  ["trailing whitespace", sessionCookie(`spot :gateway:${future}`)],
+  ["colon in username", sessionCookie(`spot:guest:gateway:${future}`)],
+  ["tab in username", sessionCookie(`sp\tot:gateway:${future}`)],
+  ["newline in username", sessionCookie(`sp\not:gateway:${future}`)],
+  ["carriage return in username", sessionCookie(`sp\rot:gateway:${future}`)],
+  ["NUL in username", sessionCookie(`sp\x00ot:gateway:${future}`)],
+  ["DEL in username", sessionCookie(`sp\x7fot:gateway:${future}`)],
   ["HTTP cookie on HTTPS", validSession.replace("__Secure-", "")],
 ] as const) {
   test(`session rejected for ${reason}`, async () => {
@@ -560,18 +607,18 @@ for (const [reason, Cookie] of [
 }
 
 test("an expired cookie cannot hide a current session", async () => {
-  const Cookie = `${sessionCookie("rover:1")}; ${validSession}; theme=dark`
+  const Cookie = `${sessionCookie("rover:gateway:1")}; ${validSession}; theme=dark`
   const res = await send("/private", { headers: { Cookie } })
   equal(res.status, 200)
-  equal(res.body, "spot||theme=dark")
+  equal(res.body, "spot|gateway,media||")
 })
 
 test("an expired session falls back to verified Basic credentials", async () => {
   const res = await send("/private", {
-    headers: { Cookie: sessionCookie("rover:1"), Authorization: basic },
+    headers: { Cookie: sessionCookie("rover:gateway:1"), Authorization: basic },
   })
   equal(res.status, 200)
-  equal(res.body, "spot||")
+  equal(res.body, "spot|gateway,media||")
 })
 
 const mailAuth = (
