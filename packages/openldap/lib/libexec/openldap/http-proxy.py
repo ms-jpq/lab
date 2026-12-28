@@ -1,10 +1,13 @@
 from base64 import b64decode
+from binascii import Error as Base64Error
+from collections.abc import Iterator
+from contextlib import contextmanager, nullcontext, suppress
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler
-from logging import getLogger
+from locale import strxfrm
+from logging import INFO, basicConfig, captureWarnings, getLogger
 from os import environ
 from os.path import join
-from re import compile
 from socketserver import ThreadingUnixStreamServer
 from typing import Any
 
@@ -15,57 +18,66 @@ from ldap import (
     LDAPError,
     initialize,
 )
+from ldap.dn import escape_dn_chars
+from ldap.ldapobject import LDAPObject
 
-_NAME = compile(r"[a-zA-Z0-9_.@-]+")
+with nullcontext():
+    captureWarnings(True)
+    basicConfig(format="%(message)s", level=INFO)
 
 
-def _authenticate(header: str) -> tuple[str, str]:
-    scheme, _, token = header.partition(" ")
-    if scheme.lower() != "basic":
-        raise ValueError
+def _credentials(header: str) -> tuple[str, bytes] | None:
+    _, _, token = header.partition(" ")
+    with suppress(UnicodeError, Base64Error):
+        encoded = token.strip().encode()
+        decoded = b64decode(encoded, validate=True)
+        match decoded.partition(b":"):
+            case login, b":", password:
+                return login.decode(), password
 
-    login, _, password = b64decode(token, validate=True).partition(b":")
-    user = login.decode("ascii").lower()
-    if not _NAME.fullmatch(user) or not password or b"\0" in password:
-        raise ValueError
+    return None
 
-    directory = initialize("ldapi://%2Frun%2Fopenldap%2Fldapi")
+
+@contextmanager
+def _directory(*, timeout: float = 3) -> Iterator[LDAPObject]:
+    d = initialize("ldapi://%2Frun%2Fopenldap%2Fldapi")
     try:
-        directory.network_timeout = 3
-        directory.timeout = 3
-        root = directory.search_s("", SCOPE_BASE, attrlist=["namingContexts"])
-        (suffix,) = root[0][1]["namingContexts"]
-        base = suffix.decode()
-        directory.simple_bind_s(f"uid={user},{base}", password)
-        entries = directory.search_s(
-            base, SCOPE_ONELEVEL, "(objectClass=groupOfNames)", ["cn"]
-        )
+        d.network_timeout = timeout
+        d.timeout = timeout
+        yield d
     finally:
-        directory.unbind_s()
-    groups = sorted(attrs["cn"][0].decode("ascii") for _, attrs in entries)
-    if not all(_NAME.fullmatch(group) for group in groups):
-        raise ValueError
-    return user, ",".join(groups)
+        d.unbind_s()
+
+
+def _fuck(user: bytes, password: bytes) -> tuple[bytes, bytes]:
+    raise NotImplemented
+
+
+def _authenticate(header: str) -> tuple[str, str] | None:
+    with _directory() as d:
+        return None
 
 
 class _Handler(BaseHTTPRequestHandler):
     timeout = 5
 
     def log_message(self, format: str, *args: Any) -> None:
-        getLogger().info(format, *args)
+        getLogger().error(format, *args)
+
+    def log_request(self, code: object = "-", size: object = "-") -> None:
+        getLogger().debug("%s %s", self.command, code)
 
     def do_GET(self) -> None:
-        try:
-            user, groups = _authenticate(self.headers.get("Authorization", ""))
-        except (ValueError, INVALID_CREDENTIALS):
-            self.send_response_only(HTTPStatus.UNAUTHORIZED)
-            self.send_header("WWW-Authenticate", 'Basic realm="LDAP"')
-        except LDAPError:
-            self.send_response_only(HTTPStatus.SERVICE_UNAVAILABLE)
-        else:
-            self.send_response_only(HTTPStatus.NO_CONTENT)
+        header = self.headers.get("authorization", "")
+
+        if auth := _authenticate(header):
+            user, groups = auth
+            self.send_response(HTTPStatus.NO_CONTENT)
             self.send_header("X-Forwarded-User", user)
             self.send_header("X-Forwarded-Groups", groups)
+        else:
+            self.send_response(HTTPStatus.UNAUTHORIZED)
+            self.send_header("WWW-Authenticate", 'Basic realm="LDAP"')
         self.end_headers()
 
 

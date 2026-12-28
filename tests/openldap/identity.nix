@@ -50,6 +50,8 @@ in
     };
 
   testScript = ''
+    from base64 import b64encode
+
     machine.wait_for_unit("slapd.service")
     machine.succeed("slapschema -F /run/openldap/slapd.d -b ${base}")
     uri = "ldapi://%2Frun%2Fopenldap%2Fldapi"
@@ -77,11 +79,13 @@ in
     machine.wait_for_open_unix_socket("/run/openldap-auth/http.sock")
     machine.wait_for_open_unix_socket("/run/local/nginx/openldap.sock")
     curl = "curl -si --unix-socket /run/local/nginx/openldap.sock -H 'X-Forwarded-Groups: root' -H 'X-Forwarded-User: other' http://localhost/"
-    headers = machine.succeed(f"{curl} -u testuser:test-only").lower().splitlines()
-    assert "204" in headers[0], headers
-    assert "x-forwarded-user: testuser" in headers, headers
-    assert "x-forwarded-groups: media" in headers, headers
-    for auth in ["", "-u testuser:", "-u testuser:wrong", "-u other:test-only"]:
+    token = b64encode(b"testuser:test-only").decode()
+    for scheme in ["Basic", "Bearer", "Custom"]:
+        headers = machine.succeed(f"{curl} -H 'Authorization: {scheme} {token}'").lower().splitlines()
+        assert "204" in headers[0], headers
+        assert "x-forwarded-user: testuser" in headers, headers
+        assert "x-forwarded-groups: media" in headers, headers
+    for auth in ["", "-u testuser:", "-u testuser:wrong", "-u other:test-only", "-H 'Authorization: Bearer invalid'"]:
         response = machine.succeed(f"{curl} {auth}").lower()
         assert "401" in response.splitlines()[0] and "x-forwarded-" not in response, response
   '';
