@@ -72,6 +72,8 @@ in
     };
 
   testScript = ''
+    from base64 import b64encode
+
     machine.wait_for_unit("nginx.service")
     machine.wait_for_open_unix_socket("/run/openldap-auth/http.sock")
     with subtest("the session key is private to nginx"):
@@ -111,6 +113,11 @@ in
             basic = machine.succeed(f"{headers} -u {user}:test-only -H 'Cookie: {cookies}' {site}/")
             assert basic == "204:dog=spot; toy=ball:", basic
             session = f"{headers} -b /tmp/session -b dog=spot"
+            token = b64encode(f"{user}:test-only".encode()).decode()
+            for scheme in ["Bearer", "Token"]:
+                auth = f"-H 'Authorization: {scheme} {token}'"
+                assert machine.succeed(f"{headers} {auth} {site}/") == "204::"
+                assert machine.succeed(f"{session} {auth} {site}/") == "204:dog=spot:"
             bearer = machine.succeed(f"{session} -H 'Authorization: Bearer app' {site}/")
             assert bearer == "204:dog=spot:Bearer app", bearer
             basic = machine.succeed(f"{session} -u {user}:wrong {site}/")

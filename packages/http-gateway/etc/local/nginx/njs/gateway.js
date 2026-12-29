@@ -66,9 +66,9 @@ const logout = (r) => {
 
 /**
  * @param {NginxHTTPRequest} r
- * @param {{sessions: import("./cookies.js").Identity[], basic: string}} credentials
+ * @param {{sessions: import("./cookies.js").Identity[], header: string}} credentials
  */
-const resolve_identity = async (r, { sessions, basic }) => {
+const resolve_identity = async (r, { sessions, header }) => {
   const { auth_group: group } = r.variables
   /** @param {import("./cookies.js").Identity} identity */
   const member = ({ groups }) => Boolean(group && groups.includes(group))
@@ -77,7 +77,7 @@ const resolve_identity = async (r, { sessions, basic }) => {
     return { identity: session, authenticated: true }
   }
 
-  const account = basic ? await authenticate(r, basic) : undefined
+  const account = header ? await authenticate(r, header) : undefined
   return {
     identity: account && member(account) ? account : undefined,
     authenticated: sessions.length > 0 || Boolean(account),
@@ -87,13 +87,14 @@ const resolve_identity = async (r, { sessions, basic }) => {
 /** @param {NginxHTTPRequest} r */
 const authorize = async (r) => {
   const { Authorization: header = "" } = r.headersIn
-  const basic = /^\s*Basic(?:\s|$)/i.test(header) ? header : ""
+  const token = header.slice(header.indexOf(" ") + 1)
+  const credentials = Buffer.from(token, "base64").includes(":")
   const anonymous = r.variables["gateway_allow_anonymous"] === "1"
   const { sessions, forwarded } = await request_cookies(r, {
     verify: !anonymous,
   })
 
-  r.variables["gateway_filtered_authorization"] = basic ? "" : header
+  r.variables["gateway_filtered_authorization"] = credentials ? "" : header
   r.variables["gateway_filtered_cookies"] = forwarded
 
   if (anonymous) {
@@ -102,7 +103,7 @@ const authorize = async (r) => {
 
   const { identity, authenticated } = await resolve_identity(r, {
     sessions,
-    basic,
+    header,
   })
   if (!identity) {
     return authenticated ? r.return(403) : login_or_401(r)
