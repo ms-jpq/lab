@@ -35,6 +35,7 @@
     "dash",
     "debug",
     "flux",
+    "flux.mcp",
     "k8s.mcp",
     "lidarr.servarr",
     "mitm",

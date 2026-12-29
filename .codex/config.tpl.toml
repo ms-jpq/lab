@@ -1,3 +1,7 @@
+[mcp_servers.flux]
+env_http_headers = { "Authorization" = "K8S_MCP_AUTHORIZATION" }
+url              = "https://flux.mcp.${MCP_DOMAIN}/mcp"
+
 [mcp_servers.kubernetes]
 env_http_headers = { "Authorization" = "K8S_MCP_AUTHORIZATION" }
 url              = "https://k8s.mcp.${MCP_DOMAIN}/mcp"

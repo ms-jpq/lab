@@ -62,7 +62,7 @@ engines:
     disabled: false
 
   - name: brave
-    disabled: false
+    disabled: true
 
   - name: aol
     disabled: false

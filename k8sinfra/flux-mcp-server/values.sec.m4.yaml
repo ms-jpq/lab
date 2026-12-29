@@ -1,0 +1,15 @@
+---
+flux-operator-mcp:
+  fullnameOverride: flux-mcp-server
+  readonly: true
+  networkPolicy:
+    ingress:
+      namespaces:
+        - traefik
+  httpRoute:
+    enabled: true
+    parentRefs:
+      - name: traefik-gateway
+        namespace: traefik
+    hostnames:
+      - flux.mcp.m5_assert([SEC_DOMAIN])
