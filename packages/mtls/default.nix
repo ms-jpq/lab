@@ -26,7 +26,7 @@ in
     }
   ];
 
-  nixos = { };
+  nixos.environment.etc."ssh/authorized_keys.d/root".mode = "0444";
 
   passthru.init-mtls-ca =
     utils.runCommandInitSecret "mtls.ca.pem"

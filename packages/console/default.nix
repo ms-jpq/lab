@@ -1,4 +1,4 @@
 { ... }:
 {
-  imports = [ ../ttyd ];
+  imports = [ ../mtls ];
 }
