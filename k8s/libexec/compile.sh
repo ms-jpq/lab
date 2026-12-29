@@ -2,6 +2,7 @@
 
 set -Eeuo pipefail
 shopt -s inherit_errexit
+shopt -u failglob
 
 cd -- "${0%/*}/../.."
 
@@ -21,7 +22,8 @@ export -- HELM_CACHE_HOME="$PWD/var/helm/cache"
 export -- HELM_CONFIG_HOME="$PWD/var/helm/config"
 export -- HELM_DATA_HOME="$PWD/var/helm/data"
 
-XARGS=(xargs --null --no-run-if-empty --max-args=1 --max-procs=0 --)
+XARGS=(xargs --null --no-run-if-empty)
+RSYNC=(env -C "$WORK" -- "$PWD/var/nix/bin/rsync" --recursive --copy-links --perms --ignore-times --)
 MANIFESTS=(./var/nix/bin/gojq --yaml-input --raw-output 'select(. != null) | .kind + "\t" + tojson')
 
 RELEASE=(
@@ -48,34 +50,32 @@ EOF
 
 mkdir -p -- "$WORK" "$WRAPPER/crds"
 cp -R -- ./packages/flux/share/flux/helm-wrapper/{Chart.yaml,templates} "$WRAPPER/"
-for SRC in "$PWD/k8sinfra" "$PWD/clusters/$CLUSTER"; do
-  env -C "$WORK" -- "$PWD/var/nix/bin/rsync" --recursive --copy-links --perms --ignore-times -- "$SRC/" .
-done
-find "$WORK" -mindepth 2 -maxdepth 2 -name .disabled -printf '%h\0' | xargs -0 -r rm -rf --
-find "$WORK" -mindepth 1 -maxdepth 1 -type d -print0 | "${XARGS[@]}" ./k8s/libexec/compose.sh prep "$CLUSTER"
+"${RSYNC[@]}" "$PWD/k8sinfra/" .
+"${RSYNC[@]}" "$PWD/clusters/$CLUSTER/" .
+find "$WORK" -mindepth 2 -maxdepth 2 -name .disabled -printf '%h\0' | "${XARGS[@]}" -- rm -rf --
+find "$WORK" -mindepth 1 -maxdepth 1 -type d -print0 | "${XARGS[@]}" --max-args=1 --max-procs=0 -- ./k8s/libexec/compose.sh prep "$CLUSTER"
 ./libexec/render.sh --mode render --src . --dst "$WORK" --pubkey "" --credentials '*/@(.env|*.sec.*)' --facts "$FACTS"
 
 SHARDS=()
 PIDS=()
-shopt -u failglob
 for FILE in "$WORK"/*/@(docker-compose.yml|kustomization.yaml|Chart.yaml); do
   # shellcheck disable=SC2312
   exec {FD}< <(
+    CRDS="$WRAPPER/crds/${#SHARDS[@]}.yaml"
     DIR="${FILE%/*}"
     NAME="${DIR##*/}"
-    CRDS="$WRAPPER/crds/${#SHARDS[@]}.yaml"
 
     case "${FILE##*/}" in
     docker-compose.yml)
-      env -i PATH="$PATH" ./var/nix/bin/denv -- "$DIR/.env" ./k8s/libexec/compose.sh render "$DIR" "komposed-$NAME"
+      exec -- env -i PATH="$PATH" ./var/nix/bin/denv -- "$DIR/.env" ./k8s/libexec/compose.sh render "$DIR" "komposed-$NAME"
       ;;
     kustomization.yaml)
-      ./var/nix/bin/kustomize build "$DIR"
+      exec -- ./var/nix/bin/kustomize build -- "$DIR"
       ;;
     Chart.yaml)
-      ./var/nix/bin/helm dependency build "$DIR" >&2
+      ./var/nix/bin/helm dependency build -- "$DIR" >&2
       VALUES=("$DIR"/values?(.sec).yaml)
-      ./var/nix/bin/helm template --include-crds --namespace "$NAME" "${VALUES[@]/#/--values=}" -- "$NAME" "$DIR"
+      exec -- ./var/nix/bin/helm template --include-crds --namespace "$NAME" "${VALUES[@]/#/--values=}" -- "$NAME" "$DIR"
       ;;
     *)
       set -x
@@ -97,7 +97,7 @@ done
 "${RELEASE[@]}" "${SHARDS[@]:?}" | "${KUSTOMIZE[@]}" | "${MANIFESTS[@]}" | while IFS=$'\t' read -r -- KIND OBJECT; do
   printf -- '%s\n' '---'
   if [[ $KIND == Secret ]]; then
-    printf -- '%s\n' "$OBJECT" | "${ENCRYPT[@]}"
+    "${ENCRYPT[@]}" <<< "$OBJECT"
   else
     printf -- '%s\n' "$OBJECT"
   fi
@@ -109,4 +109,4 @@ done
 mkdir -p -- "$DST/manifests"
 ./var/nix/bin/helm package --destination "$WRAPPER" -- "$WRAPPER" >&2
 mv -f -- "$WRAPPER"/*.tgz "$DST/helm-wrapper.tgz"
-mv -f -- "$TMP/root.yaml" "$DST/manifests/root.yaml"
+exec -- mv -f -- "$TMP/root.yaml" "$DST/manifests/root.yaml"

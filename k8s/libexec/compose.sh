@@ -2,24 +2,35 @@
 
 set -Eeuo pipefail
 shopt -s inherit_errexit
+shopt -u failglob
 
-case "$1" in
+MODE="$1"
+shift -- 1
+
+case "$MODE" in
 prep)
-  CLUSTER="$2"
-  DIR="$3"
+  CLUSTER="$1"
+  DIR="$2"
+  shift -- 2
 
-  RAND_HEX="$(find "$DIR" -type f -print0 | xargs -0 --no-run-if-empty -- cat -- "./.facts/k8s/$CLUSTER.k8s.env" | b3sum --no-names --length 64 --)"
-  TEMPLATES=(-type f '(' -name '.m4.env' -or -name '*.sec.m4.*' ')')
-  find "$DIR" "${TEMPLATES[@]}" -exec sed -E -i "1i m4_define([SEC_RAND_HEX],[$RAND_HEX])m4_dnl" -- '{}' +
+  TEMPLATES=("$DIR"/**/.m4.env "$DIR"/**/*.sec.m4.*)
+  if ((${#TEMPLATES[@]} == 0)); then
+    exit 0
+  fi
+
+  RAND_HEX="$(find "$DIR" -type f -exec cat -- "./.facts/k8s/$CLUSTER.k8s.env" '{}' + | b3sum --no-names --length 64 --)"
+  exec -- sed -E -i "1i m4_define([SEC_RAND_HEX],[$RAND_HEX])m4_dnl" -- "${TEMPLATES[@]}"
   ;;
 render)
-  DIR="$2"
-  NAMESPACE="$3"
+  DIR="$1"
+  NAMESPACE="$2"
+  shift -- 2
 
   COMPOSE="$DIR/docker-compose.yml"
   export -- COMPOSE_PROJECT_NAME="$NAMESPACE"
 
-  YQ=(./var/nix/bin/gojq --yaml-input --yaml-output --library-path ./k8s/libexec --arg namespace "$NAMESPACE" --arg uuid "$(./var/nix/bin/uuid -v 4)")
+  UUID="$(./var/nix/bin/uuid -v 4)"
+  YQ=(./var/nix/bin/gojq --yaml-input --yaml-output --library-path ./k8s/libexec --arg namespace "$NAMESPACE" --arg uuid "$UUID")
   PREPARE=("${YQ[@]}" 'include "secrets"; mark_env_secrets')
   KOMPOSE=(
     env -C "$DIR" -- "$PWD/var/nix/bin/kompose" convert
@@ -34,15 +45,13 @@ render)
   KUSTOMIZE=(./var/nix/bin/kustomize build --load-restrictor LoadRestrictionsNone -- ./k8s/kustomize/compose)
 
   printf -- '%s\n' "@ $NAMESPACE" >&2
-  {
-    "${PREPARE[@]}" < "$COMPOSE" | "${KOMPOSE[@]}" | "${TRANSFORM[@]}" | "${KUSTOMIZE[@]}"
-    ./var/nix/bin/envsubst < ./k8s/traefik-policy.k8s.yml
-    ./var/nix/bin/gojq --yaml-input --raw-output '.["x-networkpolicy"][]?' "$COMPOSE" | while IFS= read -r -- PEER; do
-      PEER="$PEER" ./var/nix/bin/envsubst < ./k8s/peer.k8s.yml
-    done
-    printf -- '%s\n' '---'
-    "${YQ[@]}" '.["x-k8s"][]?' < "$COMPOSE" | ./var/nix/bin/envsubst
-  }
+  "${PREPARE[@]}" < "$COMPOSE" | "${KOMPOSE[@]}" | "${TRANSFORM[@]}" | "${KUSTOMIZE[@]}"
+  ./var/nix/bin/envsubst < ./k8s/traefik-policy.k8s.yml
+  ./var/nix/bin/gojq --yaml-input --raw-output '.["x-networkpolicy"][]?' < "$COMPOSE" | while IFS= read -r -- PEER; do
+    PEER="$PEER" ./var/nix/bin/envsubst < ./k8s/peer.k8s.yml
+  done
+  printf -- '%s\n' '---'
+  "${YQ[@]}" '.["x-k8s"][]?' < "$COMPOSE" | ./var/nix/bin/envsubst
   ;;
 *)
   set -x
