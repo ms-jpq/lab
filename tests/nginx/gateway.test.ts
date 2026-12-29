@@ -30,6 +30,7 @@ const login = "/_gateway/welcome"
 const password = randomBytes(16).toString("hex")
 const basic = "Basic " + Buffer.from("spot:" + password).toString("base64")
 const gateway = "packages/http-gateway/etc/local/nginx"
+const guacamole = "packages/guacamole/etc/local/nginx"
 const mail = "packages/mail/etc/local/nginx"
 const nginx = "packages/nginx/etc/local/nginx"
 
@@ -63,6 +64,8 @@ before(async () => {
     [gateway, "njs/mail.js"],
     [gateway, "njs/utils.js"],
     [gateway, "njs/ldap.js"],
+    [guacamole, "http.d/1-guacamole.nginx"],
+    [guacamole, "server.d/1-guacamole.nginx"],
     [mail, "http.d/1-mail-auth.nginx"],
     [mail, "include/mail-imap.nginx"],
     [mail, "include/mail-smtp.nginx"],
@@ -70,13 +73,15 @@ before(async () => {
     [nginx, "http.d/0-proxy-headers.nginx"],
     [nginx, "http.d/0-realip.nginx"],
   ] as const
-  for (const sub of ["http.d", "njs", "include"]) await mkdir(join(dir, sub))
+  for (const sub of ["http.d", "server.d", "njs", "include"])
+    await mkdir(join(dir, sub))
   for (const [base, file] of files) {
     const source = readFileSync(join(base, file), "utf8")
       .replaceAll("/etc/local/nginx", dir)
       .replaceAll("/run/openldap-auth/http.sock", join(dir, "openldap.sock"))
       .replaceAll("/run/credentials/nginx.service", dir)
       .replaceAll("/run/local/nginx", dir)
+      .replaceAll("/run/tomcat", dir)
       .replace(
         /listen\s+\[::\]:443 .*ssl(?: reuseport)?;/,
         `listen unix:${dir}/tls ssl;`,
@@ -173,6 +178,13 @@ before(async () => {
       include http.d/*.nginx;
       server {
         listen unix:${dir}/gateway-https.sock default_server;
+        location /esxi/ {
+          absolute_redirect off;
+          proxy_http_version 1.1;
+          proxy_pass http://unix:${dir}/console.sock:/;
+          proxy_redirect / /esxi/;
+          proxy_cookie_path / /esxi/;
+        }
         location = /client-ip {
           proxy_pass http://unix:${dir}/console.sock;
         }
@@ -183,7 +195,16 @@ before(async () => {
       }
       server {
         listen unix:${dir}/console.sock;
-        return 200 "$remote_addr|$http_x_real_ip|$http_x_forwarded_for|$http_forwarded";
+        absolute_redirect off;
+        include server.d/1-guacamole.nginx;
+        location = /client-ip {
+          return 200 "$remote_addr|$http_x_real_ip|$http_x_forwarded_for|$http_forwarded";
+        }
+      }
+      server {
+        listen unix:${dir}/guacamole.sock;
+        add_header Set-Cookie "session=spot; Path=/guacamole";
+        return 200 "$uri|$args|$http_upgrade|$http_content_type";
       }
     }
   `,
@@ -369,6 +390,23 @@ for (const hostname of [
     )
   })
 }
+test("nested Guacamole keeps its Tomcat context behind the console prefix", async () => {
+  const headers = { Cookie: validSession }
+  const root = "/esxi/guacamole"
+  const redirect = await send(root + "?lang=en", { headers })
+  equal(redirect.status, 307)
+  equal(redirect.headers.location, root + "/?lang=en")
+  const login = await send(root + "/api/tokens", {
+    headers,
+    body: "token=spot",
+  })
+  equal(login.body, "/guacamole/api/tokens|||application/x-www-form-urlencoded")
+  deepEqual(login.headers["set-cookie"], ["session=spot; Path=" + root])
+  const tunnel = await send(root + "/websocket-tunnel?token=spot", {
+    headers: { ...headers, Connection: "upgrade", Upgrade: "websocket" },
+  })
+  equal(tunnel.body, "/guacamole/websocket-tunnel|token=spot|websocket|")
+})
 for (const ip of ["192.0.2.10", "2001:db8::10"]) {
   test(`trusted Unix proxies preserve ${ip} through the console`, async () => {
     const res = await send("/client-ip", {
