@@ -25,6 +25,7 @@ push)
   FILES=(
     .facts/mcp.env
     .facts/*/*.{env,env.*}
+    .facts/machines/*/{.env,.local.env}
     inventory.json
     terraform/bootstrap/terraform.tfstate
     terraform/bootstrap/terraform.tfstate.backup
@@ -74,6 +75,12 @@ pull)
       :
       ;;
     esac
+    if [[ $NAME =~ ^[.]facts/machines/([^/.]+)([.](local[.])?env)$ ]]; then
+      MACHINE="${BASH_REMATCH[1]}"
+      if [[ -f .facts/machines/$MACHINE/.json ]]; then
+        NAME=".facts/machines/$MACHINE/${BASH_REMATCH[2]}"
+      fi
+    fi
     mkdir -p -- "$(dirname -- "$NAME")"
     mv -v -f -- "$F" "$NAME"
   done

@@ -11,7 +11,7 @@ ENV_FILE="$DIR/.env.asc"
 
 FACTS="$(
   printf -- '%s\n' "ENV_MACHINE=$MACHINE"
-  ./libexec/read-facts.sh "./.facts/machines/$MACHINE"
+  ./libexec/read-facts.sh "./.facts/machines/$MACHINE/"
   ./libexec/inventory.sh --action env --inventory ./inventory.json --machine "$MACHINE" -- ./var/nix/share/sh/libexec/env.sh
 )"
 ./libexec/encrypt.sh "$ENV_FILE" <<< "$FACTS"
