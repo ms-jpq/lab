@@ -3,24 +3,6 @@ x-networkpolicy:
   - servarr
 
 x-k8s:
-  # openssh-server-fwd.komposed-openssh-server.svc.cluster.home.arpa
-  - apiVersion: v1
-    kind: Service
-    metadata:
-      name: openssh-server-fwd
-      namespace: ${COMPOSE_PROJECT_NAME}
-    spec:
-      ipFamilyPolicy: PreferDualStack
-      ipFamilies:
-        - IPv6
-        - IPv4
-      selector:
-        io.kompose.service: &service openssh-server
-      ports:
-        - name: proxy
-          port: 8080
-          targetPort: 8080
-
   - apiVersion: networking.k8s.io/v1
     kind: NetworkPolicy
     metadata:
@@ -29,27 +11,27 @@ x-k8s:
     spec:
       podSelector:
         matchLabels:
-          io.kompose.service: *service
-      policyTypes:
-        - Ingress
+          io.kompose.service: openssh-server
       ingress:
         - ports:
             - port: 2222
-              protocol: TCP
-        - from:
-            - podSelector: {}
-          ports:
-            - port: 8080
-              protocol: TCP
 
 services:
+  # http://openssh-server.komposed-openssh-server.svc.cluster.home.arpa:8080
   openssh-server:
     image: lscr.io/linuxserver/openssh-server:latest
     user: "0"
-    environment:
-      PUBLIC_KEY_DIR: /srv
+    labels:
+      kompose.service.healthcheck.readiness.tcp_port: 2222
+    entrypoint:
+      - sh
+      - -euxc
+      - |-
+        useradd -M -s /bin/false -p '' tunnel
+        ssh-keygen -A
+        exec /usr/sbin/sshd.pam -D -e -f /srv/sshd_config
     ports:
       - 2222
+      - 8080
     volumes:
-      - ./authorized_keys:/srv/authorized_keys:ro
-      - ./sshd_config:/config/sshd/sshd_config.d/forward.conf:ro
+      - ./sshd_config:/srv/sshd_config:ro

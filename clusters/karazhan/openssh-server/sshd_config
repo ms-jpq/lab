@@ -1,6 +1,14 @@
-AllowStreamLocalForwarding yes
-AllowTcpForwarding yes
-GatewayPorts yes
+AllowUsers tunnel
+PermitListen localhost:8080
+Port 2222
 
-# TODO: OpenSSH 9.9+ - require hybrid post-quantum key exchange
-#KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512
+AllowStreamLocalForwarding no
+AllowTcpForwarding remote
+AuthenticationMethods none
+GatewayPorts yes
+KbdInteractiveAuthentication no
+MaxSessions 0
+PasswordAuthentication yes
+PermitEmptyPasswords yes
+PermitRootLogin no
+PubkeyAuthentication no

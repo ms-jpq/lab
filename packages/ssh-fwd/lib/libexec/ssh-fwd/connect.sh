@@ -30,7 +30,7 @@ SSH=(
   -o Tunnel=no
   -o UserKnownHostsFile=/dev/null
   -p "$PORT"
-  -i "$IDENTITY"
+  -o IdentityFile="$IDENTITY"
   "$@"
   --
   "$TARGET"
