@@ -6,7 +6,6 @@ services:
       kompose.service.expose: pocket.${DOMAIN}
       kompose.init.containers.image: *img
       kompose.init.containers.command: '["sh", "-c", "/entrypoint.sh migrate || :"]'
-    user: "0"
     environment:
       PHP_MEMORY_LIMIT: 512M
       SYMFONY__ENV__DATABASE_DRIVER: pdo_pgsql
@@ -24,7 +23,6 @@ services:
 
   redis:
     image: ghcr.io/valkey-io/valkey:latest
-    user: "0"
     ports:
       - 6379
     volumes:

@@ -45,7 +45,6 @@ services:
       kompose.cronjob.backoff_limit: "0"
       kompose.cronjob.concurrency_policy: Replace
       kompose.cronjob.schedule: "@every 1m"
-    user: "65534:65534"
     environment:
       GATEWAYKEY:
       MASTERKEY:
@@ -106,7 +105,6 @@ services:
     image: docker.io/library/postgres:18
     labels:
       kompose.controller.type: statefulset
-    user: "0"
     environment:
       POSTGRES_DB: ${COMPOSE_PROJECT_NAME}
       POSTGRES_PASSWORD: ${COMPOSE_PROJECT_NAME}
@@ -118,7 +116,6 @@ services:
 
   redis:
     image: ghcr.io/valkey-io/valkey:latest
-    user: "0"
     ports:
       - 6379
     volumes:

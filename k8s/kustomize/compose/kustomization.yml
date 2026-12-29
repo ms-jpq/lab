@@ -22,6 +22,9 @@ patches:
       - op: add
         path: /spec/template/spec/enableServiceLinks
         value: false
+      - op: add
+        path: /spec/template/spec/hostUsers
+        value: false
   - target:
       kind: Deployment|StatefulSet
     patch: |-
@@ -33,6 +36,9 @@ patches:
     patch: |-
       - op: add
         path: /spec/jobTemplate/spec/template/spec/enableServiceLinks
+        value: false
+      - op: add
+        path: /spec/jobTemplate/spec/template/spec/hostUsers
         value: false
       - op: add
         path: /spec/successfulJobsHistoryLimit

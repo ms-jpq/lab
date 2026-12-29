@@ -2,7 +2,6 @@
 services:
   rss-bridge:
     image: ghcr.io/rss-bridge/rss-bridge:latest
-    user: "0"
     labels:
       kompose.service.expose: bridge.${DOMAIN}
     ports:

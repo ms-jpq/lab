@@ -20,7 +20,6 @@ services:
   # http://openssh-server.komposed-openssh-server.svc.cluster.home.arpa:8080
   openssh-server:
     image: lscr.io/linuxserver/openssh-server:latest
-    user: "0"
     labels:
       kompose.service.healthcheck.readiness.tcp_port: 2222
     entrypoint:

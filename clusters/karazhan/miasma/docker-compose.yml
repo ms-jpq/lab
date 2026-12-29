@@ -2,7 +2,6 @@
 services:
   miasma:
     image: docker.io/austinweeks/miasma:latest
-    user: "0"
     environment:
       MIASMA_HOST: "[::]"
     labels:

@@ -20,7 +20,6 @@ services:
 
   redlib:
     image: &img ghcr.io/polak14/redlib:latest
-    user: "1000:1000"
     environment: &env
       ALL_PROXY: socks5://cloudflare-warp.ext.svc.cluster.home.arpa:1081
       REDLIB_AUTOPLAY_VIDEOS: on
@@ -41,7 +40,6 @@ services:
 
   bluelib:
     image: *img
-    user: "1000:1000"
     environment:
       <<: *env
       REDLIB_FULL_URL: https://forum.${DOMAIN}

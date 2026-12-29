@@ -27,7 +27,6 @@ run "compose-readiness"
     services:
       rover:
         image: example/rover
-        user: "0"
         labels:
           kompose.init.containers.image: example/rover
           kompose.volume.storage-class-name: nfs-soft
@@ -39,7 +38,6 @@ run "compose-readiness"
           - ./config.sec.yml:/etc/config.yml:ro
       spot:
         image: example/spot
-        user: "1001:1002"
         ports: [8000]
         healthcheck:
           start_period: 90s
@@ -56,7 +54,6 @@ run "compose-readiness"
           - data:/data
       lassie:
         image: example/lassie
-        user: "0"
         environment:
           DOG_TOKEN:
         labels:
@@ -95,17 +92,13 @@ run "compose-readiness"
           all(.spec.template.spec.volumes[]?; .persistentVolumeClaim == null)) and
         ($containers | length == 5) and
         all($containers[]; .securityContext.allowPrivilegeEscalation == false) and
-        any($containers[]; .name == "spot" and .securityContext.runAsUser == 1001 and
-          .securityContext.runAsGroup == 1002 and .securityContext.runAsNonRoot) and
+        all(.[] | (.spec.template // .spec.jobTemplate.spec.template).spec | (.containers[]?, .initContainers[]?);
+          .securityContext | .runAsUser == null and .runAsGroup == null and .runAsNonRoot == null) and
         any(.[]; .kind == "CronJob" and .spec.jobTemplate.spec.template.spec.hostUsers == false) and
         any(.[]; .metadata.name == "fido" and .spec.template.spec.hostUsers == false) and
-        any($containers[]; .name == "fido" and .securityContext.runAsNonRoot == null) and
-        any($containers[]; .name == "lassie" and .securityContext.runAsUser == 0 and .securityContext.runAsNonRoot == null) and
         any(.[] | .spec.template.spec.initContainers[]?; .image == "example/rover" and
-          .securityContext.runAsUser == 0 and .securityContext.runAsNonRoot == false and
           any(.env[]; .valueFrom.secretKeyRef == {name:$token, key:"DOG_TOKEN"})) and
         any(.[] | .spec.template.spec.initContainers[]?; .image == "example/helper" and
-          .securityContext.runAsUser == null and .securityContext.runAsNonRoot == null and
           any(.env[]; .valueFrom.secretKeyRef == {name:$token, key:"DOG_TOKEN"})) and
         ($containers | map(select(.livenessProbe != null) | [.name, .livenessProbe])) == [
           ["spot", {tcpSocket: {port: 8000}, initialDelaySeconds: 90, periodSeconds: 10, failureThreshold: 6}]

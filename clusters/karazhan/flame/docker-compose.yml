@@ -6,7 +6,6 @@ services:
       kompose.controller.type: statefulset
       kompose.service.expose: dash.${DOMAIN}
       kompose.volume.storage-class-name: nfs-hard
-    user: "0"
     environment:
       PASSWORD:
     ports:
