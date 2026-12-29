@@ -6,18 +6,20 @@ shopt -s inherit_errexit
 cd -- "${0%/*}/.."
 umask 077
 
-MACHINE="$1"
-USERNAME="$2"
+USERNAME="$1"
+shift -- 1
 
 PASSWORD="$(./var/nix/bin/openssl rand -hex 64)"
-HASH="$(printf -- '%s' "$PASSWORD" | ./var/nix/bin/slappasswd -n -T /dev/stdin)"
+for MACHINE in "$@"; do
+  HASH="$(printf -- '%s' "$PASSWORD" | ./var/nix/bin/slappasswd -n -T /dev/stdin)"
 
-FILE=".facts/machines/$MACHINE/.passwd"
-{
-  if [[ -f $FILE ]]; then
-    awk -F: -v USERNAME="$USERNAME" 'tolower($1) != tolower(USERNAME)' "$FILE"
-  fi
-  printf -- '%s\n' "$USERNAME:$HASH"
-} | ./var/nix/bin/sponge -- "$FILE"
+  FILE=".facts/machines/$MACHINE/.passwd"
+  {
+    if [[ -f $FILE ]]; then
+      awk -F: -v USERNAME="$USERNAME" 'tolower($1) != tolower(USERNAME)' "$FILE"
+    fi
+    printf -- '%s\n' "$USERNAME:$HASH"
+  } | ./var/nix/bin/sponge -- "$FILE"
+done
 
 printf -- '%s' "$PASSWORD"

@@ -7,7 +7,7 @@
   "ENV_IPV4_RESERVE": "10.255.16.0/20",
   "ENV_LAN_IFS": ["enp1s0"],
   "ENV_LDAP_GROUPS": ["gateway", "otlp", "root"],
-  "ENV_LDAP_USERS": [],
+  "ENV_LDAP_USERS": ["root@root"],
   "ENV_MACHINES": ["freenas.enp1s0.pfsense", "pfsense.o-udp0.pfsense"],
   "ENV_MTLS_CLIENTS": [
     "console.freenas.enp1s0.pfsense.home.arpa@freenas.enp1s0.pfsense.home.arpa",

@@ -16,7 +16,7 @@
   "ENV_K8S_SERVICE_CIDR_V4": "10.43.0.0/16",
   "ENV_K8S_SERVICE_CIDR_V6": "fd00:43::/112",
   "ENV_LDAP_GROUPS": ["gateway", "root"],
-  "ENV_LDAP_USERS": [],
+  "ENV_LDAP_USERS": ["root@root"],
   "ENV_MACHINES": [],
   "ENV_MTLS_CLIENTS": [],
   "ENV_MTLS_MODE": "server",
