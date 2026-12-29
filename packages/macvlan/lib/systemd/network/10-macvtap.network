@@ -1,0 +1,8 @@
+[Match]
+Kind              = macvtap
+
+[Link]
+RequiredForOnline = no
+
+[Network]
+IPv6AcceptRA      = no
