@@ -150,6 +150,14 @@ deploy)
   else
     conn
     LOCK="$PWD/var/machines/$MACHINE/flake.lock"
+    PIN="$(
+      "${SSH[@]}" "${BSH[@]}" << 'BASH'
+cd -- /etc/local/nix
+nix --extra-experimental-features 'nix-command flakes' flake lock path:.
+cat flake.lock
+BASH
+    )"
+    printf -- '%s\n' "$PIN" > "$LOCK"
 
     CMD=(
       ./var/nix/bin/deploy
@@ -159,7 +167,8 @@ deploy)
       "path:$SRC#$MACHINE.system"
       "$@" --
       --reference-lock-file "$LOCK"
-      --output-lock-file "$LOCK"
+      --no-update-lock-file
+      --no-write-lock-file
     )
   fi
   exec -- "${CMD[@]}"
