@@ -15,9 +15,9 @@
 
             autoUpgrade = {
               enable = true;
-              flake = "path:/etc/local/nix#${hostName}";
+              flake = "path:/etc/local/nix";
               upgrade = false;
-              randomizedDelaySec = "1h";
+              randomizedDelaySec = "6h";
             };
 
             preSwitchChecks.closureDiff = ''
@@ -33,6 +33,9 @@
             tmpfiles.rules = [ "f /.die" ];
 
             services.nixos-upgrade.preStart = ''
+              set -Eeuo pipefail
+              shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
+
               ${config.nix.package}/bin/nix flake update --flake path:/etc/local/nix nixpkgs
             '';
           };

@@ -35,10 +35,7 @@ in
 {
   name = "mtls-handshake";
   nodes.machine = {
-    imports = [
-      (package ../../packages/nginx).nixos
-      (package ../../packages/mtls).nixos
-    ];
+    imports = [ (package ../../packages/nginx).nixos ];
     environment = {
       systemPackages = [
         pkgs.mcp-grafana
