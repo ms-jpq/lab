@@ -16,7 +16,7 @@
       unit = "samba-smbd";
       patterns = [
         "etc/local/default/shares[.]smb[.]conf"
-        "etc/local/samba/conf[.]d/.*[.]conf"
+        "etc/local/samba/conf[.]d/.*"
         "lib/libexec/samba/conf[.]sh"
       ];
       reload = true;

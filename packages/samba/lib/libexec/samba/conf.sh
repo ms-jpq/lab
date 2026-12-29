@@ -14,6 +14,8 @@ fi
 
 USERNAME="$(id --name --user -- 1000)"
 
-CONF="$(cat -- /dev/null "$SOURCE"/*.conf | USERNAME="$USERNAME" envsubst \$USERNAME)"
+# shellcheck disable=SC2016
+CONF="$(cat -- /dev/null "$SOURCE"/*.conf | USERNAME="$USERNAME" envsubst '$USERNAME')"
+
 testparm -s -- /dev/stdin <<< "$CONF" > /dev/null
 sponge -- "$DST" <<< "$CONF"
