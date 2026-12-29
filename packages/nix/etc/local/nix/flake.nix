@@ -13,6 +13,13 @@
           system = {
             stateVersion = config.system.nixos.release;
 
+            autoUpgrade = {
+              enable = true;
+              flake = "path:/etc/local/nix#${hostName}";
+              upgrade = false;
+              randomizedDelaySec = "1h";
+            };
+
             preSwitchChecks.closureDiff = ''
               set -Eeuo pipefail
               shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
@@ -21,14 +28,21 @@
               ${config.nix.package}/bin/nix store diff-closures /run/current-system "$1"
             '';
           };
+
+          systemd = {
+            tmpfiles.rules = [ "f /.die" ];
+
+            services.nixos-upgrade.preStart = ''
+              ${config.nix.package}/bin/nix flake update --flake path:/etc/local/nix nixpkgs
+            '';
+          };
+
           networking.hostName = hostName;
 
           i18n.extraLocales = [
             "zh_CN.UTF-8/UTF-8"
             "en_CA.UTF-8/UTF-8"
           ];
-
-          systemd.tmpfiles.rules = [ "f /.die" ];
 
           nix = {
             settings = {
