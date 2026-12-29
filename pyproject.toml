@@ -5,7 +5,6 @@ version = "0"
 dependencies = [
   "aws-lambda-powertools",
   "elasticsearch",
-  "mcp-grafana",
   "opentelemetry-exporter-otlp-proto-http",
   "opentelemetry-instrumentation-aws-lambda",
   "opentelemetry-instrumentation-botocore",

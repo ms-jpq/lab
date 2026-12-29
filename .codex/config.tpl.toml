@@ -1,11 +1,3 @@
-[mcp_servers.grafana]
-args    = ["--tls-skip-verify"]
-command = "mcp-grafana"
-
-[mcp_servers.grafana.env]
-GRAFANA_EXTRA_HEADERS = '{"Authorization": "Basic ${GRAFANA_TOKEN}"}'
-GRAFANA_URL           = "https://freenas.enp1s0.pfsense.home.arpa:8443/grafana"
-
 [mcp_servers.kubernetes]
-env_http_headers = { "Authorization" = "MCP_AUTHORIZATION" }
+env_http_headers = { "Authorization" = "K8S_MCP_AUTHORIZATION" }
 url              = "https://k8s.mcp.${MCP_DOMAIN}/mcp"

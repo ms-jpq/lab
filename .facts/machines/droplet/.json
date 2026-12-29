@@ -3,8 +3,9 @@
   "ENV_GATEWAY_ROUTES": [
     "public:*.x.ENV_DOMAIN",
     "public:ENV_DOMAIN",
-    "m5_for([SUB_DOMAIN], [root:SUB_DOMAIN.*,], ENV_PRIVATE_SITES)",
-    "m5_for([SUB_DOMAIN], [public:SUB_DOMAIN.*,], ENV_PUBLIC_SITES)"
+    "m5_for([SUB_DOMAIN], [mcp:SUB_DOMAIN.*,], ENV_MCP_SITES)",
+    "m5_for([SUB_DOMAIN], [public:SUB_DOMAIN.*,], ENV_PUBLIC_SITES)",
+    "m5_for([SUB_DOMAIN], [root:SUB_DOMAIN.*,], ENV_PRIVATE_SITES)"
   ],
   "ENV_INDEX": [],
   "ENV_INTERNAL_FQDN": "droplet.o-udp0.droplet.home.arpa",
@@ -15,31 +16,33 @@
   "ENV_K8S_POD_CIDR_V6": "fd00:42::/56",
   "ENV_K8S_SERVICE_CIDR_V4": "10.43.0.0/16",
   "ENV_K8S_SERVICE_CIDR_V6": "fd00:43::/112",
-  "ENV_LDAP_GROUPS": ["gateway", "root"],
+  "ENV_LDAP_GROUPS": ["gateway", "mcp", "root"],
   "ENV_LDAP_USERS": ["root@root"],
   "ENV_MACHINES": [],
+  "ENV_MCP_SITES": [
+    "crawl4ai.mcp",
+    "draw.mcp",
+    "playwright.mcp",
+    "searx.mcp",
+    "time.mcp"
+  ],
   "ENV_MTLS_CLIENTS": [],
   "ENV_MTLS_MODE": "server",
   "ENV_OVPN_ROUTE_IFS": ["cni0", "flannel*"],
   "ENV_PRIVATE_SITES": [
     "bazarr.servarr",
     "claw",
-    "crawl4ai.mcp",
     "dash",
     "debug",
-    "draw.mcp",
     "flux",
     "k8s.mcp",
     "lidarr.servarr",
     "mitm",
-    "playwright.mcp",
     "prowlarr.servarr",
     "radarr.servarr",
     "redis",
-    "searx.mcp",
     "servarr",
-    "sonarr.servarr",
-    "time.mcp"
+    "sonarr.servarr"
   ],
   "ENV_PUBLIC_SITES": [
     "api.spotify",
@@ -72,7 +75,7 @@
   "ENV_XRAY_LOCAL_DOMAINS": [],
   "SEC_CERTBOT_SITES": [
     "ENV_DOMAIN",
-    "m5_for([SUB_DOMAIN], [SUB_DOMAIN.ENV_DOMAIN,], ENV_PRIVATE_SITES, ENV_PUBLIC_SITES)"
+    "m5_for([SUB_DOMAIN], [SUB_DOMAIN.ENV_DOMAIN,], ENV_MCP_SITES, ENV_PRIVATE_SITES, ENV_PUBLIC_SITES)"
   ],
   "SEC_MAIL": "me@ENV_DOMAIN",
   "SEC_MAIL_DOMAINS": ["ENV_DOMAIN"],
