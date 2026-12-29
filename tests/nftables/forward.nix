@@ -172,9 +172,9 @@ in
         firewall.succeed(
             "nft add element inet user authorized_input_ifs '{ guest }'",
             "nft add element inet user restricted_input_ports '{ tcp . 3129 }'",
-            f"{squid}socat TCP-LISTEN:3129,bind=10.42.0.1,reuseaddr,fork EXEC:cat >&/dev/null &",
+            f"{squid}socat TCP-LISTEN:3129,bind=10.42.0.1,reuseaddr,fork PIPE >&/dev/null &",
         )
-        firewall.wait_until_succeeds(f"echo reply | {guest}socat -T2 - TCP:10.42.0.1:3129 | grep -qx reply")
+        firewall.wait_until_succeeds(f"echo reply | {guest}socat -T2 - TCP:10.42.0.1:3129 | grep -qx reply", timeout=15)
         firewall.succeed(
             "nft delete element inet user restricted_input_ports '{ tcp . 3129 }'",
             "nft delete element inet user authorized_input_ifs '{ guest }'",
