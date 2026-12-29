@@ -16,19 +16,22 @@ run "openldap-passwd"
     ../../packages/openldap/etc/local/credentials/data.m4.ldif
   ]
   ''
-    cp -R libexec "$TMPDIR/"
-    mkdir -p "$TMPDIR/var"
-    ln -s ${tools} "$TMPDIR/var/nix"
-    DIR="$TMPDIR/.facts/machines/dogs"
-    mkdir -p "$DIR"
+    cp -R libexec packages "$TMPDIR/"
+    cd "$TMPDIR"
+    chmod -R u+w libexec packages
+    patchShebangs --build libexec packages
+    DIR=.facts/machines/dogs
+    mkdir -p var "$DIR" .facts/machines/hounds
+    ln -s ${tools} var/nix
     echo '{}' > "$DIR/.json"
     for ACCOUNT in spot ungrouped; do
-      "$TMPDIR/libexec/ldap-passwd.sh" dogs "$ACCOUNT" > "$TMPDIR/password"
+      ./libexec/ldap-passwd.sh "$ACCOUNT" dogs > "$TMPDIR/password"
       grep -Eq '^[a-f0-9]{128}$' "$TMPDIR/password"
     done
     grep '^ungrouped:' "$DIR/.passwd" > "$TMPDIR/unchanged"
     grep '^spot:' "$DIR/.passwd" > "$TMPDIR/old"
-    "$TMPDIR/libexec/ldap-passwd.sh" dogs spot > "$TMPDIR/password"
+    ./libexec/ldap-passwd.sh spot dogs hounds > "$TMPDIR/password"
+    grep -q '^spot:{SSHA}' .facts/machines/hounds/.passwd
     grep -Eq '^[a-f0-9]{128}$' "$TMPDIR/password"
     grep '^ungrouped:' "$DIR/.passwd" | cmp - "$TMPDIR/unchanged"
     test "$(grep -c '^spot:' "$DIR/.passwd")" = 1
