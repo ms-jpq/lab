@@ -25,36 +25,27 @@ $0 == "[Peer]" && SECTION == "Interface" {
   next
 }
 
-SECTION == "Interface" && /^(PrivateKey|ListenPort)=/ {
-  NETDEV = NETDEV $0 "\n"
-  next
+SECTION == "Interface" {
+  if (/^(PrivateKey|ListenPort)=/) {
+    NETDEV = NETDEV $0 "\n"
+  } else if (/^FwMark=/) {
+    sub(/^FwMark=/, "FirewallMark=", $0)
+    NETDEV = NETDEV $0 "\n"
+  } else if (/^MTU=/) {
+    NETWORK = NETWORK "MTUBytes=" substr($0, 5) "\n"
+  } else if (/^Table=/) {
+    TABLE = substr($0, 7)
+  } else if (/^(Address|DNS)=/) {
+    KEY = substr($0, 1, index($0, "="))
+    gsub(/,/, "\n" KEY, $0)
+    ADDRESSES = ADDRESSES $0 "\n"
+  }
 }
 
-SECTION == "Interface" && /^FwMark=/ {
-  sub(/^FwMark=/, "FirewallMark=", $0)
-  NETDEV = NETDEV $0 "\n"
-  next
-}
-
-SECTION == "Interface" && /^MTU=/ {
-  NETWORK = NETWORK "MTUBytes=" substr($0, 5) "\n"
-  next
-}
-
-SECTION == "Interface" && /^Table=/ {
-  TABLE = substr($0, 7)
-  next
-}
-
-SECTION == "Interface" && /^(Address|DNS)=/ {
-  KEY = substr($0, 1, index($0, "="))
-  gsub(/,/, "\n" KEY, $0)
-  ADDRESSES = ADDRESSES $0 "\n"
-  next
-}
-
-SECTION == "Peer" && /^(PublicKey|PresharedKey|Endpoint|AllowedIPs|PersistentKeepalive)=/ {
-  PEER = PEER $0 "\n"
+SECTION == "Peer" {
+  if (/^(PublicKey|PresharedKey|Endpoint|AllowedIPs|PersistentKeepalive)=/) {
+    PEER = PEER $0 "\n"
+  }
 }
 
 END {
