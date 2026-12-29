@@ -2,6 +2,7 @@ from base64 import b64decode
 from binascii import Error as Base64Error
 from collections.abc import Iterator
 from contextlib import contextmanager, nullcontext, suppress
+from functools import lru_cache
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler
 from locale import strxfrm
@@ -55,17 +56,25 @@ def _groups(d: LDAPObject, *, base: str) -> Iterator[str]:
                 yield name.decode()
 
 
+@lru_cache
+def _bind(user: str, *, password: bytes) -> list[str]:
+    with _directory() as d:
+        root = d.search_s("", SCOPE_BASE, attrlist=["namingContexts"])
+        match root:
+            case [("", {"namingContexts": [suffix]})] if suffix:
+                base = suffix.decode()
+                dn = f"uid={escape_dn_chars(user)},{base}"
+                d.simple_bind_s(dn, password)
+                return sorted(_groups(d, base=base), key=strxfrm)
+
+    raise INVALID_CREDENTIALS
+
+
 def _authenticate(header: str) -> tuple[str, list[str]] | None:
     match _credentials(header):
         case user, password:
-            with suppress(INVALID_CREDENTIALS), _directory() as d:
-                root = d.search_s("", SCOPE_BASE, attrlist=["namingContexts"])
-                match root:
-                    case [("", {"namingContexts": [suffix]})] if suffix:
-                        base = suffix.decode()
-                        dn = f"uid={escape_dn_chars(user)},{base}"
-                        d.simple_bind_s(dn, password)
-                        return user, sorted(_groups(d, base=base), key=strxfrm)
+            with suppress(INVALID_CREDENTIALS):
+                return user, _bind(user, password=password)
     return None
 
 

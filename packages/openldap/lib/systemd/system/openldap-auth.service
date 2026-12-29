@@ -1,6 +1,7 @@
 [Unit]
 Wants                = slapd.service
 After                = slapd.service
+PartOf               = slapd.service
 
 [Service]
 User                 = openldap
