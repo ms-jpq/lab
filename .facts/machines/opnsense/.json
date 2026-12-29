@@ -22,8 +22,8 @@
   "ENV_INTERNAL_FQDN": "opnsense.o-udp0.opnsense.home.arpa",
   "ENV_IPV4_RESERVE": "10.255.0.0/20",
   "ENV_LAN_IFS": ["enp1s0"],
-  "ENV_LDAP_GROUPS": ["gateway", "llama", "root"],
-  "ENV_LDAP_USERS": ["root@root"],
+  "ENV_LDAP_GROUPS": ["gateway", "llama", "root", "samba"],
+  "ENV_LDAP_USERS": ["root@root", "samba@samba"],
   "ENV_MACHINES": [
     "droplet.o-udp0.droplet",
     "esxi.enp1s0.opnsense",
