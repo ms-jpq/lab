@@ -12,7 +12,7 @@
     "opnsense.o-udp0.opnsense.home.arpa",
     "orthanc.enp1s0.opnsense.home.arpa",
     "pfsense.o-udp0.pfsense.home.arpa",
-    "roku.enp1s0.opnsense.home.arpa"
+    "nuc.enp1s0.opnsense.home.arpa"
   ],
   "ENV_MEDIA_EXPORTS": ["media", "downloads"],
   "ENV_MTLS_CLIENTS": [],

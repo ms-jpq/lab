@@ -29,13 +29,13 @@
     "esxi.enp1s0.opnsense",
     "opnsense.o-udp0.opnsense",
     "orthanc.enp1s0.opnsense",
-    "roku.enp1s0.opnsense"
+    "nuc.enp1s0.opnsense"
   ],
   "ENV_MTLS_CLIENTS": [
     "console.droplet.o-udp0.droplet.home.arpa@m5_assert([ENV_DROPLET_DOMAIN])",
     "console.esxi.enp1s0.opnsense.home.arpa@esxi.enp1s0.opnsense.home.arpa",
     "console.orthanc.enp1s0.opnsense.home.arpa@orthanc.enp1s0.opnsense.home.arpa",
-    "console.roku.enp1s0.opnsense.home.arpa@roku.enp1s0.opnsense.home.arpa",
+    "console.nuc.enp1s0.opnsense.home.arpa@nuc.enp1s0.opnsense.home.arpa",
     "llama.orthanc.enp1s0.opnsense.home.arpa@orthanc.enp1s0.opnsense.home.arpa",
     "s3.esxi.enp1s0.opnsense.home.arpa@esxi.enp1s0.opnsense.home.arpa"
   ],
