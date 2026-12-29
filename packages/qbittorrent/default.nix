@@ -1,6 +1,9 @@
 { pkgs, ... }:
 {
-  imports = [ ../netns ];
+  imports = [
+    ../netns
+    ../wireguard-peer
+  ];
 
   tracks = [
     {
@@ -8,27 +11,14 @@
       replace = true;
     }
     {
-      unit = "1-wg-netns@";
-      patterns = [ "lib/libexec/qbittorrent/wg[.]sh" ];
-      nixValues = [ pkgs.wireguard-tools ];
-      replace = true;
-    }
-    {
-      unit = "1-wg-netns@";
-      patterns = [
-        "etc/local/default/([^/]+)[.]netns[.]env"
-        "etc/local/default/([^/]+)[.]wgns[.]env"
-      ];
+      unit = "1-wg-peer@";
+      patterns = [ "etc/local/default/([^/]+)[.]netns[.]env" ];
     }
   ];
 
   nixos = {
     services.qbittorrent.enable = true;
-    environment.systemPackages = with pkgs; [
-      qbittorrent-nox
-      wireguard-tools
-    ];
-    systemd.packages = [ pkgs.wireguard-tools ];
-    boot.kernelModules = [ "wireguard" ];
+    systemd.services."1-wg-peer@".aliases = [ "1-wg-netns@.service" ];
+    environment.systemPackages = [ pkgs.qbittorrent-nox ];
   };
 }
