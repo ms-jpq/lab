@@ -1,5 +1,7 @@
 ---
 traefik:
+  api:
+    basePath: /traefik
   service:
     spec:
       type: ClusterIP
@@ -14,7 +16,6 @@ traefik:
         service:
           enabled: false
   gateway:
-    name: traefik-gateway
     listeners:
       web:
         namespacePolicy:
@@ -22,7 +23,11 @@ traefik:
   ingressRoute:
     dashboard:
       enabled: true
+      matchRule: PathPrefix(`/traefik/`)
   ports:
+    traefik:
+      expose:
+        default: true
     web:
       exposedPort: 8000
     websecure:
