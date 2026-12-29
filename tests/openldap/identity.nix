@@ -40,10 +40,10 @@ in
       systemd = {
         services.slapd = {
           overrideStrategy = "asDropin";
-          serviceConfig = {
-            LoadCredentialEncrypted = "";
-            LoadCredential = "data.ldif:${data}";
-          };
+          serviceConfig.LoadCredential = [
+            ""
+            "data.ldif:${data}"
+          ];
         };
         packages = [ (pkgs.linkFarm "openldap-units" { lib = src + "/lib"; }) ];
         targets =

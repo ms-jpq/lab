@@ -7,16 +7,17 @@ cd -- "${0%/*}/.."
 umask 077
 
 MACHINE="$1"
-if ! [[ -f .facts/machines/$MACHINE/.json ]]; then
-  set -x
-  exit 2
-fi
+USERNAME="$2"
 
-ACCOUNT="u$(./var/nix/bin/openssl rand -hex 64)"
 PASSWORD="$(./var/nix/bin/openssl rand -hex 64)"
-
 HASH="$(printf -- '%s' "$PASSWORD" | ./var/nix/bin/slappasswd -n -T /dev/stdin)"
-printf -- '%s:%s\n' "$ACCOUNT" "$HASH" >> ".facts/machines/$1/.passwd"
 
-printf -- '%s\n' "$ACCOUNT" >&2
-printf -- '%s\n' "$PASSWORD"
+FILE=".facts/machines/$MACHINE/.passwd"
+{
+  if [[ -f $FILE ]]; then
+    awk -F: -v USERNAME="$USERNAME" 'tolower($1) != tolower(USERNAME)' "$FILE"
+  fi
+  printf -- '%s\n' "$USERNAME:$HASH"
+} | ./var/nix/bin/sponge -- "$FILE"
+
+printf -- '%s' "$PASSWORD"

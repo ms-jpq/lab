@@ -14,3 +14,7 @@ fi
 if [[ -s $BASE.env ]]; then
   awk '/^SEC_/' < "$BASE.env"
 fi
+if [[ -s $BASE.passwd ]]; then
+  printf -- 'SEC_LDAP_PASSWD='
+  paste --serial --delimiters=, -- "$BASE.passwd"
+fi
