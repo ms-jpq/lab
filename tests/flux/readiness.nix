@@ -30,6 +30,7 @@ run "compose-readiness"
         user: "0"
         labels:
           kompose.init.containers.image: example/rover
+          kompose.volume.storage-class-name: nfs-soft
         environment:
           DOG_TOKEN:
         ports: [8080]
@@ -81,11 +82,14 @@ run "compose-readiness"
         (secrets | select(.stringData["config.sec.yml"] == "name: rover\n").metadata.name) as $file |
         [.[] | (.spec.template // .spec.jobTemplate.spec.template).spec.containers[]?] as $containers |
         ([.[] | select(.kind == "PersistentVolumeClaim") | .metadata.name] == ["shared"]) and
+        any(.[]; .kind == "PersistentVolumeClaim" and .spec.storageClassName == "nfs-soft") and
         any(.[]; .kind == "Deployment" and .metadata.name == "rover" and
+          .spec.template.spec.hostUsers == true and
           any(.spec.template.spec.volumes[]; .persistentVolumeClaim.claimName == "shared") and
           any(.spec.template.spec.volumes[]; .secret.secretName == $file) and
           any(.spec.template.spec.containers[].env[]; .valueFrom.secretKeyRef == {name:$token, key:"DOG_TOKEN"})) and
         any(.[]; .kind == "StatefulSet" and
+          .spec.template.spec.hostUsers == true and
           ([.spec.volumeClaimTemplates[] | .metadata.name] | sort) == ["data", "shared"] and
           all(.spec.volumeClaimTemplates[]; .spec.storageClassName == "nfs-hard") and
           all(.spec.template.spec.volumes[]?; .persistentVolumeClaim == null)) and
@@ -93,12 +97,15 @@ run "compose-readiness"
         all($containers[]; .securityContext.allowPrivilegeEscalation == false) and
         any($containers[]; .name == "spot" and .securityContext.runAsUser == 1001 and
           .securityContext.runAsGroup == 1002 and .securityContext.runAsNonRoot) and
-        any($containers[]; .name == "fido" and .securityContext.runAsNonRoot) and
+        any(.[]; .kind == "CronJob" and .spec.jobTemplate.spec.template.spec.hostUsers == false) and
+        any(.[]; .metadata.name == "fido" and .spec.template.spec.hostUsers == false) and
+        any($containers[]; .name == "fido" and .securityContext.runAsNonRoot == null) and
+        any($containers[]; .name == "lassie" and .securityContext.runAsUser == 0 and .securityContext.runAsNonRoot == null) and
         any(.[] | .spec.template.spec.initContainers[]?; .image == "example/rover" and
           .securityContext.runAsUser == 0 and .securityContext.runAsNonRoot == false and
           any(.env[]; .valueFrom.secretKeyRef == {name:$token, key:"DOG_TOKEN"})) and
         any(.[] | .spec.template.spec.initContainers[]?; .image == "example/helper" and
-          .securityContext.runAsUser == null and .securityContext.runAsNonRoot and
+          .securityContext.runAsUser == null and .securityContext.runAsNonRoot == null and
           any(.env[]; .valueFrom.secretKeyRef == {name:$token, key:"DOG_TOKEN"})) and
         ($containers | map(select(.livenessProbe != null) | [.name, .livenessProbe])) == [
           ["spot", {tcpSocket: {port: 8000}, initialDelaySeconds: 90, periodSeconds: 10, failureThreshold: 6}]
