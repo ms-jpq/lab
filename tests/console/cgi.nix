@@ -57,17 +57,17 @@ in
   testScript = ''
     machine.wait_for_unit("nginx.service")
     machine.wait_for_unit("6-cgi-index.sh.socket")
-    curl = "curl -fsS --max-time 10 --unix-socket /run/local/nginx/console.sock http://localhost/cgi/"
+    curl = "curl -fsS --max-time 10 --unix-socket /run/local/nginx/console.sock http://localhost/"
     machine.wait_until_succeeds("test -S /run/local/nginx/console.sock")
-    assert machine.succeed(curl + "index.sh -o /dev/null -w '%{http_code}'") == "307"
-    index = machine.succeed(curl + "index.sh/")
-    assert 'href="/nginx/"' in index, index
-    assert 'href="/cgi/ps-aux.sh/"' in index, index
+    index = machine.succeed(curl)
+    assert 'href="nginx/"' in index, index
+    assert 'href="cgi/ps-aux.sh/"' in index, index
     assert index.endswith("</html>\n"), index
     assert "index.sh" not in index
-    assert "nginx.service" in machine.succeed(curl + "ps-aux.sh/")
-    assert machine.succeed(curl + "query.sh/?test=1") == "GET /?test=1"
-    machine.fail(curl + "missing.sh")
+    assert "nginx.service" in machine.succeed(curl + "cgi/ps-aux.sh/")
+    assert machine.succeed(curl + "cgi/query.sh/?test=1") == "GET /?test=1"
+    for script in ["index.sh", "index.sh/", "missing.sh"]:
+        machine.fail(curl + "cgi/" + script)
     assert "Connection reset by peer" not in machine.succeed("journalctl -u nginx.service --no-pager")
   '';
 }

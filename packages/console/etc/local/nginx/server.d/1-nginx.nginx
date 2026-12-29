@@ -1,5 +1,5 @@
 location /nginx {
-  return 307 /nginx/;
+  return 307 /nginx/$is_args$args;
 }
 
 location /nginx/ {

@@ -28,7 +28,7 @@ for DIR in /var/lib/local/qemu/*/; do
   NAME="${NAME##*/}"
   tee -- <<- EOF
 	      <li>
-	        <a href="/novnc/vnc.html?path=qemu/$NAME/&amp;autoconnect=true">$NAME/</a>
+	        <a href="../../novnc/vnc.html?path=qemu/$NAME/&amp;autoconnect=true">$NAME/</a>
 	      </li>
 	EOF
 done

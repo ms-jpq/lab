@@ -1,5 +1,5 @@
 location /failed {
-  return 307 /failed/;
+  return 307 /failed/$is_args$args;
 }
 
 location /failed/ {

@@ -68,6 +68,7 @@ before(async () => {
     [mail, "include/mail-smtp.nginx"],
     [nginx, "http.d/0-js.nginx"],
     [nginx, "http.d/0-proxy-headers.nginx"],
+    [nginx, "http.d/0-realip.nginx"],
   ] as const
   for (const sub of ["http.d", "njs", "include"]) await mkdir(join(dir, sub))
   for (const [base, file] of files) {
@@ -172,8 +173,17 @@ before(async () => {
       include http.d/*.nginx;
       server {
         listen unix:${dir}/gateway-https.sock default_server;
+        location = /client-ip {
+          proxy_pass http://unix:${dir}/console.sock;
+        }
         if ($uri = /backend-denied) { return 401 "backend denied"; }
-        return 200 "$http_x_forwarded_user|$http_x_forwarded_groups|$http_authorization|$http_cookie";
+        location / {
+          return 200 "$http_x_forwarded_user|$http_x_forwarded_groups|$http_authorization|$http_cookie";
+        }
+      }
+      server {
+        listen unix:${dir}/console.sock;
+        return 200 "$remote_addr|$http_x_real_ip|$http_x_forwarded_for|$http_forwarded";
       }
     }
   `,
@@ -357,6 +367,19 @@ for (const hostname of [
       (await request("AWS4-HMAC-SHA256 test")).body,
       "||AWS4-HMAC-SHA256 test|theme=dark",
     )
+  })
+}
+for (const ip of ["192.0.2.10", "2001:db8::10"]) {
+  test(`trusted Unix proxies preserve ${ip} through the console`, async () => {
+    const res = await send("/client-ip", {
+      headers: {
+        Cookie: validSession,
+        "X-Real-IP": ip,
+        "X-Forwarded-For": "10.0.0.1",
+        Forwarded: "for=10.0.0.1",
+      },
+    })
+    equal(res.body, `${ip}|${ip}|${ip}|`)
   })
 }
 test("the gateway replaces claimed identity and strips both session cookies", async () => {

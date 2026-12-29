@@ -1,5 +1,5 @@
 location /grafana {
-  return 307 /grafana/;
+  return 307 /grafana/$is_args$args;
 }
 
 location /grafana/login {

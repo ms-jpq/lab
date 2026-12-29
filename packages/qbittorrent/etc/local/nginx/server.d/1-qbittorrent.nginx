@@ -1,5 +1,5 @@
 location /bt {
-  return 307 /bt/;
+  return 307 /bt/$is_args$args;
 }
 
 location /bt/ {

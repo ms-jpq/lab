@@ -1,5 +1,5 @@
-location = /versity {
-  return 307 /versity/;
+location /versity {
+  return 307 /versity/$is_args$args;
 }
 
 location /versity/ {

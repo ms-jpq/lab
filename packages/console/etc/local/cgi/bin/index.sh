@@ -37,7 +37,7 @@ EOF
 } | sort -u | sed -E -e 's#&#\&amp;#g; s#<#\&lt;#g; s#>#\&gt;#g; s#"#\&quot;#g' | while IFS= read -r LINK; do
   tee -- <<- EOF
 	      <li>
-	        <a href="/$LINK">$LINK</a>
+	        <a href="$LINK">$LINK</a>
 	      </li>
 	EOF
 done

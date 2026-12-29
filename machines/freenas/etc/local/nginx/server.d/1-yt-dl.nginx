@@ -1,5 +1,5 @@
 location /youtube-dl {
-  return 307 /youtube-dl/;
+  return 307 /youtube-dl/$is_args$args;
 }
 
 location /youtube-dl/ {

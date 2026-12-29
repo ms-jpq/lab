@@ -29,11 +29,11 @@ with nullcontext():
             jar.load(request.headers.get("Cookie", ""))
         return {name: morsel.value for name, morsel in jar.items()}
 
-    def set_cookie(*, name: str, path: str, value: str) -> Morsel[str]:
+    def set_cookie(*, name: str, value: str) -> Morsel[str]:
         jar = SimpleCookie({name: value})
         morsel = jar[name]
         morsel["httponly"] = True
-        morsel["path"] = path
+        morsel["path"] = "/"
         morsel["samesite"] = "Lax"
         return morsel
 

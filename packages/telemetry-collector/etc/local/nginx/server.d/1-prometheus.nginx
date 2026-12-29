@@ -1,5 +1,5 @@
 location /prometheus {
-  return 307 /prometheus/;
+  return 307 /prometheus/$is_args$args;
 }
 
 location /prometheus/ {

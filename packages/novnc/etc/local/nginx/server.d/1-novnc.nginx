@@ -1,4 +1,4 @@
-location = /novnc {
+location /novnc {
   return 307 /novnc/$is_args$args;
 }
 

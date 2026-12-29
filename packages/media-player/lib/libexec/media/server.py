@@ -43,9 +43,6 @@ with nullcontext():
         "720p": 720,
     }
 
-with nullcontext():
-    _COOKIE_PATH = "/media/"
-
 
 class _Preference(StrEnum):
     AUDIO = "audio"
@@ -116,11 +113,7 @@ def _query_preferences(query: Query) -> dict[str, str]:
 
 def _preference_cookies(query: Query) -> Iterator[Morsel[str]]:
     for name, value in _query_preferences(query).items():
-        yield set_cookie(
-            name=name,
-            path=_COOKIE_PATH,
-            value=value,
-        )
+        yield set_cookie(name=name, value=value)
 
 
 def _start_time(query: Query) -> str:
