@@ -25,7 +25,7 @@ push)
   FILES=(
     .facts/mcp.env
     .facts/*/*.{env,env.*}
-    .facts/machines/*/{.env,.local.env}
+    .facts/machines/*/{.env,.local.env,.passwd}
     inventory.json
     terraform/bootstrap/terraform.tfstate
     terraform/bootstrap/terraform.tfstate.backup

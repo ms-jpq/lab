@@ -14,13 +14,16 @@ in
             nativeBuildInputs = with pkgs; [
               gnum4
               libossp_uuid
-              openldap
             ];
           }
           ''
             set -Eeuo pipefail
-            m4 --prefix-builtins --fatal-warnings -DENV_LDAP_GROUPS=media,root,med,gateway,llama,otlp -DENV_LDAP_USERS=testuser@media,ungrouped@,spot@gateway,llama@llama,otlp@otlp ${../../packages/unix/lib/libexec/m4/prelude.m4} ${src}/etc/local/credentials/data.m4.ldif |
-              sed 's/^userPassword: .*/userPassword: {SSHA}zvWzX6K\/WFImjDvKqLHI099OmZPmdMXX/' > "$out"
+            HASH='{SSHA}zvWzX6K/WFImjDvKqLHI099OmZPmdMXX'
+            m4 --prefix-builtins --fatal-warnings \
+              -DENV_LDAP_GROUPS=media,root,med,gateway,llama,otlp \
+              -DENV_LDAP_USERS=testuser@media,spot@gateway,llama@llama,otlp@otlp \
+              -DSEC_LDAP_PASSWD="testuser:$HASH,ungrouped:$HASH,spot:$HASH,llama:$HASH,otlp:$HASH" \
+              ${../../packages/unix/lib/libexec/m4/prelude.m4} ${src}/etc/local/credentials/data.m4.ldif > "$out"
           '';
     in
     {
