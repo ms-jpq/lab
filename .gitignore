@@ -37,6 +37,7 @@ var/
 !!*
 !**/default/*.env
 !**/examples/*
+!.json
 !.m4.env
 !machines/**/var/
 !packages/**/var/
