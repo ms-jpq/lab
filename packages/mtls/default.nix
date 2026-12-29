@@ -34,12 +34,13 @@ in
         inherit pkgs vars;
         name = "mtls-ca";
         runtimeInputs = with pkgs; [
+          openssh
           openssl
           util-linux
         ];
       }
       ''
-        ${localCert} --mode ca --name lab --out-cert "$WORK/ca.crt" --out-key "$WORK/ca.key" --out-pem /dev/stdout
+        ${localCert} --mode ca --name lab --out-cert "$WORK/ca.crt" --out-key "$WORK/ca.key" --out-ssh-pubkey .encrypted/mtls.ca.pub --out-pem /dev/stdout
       '';
 
   out =
@@ -60,7 +61,7 @@ in
         : "''${FQDN:?}"
         [[ $MODE == @(server|peer) ]]
 
-        mkdir -p -- "$out/etc/local/mtls"
+        mkdir -p -- "$out/etc/local/mtls" "$out/etc/ssh/authorized_keys.d"
         ${vars.shell.gpgDecrypt} < ${vars.encrypted}/mtls.ca.pem.asc > ./ca.pem
 
         ISSUE=(
@@ -74,5 +75,9 @@ in
           --out-pem /dev/stdout
         )
         "''${ISSUE[@]}" | ${vars.shell.ageEncrypt "mtls.pem"}
+        {
+          printf -- '%s' 'cert-authority,principals="root" '
+          cat -- ${vars.encrypted}/mtls.ca.pub
+        } > "$out/etc/ssh/authorized_keys.d/root"
       '';
 }

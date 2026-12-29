@@ -77,7 +77,7 @@ elif ((SECRETS)); then
     exit 2
   fi
 
-  export -- PATH="$PWD/var/nix/bin:$PATH"
+  nix build --impure --reference-lock-file ./flake.lock --no-link --profile ./var/nix -- .
   ./var/nix/bin/mtls-ca
   ./var/nix/bin/ovpn-tls-crypt
   find ./clusters -mindepth 1 -maxdepth 1 -type d -printf '%f\0' | xargs -r -0 -n 1 -P 0 -- ./var/nix/bin/flux-sops
