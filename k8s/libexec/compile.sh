@@ -46,16 +46,19 @@ SEC_FLUX_SOPS_AGE_KEY=${AGE_KEY:?}
 EOF
 } > "$FACTS"
 
-mkdir -p -- "$WORK/$CLUSTER" "$WRAPPER/crds"
+mkdir -p -- "$WORK" "$WRAPPER/crds"
 cp -R -- ./packages/flux/share/flux/helm-wrapper/{Chart.yaml,templates} "$WRAPPER/"
-cp -R --dereference -- ./k8sinfra "$WORK/"
-find "./clusters/$CLUSTER" -mindepth 1 -maxdepth 1 -type d -print0 | "${XARGS[@]}" ./k8s/libexec/compose.sh prep "$CLUSTER" "$WORK"
+for SRC in "$PWD/k8sinfra" "$PWD/clusters/$CLUSTER"; do
+  env -C "$WORK" -- "$PWD/var/nix/bin/rsync" --recursive --copy-links --perms --ignore-times -- "$SRC/" .
+done
+find "$WORK" -mindepth 2 -maxdepth 2 -name .disabled -printf '%h\0' | xargs -0 -r rm -rf --
+find "$WORK" -mindepth 1 -maxdepth 1 -type d -print0 | "${XARGS[@]}" ./k8s/libexec/compose.sh prep "$CLUSTER"
 ./libexec/render.sh --mode render --src . --dst "$WORK" --pubkey "" --credentials '*/@(.env|*.sec.*)' --facts "$FACTS"
 
 SHARDS=()
 PIDS=()
 shopt -u failglob
-for FILE in "$WORK"/{"$CLUSTER",k8sinfra}/*/@(docker-compose.yml|kustomization.yaml|Chart.yaml); do
+for FILE in "$WORK"/*/@(docker-compose.yml|kustomization.yaml|Chart.yaml); do
   # shellcheck disable=SC2312
   exec {FD}< <(
     DIR="${FILE%/*}"

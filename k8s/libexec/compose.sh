@@ -6,16 +6,9 @@ shopt -s inherit_errexit
 case "$1" in
 prep)
   CLUSTER="$2"
-  TMP="$3"
-  SRC="$4"
+  DIR="$3"
 
-  if [[ -e $SRC/.disabled ]]; then
-    exit 0
-  fi
-  DIR="$TMP/$CLUSTER/${SRC##*/}"
-  cp -R --dereference -- "$SRC" "$DIR"
-
-  RAND_HEX="$(find "$SRC" '(' -type f -or -type l ')' -print0 | xargs -0 --no-run-if-empty -- cat -- "./.facts/k8s/$CLUSTER.k8s.env" | b3sum --no-names --length 64 --)"
+  RAND_HEX="$(find "$DIR" -type f -print0 | xargs -0 --no-run-if-empty -- cat -- "./.facts/k8s/$CLUSTER.k8s.env" | b3sum --no-names --length 64 --)"
   TEMPLATES=(-type f '(' -name '.m4.env' -or -name '*.sec.m4.*' ')')
   find "$DIR" "${TEMPLATES[@]}" -exec sed -E -i "1i m4_define([SEC_RAND_HEX],[$RAND_HEX])m4_dnl" -- '{}' +
   ;;

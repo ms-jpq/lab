@@ -23,6 +23,7 @@ let
       jq
       kubernetes-helm
       kustomize
+      rsync
       sops
     ];
   };
@@ -51,7 +52,13 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
   ln -s -- ${tools} var/nix
   grep '^SEC_FLUX_RO_' ${encrypted}/facts > .facts/k8s/mein.k8s.env
   echo SEC_DOMAIN=example.org >> .facts/k8s/mein.k8s.env
-  mkdir clusters/mein/{probe,crds}
+  mkdir k8sinfra/{probe,disabled} clusters/mein/{probe,crds,disabled}
+  touch clusters/mein/disabled/.disabled
+  echo invalid > k8sinfra/disabled/kustomization.yaml
+  echo shared > k8sinfra/probe/origin
+  echo bucket > clusters/mein/probe/origin
+  touch -r k8sinfra/probe/origin clusters/mein/probe/origin
+  echo inherited > k8sinfra/probe/base
   cat > clusters/mein/probe/kustomization.yaml <<'EOF'
   apiVersion: kustomize.config.k8s.io/v1beta1
   kind: Kustomization
@@ -92,7 +99,10 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
   gpg --batch --encrypt --default-recipient-self --output ".encrypted/$KEY" ${encrypted}/"$KEY"
   export K8S_S3_ENDPOINT=https://192.0.2.1:9000 K8S_S3_BUCKET=flux
   ./k8s/libexec/compile.sh mein "$PWD/work" "$out/mein"
-  kustomize build work/render/k8sinfra/flux-system | gojq --yaml-input --slurp -e '
+  test ! -e work/render/disabled
+  cmp clusters/mein/probe/origin work/render/probe/origin
+  cmp k8sinfra/probe/base work/render/probe/base
+  kustomize build work/render/flux-system | gojq --yaml-input --slurp -e '
     any(.[]; .kind == "Ingress" and .metadata.namespace == "flux-system" and
       .spec.ingressClassName == "traefik" and .spec.rules[0].host == "flux.example.org" and
       .spec.rules[0].http.paths[0].backend.service == {name:"flux-operator", port:{number:9080}}) and
