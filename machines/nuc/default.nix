@@ -3,6 +3,7 @@
   imports = [
     ../../packages/_
     ../../packages/avahi
+    ../../packages/kata
     ../../packages/service-monitor
   ];
 

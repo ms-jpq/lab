@@ -1,5 +1,6 @@
 {
   "ENV_INTERNAL_FQDN": "nuc.enp1s0.opnsense.home.arpa",
+  "ENV_K3S_DATASTORE_ENDPOINT": "",
   "ENV_K8S_CLUSTER": "nerub",
   "ENV_K8S_POD_CIDR_V4": "10.44.0.0/16",
   "ENV_K8S_POD_CIDR_V6": "fd00:44::/56",
