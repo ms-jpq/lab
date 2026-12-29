@@ -53,13 +53,14 @@ in
             assert set(raw.splitlines()) == {f"192.168.1.{i}", "8.8.8.8"}, raw
             raw6 = machine.succeed(dig + "+short dog.home.arpa AAAA")
             assert set(raw6.splitlines()) == {f"fd00::{i}", "2001:4860:4860::8888"}, raw6
-            query = dig + "-p 3535 +short "
+            recursor = dig + "-p 3535 "
+            query = recursor + "+short "
             assert machine.succeed(query + "dog.home.arpa A").strip() == f"192.168.1.{i}"
             assert machine.succeed(query + "dog.home.arpa AAAA").strip() == f"fd00::{i}"
             assert machine.succeed(query + "alias.home.arpa A").splitlines() == ["dog.example.", "8.8.8.8"]
             assert machine.succeed(query + "home.arpa A").strip() == "8.8.8.8"
             assert machine.succeed(query + "mapped.home.arpa AAAA").strip() == "::ffff:192.168.1.2"
-            empty = machine.succeed(dig + "-p 3535 +noall +comments public.home.arpa A")
+            empty = machine.succeed(recursor + "+noall +comments public.home.arpa A")
             assert "status: NOERROR" in empty and "ANSWER: 0" in empty, empty
     machine.succeed("systemctl stop 2-dnsmasq@1.service")
     machine.succeed("systemctl is-active 1-powerdns@2.service")
