@@ -1,12 +1,17 @@
 {
   "ENV_DDNS_TYPE": "nat",
-  "ENV_GATEWAY_ROUTES": ["otlp:otlp.*", "public:s3.*"],
+  "ENV_GATEWAY_ROUTES": [
+    "media:bt.*",
+    "media:media.*",
+    "otlp:otlp.*",
+    "public:s3.*"
+  ],
   "ENV_HOST_FORWARD_LIST": [],
   "ENV_INDEX": ["/_gateway/die"],
   "ENV_INTERNAL_FQDN": "pfsense.o-udp0.pfsense.home.arpa",
   "ENV_IPV4_RESERVE": "10.255.16.0/20",
   "ENV_LAN_IFS": ["enp1s0"],
-  "ENV_LDAP_GROUPS": ["gateway", "otlp", "root"],
+  "ENV_LDAP_GROUPS": ["gateway", "media", "otlp", "root"],
   "ENV_LDAP_USERS": ["root@root"],
   "ENV_MACHINES": ["freenas.enp1s0.pfsense", "pfsense.o-udp0.pfsense"],
   "ENV_MTLS_CLIENTS": [
