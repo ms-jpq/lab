@@ -5,6 +5,7 @@ x-networkpolicy:
 
 services:
   playwright:
+    user: "1000:1000"
     image: mcr.microsoft.com/playwright/mcp:latest
     labels:
       kompose.service.expose: playwright.mcp.${DOMAIN}
@@ -26,6 +27,7 @@ services:
 
   time: &fastmcp
     image: python:3.14
+    user: "0"
     labels:
       kompose.service.expose: time.${DOMAIN}
     deploy:

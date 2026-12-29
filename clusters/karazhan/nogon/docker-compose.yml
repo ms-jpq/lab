@@ -26,6 +26,7 @@ services:
 
   pg:
     image: docker.io/pgvector/pgvector:pg18
+    user: "0"
     labels:
       kompose.controller.type: statefulset
       kompose.volume.storage-class-name: nfs-hard

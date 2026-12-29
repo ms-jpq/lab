@@ -2,6 +2,7 @@
 services:
   wallabag:
     image: &img docker.io/wallabag/wallabag:latest
+    user: "0"
     labels:
       kompose.service.expose: pocket.${DOMAIN}
       kompose.init.containers.image: *img
@@ -22,6 +23,7 @@ services:
       - host.home.arpa:host-gateway
 
   redis:
+    user: "0"
     image: ghcr.io/valkey-io/valkey:latest
     ports:
       - 6379

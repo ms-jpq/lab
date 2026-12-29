@@ -39,6 +39,7 @@ x-k8s:
 
 services:
   gateway-key:
+    user: "65534:65534"
     image: docker.io/library/busybox:latest
     restart: on-failure
     labels:
@@ -103,6 +104,7 @@ services:
 
   pg:
     image: docker.io/library/postgres:18
+    user: "0"
     labels:
       kompose.controller.type: statefulset
     environment:
@@ -115,6 +117,7 @@ services:
       - postgresql:/var/lib/postgresql
 
   redis:
+    user: "0"
     image: ghcr.io/valkey-io/valkey:latest
     ports:
       - 6379

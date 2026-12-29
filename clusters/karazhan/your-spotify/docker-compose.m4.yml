@@ -31,6 +31,7 @@ x-k8s:
 services:
   web:
     image: ghcr.io/yooooomi/your_spotify_client:latest
+    user: "0"
     labels:
       kompose.service.expose: spotify.${DOMAIN}
     entrypoint:
@@ -45,6 +46,7 @@ services:
       - 3000
 
   server:
+    user: "0"
     image: ghcr.io/yooooomi/your_spotify_server:latest
     environment:
       API_ENDPOINT: *api
@@ -58,6 +60,7 @@ services:
 
   mongo:
     image: docker.io/library/mongo:8
+    user: "0"
     labels:
       kompose.controller.type: statefulset
       kompose.volume.storage-class-name: nfs-hard

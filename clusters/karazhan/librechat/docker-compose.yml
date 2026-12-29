@@ -1,6 +1,7 @@
 ---
 services:
   librechat:
+    user: "1000:1000"
     image: registry.librechat.ai/danny-avila/librechat-dev:latest
     labels:
       kompose.controller.type: statefulset
@@ -28,6 +29,7 @@ services:
 
   mongo:
     image: docker.io/library/mongo:8
+    user: "0"
     labels:
       kompose.controller.type: statefulset
       kompose.volume.storage-class-name: nfs-hard
@@ -42,6 +44,7 @@ services:
 
   redis:
     image: ghcr.io/valkey-io/valkey:latest
+    user: "0"
     labels:
       kompose.controller.type: statefulset
     ports:

@@ -8,6 +8,7 @@
 services:
   index:
     image: docker.io/library/nginx:latest
+    user: "0"
     labels:
       kompose.service.expose: servarr.${DOMAIN}
     ports:
@@ -22,6 +23,7 @@ services:
       start_period: 90s
       interval: 10s
       retries: 6
+    user: "0"
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: prowlarr.servarr.${DOMAIN}
@@ -45,6 +47,7 @@ services:
   sonarr:
     image: lscr.io/linuxserver/sonarr:latest
     healthcheck: *arr-healthcheck
+    user: "0"
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: sonarr.servarr.${DOMAIN}
@@ -68,6 +71,7 @@ services:
   radarr:
     image: lscr.io/linuxserver/radarr:latest
     healthcheck: *arr-healthcheck
+    user: "0"
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: radarr.servarr.${DOMAIN}
@@ -91,6 +95,7 @@ services:
   lidarr:
     image: lscr.io/linuxserver/lidarr:latest
     healthcheck: *arr-healthcheck
+    user: "0"
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: lidarr.servarr.${DOMAIN}
@@ -114,6 +119,7 @@ services:
   bazarr:
     image: lscr.io/linuxserver/bazarr:latest
     healthcheck: *arr-healthcheck
+    user: "0"
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: bazarr.servarr.${DOMAIN}
@@ -142,6 +148,7 @@ services:
 
   pg:
     image: docker.io/library/postgres:18
+    user: "0"
     labels:
       kompose.controller.type: statefulset
       kompose.volume.storage-class-name: nfs-hard

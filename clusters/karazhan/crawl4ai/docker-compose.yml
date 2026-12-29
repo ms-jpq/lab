@@ -4,6 +4,7 @@ x-networkpolicy:
 
 services:
   crawl4ai:
+    user: "999:999"
     image: docker.io/unclecode/crawl4ai:latest
     deploy:
       resources:

@@ -2,6 +2,7 @@
 services:
   flame:
     image: docker.io/pawelmalak/flame:latest
+    user: "0"
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: dash.${DOMAIN}

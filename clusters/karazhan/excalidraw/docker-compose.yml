@@ -5,12 +5,14 @@ x-networkpolicy:
 services:
   excalidraw:
     image: docker.io/excalidraw/excalidraw:latest
+    user: "0"
     labels:
       kompose.service.expose: draw.${DOMAIN}
     ports:
       - 80
 
   mcp:
+    user: "1000:1000"
     image: docker.io/node:24
     labels:
       kompose.service.expose: draw.mcp.${DOMAIN}

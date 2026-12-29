@@ -4,6 +4,7 @@ services:
     image: docker.io/austinweeks/miasma:latest
     environment:
       MIASMA_HOST: "[::]"
+    user: "0"
     labels:
       kompose.service.expose: blog.${DOMAIN}
     ports:

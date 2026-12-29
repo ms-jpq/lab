@@ -2,6 +2,7 @@
 services:
   speedtest:
     image: ghcr.io/librespeed/speedtest:latest
+    user: "0"
     labels:
       kompose.service.expose: speedtest.${DOMAIN}
     ports:

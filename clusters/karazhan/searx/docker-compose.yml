@@ -30,6 +30,7 @@ services:
     image: ghcr.io/searxng/searxng:latest
     environment:
       SEARXNG_SECRET:
+    user: "0"
     labels:
       kompose.controller.type: statefulset
     entrypoint:
@@ -47,6 +48,7 @@ services:
       - cache:/var/cache/searxng
 
   redis:
+    user: "0"
     image: ghcr.io/valkey-io/valkey:latest
     ports:
       - 6379
