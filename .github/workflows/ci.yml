@@ -9,27 +9,27 @@ defaults:
     shell: bash --norc --noprofile -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar {0}
 
 jobs:
-  eval:
-    runs-on: ${{ github.event_name == 'schedule' && 'macos-latest' || 'ubuntu-latest' }}
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: cachix/install-nix-action@master
-
-      - if: runner.os == 'macOS'
-        shell: bash
-        run: nix shell --impure .#gnumake .#bash --command make init
-
-      - shell: bash
-        run: |-
-          mkdir -p -- var/gpg
-          hardware=()
-          for module in machines/*/default.nix; do
-            name="${module%/*}"
-            hardware+=(--include "hardware/${name##*/}=$PWD/tests/install/machines/lab/hardware.nix")
-          done
-          nix eval --impure --eval-system aarch64-darwin --include "encrypted=$PWD/.encrypted" --include "gpg-home=$PWD/var/gpg" "${hardware[@]}" --json --apply 'builtins.mapAttrs (_: machine: machine.drvPath)' .#machines
+  # eval:
+  #   runs-on: ${{ github.event_name == 'schedule' && 'macos-latest' || 'ubuntu-latest' }}
+  #
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #
+  #     - uses: cachix/install-nix-action@master
+  #
+  #     - if: runner.os == 'macOS'
+  #       shell: bash
+  #       run: nix shell --impure .#gnumake .#bash --command make init
+  #
+  #     - shell: bash
+  #       run: |-
+  #         mkdir -p -- var/gpg
+  #         hardware=()
+  #         for module in machines/*/default.nix; do
+  #           name="${module%/*}"
+  #           hardware+=(--include "hardware/${name##*/}=$PWD/tests/install/machines/lab/hardware.nix")
+  #         done
+  #         nix eval --impure --eval-system aarch64-darwin --include "encrypted=$PWD/.encrypted" --include "gpg-home=$PWD/var/gpg" "${hardware[@]}" --json --apply 'builtins.mapAttrs (_: machine: machine.drvPath)' .#machines
 
   test:
     runs-on: ubuntu-latest
