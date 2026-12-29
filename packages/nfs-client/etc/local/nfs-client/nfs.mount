@@ -1,10 +1,12 @@
 [Unit]
 Description  = Mount -- ${NFS_SERVER}/%J:%f
+Requires     = tlshd.service
+After        = tlshd.service
 
 [Mount]
 Type         = nfs4
 ForceUnmount = yes
 TimeoutSec   = 2seconds
-Options      = noresvport,soft,vers=4.2
+Options      = noresvport,vers=4.2,xprtsec=mtls,soft
 Where        = %f
 What         = ${NFS_SERVER}:/%J

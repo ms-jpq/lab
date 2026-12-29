@@ -17,7 +17,6 @@
   "ENV_MEDIA_EXPORTS": ["media", "downloads"],
   "ENV_MTLS_CLIENTS": [],
   "ENV_MTLS_MODE": "peer",
-  "ENV_NFS_EXPORTS": ["downloads", "media", "wallpapers"],
   "ENV_PG_CLUSTERS": ["18-miniflux", "18-wallabag"],
   "ENV_PROMETHEUS_HOSTS": [
     "freenas.enp1s0.pfsense.home.arpa",
@@ -25,7 +24,6 @@
   ],
   "ENV_PROMETHEUS_K8S_HOSTS": ["droplet.o-udp0.droplet.home.arpa"],
   "ENV_RCLONE_LOCAL": ["gray", "hao", "media", "wallpapers", "downloads/done"],
-  "ENV_WEB_EXPORTS": ["ENV_NFS_EXPORTS", "bt", "downloads", "media"],
   "ENV_WG_PEERS": [],
   "ENV_ZFS_MEM": 30,
   "ENV_ZFS_SCRUB_MONTHLY": ["gold", "green"],

@@ -1,5 +1,7 @@
 { ... }:
 {
+  imports = [ ../tlshd ];
+
   tracks = [
     {
       patterns = [ "etc/nfs[.]conf[.]d/.*" ];
