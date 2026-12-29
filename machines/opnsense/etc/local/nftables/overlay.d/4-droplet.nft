@@ -1,7 +1,0 @@
-#
-
-table inet user {
-  chain forward_overlay {
-    iifname @authorized_input_ifs oifname "o-droplet" mark set mark | 0xb00b0000
-  }
-}
