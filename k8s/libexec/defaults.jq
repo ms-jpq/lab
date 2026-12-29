@@ -2,7 +2,9 @@ include "utils";
 
 def container_defaults:
   .resources.requests.memory //= "1Mi"
-  | (.securityContext.allowPrivilegeEscalation | select(. == null)) = false;
+  | (.securityContext.runAsNonRoot | select(. == null)) = true
+  | (.securityContext.allowPrivilegeEscalation | select(. == null)) = false
+  | .securityContext.capabilities.drop //= ["ALL"];
 
 def readiness:
   [.ports[]? | select((.protocol // "TCP") == "TCP") | .containerPort] as $tcp
