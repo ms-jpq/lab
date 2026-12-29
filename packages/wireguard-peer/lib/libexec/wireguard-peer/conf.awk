@@ -1,6 +1,7 @@
 #!/usr/bin/env -S -- awk -f
 
 BEGIN {
+  TABLE = "main"
   NETDEV = "[NetDev]\nName=" IFACE "\nKind=wireguard\n\n[WireGuard]\n"
   NETWORK = "[Match]\nName=" IFACE "\n\n[Link]\nRequiredForOnline=no\n"
 }
@@ -25,6 +26,8 @@ SECTION == "[Interface]" {
   } else if (/^FwMark=/) {
     sub(/^FwMark=/, "FirewallMark=", $0)
     NETDEV = NETDEV $0 "\n"
+  } else if (/^Table=/) {
+    TABLE = substr($0, 7)
   } else if (/^MTU=/) {
     NETWORK = NETWORK "MTUBytes=" substr($0, 5) "\n"
   } else if (/^(Address|DNS)=/) {
@@ -44,6 +47,6 @@ END {
   if (! PEER) {
     exit 1
   }
-  print(NETDEV "RouteTable=main\n\n[WireGuardPeer]\n" PEER) > ("0-" IFACE ".netdev")
+  print(NETDEV "RouteTable=" TABLE "\n\n[WireGuardPeer]\n" PEER) > ("0-" IFACE ".netdev")
   print(NETWORK "\n[Network]\n" ADDRESSES) > ("0-" IFACE ".network")
 }

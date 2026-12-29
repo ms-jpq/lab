@@ -1,3 +1,15 @@
 # NL
 
-delete element inet user exposed_input_ports { udp . 51820 }
+table inet user {
+  set qbittorrent {
+    type cgroupsv2
+  }
+
+  chain premangle_overlay {
+    iifname "w-qbt" ct state != { established, related } counter drop
+  }
+
+  chain output_overlay {
+    socket cgroupv2 level 2 @qbittorrent oifname != { "lo", "w-qbt" } meta mark != 0x0000ca6c counter drop comment "Deny non WG traffic for qbittorrent"
+  }
+}

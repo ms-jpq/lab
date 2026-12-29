@@ -3,8 +3,12 @@
 add element inet user tproxy_ports { tcp . http : 3129 }
 
 table inet user {
+  set squid {
+    type cgroupsv2
+  }
+
   chain output_overlay {
-    meta skuid "squid" ct direction original oifname != @external_ifs meta nfproto . meta l4proto   != { ipv4 . tcp, ipv4 . udp } counter reject with icmpx type admin-prohibited comment "Squid outside WAN requires IPv4 TCP or UDP"
-    meta skuid "squid" ct direction original oifname != @external_ifs oifname . ip daddr . th dport != { "lo" . 127.0.0.53 . 53 } counter reject with icmpx type admin-prohibited comment "Squid outside WAN may only query the local DNS stub"
+    socket cgroupv2 level 2 @squid ct direction original oifname != @external_ifs meta nfproto . meta l4proto   != { ipv4 . tcp, ipv4 . udp } counter reject with icmpx type admin-prohibited comment "Squid outside WAN requires IPv4 TCP or UDP"
+    socket cgroupv2 level 2 @squid ct direction original oifname != @external_ifs oifname . ip daddr . th dport != { "lo" . 127.0.0.53 . 53 } counter reject with icmpx type admin-prohibited comment "Squid outside WAN may only query the local DNS stub"
   }
 }

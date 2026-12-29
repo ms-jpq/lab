@@ -48,13 +48,6 @@ in
       systemPackages = [ pkgs.nftables ];
       etc."rules".source = pkgs.linkFarm "rules" (lib.listToAttrs (map render machines));
     };
-    users = {
-      groups.squid = { };
-      users.squid = {
-        isSystemUser = true;
-        group = "squid";
-      };
-    };
   };
   testScript = ''
     from shlex import quote

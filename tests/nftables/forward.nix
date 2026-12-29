@@ -143,6 +143,7 @@ in
         firewall.fail(guest + "nc -zw2 192.0.2.2 53")
         firewall.succeed("nft delete element inet user authorized_input_ifs '{ guest }'")
 
+    squid = "systemd-run --quiet --wait --pipe --uid=squid -p NFTSet=cgroup:inet:user:squid -- "
     with subtest("Squid may only use the DNS port on the stub"):
         for transport in ["UDP", "TCP"]:
             for port in [53, 9053]:
@@ -150,27 +151,28 @@ in
                 probe_dns = f"socat -T2 - {transport}:127.0.0.53:{port} | grep -qx stub"
                 firewall.wait_until_succeeds("echo stub | " + probe_dns, timeout=15)
                 check = firewall.wait_until_succeeds if port == 53 else firewall.fail
-                check("echo stub | runuser -u squid -- " + probe_dns, timeout=15)
-        firewall.fail("runuser -u squid -- nc -zw2 10.42.0.1 53")
+                check("echo stub | " + squid + probe_dns, timeout=15)
+        firewall.fail(squid + "nc -zw2 10.42.0.1 53")
 
     with subtest("Squid DNS queries still traverse later output rules"):
         firewall.succeed("nft add rule inet user output_overlay ip daddr 127.0.0.53 tcp dport 53 reject")
-        firewall.fail("echo stub | runuser -u squid -- socat -T2 - TCP:127.0.0.53:53 | grep -qx stub")
+        firewall.fail(f"echo stub | {squid}socat -T2 - TCP:127.0.0.53:53 | grep -qx stub")
 
     with subtest("Squid may initiate HTTP connections only on WAN"):
-        squid = "runuser -u squid -- nc -zw2 192.0.2.2 "
+        squid_probe = squid + "nc -zw2 192.0.2.2 "
+        firewall.succeed("runuser -u squid -- nc -zw2 192.0.2.2 80")
         firewall.succeed("nft add element inet user authorized_input_ifs '{ backend }'")
-        firewall.fail(squid + "80", squid + "8008")
+        firewall.fail(squid_probe + "80", squid_probe + "8008")
         firewall.succeed("nft delete element inet user authorized_input_ifs '{ backend }'")
         firewall.succeed("nft add element inet user external_ifs '{ backend }'")
-        firewall.succeed(squid + "80", squid + "8008")
+        firewall.succeed(squid_probe + "80", squid_probe + "8008")
         firewall.succeed("nft delete element inet user external_ifs '{ backend }'")
 
     with subtest("Squid can reply to LAN clients"):
         firewall.succeed(
             "nft add element inet user authorized_input_ifs '{ guest }'",
             "nft add element inet user restricted_input_ports '{ tcp . 3129 }'",
-            "runuser -u squid -- socat TCP-LISTEN:3129,bind=10.42.0.1,reuseaddr,fork EXEC:cat >&/dev/null &",
+            f"{squid}socat TCP-LISTEN:3129,bind=10.42.0.1,reuseaddr,fork EXEC:cat >&/dev/null &",
         )
         firewall.wait_until_succeeds(f"echo reply | {guest}socat -T2 - TCP:10.42.0.1:3129 | grep -qx reply")
         firewall.succeed(
