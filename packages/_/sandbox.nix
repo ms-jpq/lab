@@ -31,6 +31,7 @@ let
     "generate-shutdown-ramfs"
     "kmod-static-nodes"
     "logrotate"
+    "nixos-upgrade"
     "post-boot"
     "prepare-kexec"
     "sshd-keygen"
