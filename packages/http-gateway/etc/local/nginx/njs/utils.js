@@ -3,36 +3,15 @@
 import { createHmac } from "crypto"
 
 /**
- * @param {Buffer} key
  * @param {string} context
  * @param {Buffer} plain
  */
-const digest = (key, context, plain) =>
-  Buffer.from(
-    createHmac("sha256", key)
-      .update(`\x00${context}\x00`)
-      .update(plain)
-      .digest(),
-  )
+const signed_bytes = (context, plain) =>
+  Buffer.concat([Buffer.from(`\x00${context}\x00`), plain])
 
 /** @param {NginxHTTPRequest} r */
 export const is_secure = (r) =>
   (r.variables.scheme ?? "").toLowerCase() !== "http"
-
-/**
- * @param {Buffer} a
- * @param {Buffer} b
- */
-const timing_safe_equal = (a, b) => {
-  if (a.length !== b.length) {
-    return false
-  }
-  let mismatch = 0
-  for (let i = 0; i < a.length; i++) {
-    mismatch |= (a[i] ?? 0) ^ (b[i] ?? 0)
-  }
-  return mismatch === 0
-}
 
 /** @param {string} value */
 export const escape_html = (value) =>
@@ -111,7 +90,9 @@ export const cookies = function* (r) {
  */
 export const sign_json = (key, context, data) => {
   const plain = Buffer.from(JSON.stringify(data))
-  const signature = digest(key, context, plain)
+  const signature = Buffer.from(
+    createHmac("sha256", key).update(signed_bytes(context, plain)).digest(),
+  )
   return `${signature.toString("base64")}.${plain.toString("base64")}`
 }
 
@@ -120,7 +101,7 @@ export const sign_json = (key, context, data) => {
  * @param {string} context
  * @param {string} value
  */
-export const verified_json = (key, context, value) => {
+export const verified_json = async (key, context, value) => {
   const parts = partition(value, ".")
   if (!parts) {
     return undefined
@@ -128,7 +109,20 @@ export const verified_json = (key, context, value) => {
   const [signature, payload] = parts
   const sig = Buffer.from(signature, "base64")
   const plain = Buffer.from(payload, "base64")
-  if (!timing_safe_equal(sig, digest(key, context, plain))) {
+  const hmac = await crypto.subtle.importKey(
+    "raw",
+    key,
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["verify"],
+  )
+  const valid = await crypto.subtle.verify(
+    "HMAC",
+    hmac,
+    sig,
+    signed_bytes(context, plain),
+  )
+  if (!valid) {
     return undefined
   }
 

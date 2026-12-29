@@ -89,7 +89,9 @@ const authorize = async (r) => {
   const { Authorization: header = "" } = r.headersIn
   const basic = /^\s*Basic(?:\s|$)/i.test(header) ? header : ""
   const anonymous = r.variables["gateway_allow_anonymous"] === "1"
-  const { sessions, forwarded } = request_cookies(r, { verify: !anonymous })
+  const { sessions, forwarded } = await request_cookies(r, {
+    verify: !anonymous,
+  })
 
   r.variables["gateway_filtered_authorization"] = basic ? "" : header
   r.variables["gateway_filtered_cookies"] = forwarded
