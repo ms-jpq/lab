@@ -3,7 +3,10 @@
 BEGIN {
   FS = "="
   OUT = ENVIRON["PROVIDER_ENV"]
-  print("ENV_NETDEV=" ENVIRON["ENV_NETDEV"]) > OUT
+}
+
+$1 == "Name" {
+  print("ENV_NETDEV=" $2) > OUT
 }
 
 $1 == "Address" {
