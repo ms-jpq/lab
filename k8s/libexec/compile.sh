@@ -71,7 +71,8 @@ for FILE in "$WORK"/{"$CLUSTER",k8sinfra}/*/@(docker-compose.yml|kustomization.y
       ;;
     Chart.yaml)
       ./var/nix/bin/helm dependency build "$DIR" >&2
-      ./var/nix/bin/helm template --include-crds --namespace "$NAME" --values "$DIR/values.yaml" -- "$NAME" "$DIR"
+      VALUES=("$DIR"/values?(.sec).yaml)
+      ./var/nix/bin/helm template --include-crds --namespace "$NAME" "${VALUES[@]/#/--values=}" -- "$NAME" "$DIR"
       ;;
     *)
       set -x
