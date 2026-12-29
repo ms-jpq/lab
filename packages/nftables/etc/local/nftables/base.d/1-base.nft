@@ -11,7 +11,7 @@ table inet user {
     iifname != "lo" ip  daddr 127.0.0.0/8 counter drop comment "IPv4 loopback destination"
     iifname != "lo" ip6 daddr ::1         counter drop comment "IPv6 loopback destination"
 
-    fib saddr . iif oif missing counter drop comment "Drop sources without a return route"
+    fib saddr . iif oif missing counter drop comment "Strict RPF check"
   }
 
   chain premangle_base {
