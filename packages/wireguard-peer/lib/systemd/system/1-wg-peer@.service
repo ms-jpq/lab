@@ -1,0 +1,35 @@
+[Unit]
+Description             = WireGuard peer -- %I
+
+AssertPathExists        = !/sys/class/net/w-%I
+AssertPathExists        = !%t/systemd/network/0-w-%I.netdev
+AssertPathExists        = !%t/systemd/network/0-w-%I.network
+
+BindsTo                 = systemd-networkd.service
+After                   = systemd-networkd.service
+
+Upholds                 = 1-wg-reresolve@%i.timer
+
+[Service]
+Type                    = oneshot
+RemainAfterExit         = yes
+
+User                    = systemd-network
+AmbientCapabilities     = CAP_NET_ADMIN
+CapabilityBoundingSet   = CAP_NET_ADMIN
+UMask                   = 0077
+
+WorkingDirectory        = %t/systemd/network
+ReadWritePaths          = %t/systemd/network
+LoadCredentialEncrypted = %I.wg.conf:%t/local/credentials.sock
+
+ExecSearchPath          = %t/current-system/sw/bin
+
+ExecStartPre            = awk -v IFACE=w-%I -f %t/current-system/sw/lib/libexec/wireguard-peer/conf.awk %d/%I.wg.conf
+
+ExecStart               = flock -- %t/systemd/network networkctl reload
+ExecStart               = udevadm wait --timeout=15 -- /sys/class/net/w-%I
+
+ExecStopPost            = rm -fr -- 0-w-%I.netdev 0-w-%I.network
+ExecStopPost            = flock -- %t/systemd/network networkctl reload
+ExecStopPost            = -networkctl delete -- w-%I

@@ -1,0 +1,16 @@
+[Unit]
+Description           = Refresh WireGuard endpoint -- %I
+
+PartOf                = 1-wg-peer@%i.service
+After                 = 1-wg-peer@%i.service
+Requisite             = 1-wg-peer@%i.service
+
+[Service]
+Type                  = oneshot
+User                  = systemd-network
+AmbientCapabilities   = CAP_NET_ADMIN
+CapabilityBoundingSet = CAP_NET_ADMIN
+
+WorkingDirectory      = %t/systemd/network
+ExecSearchPath        = %t/current-system/sw/bin
+ExecStart             = %t/current-system/sw/lib/libexec/wireguard-peer/reresolve.sh w-%I

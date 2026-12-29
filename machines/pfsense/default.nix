@@ -10,7 +10,6 @@
     ../../packages/router
     ../../packages/service-monitor
     ../../packages/vnet
-    # ../../packages/wireguard-server
   ];
 
   bootstrap = {

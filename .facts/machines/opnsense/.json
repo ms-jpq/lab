@@ -47,7 +47,6 @@
   "ENV_WAN_RX_RTT": "10ms",
   "ENV_WAN_TX_BANDWIDTH": "300M",
   "ENV_WAN_TX_RTT": "100ms",
-  "ENV_WG_PEERS": ["pfsense", "freenas"],
   "SEC_CERTBOT_SITES": [
     "SEC_TLD",
     "llama.SEC_TLD",
@@ -61,6 +60,5 @@
     "droplet.o-udp0.droplet.home.arpa@m5_assert([ENV_DROPLET_DOMAIN])",
     "pfsense.o-udp0.pfsense.home.arpa@m5_assert([SEC_PFSENSE_DOMAIN])"
   ],
-  "SEC_OVPN_SERVER_NAME": "SEC_WG_SERVER_NAME",
-  "SEC_WG_SERVER_NAME": "SEC_DOMAIN"
+  "SEC_OVPN_SERVER_NAME": "SEC_DOMAIN"
 }

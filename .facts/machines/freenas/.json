@@ -24,7 +24,6 @@
   ],
   "ENV_PROMETHEUS_K8S_HOSTS": ["droplet.o-udp0.droplet.home.arpa"],
   "ENV_RCLONE_LOCAL": ["gray", "hao", "media", "wallpapers", "downloads/done"],
-  "ENV_WG_PEERS": [],
   "ENV_ZFS_MEM": 30,
   "ENV_ZFS_SCRUB_MONTHLY": ["gold", "green"],
   "ENV_ZFS_SCRUB_WEEKLY": ["black", "red"],
@@ -32,6 +31,5 @@
   "SEC_OPENVPN_REMOTES": [
     "droplet.o-udp0.droplet.home.arpa@m5_assert([ENV_DROPLET_DOMAIN])",
     "opnsense.o-udp0.opnsense.home.arpa@m5_assert([SEC_OPNSENSE_DOMAIN])"
-  ],
-  "SEC_WG_SERVER_NAME": "SEC_DOMAIN"
+  ]
 }

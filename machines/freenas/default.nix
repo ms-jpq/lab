@@ -14,7 +14,7 @@
     ../../packages/telemetry-collector
     ../../packages/versitygw
     ../../packages/vnet
-    ../../packages/wireguard-server
+    # ../../packages/wireguard-peer
     ../../packages/zfs
   ];
 

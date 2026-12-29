@@ -18,7 +18,7 @@ let
     "pgbouncer"
     "samba"
     "vnet"
-    "wireguard-server"
+    "wireguard-peer"
     "wsdd"
   ];
   overlay =

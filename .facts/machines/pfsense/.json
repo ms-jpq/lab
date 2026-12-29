@@ -28,7 +28,6 @@
   "ENV_WAN_RX_RTT": "10ms",
   "ENV_WAN_TX_BANDWIDTH": "1M",
   "ENV_WAN_TX_RTT": "100ms",
-  "ENV_WG_PEERS": ["opnsense"],
   "SEC_CERTBOT_SITES": [
     "otlp.SEC_TLD",
     "s3.SEC_TLD",
@@ -42,6 +41,5 @@
     "opnsense.o-udp0.opnsense.home.arpa@m5_assert([SEC_OPNSENSE_DOMAIN])",
     "droplet.o-udp0.droplet.home.arpa@m5_assert([ENV_DROPLET_DOMAIN])"
   ],
-  "SEC_OVPN_SERVER_NAME": "SEC_WG_SERVER_NAME",
-  "SEC_WG_SERVER_NAME": "SEC_DOMAIN"
+  "SEC_OVPN_SERVER_NAME": "SEC_DOMAIN"
 }
