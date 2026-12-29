@@ -52,15 +52,19 @@ in
     machine.succeed("curl -fsS http://localhost/")
     machine.succeed("umask 077; wg genkey > /run/wan.key")
     for name, index in [("spot", 1), ("rover", 2)]:
+        routing = "Table = 51820\\nFwMark = 0x0000ca6c\\n" if name == "rover" else ""
         machine.succeed(
-            f"""printf '[Interface]\\nPrivateKey = %s\\nAddress = 10.{index}.0.1/24, fd00:{index}::1/64\\nListenPort = 5182{index-1}\\n[Peer]\\nPublicKey = %s\\nAllowedIPs = 10.{index}.0.2/32, fd00:{index}::2/128\\nEndpoint = wg.example.test:12345\\n' "$(wg genkey)" "$(wg pubkey < /run/wan.key)" | systemd-creds encrypt --with-key=host --name={name}.wg.conf - /run/{name}.cred""",
+            f"""printf '[Interface]\\nPrivateKey = %s\\nAddress = 10.{index}.0.1/24, fd00:{index}::1/64\\nListenPort = 5182{index-1}\\n{routing}[Peer]\\nPublicKey = %s\\nAllowedIPs = 10.{index}.0.2/32, fd00:{index}::2/128\\nEndpoint = wg.example.test:12345\\n' "$(wg genkey)" "$(wg pubkey < /run/wan.key)" | systemd-creds encrypt --with-key=host --name={name}.wg.conf - /run/{name}.cred""",
             f"systemctl start 1-wg-peer@{name}.service",
             f"systemctl is-active 1-wg-reresolve@{name}.timer",
             f"test $(stat -c %a /run/systemd/network/0-w-{name}.netdev) = 600",
         )
         machine.fail(f"runuser -u nobody -- test -r /run/systemd/network/0-w-{name}.netdev")
         machine.wait_until_succeeds(f"ip -6 addr show dev w-{name} | grep -q 'fd00:{index}::1/64'")
+    machine.wait_until_succeeds("ip rule | grep -F 'from 10.2.0.1 lookup 51820'")
+    machine.wait_until_succeeds("ip -6 rule | grep -F 'from fd00:2::1 lookup 51820'")
     machine.succeed(
+        "test $(wg show w-rover fwmark) = 0xca6c",
         "systemctl stop 1-wg-peer@rover.service",
         "test ! -e /run/systemd/network/0-w-rover.netdev",
         "test ! -e /run/systemd/network/0-w-rover.network",
