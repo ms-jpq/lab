@@ -5,6 +5,6 @@ server {
     alias           /etc/local/nginx/index/;
     sub_filter_once off;
     sub_filter      "@SCHEME" $scheme;
-    sub_filter      "@HOST" $optimistic_host;
+    sub_filter      "@HOST" $host;
   }
 }

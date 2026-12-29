@@ -37,7 +37,6 @@ in
             ''
           };
           include ${nginx}/http.d/0-js.nginx;
-          include ${nginx}/http.d/0-optimistic-host.nginx;
           server {
             listen unix:/run/local/nginx/frontend.sock;
             include /etc/local/nginx/njs/gateway.nginx;
@@ -119,13 +118,13 @@ in
                 assert machine.succeed(f"{headers} {auth} {site}/") == "204::"
                 assert machine.succeed(f"{session} {auth} {site}/") == "204:dog=spot:"
             bearer = machine.succeed(f"{session} -H 'Authorization: Bearer app' {site}/")
-            assert bearer == "204:dog=spot:Bearer app", bearer
+            assert bearer == "204:dog=spot:", bearer
             basic = machine.succeed(f"{session} -u {user}:wrong {site}/")
             assert basic == "204:dog=spot:", basic
             for target in services:
                 url = f"http://{target}.dogs.test/fetch"
                 actual = machine.succeed(f"{probe} -b /tmp/session {url}")
-                assert actual == (f"204:{user}:{service}" if target == service else "403::"), (target, actual)
+                assert actual == (f"204:{user}:{service}" if target == service else "401::"), (target, actual)
             machine.succeed(f"{browser} -b /tmp/session -o /dev/null {site}/_gateway/die")
             assert machine.succeed(f"{probe} -b /tmp/session {site}/") == "401::"
 

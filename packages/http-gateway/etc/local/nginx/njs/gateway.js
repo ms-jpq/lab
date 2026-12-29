@@ -87,17 +87,14 @@ const resolve_identity = async (r, { sessions, header }) => {
 /** @param {NginxHTTPRequest} r */
 const authorize = async (r) => {
   const { Authorization: header = "" } = r.headersIn
-  const token = header.slice(header.indexOf(" ") + 1)
-  const credentials = Buffer.from(token, "base64").includes(":")
   const anonymous = r.variables["gateway_allow_anonymous"] === "1"
   const { sessions, forwarded } = await request_cookies(r, {
     verify: !anonymous,
   })
 
-  r.variables["gateway_filtered_authorization"] = credentials ? "" : header
   r.variables["gateway_filtered_cookies"] = forwarded
-
   if (anonymous) {
+    r.variables["gateway_filtered_authorization"] = header
     return
   }
 

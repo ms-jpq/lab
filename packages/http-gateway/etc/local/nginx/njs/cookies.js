@@ -16,9 +16,6 @@ const session_cookies = new Set([cookie_name(true), cookie_name(false)])
 
 /** @typedef {{user: string, groups: string[]}} Identity */
 
-/** @param {NginxHTTPRequest} r */
-const cookie_domain = (r) => r.variables["optimistic_host"] ?? ""
-
 /**
  * @param {NginxHTTPRequest} r
  * @param {{verify: boolean}} options
@@ -38,7 +35,7 @@ export const request_cookies = async (r, { verify }) => {
       continue
     }
     const { user, groups, exp } =
-      (await verified_json(HMAC_SECRET, cookie_domain(r), value)) ?? {}
+      (await verified_json(HMAC_SECRET, r.variables.host ?? "", value)) ?? {}
 
     if (!Number.isFinite(exp) || exp <= Date.now()) {
       continue
@@ -60,15 +57,13 @@ export const request_cookies = async (r, { verify }) => {
  */
 const build_cookie = (r, identity, secure) => {
   const ttl = identity ? COOKIE_TTL : 0
-  const domain = cookie_domain(r)
   const exp = Date.now() + ttl * 1000
   const value = identity
-    ? sign_json(HMAC_SECRET, domain, { ...identity, exp })
+    ? sign_json(HMAC_SECRET, r.variables.host ?? "", { ...identity, exp })
     : ""
 
   return [
     `${cookie_name(secure)}=${value}`,
-    `Domain=${domain}`,
     `Expires=${new Date(exp).toUTCString()}`,
     `Max-Age=${ttl}`,
     "Path=/",

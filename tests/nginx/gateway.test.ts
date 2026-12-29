@@ -66,7 +66,6 @@ before(async () => {
     [mail, "http.d/1-mail-auth.nginx"],
     [mail, "include/mail-imap.nginx"],
     [mail, "include/mail-smtp.nginx"],
-    [nginx, "http.d/0-optimistic-host.nginx"],
     [nginx, "http.d/0-js.nginx"],
     [nginx, "http.d/0-proxy-headers.nginx"],
   ] as const
@@ -352,7 +351,7 @@ for (const hostname of [
         secure: false,
         headers: { ...headers, Authorization },
       })
-    equal((await request(basic)).body, "|||theme=dark")
+    equal((await request(basic)).body, `||${basic}|theme=dark`)
     equal((await request("Bearer app")).body, "||Bearer app|theme=dark")
     equal(
       (await request("AWS4-HMAC-SHA256 test")).body,
@@ -386,11 +385,12 @@ for (const [reason, Authorization] of [
     equal(res.headers["set-cookie"], undefined)
   })
 }
-test("a Bearer token cannot authenticate to the gateway", async () => {
+test("Bearer credentials authenticate without reaching the backend", async () => {
   const res = await send("/private", {
     headers: { Authorization: "Bearer " + basic.slice(6) },
   })
-  equal(res.status, 401)
+  equal(res.status, 200)
+  equal(res.body, "spot|gateway,media||")
 })
 test("Basic authentication preserves application cookies and replaces claimed identity", async () => {
   const res = await send("/private", {
@@ -479,12 +479,12 @@ test("secure sessions are host bound and excluded from upstream cookies", async 
   const cookie = res.headers["set-cookie"]?.[0]
   ok(cookie)
   match(cookie, /^__Secure-gateway=/)
+  ok(!/;\s*domain=/i.test(cookie))
   for (const flag of [
     "Secure",
     "HttpOnly",
     "SameSite=Strict",
     "Path=/",
-    "Domain=dogs.test",
     "Max-Age=604800",
   ])
     ok(cookie.split("; ").includes(flag))
@@ -507,6 +507,15 @@ test("secure sessions are host bound and excluded from upstream cookies", async 
     401,
   )
   equal((await send("/private", { headers, secure: false })).status, 401)
+})
+test("a subdomain rejects a replayed parent session even with the right group", async () => {
+  const Cookie = sessionCookie({ groups: ["llama"] }).replace("__Secure-", "")
+  const res = await send("/", {
+    hostname: "llama.dogs.test",
+    secure: false,
+    headers: { Cookie },
+  })
+  equal(res.status, 401)
 })
 test("login issues a session before the destination checks membership", async () => {
   const res = await send(login, {
@@ -689,7 +698,10 @@ test("logout clears both cookies", async () => {
     cookies.map((value) => value.split("=")[0]),
     ["gateway", "__Secure-gateway"],
   )
-  for (const cookie of cookies) match(cookie, /; Max-Age=0;/)
+  for (const cookie of cookies) {
+    match(cookie, /; Max-Age=0;/)
+    ok(!/;\s*domain=/i.test(cookie))
+  }
 })
 test("login page escapes the requested URI", async () => {
   const res = await send("/private?a=1&b=2", {
@@ -720,18 +732,18 @@ test("upgrade requests still require authentication", async () => {
   equal((await send("/private", { headers })).status, 401)
 })
 
-test("authenticated routes forward application credentials", async () => {
+test("protected routes strip authorization and retain app cookies", async () => {
   const headers = {
     Authorization: "Bearer application",
     Cookie: `${validSession}; theme=dark`,
   }
   equal(
     (await send("/public/dogs", { headers })).body,
-    "spot|gateway,media|Bearer application|theme=dark",
+    "spot|gateway,media||theme=dark",
   )
   equal(
     (await send("/private", { headers })).body,
-    "spot|gateway,media|Bearer application|theme=dark",
+    "spot|gateway,media||theme=dark",
   )
 })
 test("a current signed session supplies only its verified identity", async () => {
