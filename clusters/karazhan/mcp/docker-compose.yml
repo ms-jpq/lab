@@ -5,7 +5,6 @@ x-networkpolicy:
 
 services:
   playwright:
-    user: "1000:1000"
     image: mcr.microsoft.com/playwright/mcp:latest
     labels:
       kompose.service.expose: playwright.mcp.${DOMAIN}
@@ -13,6 +12,7 @@ services:
       resources:
         limits:
           memory: 4G
+    user: "1000:1000"
     environment:
       PLAYWRIGHT_MCP_ALLOWED_HOSTS: "*"
       PLAYWRIGHT_MCP_HOST: "::"
@@ -27,13 +27,13 @@ services:
 
   time: &fastmcp
     image: python:3.14
-    user: "0"
     labels:
       kompose.service.expose: time.${DOMAIN}
     deploy:
       resources:
         limits:
           memory: 500M
+    user: "0"
     environment:
       FASTMCP_HTTP_HOST_ORIGIN_PROTECTION: "false"
     entrypoint:

@@ -26,10 +26,10 @@ services:
 
   pg:
     image: docker.io/pgvector/pgvector:pg18
-    user: "0"
     labels:
       kompose.controller.type: statefulset
       kompose.volume.storage-class-name: nfs-hard
+    user: "0"
     environment:
       POSTGRES_DB: ${COMPOSE_PROJECT_NAME}
       POSTGRES_PASSWORD: ${COMPOSE_PROJECT_NAME}

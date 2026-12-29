@@ -2,9 +2,9 @@
 services:
   miasma:
     image: docker.io/austinweeks/miasma:latest
+    user: "0"
     environment:
       MIASMA_HOST: "[::]"
-    user: "0"
     labels:
       kompose.service.expose: blog.${DOMAIN}
     ports:

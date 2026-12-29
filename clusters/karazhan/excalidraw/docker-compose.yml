@@ -12,7 +12,6 @@ services:
       - 80
 
   mcp:
-    user: "1000:1000"
     image: docker.io/node:24
     labels:
       kompose.service.expose: draw.mcp.${DOMAIN}
@@ -29,6 +28,7 @@ services:
         npm install
         npm run build
         exec node dist/index.js
+    user: "1000:1000"
     environment:
       PORT: 8080
     ports:

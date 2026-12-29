@@ -4,12 +4,12 @@ x-networkpolicy:
 
 services:
   crawl4ai:
-    user: "999:999"
     image: docker.io/unclecode/crawl4ai:latest
     deploy:
       resources:
         limits:
           memory: 4G
+    user: "999:999"
     environment:
       CRAWL4AI_API_TOKEN: crawl4ai
       GUNICORN_BIND: "[::]:11235"

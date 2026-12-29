@@ -44,8 +44,8 @@ x-k8s:
 
 services:
   openssh-server:
-    user: "0"
     image: lscr.io/linuxserver/openssh-server:latest
+    user: "0"
     environment:
       PUBLIC_KEY_DIR: /srv
     ports:

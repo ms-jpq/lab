@@ -31,7 +31,6 @@ x-k8s:
 services:
   web:
     image: ghcr.io/yooooomi/your_spotify_client:latest
-    user: "0"
     labels:
       kompose.service.expose: spotify.${DOMAIN}
     entrypoint:
@@ -40,14 +39,15 @@ services:
       - |-
         sed -i -E -e 's#tcp://0\.0\.0\.0:#tcp://[[::]]:#' /app/apps/client/scripts/run/serve.sh
         exec /app/apps/client/scripts/run/run.sh
+    user: "0"
     environment:
       API_ENDPOINT: &api https://api.spotify.${DOMAIN}
     ports:
       - 3000
 
   server:
-    user: "0"
     image: ghcr.io/yooooomi/your_spotify_server:latest
+    user: "0"
     environment:
       API_ENDPOINT: *api
       CLIENT_ENDPOINT: &client https://spotify.${DOMAIN}

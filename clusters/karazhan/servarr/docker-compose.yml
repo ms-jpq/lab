@@ -23,12 +23,12 @@ services:
       start_period: 90s
       interval: 10s
       retries: 6
-    user: "0"
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: prowlarr.servarr.${DOMAIN}
       kompose.service.healthcheck.liveness.tcp_port: 9696
       kompose.volume.storage-class-name: nfs-hard
+    user: "0"
     environment:
       PROWLARR__AUTH__METHOD: External
       PROWLARR__LOG__DBENABLED: false
@@ -47,12 +47,12 @@ services:
   sonarr:
     image: lscr.io/linuxserver/sonarr:latest
     healthcheck: *arr-healthcheck
-    user: "0"
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: sonarr.servarr.${DOMAIN}
       kompose.service.healthcheck.liveness.tcp_port: 8989
       kompose.volume.storage-class-name: nfs-hard
+    user: "0"
     environment:
       SONARR__AUTH__METHOD: External
       SONARR__LOG__DBENABLED: false
@@ -71,12 +71,12 @@ services:
   radarr:
     image: lscr.io/linuxserver/radarr:latest
     healthcheck: *arr-healthcheck
-    user: "0"
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: radarr.servarr.${DOMAIN}
       kompose.service.healthcheck.liveness.tcp_port: 7878
       kompose.volume.storage-class-name: nfs-hard
+    user: "0"
     environment:
       RADARR__AUTH__METHOD: External
       RADARR__LOG__DBENABLED: false
@@ -95,12 +95,12 @@ services:
   lidarr:
     image: lscr.io/linuxserver/lidarr:latest
     healthcheck: *arr-healthcheck
-    user: "0"
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: lidarr.servarr.${DOMAIN}
       kompose.service.healthcheck.liveness.tcp_port: 8686
       kompose.volume.storage-class-name: nfs-hard
+    user: "0"
     environment:
       LIDARR__AUTH__METHOD: External
       LIDARR__LOG__DBENABLED: false
@@ -119,12 +119,12 @@ services:
   bazarr:
     image: lscr.io/linuxserver/bazarr:latest
     healthcheck: *arr-healthcheck
-    user: "0"
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: bazarr.servarr.${DOMAIN}
       kompose.service.healthcheck.liveness.tcp_port: 6767
       kompose.volume.storage-class-name: nfs-hard
+    user: "0"
     environment:
       POSTGRES_DATABASE: bazarr
       POSTGRES_ENABLED: true
@@ -148,10 +148,10 @@ services:
 
   pg:
     image: docker.io/library/postgres:18
-    user: "0"
     labels:
       kompose.controller.type: statefulset
       kompose.volume.storage-class-name: nfs-hard
+    user: "0"
     environment:
       POSTGRES_PASSWORD: *pg-creds
       POSTGRES_USER: *pg-creds

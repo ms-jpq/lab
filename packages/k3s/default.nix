@@ -31,6 +31,7 @@ in
     environment.systemPackages = with pkgs; [
       nftables
       (writeShellScriptBin "k9s" ''
+        export -- K9S_SKIN="../../../..${pkgs.k9s}/share/k9s/skins/rose-pine-dawn"
         export -- LC_ALL=en_CA.UTF-8 KUBECONFIG="''${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
         exec -- ${k9s}/bin/k9s --logoless "$@"
       '')

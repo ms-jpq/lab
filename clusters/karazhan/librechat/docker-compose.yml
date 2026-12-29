@@ -1,11 +1,11 @@
 ---
 services:
   librechat:
-    user: "1000:1000"
     image: registry.librechat.ai/danny-avila/librechat-dev:latest
     labels:
       kompose.controller.type: statefulset
       kompose.service.expose: chat.${DOMAIN}
+    user: "1000:1000"
     environment:
       DEEPSEEK_API_KEY:
       HOST: "::"
