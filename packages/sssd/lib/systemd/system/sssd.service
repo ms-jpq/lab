@@ -1,0 +1,27 @@
+[Unit]
+Description           = System Security Services Daemon
+
+ConditionPathExists   = %E/local/default/sssd.env
+
+After                 = network-online.target
+After                 = nscd.service
+
+Wants                 = nss-user-lookup.target
+Before                = nss-user-lookup.target
+
+[Service]
+Type                  = notify
+Restart               = on-failure
+
+CapabilityBoundingSet = CAP_DAC_READ_SEARCH CAP_SETGID CAP_SETUID
+StateDirectory        = sss/db sss/mc sss/pipes/private sss/pubconf
+
+RuntimeDirectory      = local/sssd
+RuntimeDirectoryMode  = 0700
+UMask                 = 0077
+
+EnvironmentFile       = %E/local/default/sssd.env
+
+ExecSearchPath        = %t/current-system/sw/bin
+ExecStartPre          = envsubst2.sh %t/local/sssd/sssd.conf %E/local/sssd/sssd.conf
+ExecStart             = sssd -i -c %t/local/sssd/sssd.conf
