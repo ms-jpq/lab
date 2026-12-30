@@ -1,0 +1,14 @@
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: skupper-link
+  namespace: skupper
+type: kubernetes.io/tls
+data:
+  ca.crt: |-
+    m5_assert([SEC_SKUPPER_CA_CRT])
+  tls.crt: |-
+    m5_assert([SEC_SKUPPER_TLS_CRT])
+  tls.key: |-
+    m5_assert([SEC_SKUPPER_TLS_KEY])

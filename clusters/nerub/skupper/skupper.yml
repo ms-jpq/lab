@@ -1,0 +1,18 @@
+---
+apiVersion: skupper.io/v2alpha1
+kind: Site
+metadata:
+  name: nerub
+  namespace: skupper
+---
+apiVersion: skupper.io/v2alpha1
+kind: Link
+metadata:
+  name: karazhan
+  namespace: skupper
+spec:
+  tlsCredentials: skupper-link
+  endpoints:
+    - name: inter-router
+      host: skupper-router.skupper.svc.karazhan.home.arpa
+      port: "55671"

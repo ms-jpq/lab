@@ -1,0 +1,19 @@
+---
+apiVersion: skupper.io/v2alpha1
+kind: Site
+metadata:
+  name: karazhan
+  namespace: skupper
+---
+apiVersion: skupper.io/v2alpha1
+kind: RouterAccess
+metadata:
+  name: skupper-router
+  namespace: skupper
+spec:
+  accessType: local
+  generateTlsCredentials: false
+  tlsCredentials: skupper-link
+  roles:
+    - name: inter-router
+      port: 55671
