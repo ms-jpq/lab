@@ -1,0 +1,11 @@
+---
+gateway:
+  listenAddress: "::"
+server:
+  grpcEndpoint: https://openshell.openshell.svc:8080
+  defaultRuntimeClassName: kata
+  credentialDrivers:
+    kubernetesSecrets:
+      enabled: true
+      namespace: openshell-credentials
+      createNamespace: true
