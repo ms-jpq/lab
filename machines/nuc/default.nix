@@ -8,6 +8,6 @@
   ];
 
   bootstrap = {
-    disko.devices.disk.main.device = "/dev/disk/by-id/REPLACE_WITH_NUC_BOOT_DISK_ID";
+    disko.devices.disk.main.device = "/dev/disk/by-id/nvme-WD_BLACK_SN750_SE_500GB_21320T805700";
   };
 }
