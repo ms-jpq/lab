@@ -1,0 +1,13 @@
+[Unit]
+Description    = Ensure PostgreSQL role for %i
+Requires       = 1-postgresql@%i.service
+After          = 1-postgresql@%i.service
+
+[Service]
+Type           = oneshot
+User           = postgres
+
+ReadWritePaths = %S/local/postgresql/%i
+
+ExecSearchPath = %t/current-system/sw/bin
+ExecStart      = %t/current-system/sw/lib/libexec/postgresql/init-user.sh %i

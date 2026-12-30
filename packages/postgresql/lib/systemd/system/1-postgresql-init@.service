@@ -1,0 +1,26 @@
+[Unit]
+Description         = Initialize PostgreSQL cluster %i
+
+ConditionPathExists = !%S/local/postgresql/%i/PG_VERSION
+RequiresMountsFor   = %S/local/postgresql/%i
+
+[Service]
+Type                = oneshot
+User                = postgres
+
+StateDirectory      = local/postgresql
+
+Environment         = PGDATA=%S/local/postgresql/%i
+Environment         = ICU_LOCALE=zh_Hans_CN
+Environment         = LOCALE=zh_CN.UTF-8
+Environment         = LOCALE_ARCHIVE=%t/current-system/sw/lib/locale/locale-archive
+
+ExecSearchPath      = %t/current-system/sw/bin
+
+ExecStartPre        = +test ! -L ${PGDATA}
+ExecStartPre        = +fs-dealloc.sh ${PGDATA} %S/local %S/local/postgresql
+ExecStartPre        = +fs-alloc.sh ${PGDATA}
+ExecStartPre        = +chown --no-dereference -- postgres:postgres ${PGDATA}
+
+ExecStart           = %t/current-system/sw/lib/libexec/postgresql/pg-path.sh %i initdb --locale-provider icu --icu-locale ${ICU_LOCALE} --locale ${LOCALE}
+ExecStart           = mkdir -p -- ${PGDATA}/conf.d

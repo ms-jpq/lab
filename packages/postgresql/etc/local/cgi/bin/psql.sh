@@ -30,11 +30,11 @@ EOF
 FQDN="$(hostname --all-fqdns | cut --delimiter ' ' --fields -1)"
 TLS='sslnegotiation=direct&sslmode=verify-full'
 
-for F in /var/lib/local/postgresql/*/init.user; do
+for F in /var/lib/local/postgresql/*/init.user.cred; do
   NAME="${F%/*}"
   NAME="${NAME##*/}"
   printf -- '%s\n' "$NAME"
-  LINE="$(< "$F")"
+  LINE="$(systemd-creds decrypt --uid=postgres --name="postgresql-$NAME" "$F" -)"
   NAME="${LINE%%' : '*}"
   PASSWD="${LINE#*' : '}"
   PASS="$(jq --exit-status --raw-input --raw-output '@uri' <<< "$PASSWD")"

@@ -1,29 +1,35 @@
 [Unit]
-Description         = PostgreSQL cluster %i
-ConditionPathExists = %S/local/%j/%i/PG_VERSION
+Description        = PostgreSQL cluster %i
+
+Requires           = 1-postgresql-init@%i.service
+After              = 1-postgresql-init@%i.service
+
+Wants              = 1-postgresql-user@%i.service
 
 [Service]
-Restart             = always
+Restart            = always
 # TODO: notify-reload
-Type                = notify
-PIDFile             = %t/local/%j/%i/%j.pid
-RuntimeDirectory    = local/%j/%i
+Type               = notify
+PIDFile            = %t/local/%j/%i/%j.pid
+RuntimeDirectory   = local/%j/%i
 
-PrivateNetwork      = yes
-StateDirectory      = local/%j/%i
-StateDirectoryMode  = 0750
+PrivateNetwork     = yes
+StateDirectory     = local/%j/%i
+StateDirectoryMode = 0750
 
-User                = postgres
+User               = postgres
 
-KillSignal          = SIGINT
-TimeoutStopSec      = 1minute
-TimeoutStartSec     = infinity
-ExecSearchPath      = %t/current-system/sw/bin
+KillSignal         = SIGINT
+TimeoutStopSec     = 1minute
+TimeoutStartSec    = infinity
+ExecSearchPath     = %t/current-system/sw/bin
 
-Environment         = PGDATA=%S/local/%j/%i
-Environment         = CONFIG_FILE=%t/local/%j/%i/postgresql.conf
+Environment        = CLUSTER=%i
+Environment        = PGDATA=%S/local/%j/%i
+Environment        = CONFIG_FILE=%t/local/%j/%i/postgresql.conf
 
-ExecStartPre        = systemd-tmpfiles --create --inline -- "d %T/pgstats 0755"
-ExecStartPre        = envsubst2.sh ${CONFIG_FILE} %E/local/%j/postgresql.conf
-ExecStart           = %t/current-system/sw/lib/libexec/postgresql/pg-path.sh %i postgres -c config_file=${CONFIG_FILE}
-ExecReload          = kill -HUP -- $MAINPID
+ExecStartPre       = systemd-tmpfiles --create --inline -- "d %T/pgstats 0755"
+ExecStartPre       = envsubst2.sh ${CONFIG_FILE} %E/local/%j/postgresql.conf
+ExecStart          = %t/current-system/sw/lib/libexec/postgresql/pg-path.sh %i postgres -c config_file=${CONFIG_FILE}
+
+ExecReload         = kill -HUP -- $MAINPID

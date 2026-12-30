@@ -30,7 +30,7 @@ in
         for CLUSTER in "''${CLUSTERS[@]}"; do
           CLUSTER="''${CLUSTER//[[:space:]]/}"
           if [[ -n $CLUSTER ]]; then
-            ln -sfnTr -- ../1-postgresql@.service "$WANTS/1-postgresql@$CLUSTER.service"
+            ln -sfnT -- ../1-postgresql@.service "$WANTS/1-postgresql@$CLUSTER.service"
           fi
         done
       '';

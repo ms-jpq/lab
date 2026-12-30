@@ -5,7 +5,8 @@ shopt -s inherit_errexit
 umask 077
 
 CLUSTER="$1"
-SHADOW="/var/lib/local/postgresql/$CLUSTER/init.user"
+CREDENTIAL="/var/lib/local/postgresql/$CLUSTER/init.user.cred"
+NAME="postgresql-$CLUSTER"
 ROLE="${CLUSTER#*'-'}"
 shift -- 1
 
@@ -29,18 +30,26 @@ DROP USER IF EXISTS :"role";
 SQL
 fi
 
-read -r -d '' -- USERS <<- 'SQL' || true
-SELECT
-  JSON_AGG(usename)
-FROM
-  pg_shadow;
+EXISTS="$(
+  "${PSQL[@]}" --set=role="$ROLE" <<- 'SQL'
+SELECT EXISTS (SELECT FROM pg_roles WHERE rolname = :'role');
 SQL
+)"
 
-if "${PSQL[@]}" <<< "$USERS" | jq --exit-status --arg role "$ROLE" '.[] | select(. == $role)'; then
+case "$EXISTS" in
+t)
   exit 0
-fi
+  ;;
+f)
+  ;;
+*)
+  set -x
+  exit 2
+  ;;
+esac
 
 PASSWORD="$(openssl rand -base64 64 | tr -d -- '\n' | tr -- '/' '-')"
+ENCRYPTED="$(printf -- '%s\n' "$ROLE : $PASSWORD" | systemd-creds encrypt --uid=postgres --name="$NAME" - -)"
 export -- PASSWORD
 
 "${PSQL[@]}" --set=role="$ROLE" <<- 'SQL'
@@ -50,4 +59,4 @@ CREATE USER :"role" PASSWORD :'pass';
 GRANT CREATE ON SCHEMA public TO :"role";
 SQL
 
-printf -- '%s\n' "$ROLE : $PASSWORD" | runuser --user postgres -- sponge -- "$SHADOW"
+printf -- '%s\n' "$ENCRYPTED" | sponge -- "$CREDENTIAL"
