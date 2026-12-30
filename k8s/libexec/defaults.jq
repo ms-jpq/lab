@@ -11,6 +11,15 @@ def readiness:
     else .
     end;
 
+def k8up_annotations:
+  (.metadata.annotations // {} | with_entries(select(.key | startswith("k8up.io/")))) as $annotations
+  | if $annotations != {} then
+      ((.spec.template, .spec.jobTemplate.spec.template) | objects | .metadata.annotations) |= ($annotations + .)
+    else
+      .
+    end;
+
 def defaults:
   (workload_pod | containers) |= container_defaults
+  | k8up_annotations
   | (service_pod | .containers[]?) |= readiness;
