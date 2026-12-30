@@ -1,4 +1,3 @@
 {
-  "ENV_EXTERNAL_NAMES": [],
-  "ENV_NFS_SERVER": "esxi.enp1s0.opnsense.home.arpa"
+  "ENV_EXTERNAL_NAMES": []
 }

@@ -11,7 +11,7 @@ import {
 } from "#player/mse"
 import { EventTarget, run_cases, timeRanges } from "./test_utils.ts"
 
-const MSE_TIMEOUT = 100
+const MSE_TIMEOUT = 10_000
 
 const acquisitionFixture = (context: TestContext) => {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, "MediaSource")
@@ -74,11 +74,13 @@ const fixture = ({
   failure,
   hold,
   readyState = "open",
+  timeout = MSE_TIMEOUT,
 }: {
   buffered?: TimeRanges
   failure?: "append" | "append-sync" | "remove" | "remove-sync"
   hold?: "append" | "remove"
   readyState?: MediaSource["readyState"]
+  timeout?: number
 } = {}) => {
   const controller = new AbortController()
   const mutations: unknown[] = []
@@ -147,7 +149,7 @@ const fixture = ({
     mime_type: "video/test",
     signal: controller.signal,
     source: source as unknown as MediaSource,
-    timeout: MSE_TIMEOUT,
+    timeout,
   })
   return {
     buffer,
@@ -927,6 +929,7 @@ const cases = [
         buffered: timeRanges([0, 120]),
         hold: "remove",
         readyState: "ended",
+        timeout: interruption === "timeout" ? 0 : MSE_TIMEOUT,
       })
       context.mock.method(buffer, "abort", () => {
         if (buffer.updating) {
@@ -1241,7 +1244,10 @@ const cases = [
   {
     name: "MSE aborts and surfaces a stalled SourceBuffer mutation",
     run: async () => {
-      const { buffer, mutations, values } = fixture({ hold: "append" })
+      const { buffer, mutations, values } = fixture({
+        hold: "append",
+        timeout: 0,
+      })
       await start(values)
 
       const failure = await values.next(new Uint8Array([4])).then(
