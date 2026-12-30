@@ -5,6 +5,10 @@ kind: Kustomization
 namespace: &namespace k8up
 resources:
   - namespace.yml
+secretGenerator:
+  - name: k8up-repo
+    envs:
+      - .env
 helmCharts:
   - name: *namespace
     repo: https://k8up-io.github.io/k8up
@@ -15,3 +19,18 @@ helmCharts:
     valuesInline:
       k8up:
         skipWithoutAnnotation: true
+patches:
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: k8up
+        namespace: k8up
+      spec:
+        template:
+          spec:
+            containers:
+              - name: k8up-operator
+                envFrom:
+                  - secretRef:
+                      name: k8up-repo

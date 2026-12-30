@@ -23,8 +23,13 @@ RSYNC=(env -C "$WORK" -- "$PWD/var/nix/bin/rsync" --recursive --copy-links --per
 MANIFESTS=(./var/nix/bin/gojq --yaml-input --raw-output 'select(. != null) | .kind + "\t" + tojson')
 
 RELEASE=(
-  ./var/nix/bin/jq -e --raw-input --slurp --raw-output
-  --arg bucket "$CLUSTER" --arg namespace flux-system --arg release root
+  ./var/nix/bin/jq
+  -e
+  --slurp
+  --raw-input --raw-output
+  --arg bucket "$CLUSTER"
+  --arg namespace flux-system
+  --arg release root
   --from-file ./k8s/libexec/shard-secrets.jq
 )
 KUSTOMIZE=(./var/nix/bin/kustomize build --load-restrictor LoadRestrictionsNone -- ./k8s/kustomize/root)
@@ -39,7 +44,7 @@ SOPS_AGE_RECIPIENTS="$(./var/nix/bin/age-keygen -y <<< "$AGE_KEY")"
   tee -- <<- EOF
 ENV_K8S_CLUSTER=$CLUSTER
 SEC_FLUX_K8S_S3_BUCKET=$K8S_S3_BUCKET
-SEC_FLUX_K8S_S3_ENDPOINT=${K8S_S3_ENDPOINT#https://}
+SEC_FLUX_K8S_S3_ENDPOINT=$K8S_S3_ENDPOINT
 SEC_FLUX_SOPS_AGE_KEY=${AGE_KEY:?}
 EOF
 } > "$FACTS"
