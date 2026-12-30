@@ -16,9 +16,6 @@ helmCharts:
     namespace: *namespace
     includeCRDs: true
     skipHooks: true
-    valuesInline:
-      k8up:
-        skipWithoutAnnotation: true
 patches:
   - patch: |-
       apiVersion: apps/v1

@@ -8,6 +8,11 @@ x-k8s:
     spec:
       backup:
         schedule: "@daily-random"
+        labelSelectors:
+          - matchLabels:
+              io.kompose.service: nogon
+          - matchLabels:
+              statefulset.kubernetes.io/pod-name: pg-0
       prune:
         schedule: "@weekly-random"
         retention:

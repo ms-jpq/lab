@@ -1,4 +1,21 @@
 ---
+x-k8s:
+  - apiVersion: k8up.io/v1
+    kind: Schedule
+    metadata:
+      name: mongo
+      namespace: ${COMPOSE_PROJECT_NAME}
+    spec:
+      backup:
+        schedule: "@daily-random"
+        labelSelectors:
+          - matchLabels:
+              statefulset.kubernetes.io/pod-name: mongo-0
+      prune:
+        schedule: "@weekly-random"
+        retention:
+          keepDaily: 7
+
 services:
   librechat:
     image: registry.librechat.ai/danny-avila/librechat-dev:latest
@@ -29,6 +46,7 @@ services:
   mongo:
     image: docker.io/library/mongo:8
     labels:
+      k8up.io/backupcommand: mongodump --archive
       kompose.controller.type: statefulset
       kompose.volume.storage-class-name: mnt
     command:
