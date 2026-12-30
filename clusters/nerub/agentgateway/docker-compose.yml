@@ -1,0 +1,86 @@
+---
+x-k8s:
+  - apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: agentgateway-ingress
+      namespace: ${COMPOSE_PROJECT_NAME}
+    spec:
+      podSelector:
+        matchLabels:
+          io.kompose.service: agentgateway
+      ingress:
+        - ports:
+            - port: 3000
+
+  - apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: allow-agentgateway
+      namespace: kubernetes-mcp-server
+    spec: &allow-agentgateway
+      podSelector: {}
+      ingress:
+        - from: &gateway
+            - namespaceSelector:
+                matchLabels:
+                  kubernetes.io/metadata.name: ${COMPOSE_PROJECT_NAME}
+              podSelector:
+                matchLabels:
+                  io.kompose.service: agentgateway
+          ports:
+            - port: http
+
+  - apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: allow-agentgateway
+      namespace: flux-mcp-server
+    spec: *allow-agentgateway
+
+  - apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: allow-agentgateway
+      namespace: skupper
+    spec:
+      podSelector:
+        matchLabels:
+          skupper.io/component: router
+      ingress:
+        - from: *gateway
+        - from:
+            - podSelector: {}
+
+  - apiVersion: skupper.io/v2alpha1
+    kind: Listener
+    metadata:
+      name: &k8s karazhan-k8s
+      namespace: skupper
+    spec:
+      routingKey: *k8s
+      host: *k8s
+      port: 8080
+
+  - apiVersion: skupper.io/v2alpha1
+    kind: Listener
+    metadata:
+      name: &flux karazhan-flux
+      namespace: skupper
+    spec:
+      routingKey: *flux
+      host: *flux
+      port: 9090
+
+services:
+  agentgateway:
+    image: cr.agentgateway.dev/agentgateway:latest
+    environment:
+      SESSION_KEY:
+    command:
+      - -f
+      - /etc/agentgateway/config.yml
+    ports:
+      - 3000
+    volumes:
+      - ./config.yml:/etc/agentgateway/config.yml:ro

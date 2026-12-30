@@ -1,0 +1,48 @@
+---
+x-k8s:
+  - apiVersion: skupper.io/v2alpha1
+    kind: Connector
+    metadata:
+      name: &k8s karazhan-k8s
+      namespace: skupper
+    spec:
+      routingKey: *k8s
+      host: kubernetes-mcp-server.kubernetes-mcp-server.svc.cluster.home.arpa
+      port: 8080
+
+  - apiVersion: skupper.io/v2alpha1
+    kind: Connector
+    metadata:
+      name: &flux karazhan-flux
+      namespace: skupper
+    spec:
+      routingKey: *flux
+      host: flux-mcp-server.flux-mcp-server.svc.cluster.home.arpa
+      port: 9090
+
+  - apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: allow-skupper
+      namespace: kubernetes-mcp-server
+    spec: &allow-skupper
+      podSelector: {}
+      ingress:
+        - from:
+            - namespaceSelector:
+                matchLabels:
+                  kubernetes.io/metadata.name: skupper
+              podSelector:
+                matchLabels:
+                  skupper.io/component: router
+          ports:
+            - port: http
+
+  - apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: allow-skupper
+      namespace: flux-mcp-server
+    spec: *allow-skupper
+
+services: {}
