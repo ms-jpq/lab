@@ -1,4 +1,18 @@
 ---
+x-k8s:
+  - apiVersion: k8up.io/v1
+    kind: Schedule
+    metadata:
+      name: pg
+      namespace: ${COMPOSE_PROJECT_NAME}
+    spec:
+      backup:
+        schedule: "@daily-random"
+      prune:
+        schedule: "@weekly-random"
+        retention:
+          keepDaily: 7
+
 services:
   nogon:
     image: ghcr.io/asciimoo/nogon:latest
@@ -27,6 +41,7 @@ services:
   pg:
     image: docker.io/pgvector/pgvector:pg18
     labels:
+      k8up.io/backupcommand: pg_dump --username ${COMPOSE_PROJECT_NAME} --dbname ${COMPOSE_PROJECT_NAME}
       kompose.controller.type: statefulset
       kompose.volume.storage-class-name: mnt
     environment:
