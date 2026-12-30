@@ -1,5 +1,7 @@
 [mcp_servers.grafana]
-url = "http://127.0.0.1:3001/mcp"
+omit_tools_from = ["direct"]
+url             = "http://127.0.0.1:3001/mcp"
 
-[mcp_servers.agentgateway]
-url = "http://agentgateway.komposed-agentgateway.svc.nerub.home.arpa:3000/mcp"
+[mcp_servers.kubernetes_flux]
+omit_tools_from = ["direct"]
+url             = "http://agentgateway.komposed-agentgateway.svc.nerub.home.arpa:3000/mcp"
