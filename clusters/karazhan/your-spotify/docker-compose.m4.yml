@@ -63,7 +63,7 @@ services:
     user: "0"
     labels:
       kompose.controller.type: statefulset
-      kompose.volume.storage-class-name: nfs-hard
+      kompose.volume.storage-class-name: mnt
     command:
       - mongod
       - --noauth

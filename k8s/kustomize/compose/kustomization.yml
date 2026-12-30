@@ -46,13 +46,6 @@ patches:
         path: /spec/template/spec/hostUsers
         value: false
   - target:
-      <<: *workloads
-      annotationSelector: &nfs kompose.volume.storage-class-name in (nfs-hard,nfs-soft)
-    patch: |-
-      - op: replace
-        path: /spec/template/spec/hostUsers
-        value: true
-  - target:
       kind: Deployment|StatefulSet
     patch: |-
       - op: add
@@ -73,13 +66,6 @@ patches:
       - op: add
         path: /spec/failedJobsHistoryLimit
         value: 3
-  - target:
-      <<: *cronjobs
-      annotationSelector: *nfs
-    patch: |-
-      - op: replace
-        path: /spec/jobTemplate/spec/template/spec/hostUsers
-        value: true
 replacements:
   - sourceValue: Always
     targets:

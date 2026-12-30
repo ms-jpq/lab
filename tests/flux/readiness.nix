@@ -30,7 +30,7 @@ run "compose-readiness"
         labels:
           kompose.init.containers.image: example/rover
           kompose.init.containers.command: '["echo", "rover"]'
-          kompose.volume.storage-class-name: nfs-soft
+          kompose.volume.storage-class-name: mnt
         environment:
           DOG_TOKEN:
         ports: [8080]
@@ -49,7 +49,7 @@ run "compose-readiness"
           kompose.service.healthcheck.liveness.tcp_port: 8000
           kompose.service.healthcheck.readiness.http_get_path: /ready
           kompose.service.healthcheck.readiness.http_get_port: 9000
-          kompose.volume.storage-class-name: nfs-hard
+          kompose.volume.storage-class-name: mnt
         volumes:
           - shared:/shared
           - data:/data
@@ -80,16 +80,16 @@ run "compose-readiness"
         (secrets | select(.stringData["config.sec.yml"] == "name: rover\n").metadata.name) as $file |
         [.[] | (.spec.template // .spec.jobTemplate.spec.template).spec.containers[]?] as $containers |
         ([.[] | select(.kind == "PersistentVolumeClaim") | .metadata.name] == ["shared"]) and
-        any(.[]; .kind == "PersistentVolumeClaim" and .spec.storageClassName == "nfs-soft") and
+        any(.[]; .kind == "PersistentVolumeClaim" and .spec.storageClassName == "mnt") and
         any(.[]; .kind == "Deployment" and .metadata.name == "rover" and
-          .spec.template.spec.hostUsers == true and
+          .spec.template.spec.hostUsers == false and
           any(.spec.template.spec.volumes[]; .persistentVolumeClaim.claimName == "shared") and
           any(.spec.template.spec.volumes[]; .secret.secretName == $file) and
           any(.spec.template.spec.containers[].env[]; .valueFrom.secretKeyRef == {name:$token, key:"DOG_TOKEN"})) and
         any(.[]; .kind == "StatefulSet" and
-          .spec.template.spec.hostUsers == true and
+          .spec.template.spec.hostUsers == false and
           ([.spec.volumeClaimTemplates[] | .metadata.name] | sort) == ["data", "shared"] and
-          all(.spec.volumeClaimTemplates[]; .spec.storageClassName == "nfs-hard") and
+          all(.spec.volumeClaimTemplates[]; .spec.storageClassName == "mnt") and
           all(.spec.template.spec.volumes[]?; .persistentVolumeClaim == null)) and
         ($containers | length == 5) and
         all($containers[]; .securityContext.allowPrivilegeEscalation == false) and

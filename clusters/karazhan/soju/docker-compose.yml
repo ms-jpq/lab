@@ -21,7 +21,7 @@ services:
     image: docker.io/library/postgres:18
     labels:
       kompose.controller.type: statefulset
-      kompose.volume.storage-class-name: nfs-hard
+      kompose.volume.storage-class-name: mnt
     environment:
       POSTGRES_DB: ${COMPOSE_PROJECT_NAME}
       POSTGRES_PASSWORD: ${COMPOSE_PROJECT_NAME}
