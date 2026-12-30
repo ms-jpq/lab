@@ -51,6 +51,8 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
   chmod -R u+w k8sinfra k8s libexec packages
   patchShebangs --build k8s libexec packages
   ln -s -- ${tools} var/nix
+  echo SEC_FLUX_K8S_S3_ENDPOINT=https://192.0.2.1:9000 > .facts/k8s/.env
+  echo '{"ENV_FLUX_K8S_S3_BUCKET":"flux"}' > .facts/k8s/mein.k8s.json
   grep '^SEC_FLUX_RO_' ${encrypted}/facts > .facts/k8s/mein.k8s.env
   echo SEC_DOMAIN=example.org >> .facts/k8s/mein.k8s.env
   mkdir k8sinfra/{probe,disabled,disabled-helm} clusters/mein/{probe,crds,disabled,disabled-compose}
@@ -107,7 +109,6 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
   gpg --batch --passphrase "" --quick-generate-key fixture default default 1d
   KEY=k8s/mein.sops.agekey.asc
   gpg --batch --encrypt --default-recipient-self --output ".encrypted/$KEY" ${encrypted}/"$KEY"
-  echo SEC_FLUX_K8S_S3_ENDPOINT=https://192.0.2.1:9000 > .facts/k8s/.env
   ./k8s/libexec/compile.sh mein "$PWD/work" "$out/mein"
   for STACK in disabled disabled-helm disabled-compose; do
     test ! -e "work/render/$STACK"
