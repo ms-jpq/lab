@@ -9,7 +9,9 @@ kubelet-arg:
 bind-address: "::"
 flannel-ipv6-masq: true
 secrets-encryption: true
+disable-helm-controller: true
 disable:
   - local-storage
   - metrics-server
+  - servicelb
   - traefik
