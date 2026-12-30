@@ -1,0 +1,5 @@
+---
+zfs:
+  bin: /run/current-system/sw/bin/zfs
+analytics:
+  enabled: false

@@ -46,7 +46,6 @@ services:
     image: docker.io/nousresearch/hermes-agent:latest
     labels:
       kompose.controller.type: statefulset
-      kompose.volume.storage-class-name: local-path
     environment:
       HERMES_DASHBOARD: 1
       HERMES_DASHBOARD_SESSION_TOKEN:

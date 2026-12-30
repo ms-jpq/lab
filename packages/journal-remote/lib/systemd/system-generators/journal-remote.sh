@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-RUN="${1:?}"
+RUN="$1"
 WANTS="$RUN/timers.target.wants"
 JOURNAL_HOSTS="$(/run/current-system/sw/bin/read-list.sh journal-remote)"
 readarray -t -- HOSTS <<< "$JOURNAL_HOSTS"

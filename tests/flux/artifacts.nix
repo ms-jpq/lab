@@ -53,9 +53,11 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
   ln -s -- ${tools} var/nix
   grep '^SEC_FLUX_RO_' ${encrypted}/facts > .facts/k8s/mein.k8s.env
   echo SEC_DOMAIN=example.org >> .facts/k8s/mein.k8s.env
-  mkdir k8sinfra/{probe,disabled} clusters/mein/{probe,crds,disabled}
-  touch clusters/mein/disabled/.disabled
+  mkdir k8sinfra/{probe,disabled,disabled-helm} clusters/mein/{probe,crds,disabled,disabled-compose}
+  touch k8sinfra/disabled-helm/.disabled clusters/mein/{disabled,disabled-compose}/.disabled
   echo invalid > k8sinfra/disabled/kustomization.yaml
+  echo 'helmCharts: [{name: rover}]' > k8sinfra/disabled-helm/kustomization.yaml
+  echo invalid > clusters/mein/disabled-compose/docker-compose.yml
   echo shared > k8sinfra/probe/origin
   echo bucket > clusters/mein/probe/origin
   touch -r k8sinfra/probe/origin clusters/mein/probe/origin
@@ -107,7 +109,9 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
   gpg --batch --encrypt --default-recipient-self --output ".encrypted/$KEY" ${encrypted}/"$KEY"
   export K8S_S3_ENDPOINT=https://192.0.2.1:9000 K8S_S3_BUCKET=flux
   ./k8s/libexec/compile.sh mein "$PWD/work" "$out/mein"
-  test ! -e work/render/disabled
+  for STACK in disabled disabled-helm disabled-compose; do
+    test ! -e "work/render/$STACK"
+  done
   cmp clusters/mein/probe/origin work/render/probe/origin
   cmp k8sinfra/probe/base work/render/probe/base
   kustomize build work/render/flux-system | gojq --yaml-input --slurp -e '
