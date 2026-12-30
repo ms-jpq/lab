@@ -10,6 +10,7 @@ in
     nix.enable = true;
     environment = {
       systemPackages = [ pkgs.socat ];
+      etc."guest-gc.sh".source = ../../packages/nspawn/lib/libexec/nspawn/gc.sh;
       etc."systemd/nspawn/guest.nspawn".text = builtins.replaceStrings [ "\${MACHINE}" ] [ "guest" ] (
         builtins.readFile (conf + "/0-main.nspawn") + builtins.readFile (conf + "/0-nix.nspawn")
       );
@@ -26,6 +27,28 @@ in
     import json
 
     machine.wait_for_unit("multi-user.target")
+    with subtest("guest GC keeps live profiles and roots in their own namespace"):
+        gc = "bash /etc/guest-gc.sh"
+        for backend, instance in (("nspawn", r"spot\x2d1"), ("qemu", "spot-1")):
+            root = f"/var/lib/local/{backend}"
+            machine.succeed(f"mkdir -p {root}/spot-1")
+            for tree in ("profiles", "gcroots"):
+                base = f"/nix/var/nix/{tree}/2-systemd-{backend}"
+                machine.succeed(f"mkdir -p '{base}/{instance}' {base}/gone")
+        machine.succeed(f"{gc} /var/lib/local/nspawn")
+        for tree in ("profiles", "gcroots"):
+            base = f"/nix/var/nix/{tree}/2-systemd"
+            machine.succeed(f"test -d {base}-qemu/gone")
+        machine.succeed(f"{gc} /var/lib/local/qemu")
+        for tree in ("profiles", "gcroots"):
+            base = f"/nix/var/nix/{tree}/2-systemd"
+            machine.succeed(
+                rf"test -d '{base}-nspawn/spot\x2d1'",
+                f"test -d {base}-qemu/spot-1",
+                f"test ! -e {base}-nspawn/gone",
+                f"test ! -e {base}-qemu/gone",
+            )
+
     info = "${pkgs.nix}/bin/nix --extra-experimental-features nix-command store info --json"
     assert json.loads(machine.succeed(info + " --store daemon"))["trusted"] is True
 

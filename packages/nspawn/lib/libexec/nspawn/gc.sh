@@ -5,6 +5,13 @@ shopt -s inherit_errexit
 shopt -u failglob dotglob
 
 ROOT="$1"
+BACKEND="${ROOT##*/}"
+
+if [[ $BACKEND != nspawn ]] && [[ $BACKEND != qemu ]]; then
+  set -x
+  exit 2
+fi
+
 if ! [[ -d $ROOT ]]; then
   exit 0
 fi
@@ -15,9 +22,11 @@ if [[ $FS == zfs ]]; then
   DATASETS="$(zfs list -H -o name -d 1 -- "$DATASET")"
 fi
 
-for DIR in /nix/var/nix/{profiles,gcroots}/2-systemd-nspawn/*; do
-  INSTANCE="${DIR##*/}"
-  MACHINE="$(systemd-escape --unescape -- "$INSTANCE")"
+for DIR in /nix/var/nix/{profiles,gcroots}/2-systemd-"$BACKEND"/*; do
+  MACHINE="${DIR##*/}"
+  if [[ $BACKEND == nspawn ]]; then
+    MACHINE="$(systemd-escape --unescape -- "$MACHINE")"
+  fi
   if [[ -d $ROOT/$MACHINE ]]; then
     continue
   fi
