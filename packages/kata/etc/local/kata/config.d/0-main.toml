@@ -1,0 +1,3 @@
+[hypervisor.qemu]
+reclaim_guest_freed_memory = true
+rootless                   = true
