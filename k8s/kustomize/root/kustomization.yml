@@ -9,12 +9,12 @@ patches:
       apiVersion: helm.toolkit.fluxcd.io/v2
       kind: HelmRelease
       metadata:
-        name: root
+        name: &name root
         namespace: flux-system
         annotations:
           kustomize.toolkit.fluxcd.io/prune: disabled
       spec:
-        releaseName: root
+        releaseName: *name
         targetNamespace: default
         interval: 1m
         timeout: 10m
@@ -23,8 +23,6 @@ patches:
             reconcileStrategy: Revision
         install: &policy
           crds: CreateReplace
-          strategy:
-            name: RemediateOnFailure
           remediation:
             remediateLastFailure: true
         upgrade: *policy
