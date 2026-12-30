@@ -12,7 +12,18 @@ helmCharts:
     namespace: *namespace
     apiVersions:
       - agents.x-k8s.io/v1beta1
-    valuesFile: values.yaml
+    valuesInline:
+      gateway:
+        listenAddress: "::"
+      server:
+        grpcEndpoint: https://openshell.openshell.svc:8080
+        defaultRuntimeClassName: kata
+        credentialDrivers:
+          kubernetesSecrets:
+            enabled: true
+            createNamespace: true
+            namespace: openshell-credentials
+
 patches:
   - target:
       kind: ServiceAccount|ConfigMap|Service|StatefulSet|Deployment

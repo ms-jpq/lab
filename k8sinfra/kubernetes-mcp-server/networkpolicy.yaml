@@ -18,4 +18,5 @@ spec:
             matchExpressions:
               - key: kubernetes.io/metadata.name
                 operator: In
-                values: [komposed-librechat]
+                values:
+                  - komposed-librechat

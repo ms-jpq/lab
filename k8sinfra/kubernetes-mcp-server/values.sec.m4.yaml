@@ -4,6 +4,13 @@ config:
   read_only: true
 ingress:
   enabled: false
+httpRoute:
+  enabled: true
+  parentRefs:
+    - name: traefik-gateway
+      namespace: traefik
+  hostnames:
+    - k8s.mcp.m5_assert([SEC_DOMAIN])
 rbac:
   extraClusterRoleBindings:
     - name: view

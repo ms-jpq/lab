@@ -10,4 +10,8 @@ helmCharts:
   - name: zfs-localpv
     repo: https://openebs.github.io/zfs-localpv
     releaseName: *namespace
-    valuesFile: values.yaml
+    valuesInline:
+      analytics:
+        enabled: false
+      zfs:
+        bin: /run/current-system/sw/bin/zfs
