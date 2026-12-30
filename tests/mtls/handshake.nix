@@ -11,7 +11,6 @@ let
       ../../packages/console/etc/local/default/console.mtls-server.env
       ../../packages/journal-remote/etc/local/default/journal-remote.mtls-client.env
       ../../packages/journald/etc/local/default/journald.mtls-server.env
-      ../../packages/k3s/etc/local/default/k8s.mtls-server.env
       ../../packages/llama-cpp/etc/local/default/llama-cpp.mtls-server.env
       ../../packages/mtls/etc/local/default/mtls.mtls-client.env
       ../../packages/node-exporter/etc/local/default/node-exporter.mtls-server.env
@@ -175,7 +174,7 @@ in
         machine.fail(verify + "sslclient /run/remote.crt")
 
         machine.succeed(verify + "sslserver -verify_hostname llama.${fqdn} /run/peer.crt")
-        machine.succeed(verify + "sslserver -verify_hostname k8s.${fqdn} /run/peer.crt")
+        machine.succeed(verify + "sslserver -verify_hostname console.${fqdn} /run/peer.crt")
         machine.fail(verify + "sslserver -verify_hostname llama.peer.example.net /run/peer.crt")
 
     machine.succeed("chmod 0644 /etc/local/mtls/ca.crt", "systemctl start nginx.service")

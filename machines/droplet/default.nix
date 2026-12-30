@@ -12,11 +12,20 @@
     ../../packages/openldap
     ../../packages/openvpn-server
     ../../packages/service-monitor
+    ../../packages/socks
     ../../packages/vnet
     ../../packages/xray
   ];
 
   nixos = {
+    users = {
+      groups.k8s-socks = { };
+      users.k8s-socks = {
+        isSystemUser = true;
+        group = "k8s-socks";
+      };
+    };
+
     boot.loader.systemd-boot.enable = false;
   };
 

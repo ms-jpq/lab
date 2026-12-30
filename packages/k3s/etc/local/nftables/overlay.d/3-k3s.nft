@@ -5,7 +5,7 @@ define KUBELET_PORT = 10250
 define FLANNEL_VXLAN_PORT = 8472
 
 add element inet user exposed_input_ports { tcp . $KUBE_APISERVER_PORT }
-add element inet user restricted_input_ports { tcp . $KUBELET_PORT, udp . $FLANNEL_VXLAN_PORT, tcp . socks }
+add element inet user restricted_input_ports { tcp . $KUBELET_PORT, udp . $FLANNEL_VXLAN_PORT }
 
 table inet user {
   set k8s_dns_v6 { type ipv6_addr; }

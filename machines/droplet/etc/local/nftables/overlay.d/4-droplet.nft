@@ -1,5 +1,7 @@
 #
 
+add element inet user restricted_input_ports { tcp . socks }
+
 add element inet user exposed_input_ports {
   tcp . imap,
   tcp . smtp,

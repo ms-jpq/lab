@@ -3,10 +3,7 @@ let
   manifests = ./etc/local/k3s/manifests;
 in
 {
-  imports = [
-    ../socks
-    ../vnet
-  ];
+  imports = [ ../vnet ];
 
   tracks = [
     {
@@ -37,14 +34,6 @@ in
         exec -- ${k9s}/bin/k9s --logoless "$@"
       '')
     ];
-
-    users = {
-      groups.k8s-socks = { };
-      users.k8s-socks = {
-        isSystemUser = true;
-        group = "k8s-socks";
-      };
-    };
 
     systemd.services.k3s = {
       name = pkgs.lib.mkForce "0-k3s.service";

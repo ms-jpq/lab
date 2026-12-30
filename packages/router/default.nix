@@ -4,7 +4,6 @@
     ../bastion
     ../chrony
     ../dnsmasq
-    ../socks
     ../squid
     ../unbound
     ../vnet
