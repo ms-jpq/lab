@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://agentgateway.dev/schema/config
+---
+config:
+  adminAddr: "off"
+mcp:
+  prefixMode: always
+  failureMode: failOpen
+  targets:
+    - name: nerub-k8s
+      mcp:
+        host: http://kubernetes-mcp-server.kubernetes-mcp-server:8080/mcp
+    - name: nerub-flux
+      mcp:
+        host: http://flux-mcp-server.flux-mcp-server:9090/mcp
+    - name: karazhan-k8s
+      mcp:
+        host: http://karazhan-k8s.skupper:8080/mcp
+    - name: karazhan-flux
+      mcp:
+        host: http://karazhan-flux.skupper:9090/mcp
