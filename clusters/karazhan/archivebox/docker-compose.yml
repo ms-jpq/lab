@@ -7,9 +7,15 @@ services:
       kompose.controller.type: statefulset
       kompose.service.expose: archive.${DOMAIN}
     environment:
-      ADMIN_PASSWORD: None
-      ADMIN_USERNAME: None
       ALLOWED_HOSTS: "*"
+      ARCHIVEBOX_STORAGE_ACCESS_KEY:
+      ARCHIVEBOX_STORAGE_ADDRESSING_STYLE: path
+      ARCHIVEBOX_STORAGE_BUCKET_NAME: archivebox
+      ARCHIVEBOX_STORAGE_CACHE_MAX_BYTES: 1
+      ARCHIVEBOX_STORAGE_ENDPOINT_URL:
+      ARCHIVEBOX_STORAGE_PROVIDER: s3
+      ARCHIVEBOX_STORAGE_SECRET_KEY:
+      ARCHIVEBOX_STORAGE_UPLOAD: true
       HTTP_PROXY: http://cloudflare-warp.ext.svc.cluster.home.arpa:1081
       MEDIA_MAX_SIZE: 50m
       PGID: 1000
@@ -18,10 +24,8 @@ services:
       SAVE_PDF: False
       SAVE_SCREENSHOT: False
       TIMEOUT: 600
-    command:
-      - server
-      - --quick-init
-      - 0.0.0.0:8000
+    ports:
+      - 5797
     volumes:
       - data:/data
 

@@ -28,6 +28,11 @@ patches:
           spec:
             containers:
               - name: k8up-operator
+                env:
+                  - name: BACKUP_GLOBALREPOPASSWORD
+                    value: "m5_assert([ENV_K8S_CLUSTER])"
+                  - name: BACKUP_GLOBALS3BUCKET
+                    value: k8up
                 envFrom:
                   - secretRef:
                       name: k8up-repo

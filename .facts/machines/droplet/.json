@@ -1,5 +1,6 @@
 {
   "ENV_BTRFS_MNTS": [],
+  "ENV_FLUX_K8S_S3_BUCKET": "flux",
   "ENV_GATEWAY_ROUTES": [
     "public:*.x.ENV_DOMAIN",
     "public:ENV_DOMAIN",
