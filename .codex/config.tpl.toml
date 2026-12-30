@@ -1,3 +1,6 @@
+[mcp_servers.grafana]
+url = "http://127.0.0.1:3001/mcp"
+
 [mcp_servers.flux]
 env_http_headers = { "Authorization" = "K8S_MCP_AUTHORIZATION" }
 url              = "https://flux.mcp.${MCP_DOMAIN}/mcp"

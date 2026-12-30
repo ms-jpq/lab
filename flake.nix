@@ -40,7 +40,7 @@
           awscli2
           deploy-rs
           disko
-          fluxcd
+          haproxy
           kompose
           kubectl
           kubernetes-helm
