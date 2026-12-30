@@ -12,6 +12,5 @@ def readiness:
     end;
 
 def defaults:
-  (workload_pod | .initContainers[]?).imagePullPolicy = "Always"
-  | (workload_pod | containers) |= container_defaults
+  (workload_pod | containers) |= container_defaults
   | (service_pod | .containers[]?) |= readiness;

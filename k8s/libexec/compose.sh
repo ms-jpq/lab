@@ -35,7 +35,7 @@ render)
   KOMPOSE=(
     env -C "$DIR" -- "$PWD/var/nix/bin/kompose" convert
     --stdout
-    --with-kompose-annotation=false
+    --with-kompose-annotation=true
     --generate-network-policies
     --service-group-mode label
     --namespace "$NAMESPACE"

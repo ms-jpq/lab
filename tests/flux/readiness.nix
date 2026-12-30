@@ -29,6 +29,7 @@ run "compose-readiness"
         image: example/rover
         labels:
           kompose.init.containers.image: example/rover
+          kompose.init.containers.command: '["echo", "rover"]'
           kompose.volume.storage-class-name: nfs-soft
         environment:
           DOG_TOKEN:
@@ -93,7 +94,8 @@ run "compose-readiness"
         ($containers | length == 5) and
         all($containers[]; .securityContext.allowPrivilegeEscalation == false) and
         all(.[] | (.spec.template // .spec.jobTemplate.spec.template).spec | (.containers[]?, .initContainers[]?);
-          .securityContext | .runAsUser == null and .runAsGroup == null and .runAsNonRoot == null) and
+          .imagePullPolicy == "Always" and
+          (.securityContext | .runAsUser == null and .runAsGroup == null and .runAsNonRoot == null)) and
         any(.[]; .kind == "CronJob" and .spec.jobTemplate.spec.template.spec.hostUsers == false) and
         any(.[]; .metadata.name == "fido" and .spec.template.spec.hostUsers == false) and
         any(.[] | .spec.template.spec.initContainers[]?; .image == "example/rover" and

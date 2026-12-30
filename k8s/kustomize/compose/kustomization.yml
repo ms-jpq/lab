@@ -54,9 +54,23 @@ replacements:
           - spec.template.spec.containers.*.imagePullPolicy
         options:
           create: true
+      - select:
+          <<: *workloads
+          annotationSelector: kompose.init.containers.image
+        fieldPaths:
+          - spec.template.spec.initContainers.*.imagePullPolicy
+        options:
+          create: true
       - select: *cronjobs
         fieldPaths:
           - spec.jobTemplate.spec.template.spec.containers.*.imagePullPolicy
+        options:
+          create: true
+      - select:
+          <<: *cronjobs
+          annotationSelector: kompose.init.containers.image
+        fieldPaths:
+          - spec.jobTemplate.spec.template.spec.initContainers.*.imagePullPolicy
         options:
           create: true
 transformers:
