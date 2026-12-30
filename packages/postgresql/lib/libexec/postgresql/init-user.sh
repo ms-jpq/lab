@@ -24,12 +24,6 @@ PSQL=(
   --file -
 )
 
-if [[ -n ${NUKE:-} ]]; then
-  "${PSQL[@]}" --set=role="$ROLE" <<- 'SQL'
-DROP USER IF EXISTS :"role";
-SQL
-fi
-
 EXISTS="$(
   "${PSQL[@]}" --set=role="$ROLE" <<- 'SQL'
 SELECT EXISTS (SELECT FROM pg_roles WHERE rolname = :'role');
@@ -48,15 +42,19 @@ f)
   ;;
 esac
 
-PASSWORD="$(openssl rand -base64 64 | tr -d -- '\n' | tr -- '/' '-')"
-ENCRYPTED="$(printf -- '%s\n' "$ROLE : $PASSWORD" | systemd-creds encrypt --uid=postgres --name="$NAME" - -)"
-export -- PASSWORD
+if ! [[ -e $CREDENTIAL ]]; then
+  PASSWORD="$(openssl rand -base64 64 | tr -d -- '\n' | tr -- '/' '-')"
+  printf -- '%s\n' "$ROLE : $PASSWORD" | systemd-creds encrypt --uid=postgres --name="$NAME" - "$CREDENTIAL"
+fi
+sync -- "$CREDENTIAL" "${CREDENTIAL%/*}"
+LINE="$(systemd-creds decrypt --uid=postgres --name="$NAME" "$CREDENTIAL" -)"
 
-"${PSQL[@]}" --set=role="$ROLE" <<- 'SQL'
+PASSWORD="${LINE#*' : '}"
+[[ -n $PASSWORD ]]
+
+PASSWORD="$PASSWORD" exec -- "${PSQL[@]}" --set=role="$ROLE" <<- 'SQL'
 \getenv pass PASSWORD
 CREATE USER :"role" PASSWORD :'pass';
 
 GRANT CREATE ON SCHEMA public TO :"role";
 SQL
-
-printf -- '%s\n' "$ENCRYPTED" | sponge -- "$CREDENTIAL"

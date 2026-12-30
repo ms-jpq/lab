@@ -24,7 +24,7 @@ in
         WANTS="$out/lib/systemd/system/multi-user.target.wants"
         mkdir -p -- "$WANTS"
 
-        PG_CLUSTERS="$(${vars.shell.decryptFacts} | sed -E -n 's/^ENV_PG_CLUSTERS=//p' | tail -n 1)"
+        PG_CLUSTERS="$(${vars.shell.decryptFacts} | sed -E -n -e 's/^ENV_PG_CLUSTERS=//p' | tail -n 1)"
         IFS=, read -r -a CLUSTERS <<< "$PG_CLUSTERS"
 
         for CLUSTER in "''${CLUSTERS[@]}"; do
