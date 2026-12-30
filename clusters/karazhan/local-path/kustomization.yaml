@@ -42,7 +42,7 @@ patches:
                       [
                         {
                           "node": "DEFAULT_PATH_FOR_NON_LISTED_NODES",
-                          "paths": ["/var/cache/local-path-provisioner"]
+                          "paths": ["/var/cache/local/k8s/volumes"]
                         }
                       ]
                   },

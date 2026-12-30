@@ -6,4 +6,11 @@ shopt -s inherit_errexit
 DST="$1"
 shift -- 1
 
-cat -- /dev/null "$@" | envsubst | sponge -- "$DST"
+TMP="$(mktemp -d -- "$DST.XXXXXXXX")"
+trap 'rm -rf -- "$TMP"' EXIT
+
+cat -- /dev/null "$@" | envsubst > "$TMP/output"
+if [[ -f $DST ]]; then
+  chmod --reference="$DST" -- "$TMP/output"
+fi
+mv -fT -- "$TMP/output" "$DST"

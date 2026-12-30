@@ -27,7 +27,7 @@ up)
   done
 
   export -- IFACE DNS="${SERVERS[*]}" DOMAINS="${ROUTES[*]}"
-  envsubst < /etc/local/openvpn-client/@.network > "$NETWORK"
+  envsubst2.sh "$NETWORK" /etc/local/openvpn-client/@.network
   ;;
 down)
   rm -fr -- "$NETWORK"

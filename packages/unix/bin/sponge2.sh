@@ -6,5 +6,14 @@ shopt -s inherit_errexit
 DST="$1"
 shift -- 1
 
-mkdir -v --parents -- "${DST%/*}"
-"$@" | sponge -- "$DST"
+if [[ $DST == ?*/* ]]; then
+  mkdir -p -- "${DST%/*}"
+fi
+TMP="$(mktemp -d -- "$DST.XXXXXXXX")"
+trap 'rm -rf -- "$TMP"' EXIT
+
+"$@" > "$TMP/output"
+if [[ -f $DST ]]; then
+  chmod --reference="$DST" -- "$TMP/output"
+fi
+mv -fT -- "$TMP/output" "$DST"

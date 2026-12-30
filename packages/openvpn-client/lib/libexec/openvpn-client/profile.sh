@@ -10,4 +10,4 @@ IFS=@ read -r SERVER REMOTE <<< "$(< "$1")"
 export -- SERVER REMOTE
 
 cd -- /etc/local/openvpn
-cat -- common.ovpn common-client.ovpn mtls-client.ovpn | envsubst > "${PROFILE:?}"
+exec -- envsubst2.sh "${PROFILE:?}" common.ovpn common-client.ovpn mtls-client.ovpn
