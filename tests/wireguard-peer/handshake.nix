@@ -15,26 +15,41 @@ in
       (package wg).nixos
       network.firewall
     ];
-    systemd.tmpfiles.rules = [ "d /run/systemd/network 0755 systemd-network systemd-network -" ];
-    systemd.generators."wg-peer.sh" = wg + "/lib/systemd/system-generators/wg-peer.sh";
-    systemd.generatorPath = with pkgs; [
-      bash
-      coreutils
-      systemd
-    ];
-    systemd.units = {
-      "1-wg-peer@.service".text =
-        builtins.replaceStrings [ "%t/local/credentials.sock" ] [ "/run/%I.cred" ]
-          (builtins.readFile (units + "/1-wg-peer@.service"));
-      "1-wg-reresolve@.service".text = builtins.readFile (units + "/1-wg-reresolve@.service");
-      "1-wg-reresolve@.timer".text = builtins.readFile (units + "/1-wg-reresolve@.timer");
+    systemd = {
+      network.enable = true;
+      tmpfiles.rules = [ "d /run/systemd/network 0755 systemd-network systemd-network -" ];
+      generators."wg-peer.sh" = wg + "/lib/systemd/system-generators/wg-peer.sh";
+      generatorPath = with pkgs; [
+        bash
+        coreutils
+        systemd
+      ];
+      units = {
+        "1-wg-peer@.service".text =
+          builtins.replaceStrings [ "%t/local/credentials.sock" ] [ "/run/%I.cred" ]
+            (builtins.readFile (units + "/1-wg-peer@.service"));
+        "1-wg-reresolve@.service".text = builtins.readFile (units + "/1-wg-reresolve@.service");
+        "1-wg-reresolve@.timer".text = builtins.readFile (units + "/1-wg-reresolve@.timer");
+      };
     };
-    environment.systemPackages = [
-      (pkgs.linkFarm "wg-tools" { "lib/libexec/wireguard-peer" = wg + "/lib/libexec/wireguard-peer"; })
-    ];
-    services.nginx.enable = true;
-    systemd.network.enable = true;
-    services.nginx.virtualHosts.localhost.locations."/".extraConfig = "return 200 'ok';";
+    environment = {
+      systemPackages = [
+        (pkgs.linkFarm "wg-tools" { "lib/libexec/wireguard-peer" = wg + "/lib/libexec/wireguard-peer"; })
+      ];
+      etc = {
+        "local/nftables/overlay.d/3-wireguard-peer.nft".source =
+          ../../packages/wireguard-peer/etc/local/nftables/overlay.d/3-wireguard-peer.nft;
+        "local/nftables/overlay.d/4-interfaces.nft".text = ''
+          add element inet user external_ifs { wan }
+          add element inet user authorized_input_ifs { w-spot }
+          add element inet user restricted_input_ports { tcp . 80 }
+        '';
+      };
+    };
+    services.nginx = {
+      enable = true;
+      virtualHosts.localhost.locations."/".extraConfig = "return 200 'ok';";
+    };
     networking = {
       useDHCP = false;
       extraHosts = "10.42.2.1 wg.example.test";
@@ -42,15 +57,6 @@ in
         "wan"
         "w-spot"
       ];
-    };
-    environment.etc = {
-      "local/nftables/overlay.d/3-wireguard-peer.nft".source =
-        ../../packages/wireguard-peer/etc/local/nftables/overlay.d/3-wireguard-peer.nft;
-      "local/nftables/overlay.d/4-interfaces.nft".text = ''
-        add element inet user external_ifs { wan }
-        add element inet user authorized_input_ifs { w-spot }
-        add element inet user restricted_input_ports { tcp . 80 }
-      '';
     };
   };
   testScript = network.links + ''
@@ -90,7 +96,7 @@ in
         "wg show w-spot endpoints | grep -F '10.42.2.1:12345'",
     )
     machine.fail("ip link show w-rover", "systemctl is-active 1-wg-reresolve@rover.timer")
-    link("wan", 2)
+    link("wan", subnet=2)
     peer = "ip netns exec wan "
     machine.succeed(peer + "ping -c1 -W2 10.42.2.1")
     machine.fail(peer + "nc -zw2 10.42.2.1 80")

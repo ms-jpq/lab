@@ -1,10 +1,5 @@
 { pkgs, network, ... }:
 let
-  client = pkgs.writeShellScript "lease" ''
-    case "$1" in
-      bound|renew) ip addr replace "$ip/24" dev "$interface" ;;
-    esac
-  '';
   router = ../../packages/router;
   forwards = pkgs.runCommand "forward.conf" { nativeBuildInputs = [ pkgs.gnum4 ]; } ''
     set -Eeuo pipefail
@@ -27,8 +22,8 @@ in
     };
   };
 
-  testScript = network.links + ''
-    link("lan", 1, client=False)
+  testScript = network.dhcp + ''
+    link("lan", subnet=1, client=False)
     machine.succeed(
         "mkdir -p /run/local/dnsmasq/lan/conf.d",
         "cp ${router}/etc/local/dnsmasq/conf.d/1-forward.conf /run/local/dnsmasq/lan/conf.d/",
@@ -41,16 +36,14 @@ in
     empty = " | awk '/elements/ { exit 1 }'"
 
     with subtest("dnsmasq installs and renews IPv4 forwards"):
-        machine.succeed(
-            "ip netns exec lan ${pkgs.busybox}/bin/udhcpc -i peer -f -n -x hostname:spot "
-            "-p /run/client.pid -s ${client} >/run/client.log 2>&1 &"
-        )
-        machine.wait_until_succeeds(ipv4 + " | grep '10.42.1.'", timeout=20)
-        address = machine.succeed("awk '/spot/ {print $3}' /run/local/dnsmasq/lan/leases").strip()
+        address = bind_client()
+        machine.wait_until_succeeds(ipv4 + f" | grep -F {address}", timeout=20)
+        assert machine.succeed("awk '/spot/ {print $3}' /run/local/dnsmasq/lan/leases").strip() == address
         rules = machine.succeed(ipv4)
         assert address and f": {address} . 8080" in rules and f": {address} . 5000" in rules, rules
         assert "timeout" in rules and "expires" in rules, rules
-        machine.succeed("nft flush map inet user fw_v4", "sleep 2", "kill -USR1 $(cat /run/client.pid)")
+        machine.succeed("nft flush map inet user fw_v4")
+        renew_client(address)
         machine.wait_until_succeeds(ipv4 + f" | grep -F {address}", timeout=15)
 
     with subtest("replay leases after a firewall flush"):

@@ -43,44 +43,57 @@ in
       extraFlags = [ "--cluster-domain=cluster.home.arpa" ];
       images = [ config.services.k3s.package.airgap-images ];
     };
-    environment.systemPackages = [
-      flux.out
-      pkgs.rclone
-      pkgs.fluxcd
-      pkgs.sops
-      pkgs.gojq
-    ];
-    environment.variables.KUBECONFIG = "/etc/rancher/k3s/k3s.yaml";
-    systemd.services.k3s.name = lib.mkForce "0-k3s.service";
-    systemd.units."0-flux-bootstrap.service".text = ''
-      ${builtins.readFile ../../packages/flux/lib/systemd/system/0-flux-bootstrap.service}
-      [Service]
-      Restart=no
-      ExecSearchPath=
-      ExecSearchPath=${offlineInstaller}/bin:%t/current-system/sw/bin
-      LoadCredentialEncrypted=
-      LoadCredential=flux-init.yml:${artifacts}/flux-init.yml
-    '';
-    systemd.services.bucket = {
-      serviceConfig = {
-        EnvironmentFile = "${../../packages/flux/share/doc/flux/examples/flux.env}";
-        ExecStart = "${pkgs.rclone}/bin/rclone serve s3 /srv/s3 --addr 192.0.2.1:9000 --auth-key \${SEC_FLUX_RO_AWS_ACCESS_KEY_ID},\${SEC_FLUX_RO_AWS_SECRET_ACCESS_KEY}";
+    environment = {
+      systemPackages = [
+        flux.out
+        pkgs.rclone
+        pkgs.fluxcd
+        pkgs.sops
+        pkgs.gojq
+      ];
+      variables.KUBECONFIG = "/etc/rancher/k3s/k3s.yaml";
+    };
+    systemd = {
+      units."0-flux-bootstrap.service".text = ''
+        ${builtins.readFile ../../packages/flux/lib/systemd/system/0-flux-bootstrap.service}
+        [Service]
+        Restart=no
+        ExecSearchPath=
+        ExecSearchPath=${offlineInstaller}/bin:%t/current-system/sw/bin
+        LoadCredentialEncrypted=
+        LoadCredential=flux-init.yml:${artifacts}/flux-init.yml
+      '';
+      services = {
+        k3s.name = lib.mkForce "0-k3s.service";
+        bucket = {
+          serviceConfig = {
+            EnvironmentFile = "${../../packages/flux/share/doc/flux/examples/flux.env}";
+            ExecStart = "${pkgs.rclone}/bin/rclone serve s3 /srv/s3 --addr 192.0.2.1:9000 --auth-key \${SEC_FLUX_RO_AWS_ACCESS_KEY_ID},\${SEC_FLUX_RO_AWS_SECRET_ACCESS_KEY}";
+          };
+        };
       };
     };
   };
 
   testScript = ''
-    import json
+    from json import loads
     from shlex import quote
 
     kube = "k3s kubectl -n flux-system"
 
-    def resource(name):
-        return json.loads(machine.succeed(f"{kube} get {name} -o json"))
+    def resource(name: str) -> object:
+        return loads(machine.succeed(f"{kube} get {name} -o json"))
 
-    def history():
-        releases = json.loads(machine.succeed("env -u KUBECONFIG helm history root -n flux-system -o json"))
-        return [(r["revision"], r["status"]) for r in releases]
+    def revision(release: object) -> tuple[int, str]:
+        match release:
+            case {"revision": int(number), "status": str(status)}:
+                return number, status
+            case _:
+                raise AssertionError(release)
+
+    def history() -> list[tuple[int, str]]:
+        releases = loads(machine.succeed("env -u KUBECONFIG helm history root -n flux-system -o json"))
+        return [revision(release) for release in releases]
 
     with subtest("a failed operator install leaves bootstrap retryable"):
         machine.wait_for_unit("0-k3s.service")
@@ -106,26 +119,38 @@ in
             "systemctl start bucket.service",
         )
         machine.wait_for_open_port(9000, addr="192.0.2.1")
-        source = resource("bucket/mein")["spec"]
-        sync = resource("kustomization/mein")["spec"]
-        assert sync["sourceRef"]["kind"] == "Bucket" and sync["sourceRef"]["name"] == "mein"
-        credentials = source["secretRef"]["name"]
+        match resource("bucket/mein"):
+            case {"spec": {
+                "secretRef": {"name": str(credentials)},
+                "endpoint": str(endpoint),
+                "bucketName": str(bucket),
+                "prefix": str(prefix),
+            }}:
+                pass
+            case unexpected:
+                raise AssertionError(unexpected)
         machine.succeed(
             f"{kube} get secret/{credentials} -o json > /run/s3.json",
             "export AWS_ACCESS_KEY_ID=$(gojq -r '.data.accesskey | @base64d' /run/s3.json) && "
             "export AWS_SECRET_ACCESS_KEY=$(gojq -r '.data.secretkey | @base64d' /run/s3.json) && "
-            f"rclone copy --s3-provider Other --s3-env-auth --s3-endpoint http://{source['endpoint']} "
-            f":s3:{source['bucketName']}/{source['prefix']} /run/tree/{source['prefix']}",
+            f"rclone copy --s3-provider Other --s3-env-auth --s3-endpoint http://{endpoint} "
+            f":s3:{bucket}/{prefix} /run/tree/{prefix}",
         )
 
     with subtest("build the Kustomization and decrypt each SOPS shard"):
-        decryption = sync["decryption"]
-        assert decryption["provider"] == "sops"
-        key = decryption["secretRef"]["name"]
+        match resource("kustomization/mein"):
+            case {"spec": {
+                "sourceRef": {"kind": "Bucket", "name": "mein"},
+                "decryption": {"provider": "sops", "secretRef": {"name": str(key)}},
+                "path": str(path),
+            }}:
+                pass
+            case unexpected:
+                raise AssertionError(unexpected)
         machine.succeed(
             f"{kube} get secret/{key} -o json | gojq -er '.data[\"identity.agekey\"] | @base64d' > /run/key",
-            f"flux build ks mein --path /run/tree/{sync['path']} > /run/manifests.yaml",
-            f"cp /run/tree/{sync['path']}/root.yaml /run/root.yaml",
+            f"flux build ks mein --path /run/tree/{path} > /run/manifests.yaml",
+            f"cp /run/tree/{path}/root.yaml /run/root.yaml",
             """set -eo pipefail
             export SOPS_AGE_KEY_FILE=/run/key
             gojq --yaml-input -ec 'select(.kind == "Secret")' /run/root.yaml | while read -r object; do
@@ -136,21 +161,30 @@ in
         )
 
     with subtest("upgrade revision 1 using the HelmRelease chart and merged values"):
-        spec = resource("helmrelease/root")["spec"]
-        chart = spec["chart"]["spec"]
-        assert chart["sourceRef"]["kind"] == "Bucket" and chart["sourceRef"]["name"] == "mein"
-        assert chart["reconcileStrategy"] == "Revision"
+        match resource("helmrelease/root"):
+            case {"spec": {"chart": {"spec": {
+                "sourceRef": {"kind": "Bucket", "name": "mein"},
+                "reconcileStrategy": "Revision",
+                "chart": str(chart),
+            }}}}:
+                pass
+            case unexpected:
+                raise AssertionError(unexpected)
         machine.succeed(
             "flux debug hr root --show-values > /run/values.yaml",
-            f"helm upgrade -n flux-system -f /run/values.yaml -- root {quote('/run/tree/' + chart['chart'])}",
+            f"helm upgrade -n flux-system -f /run/values.yaml -- root {quote('/run/tree/' + chart)}",
         )
         assert history() == [(1, "superseded"), (2, "deployed")]
-        namespace = resource("namespace/dogs")
-        assert namespace["metadata"]["labels"]["owner"] == "rover", namespace
-        assert namespace["metadata"]["annotations"]["meta.helm.sh/release-name"] == "root", namespace
-        probe = resource("configmap/bucket-probe")
-        assert probe["data"]["origin"] == "bucket", probe
-        assert probe["metadata"]["annotations"]["meta.helm.sh/release-name"] == "root", probe
+        match resource("namespace/dogs"):
+            case {"metadata": {"labels": {"owner": "rover"}, "annotations": {"meta.helm.sh/release-name": "root"}}}:
+                pass
+            case unexpected:
+                raise AssertionError(unexpected)
+        match resource("configmap/bucket-probe"):
+            case {"data": {"origin": "bucket"}, "metadata": {"annotations": {"meta.helm.sh/release-name": "root"}}}:
+                pass
+            case unexpected:
+                raise AssertionError(unexpected)
         assert "bucket-probe" in machine.succeed("helm get manifest root -n flux-system --revision 2")
   '';
 }

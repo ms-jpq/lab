@@ -188,19 +188,19 @@ in
         assert machine.succeed(direct + " --cert /run/client.pem") == "SUCCESS|CN=client.home.arpa|"
 
     with subtest("the stream verifies the peer and passes the request unchanged"):
-        def tunnel(peer):
+        def tunnel(peer: str) -> str:
             return f"curl -fsS --max-time 5 --unix-socket /run/local/nginx/{peer}.sock http://localhost/"
 
         response = machine.succeed(tunnel("${fqdn}") + " -H 'Authorization: Bearer fixture'")
         assert response == "SUCCESS|CN=${fqdn}|Bearer fixture", response
         machine.fail(tunnel("wrong.home.arpa"))
 
-    def portal(name, uri):
+    def portal(name: str, *, uri: str) -> str:
         return f"curl -fsS --max-time 5 --haproxy-protocol --resolve {name}:8443:127.0.0.1 https://{name}:8443{uri}"
 
     with subtest("Grafana MCP portal requires a trusted client certificate"):
         machine.succeed("systemctl start 0-grafana-mcp.service")
-        mcp = portal("grafana-mcp.${fqdn}", "/mcp") + " --cacert /run/lab.crt"
+        mcp = portal("grafana-mcp.${fqdn}", uri="/mcp") + " --cacert /run/lab.crt"
         request = mcp + """ -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"list_datasources","arguments":{}},"id":1}'"""
         authenticated = request + " --cert /run/client.pem"
         result = machine.wait_until_succeeds(authenticated, timeout=30)
@@ -208,7 +208,7 @@ in
         machine.fail(request, request + " --cert /run/other.pem")
         assert "dogs" in machine.succeed(authenticated + " -H 'Host: console.dogs.test'")
 
-    console = portal("console.${fqdn}", "/admin")
+    console = portal("console.${fqdn}", uri="/admin")
     with subtest("unauthenticated requests never reach the console socket"):
         original = console + " --cacert /run/lab.crt"
         machine.fail(original, original + " --cert /run/other.pem")
@@ -223,7 +223,7 @@ in
             machine.succeed(f"test ! -e /run/local/nginx/mtls/{service}.${fqdn}.sock")
 
     with subtest("the remote service authenticates the original client through the relay"):
-        remote = portal("llama.remote.example.org", "/") + " --cacert /run/lab.crt"
+        remote = portal("llama.remote.example.org", uri="/") + " --cacert /run/lab.crt"
         machine.fail(remote, remote + " --cert /run/other.pem")
         assert machine.succeed(remote + " --cert /run/client.pem") == "llama.remote.example.org|CN=client.home.arpa"
         local = "curl -fsS --max-time 5 --unix-socket /run/local/nginx/mtls/llama.remote.example.org.sock http://localhost/"
@@ -231,15 +231,15 @@ in
 
     with subtest("SNI selects the service independently of HTTP Host"):
         for name in ["llama.wrong.home.arpa", "llama.peer.home.arpa", "llama.peer.example.net"]:
-            machine.fail(portal(name, "/") + " --insecure --cert /run/client.pem")
+            machine.fail(portal(name, uri="/") + " --insecure --cert /run/client.pem")
         for service, uri in [("llama", "/v1/models?q=1"), ("otlp", "/v1/traces"), ("metrics", "/metrics"), ("journal", "/entries?follow")]:
-            request = portal(service + ".${fqdn}", uri) + " --cacert /run/lab.crt -H 'Host: console.dogs.test'"
+            request = portal(service + ".${fqdn}", uri=uri) + " --cacert /run/lab.crt -H 'Host: console.dogs.test'"
             machine.fail(request)
             assert machine.succeed(request + " --cert /run/client.pem") == service + uri
-        metrics = portal("metrics.${fqdn}", "/admin") + " --cacert /run/lab.crt --cert /run/client.pem"
+        metrics = portal("metrics.${fqdn}", uri="/admin") + " --cacert /run/lab.crt --cert /run/client.pem"
         assert machine.succeed(metrics) == "metrics/admin"
         for name in ["${fqdn}", "unknown.${fqdn}", "journal.${fqdn}"]:
-            machine.fail(portal(name, "/admin") + " --cacert /run/lab.crt --cert /run/client.pem")
+            machine.fail(portal(name, uri="/admin") + " --cacert /run/lab.crt --cert /run/client.pem")
 
     with subtest("CA rotation preserves the internal FQDN"):
         machine.succeed(

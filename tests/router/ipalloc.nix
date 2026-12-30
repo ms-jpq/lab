@@ -34,6 +34,9 @@ in
 
     cache = "/run/local/ip/lan.cache.env"
 
+    def fields(record: str) -> dict[str, str]:
+        return dict(line.split("=", maxsplit=1) for line in record.splitlines())
+
     def allocation() -> str:
         machine.wait_for_unit(unit)
         assert machine.succeed(f"stat -c %U:%G {record}").strip() == "systemd-network:systemd-network"
@@ -55,12 +58,12 @@ in
             "systemctl start fixture.target",
         )
         first = allocation()
-        lan = dict(line.split("=", 1) for line in first.splitlines())
+        lan = fields(first)
         machine.succeed(f"touch -d '2 hours ago' {record}")
         stop()
         allocate = "/run/current-system/sw/lib/libexec/vnet/ipalloc.sh /run/local/ip /etc/local/default"
         result = machine.succeed(f"HOSTNAME=$(hostname) {allocate} o-udp0 192.168.16.0/23 24 1")
-        vpn = dict(line.split("=", 1) for line in result.splitlines())
+        vpn = fields(result)
         assert {vpn["IPV4_NET"], lan["IPV4_NET"]} == {"192.168.16.0/24", "192.168.17.0/24"}
         machine.fail(f"HOSTNAME=$(hostname) {allocate} o-tcp0 192.168.16.0/23 24 1")
         assert vpn["IPV6_NET"] != lan["IPV6_NET"]
@@ -77,7 +80,7 @@ in
             f"touch -d '60 seconds ago' {cache}",
         )
         machine.succeed("systemctl start fixture.target")
-        second = dict(line.split("=", 1) for line in allocation().splitlines())
+        second = fields(allocation())
         assert second["IPV4_PREFIX"] == "25"
         assert second["IPV4_ADDR"] != lan["IPV4_ADDR"]
   '';

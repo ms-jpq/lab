@@ -77,7 +77,7 @@ rec {
   links = ''
     machine.wait_for_unit("multi-user.target")
 
-    def link(name, subnet, client=True):
+    def link(name: str, *, subnet: int, client: bool = True) -> None:
         machine.succeed(
             f"ip netns add {name}",
             f"ip link add {name} address 02:00:00:00:{subnet:02x}:01 type veth peer name peer netns {name}",
@@ -94,7 +94,7 @@ rec {
                 f"ip -n {name} -6 route add default via 2001:db8:42:{subnet}::1",
             )
 
-    def start_dnsmasq():
+    def start_dnsmasq() -> None:
         machine.succeed(
             "mkdir -p /run/local/ip",
             "printf '%s\\n' IPV4_MINADDR=10.42.1.10 IPV4_MAXADDR=10.42.1.99 DOMAIN=lan.home.arpa UPSTREAM=127.0.0.1#1053 > /run/local/ip/lan.env",
@@ -102,4 +102,31 @@ rec {
         )
         machine.wait_for_open_port(53, addr="10.42.1.1")
   '';
+
+  dhcp =
+    let
+      lease = pkgs.writeShellScript "lease" ''
+        case "$1" in
+          bound | renew)
+            ip addr replace "$ip/24" dev "$interface"
+            echo "$1 $ip" >> /run/client-events
+            ;;
+        esac
+      '';
+    in
+    links
+    + ''
+      def bind_client() -> str:
+          machine.succeed(
+              "ip netns exec lan ${pkgs.busybox}/bin/udhcpc -i peer -f -n -x hostname:spot "
+              "-p /run/client.pid -s ${lease} >/run/client.log 2>&1 &"
+          )
+          event = machine.wait_until_succeeds("grep '^bound ' /run/client-events", timeout=20)
+          _, address = event.split()
+          return address
+
+      def renew_client(address: str) -> None:
+          machine.succeed("date -s '+1 second'", "kill -USR1 $(cat /run/client.pid)")
+          machine.wait_until_succeeds(f"grep -Fx 'renew {address}' /run/client-events", timeout=15)
+    '';
 }

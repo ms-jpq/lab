@@ -223,14 +223,23 @@ try {
               )
             }
           }
-          await page
-            .locator("video")
-            .evaluate(async (video: HTMLVideoElement) => {
-              for (const position of [210, 255, 300, 12.53]) {
-                video.currentTime = position
-                await new Promise((resolve) => setTimeout(resolve, 90))
+          await page.waitForFunction(
+            async (positions: number[]): Promise<boolean> => {
+              const video = document.querySelector("video")
+              if (!video) throw new Error("Missing video during scrubbing")
+              for (const position of positions) {
+                await new Promise<void>((resolve) => {
+                  video.addEventListener("seeking", () => resolve(), {
+                    once: true,
+                  })
+                  video.currentTime = position
+                })
               }
-            })
+              return true
+            },
+            [210, 255, 300, 12.53],
+            { timeout: 20_000 },
+          )
           await page.waitForFunction(
             (): boolean => {
               const video = document.querySelector("video")

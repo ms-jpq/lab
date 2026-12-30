@@ -211,12 +211,13 @@ in
             "ip -n guest -6 addr add fd00:42:0:11::2/64 dev peer nodad",
             "ip -n guest -6 route add default via fd00:42:0:11::1",
         )
-        queries = []
-        for family, address in [(4, "169.254.1.53"), (6, "[fd00:53::53]")]:
-            for transport in ["UDP", "TCP"]:
-                proto = f"{transport}{family}"
-                firewall.succeed(f"socat {proto}-LISTEN:53,bind={address},reuseaddr,fork EXEC:cat >&/dev/null &")
-                queries.append(f"echo dns | timeout 4 {guest}socat -t1 -T2 - {proto}:{address}:53 | grep -qx dns")
+        endpoints = [
+            (f"{transport}{family}", address)
+            for family, address in [(4, "169.254.1.53"), (6, "[fd00:53::53]")]
+            for transport in ["UDP", "TCP"]
+        ]
+        for proto, address in endpoints:
+            firewall.succeed(f"socat {proto}-LISTEN:53,bind={address},reuseaddr,fork EXEC:cat >&/dev/null &")
         for name, check in [("cni0", firewall.wait_until_succeeds), ("ordinary", firewall.fail)]:
             firewall.succeed(
                 f"ip link set {current} down",
@@ -225,7 +226,8 @@ in
                 f"ip -6 addr replace fd00:42:0:11::1/64 dev {name} nodad",
             )
             current = name
-            for query in queries:
+            for proto, address in endpoints:
+                query = f"echo dns | timeout 4 {guest}socat -t1 -T2 - {proto}:{address}:53 | grep -qx dns"
                 check(query, timeout=15)
   '';
 }

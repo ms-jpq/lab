@@ -18,7 +18,7 @@
   testScript = network.links + ''
     zones = {"lan": 1, "wan": 2, "authorized": 3, "vb": 4, "vb2": 5, "unclassified": 6}
     for zone, subnet in zones.items():
-        link(zone, subnet)
+        link(zone, subnet=subnet)
         machine.succeed(f"ip netns exec {zone} ping -6 -c1 -W3 2001:db8:42:{subnet}::1")
 
     with subtest("IPv6 link-local traffic stays on its link"):
@@ -30,7 +30,7 @@
             "ip -6 route add fe80::4/128 dev wan",
             "ip -n authorized -6 route add fe80::4/128 via fe80::1 dev peer",
         )
-        def scoped(address):
+        def scoped(address: str) -> str:
             return address + "%peer" if address.startswith("fe80:") else address
 
         for source, destination, expected in [
@@ -59,7 +59,7 @@
         for zone in zones:
             machine.succeed(f"sysctl -w net.ipv4.conf.{zone}.rp_filter=0")
 
-        def check(zone, source, destination, stage, allowed):
+        def check(zone: str, *, source: str, destination: str, stage: str, allowed: bool) -> None:
             family = "ip6" if ":" in source else "ip"
             match = f"{family} saddr {source} {family} daddr {destination} udp dport 8443"
             for chain in ["preraw_base", stage]:
@@ -79,7 +79,7 @@
                 f"nft reset rules inet user preraw_base | grep -F 'missing counter packets {int(not allowed)} '"
             )
 
-        check("authorized", "10.42.3.2", "10.42.1.1", "delivered", True)
+        check("authorized", source="10.42.3.2", destination="10.42.1.1", stage="delivered", allowed=True)
         for zone, subnet in zones.items():
             for claimed, prefix in zones.items():
                 with subtest(f"{zone} ingress with {claimed} source"):
@@ -92,10 +92,10 @@
                             f"ip -n {zone} addr add {v4}/32 dev peer",
                             f"ip -n {zone} -6 addr add {v6}/128 dev peer nodad",
                         )
-                    check(zone, v4, f"10.42.{subnet}.1", "preraw_overlay", allowed)
-                    check(zone, v6, f"2001:db8:42:{subnet}::1", "preraw_overlay", allowed)
+                    check(zone, source=v4, destination=f"10.42.{subnet}.1", stage="preraw_overlay", allowed=allowed)
+                    check(zone, source=v6, destination=f"2001:db8:42:{subnet}::1", stage="preraw_overlay", allowed=allowed)
                     if zone != "wan":
-                        check(zone, v4, "10.42.2.2", "forward_overlay", allowed)
+                        check(zone, source=v4, destination="10.42.2.2", stage="forward_overlay", allowed=allowed)
 
         with subtest("ULA sources follow the reverse route on every interface"):
             machine.succeed(
@@ -103,7 +103,7 @@
                 "ip -n wan -6 addr add fd42::99/128 dev peer nodad",
                 "ip -n vb -6 addr add fd42::2/128 dev peer nodad",
             )
-            check("wan", "fd42::99", "2001:db8:42:2::1", "preraw_overlay", False)
-            check("vb", "fd42::2", "2001:db8:42:4::1", "preraw_overlay", True)
+            check("wan", source="fd42::99", destination="2001:db8:42:2::1", stage="preraw_overlay", allowed=False)
+            check("vb", source="fd42::2", destination="2001:db8:42:4::1", stage="preraw_overlay", allowed=True)
   '';
 }

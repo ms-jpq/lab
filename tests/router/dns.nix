@@ -7,8 +7,8 @@
       ../../packages/router/etc/local/nftables/overlay.d/3-dnsmasq.nft;
   };
   testScript = network.links + ''
-    link("lan", 1)
-    link("wan", 2)
+    link("lan", subnet=1)
+    link("wan", subnet=2)
     machine.succeed(
         "dnsmasq --conf-file=/dev/null --no-resolv --no-hosts --bind-interfaces "
         "--listen-address=127.0.0.1 --port=1053 --host-record=spot.example,10.42.2.2,2001:db8:42:2::2",

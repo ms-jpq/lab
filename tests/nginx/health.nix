@@ -9,24 +9,26 @@ in
   name = "nginx-health";
   nodes.machine = {
     imports = [ (package ../../packages/nginx).nixos ];
-    services.resolved.enable = true;
     networking.extraHosts = "fd00:43::1c00 traefik.traefik.svc.mein.home.arpa";
     environment.etc = {
       "local/nginx/include/proxy-nginx.nginx".source = nginx + "/include/proxy-nginx.nginx";
       "local/nginx/http.d/0-proxy-headers.nginx".source = nginx + "/http.d/0-proxy-headers.nginx";
     };
     systemd.tmpfiles.rules = [ "d /run/local/nginx 0755 nginx nginx -" ];
-    services.nginx = {
-      validateConfigFile = false;
-      commonHttpConfig = ''
-        include ${nginx}/http.d/0-resolver.nginx;
-        include ${gateway};
+    services = {
+      resolved.enable = true;
+      nginx = {
+        validateConfigFile = false;
+        commonHttpConfig = ''
+          include ${nginx}/http.d/0-resolver.nginx;
+          include ${gateway};
 
-        server {
-          listen [::]:8000;
-          return 200 "$host $request_uri $http_upgrade";
-        }
-      '';
+          server {
+            listen [::]:8000;
+            return 200 "$host $request_uri $http_upgrade";
+          }
+        '';
+      };
     };
   };
   testScript = ''

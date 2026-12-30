@@ -64,7 +64,7 @@ assert !config.services.openssh.settings.KbdInteractiveAuthentication;
     };
   };
   testScript = ''
-    import json
+    from json import loads
 
     machine.wait_for_unit("multi-user.target")
     machine.succeed("test -f /.die")
@@ -75,7 +75,7 @@ assert !config.services.openssh.settings.KbdInteractiveAuthentication;
         machine.succeed("test $(blockdev --getsize64 /dev/vdb1) = 4294967296")
     with subtest("the installed module works without Disko or the original hardware file"):
         machine.succeed("test $(stat -c %a /mnt/etc/nixos/hardware-configuration.nix) = 644")
-        installed = json.loads(machine.succeed("nix-instantiate --eval --strict --json ${inspect}"))
+        installed = loads(machine.succeed("nix-instantiate --eval --strict --json ${inspect}"))
         assert installed["system"] == "${pkgs.stdenv.hostPlatform.system}", installed
         assert "ahci" in installed["availableKernelModules"], installed
         assert "xhci_pci_prom21" in installed["availableKernelModules"], installed

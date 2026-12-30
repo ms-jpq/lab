@@ -13,10 +13,10 @@
     };
   };
   testScript = network.links + ''
-    link("lan", 1)
-    link("wan", 2)
-    link("lan2", 3)
-    link("guest", 4)
+    link("lan", subnet=1)
+    link("wan", subnet=2)
+    link("lan2", subnet=3)
+    link("guest", subnet=4)
     machine.wait_for_unit("nftables@overlay.service")
     machine.succeed("nft add element inet user masq_ifs '{ vb0 }'")
 
@@ -55,13 +55,12 @@
         address = "[2001:db8:42:1::1]" if protocol == "UDP6" else "10.42.1.1"
         for bind in [address, "10.42.3.1"] if port == 123 else [address]:
             machine.succeed(f"socat {protocol}-LISTEN:{port},bind={bind},reuseaddr,fork EXEC:cat >&/dev/null &")
-        def probe(zone):
-            return f"echo spot | ip netns exec {zone} socat -T2 - {protocol}:{address}:{port} | grep -qx spot"
         for interface in ["lan", "lan2", "wan", "guest"]:
+            probe = f"echo spot | ip netns exec {interface} socat -T2 - {protocol}:{address}:{port} | grep -qx spot"
             allowed = protocol == "TCP4" if port == 8443 else interface in ["lan", "lan2"]
             if allowed:
-                machine.wait_until_succeeds(probe(interface), timeout=10)
+                machine.wait_until_succeeds(probe, timeout=10)
             else:
-                machine.fail(probe(interface))
+                machine.fail(probe)
   '';
 }

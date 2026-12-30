@@ -2,7 +2,7 @@ import { deepEqual, equal, match, ok } from "node:assert/strict"
 import { execFileSync, spawn } from "node:child_process"
 import { createHmac, randomBytes } from "node:crypto"
 import { once } from "node:events"
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync, readFileSync, watch } from "node:fs"
 import { mkdir, mkdtemp, rename, rm, writeFile } from "node:fs/promises"
 import { type IncomingHttpHeaders, request as http } from "node:http"
 import { request as https } from "node:https"
@@ -11,7 +11,6 @@ import { connect } from "node:net"
 import { join, resolve } from "node:path"
 import { text } from "node:stream/consumers"
 import { after, before, test } from "node:test"
-import { setTimeout } from "node:timers/promises"
 
 const dir = await mkdtemp(join(tmpdir(), "njs-"))
 let child: ReturnType<typeof spawn> | undefined
@@ -272,15 +271,26 @@ const start = async (
     join(dir, "gateway.session.js"),
     `export default Buffer.from("${key}", "hex")`,
   )
-  child = spawn("nginx", ["-p", dir, "-c", "nginx.conf", "-e", "stderr"], {
-    stdio: "inherit",
-  })
-  for (let i = 0; i < 500; i++) {
-    if (existsSync(join(dir, "tls"))) return
-    equal(child.exitCode, null, "nginx stopped during startup")
-    await setTimeout(10)
+  const controller = new AbortController()
+  const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(5000)])
+  const watcher = watch(dir)
+  try {
+    child = spawn("nginx", ["-p", dir, "-c", "nginx.conf", "-e", "stderr"], {
+      stdio: "inherit",
+    })
+    const stopped = once(child, "exit", { signal }).then(([code, reason]) => {
+      throw new Error(`nginx stopped during startup: ${code ?? reason}`)
+    })
+    do {
+      await Promise.race([once(watcher, "change", { signal }), stopped])
+    } while (
+      !existsSync(join(dir, "nginx.pid")) ||
+      !existsSync(join(dir, "tls"))
+    )
+  } finally {
+    controller.abort()
+    watcher.close()
   }
-  throw new Error("nginx did not start")
 }
 
 type Options = {

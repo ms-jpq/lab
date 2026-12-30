@@ -1,5 +1,6 @@
-import os
 import sys
+from collections.abc import Collection
+from contextlib import ExitStack
 from errno import EINPROGRESS
 from select import select
 from socket import (
@@ -11,6 +12,7 @@ from socket import (
     SOL_SOCKET,
     socket,
 )
+from time import monotonic
 
 _PORTS = {
     SOCK_STREAM: {
@@ -38,55 +40,80 @@ _PORTS = {
 }
 
 
-def _setns(fd: int) -> None:
-    if sys.platform == "linux":
-        os.setns(fd)
-    else:
+if sys.platform == "linux":
+    from os import setns as _setns
+else:
+
+    def _setns(fd: int) -> None:
         raise NotImplementedError
 
 
-def probe(address: str, *, port: int, kind: int) -> bool:
+def _probe(
+    address: str, *, port: int, kind: int, sockets: ExitStack, client: int, host: int
+) -> socket:
     family = AF_INET6 if ":" in address else AF_INET
-    with socket(family, kind) as listener:
-        listener.setsockopt(SOL_SOCKET, SO_REUSEADDR, 1)
-        listener.bind((address, port))
-        listener.settimeout(3)
-        if kind == SOCK_STREAM:
-            listener.listen()
-        with open("/proc/self/ns/net") as host, open("/run/netns/client") as client:
-            _setns(client.fileno())
-            try:
-                with socket(family, kind) as sender:
-                    if kind == SOCK_STREAM:
-                        sender.setblocking(False)
-                        result = sender.connect_ex((address, port))
-                        assert result in (0, EINPROGRESS), (address, port, result)
-                    else:
-                        sender.sendto(b"probe", (address, port))
-                    return bool(select([listener], [], [], 0.2)[0])
-            finally:
-                _setns(host.fileno())
+    listener = sockets.enter_context(socket(family=family, type=kind))
+    listener.setsockopt(SOL_SOCKET, SO_REUSEADDR, 1)
+    listener.bind((address, port))
+    if kind == SOCK_STREAM:
+        listener.listen()
+    _setns(client)
+    try:
+        sender = sockets.enter_context(socket(family=family, type=kind))
+    finally:
+        _setns(host)
+    if kind == SOCK_STREAM:
+        sender.setblocking(False)
+        result = sender.connect_ex((address, port))
+        assert result in (0, EINPROGRESS), (address, port, result)
+    else:
+        sender.sendto(b"probe", (address, port))
+    return listener
 
 
-if __name__ == "__main__":
-    zone = sys.argv[1]
+def _received(listeners: Collection[socket]) -> set[socket]:
+    pending = set(listeners)
+    deadline = monotonic() + 0.2
+    while pending:
+        ready, _, _ = select(list(pending), [], [], max(0, deadline - monotonic()))
+        if not ready:
+            break
+        pending.difference_update(ready)
+    return set(listeners) - pending
+
+
+def _check(zone: str) -> None:
     ipv6 = "2001:db8::1" if zone == "external" else "fd42::1"
     allowed = {
         "external": {"exposed"},
         "masq": {"exposed", "masq"},
         "authorized_input": {"exposed", "restricted"},
     }[zone]
-    for protocol, ports in _PORTS.items():
-        for scope, numbers in ports.items():
-            for number in numbers:
-                for ip in ("192.0.2.1", ipv6):
-                    expected = scope in allowed
-                    actual = probe(ip, port=number, kind=protocol)
-                    assert actual == expected, (
-                        zone,
-                        ip,
-                        protocol.name,
-                        number,
-                        actual,
-                        expected,
-                    )
+    with (
+        ExitStack() as sockets,
+        open("/proc/self/ns/net") as host,
+        open("/run/netns/client") as client,
+    ):
+        probes = {
+            _probe(
+                ip,
+                port=number,
+                kind=protocol,
+                sockets=sockets,
+                client=client.fileno(),
+                host=host.fileno(),
+            ): (ip, protocol.name, number, scope in allowed)
+            for protocol, ports in _PORTS.items()
+            for scope, numbers in ports.items()
+            for number in numbers
+            for ip in ("192.0.2.1", ipv6)
+        }
+        received = _received(probes)
+        for listener, (ip, transport, port, expected) in probes.items():
+            actual = listener in received
+            assert actual == expected, (zone, ip, transport, port, actual, expected)
+
+
+if __name__ == "__main__":
+    _, zone = sys.argv
+    _check(zone)
