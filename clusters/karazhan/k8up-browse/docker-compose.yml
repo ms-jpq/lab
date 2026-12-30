@@ -1,0 +1,52 @@
+---
+x-k8s:
+  - apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: browse-ingress
+      namespace: ${COMPOSE_PROJECT_NAME}
+    spec:
+      podSelector:
+        matchLabels:
+          io.kompose.service: browse
+      ingress:
+        - ports:
+            - port: 8080
+
+services:
+  rustic:
+    image: ghcr.io/rustic-rs/rustic:latest
+    command:
+      - webdav
+      - --no-cache
+      - --address
+      - "[::]:8000"
+      - --path-template
+      - "{hostname}/{time}-{id}"
+    environment:
+      OPENDAL_ACCESS_KEY_ID:
+      OPENDAL_BUCKET: k8up
+      OPENDAL_ENDPOINT:
+      OPENDAL_REGION: us-east-1
+      OPENDAL_SECRET_ACCESS_KEY:
+      RUSTIC_PASSWORD:
+      RUSTIC_REPOSITORY: opendal:s3
+    ports:
+      - 8000
+
+  # http://browse.komposed-k8up-browse.svc.karazhan.home.arpa:8080/
+  browse:
+    image: docker.io/rclone/rclone:latest
+    command:
+      - serve
+      - http
+      - "dav:"
+      - --addr=:8080
+      - --read-only
+      - --config=/dev/null
+    environment:
+      RCLONE_CONFIG_DAV_TYPE: webdav
+      RCLONE_CONFIG_DAV_URL: http://rustic:8000/
+      RCLONE_CONFIG_DAV_VENDOR: other
+    ports:
+      - 8080
