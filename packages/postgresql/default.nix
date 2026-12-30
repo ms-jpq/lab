@@ -30,7 +30,7 @@ in
         for CLUSTER in "''${CLUSTERS[@]}"; do
           CLUSTER="''${CLUSTER//[[:space:]]/}"
           if [[ -n $CLUSTER ]]; then
-            ln -sfnT -- ../1-postgresql@.service "$WANTS/1-postgresql@$CLUSTER.service"
+            ln -sfnTr -- ../1-postgresql@.service "$WANTS/1-postgresql@$CLUSTER.service"
           fi
         done
       '';
@@ -57,17 +57,13 @@ in
   ];
 
   nixos = {
-    environment = {
-      systemPackages = with pkgs; [
-        openssl
-        postgresql_18
-        (linkFarm "postgresql-versions" {
-          "lib/postgresql/18" = "${postgresql_18}";
-        })
-      ];
-
-      pathsToLink = [ "/lib/postgresql" ];
-    };
+    environment.systemPackages = with pkgs; [
+      openssl
+      postgresql_18
+      (linkFarm "postgresql-versions" {
+        "lib/postgresql/18" = "${postgresql_18}";
+      })
+    ];
     users = {
       users.postgres = {
         isSystemUser = true;

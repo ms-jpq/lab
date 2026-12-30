@@ -16,13 +16,9 @@ while read -r LINE; do
   fi
 
   LHS="${LINE%%:*}"
-  KEY="${LHS,,}"
-  case "$KEY" in
-  host)
+  if [[ ${LHS,,} == host ]]; then
     HOST="${LINE##*: }"
-    ;;
-  *) ;;
-  esac
+  fi
 done
 
 tee -- <<- 'EOF'
@@ -32,6 +28,7 @@ Content-Type: text/plain; charset=utf-8
 EOF
 
 FQDN="$(hostname --all-fqdns | cut --delimiter ' ' --fields -1)"
+TLS='sslnegotiation=direct&sslmode=verify-full'
 
 for F in /var/lib/local/postgresql/*/init.user; do
   NAME="${F%/*}"
@@ -41,9 +38,9 @@ for F in /var/lib/local/postgresql/*/init.user; do
   NAME="${LINE%%' : '*}"
   PASSWD="${LINE#*' : '}"
   PASS="$(jq --exit-status --raw-input --raw-output '@uri' <<< "$PASSWD")"
-  PSQL1=(psql -- "postgres://$NAME:$PASS@$HOST/$NAME")
+  PSQL1=(psql -- "postgres://$NAME:$PASS@$HOST/$NAME?$TLS")
   PSQL2=(psql -- "postgres://$NAME:$PASS@$FQDN/$NAME")
-  printf -- '%s\n' "postgres://$NAME:$PASSWD@$HOST/$NAME" "${PSQL1[*]@Q}" "${PSQL2[*]@Q}"
+  printf -- '%s\n' "postgres://$NAME:$PASSWD@$HOST/$NAME?$TLS" "${PSQL1[*]@Q}" "${PSQL2[*]@Q}"
   hr.sh
   printf -- '\n'
 done

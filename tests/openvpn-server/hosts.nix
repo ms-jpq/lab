@@ -82,7 +82,6 @@ in
     };
     services.resolved.enable = true;
     environment = {
-      pathsToLink = [ "/lib/libexec" ];
       systemPackages = with pkgs; [
         age
         dig
