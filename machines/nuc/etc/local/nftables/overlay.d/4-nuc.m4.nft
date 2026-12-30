@@ -1,0 +1,10 @@
+#
+
+define LAN_IFS = { m5_assert([ENV_LAN_IFS]) }
+
+table inet user {
+  chain forward_overlay {
+    iifname $LAN_IFS oifname { "cni0", "flannel*" } mark set mark | 0xb00b0000 comment "Allow LAN -> Nerub"
+    iifname "cni0"   oifname $LAN_IFS               mark set mark | 0xb00b0000 comment "Allow Nerub -> LAN"
+  }
+}

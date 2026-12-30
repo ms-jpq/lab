@@ -3,10 +3,9 @@
   imports = [
     ../../packages/_
     ../../packages/avahi
+    ../../packages/flux
     ../../packages/kata
-    ../../packages/postgresql
     ../../packages/service-monitor
-    ../../packages/telemetry-collector
     ../../packages/zfs
   ];
 
