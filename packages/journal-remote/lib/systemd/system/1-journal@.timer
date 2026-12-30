@@ -1,5 +1,7 @@
 [Unit]
 Description        = Tail Remote Journal -- %I
+StopWhenUnneeded   = yes
+PropagatesStopTo   = %N.service
 After              = network-online.target
 
 [Timer]

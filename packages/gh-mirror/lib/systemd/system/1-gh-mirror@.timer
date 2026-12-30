@@ -1,5 +1,6 @@
 [Unit]
 Description        = Github Mirror Timer -- %I
+StopWhenUnneeded   = yes
 
 [Timer]
 Persistent         = yes

@@ -1,5 +1,6 @@
 [Unit]
 Description        = PostgreSQL cluster %i
+StopWhenUnneeded   = yes
 
 Requires           = 1-postgresql-init@%i.service
 After              = 1-postgresql-init@%i.service

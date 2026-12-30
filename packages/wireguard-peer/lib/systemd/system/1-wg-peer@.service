@@ -1,5 +1,6 @@
 [Unit]
 Description             = WireGuard peer -- %I
+StopWhenUnneeded        = yes
 
 AssertPathExists        = !/sys/class/net/w-%I
 AssertPathExists        = !%t/systemd/network/0-w-%I.netdev

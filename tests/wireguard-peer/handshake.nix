@@ -16,6 +16,12 @@ in
       network.firewall
     ];
     systemd.tmpfiles.rules = [ "d /run/systemd/network 0755 systemd-network systemd-network -" ];
+    systemd.generators."wg-peer.sh" = wg + "/lib/systemd/system-generators/wg-peer.sh";
+    systemd.generatorPath = with pkgs; [
+      bash
+      coreutils
+      systemd
+    ];
     systemd.units = {
       "1-wg-peer@.service".text =
         builtins.replaceStrings [ "%t/local/credentials.sock" ] [ "/run/%I.cred" ]
@@ -51,12 +57,17 @@ in
     machine.wait_for_unit("nginx.service")
     machine.succeed("curl -fsS http://localhost/")
     machine.succeed("umask 077; wg genkey > /run/wan.key")
+    machine.succeed("mkdir -p /etc/local/credentials")
     for name, index in [("spot", 1), ("rover", 2)]:
         routing = "Table = 51820\\nFwMark = 0x0000ca6c\\n" if name == "rover" else ""
         machine.succeed(
             f"""printf '[Interface]\\nPrivateKey = %s\\nAddress = 10.{index}.0.1/24, fd00:{index}::1/64\\nListenPort = 5182{index-1}\\n{routing}[Peer]\\nPublicKey = %s\\nAllowedIPs = 10.{index}.0.2/32, fd00:{index}::2/128\\nEndpoint = wg.example.test:12345\\n' "$(wg genkey)" "$(wg pubkey < /run/wan.key)" | systemd-creds encrypt --with-key=host --name={name}.wg.conf - /run/{name}.cred""",
+            f"ln -s /run/{name}.cred /etc/local/credentials/{name}.wg.conf.age",
+            "systemctl daemon-reload",
             f"systemctl start 1-wg-peer@{name}.service",
-            f"systemctl is-active 1-wg-reresolve@{name}.timer",
+        )
+        machine.wait_for_unit(f"1-wg-reresolve@{name}.timer")
+        machine.succeed(
             f"test $(stat -c %a /run/systemd/network/0-w-{name}.netdev) = 600",
         )
         machine.fail(f"runuser -u nobody -- test -r /run/systemd/network/0-w-{name}.netdev")
@@ -65,7 +76,13 @@ in
     machine.wait_until_succeeds("ip -6 rule | grep -F 'from fd00:2::1 lookup 51820'")
     machine.succeed(
         "test $(wg show w-rover fwmark) = 0xca6c",
-        "systemctl stop 1-wg-peer@rover.service",
+        "rm -- /etc/local/credentials/rover.wg.conf.age",
+        "systemctl daemon-reload",
+    )
+    machine.wait_until_succeeds("test ! -e /sys/class/net/w-rover")
+    machine.succeed(
+        "systemctl is-active 1-wg-peer@spot.service",
+        "systemctl is-active 1-wg-reresolve@spot.timer",
         "test ! -e /run/systemd/network/0-w-rover.netdev",
         "test ! -e /run/systemd/network/0-w-rover.network",
         "wg set w-spot peer $(wg pubkey < /run/wan.key) endpoint 127.0.0.1:12345",

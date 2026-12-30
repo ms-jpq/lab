@@ -15,5 +15,7 @@ for NAME in "${HOSTS[@]}"; do
     continue
   fi
   NAME="$(systemd-escape -- "$NAME")"
+  # TODO: workaround - nixos splits template instances at the first dot
+  NAME="${NAME//./\\x2e}"
   ln -v -sTnfr -- /etc/systemd/system/1-journal@.timer "$WANTS/1-journal@$NAME.timer"
 done

@@ -1,9 +1,9 @@
 [Unit]
 Description        = Refresh WireGuard endpoint -- %I
+StopWhenUnneeded   = yes
 
 PartOf             = 1-wg-peer@%i.service
 After              = 1-wg-peer@%i.service
-Requisite          = 1-wg-peer@%i.service
 
 [Timer]
 OnActiveSec        = 3min
