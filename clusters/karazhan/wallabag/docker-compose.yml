@@ -48,7 +48,7 @@ services:
   # pg:
   #   image: docker.io/library/postgres:18
   #   labels:
-  #     k8up.io/backupcommand: pg_dump --username ${COMPOSE_PROJECT_NAME} --dbname ${COMPOSE_PROJECT_NAME}
+  #     k8up.io/backupcommand: pg_dump --no-owner --no-privileges --username ${COMPOSE_PROJECT_NAME} --dbname ${COMPOSE_PROJECT_NAME}
   #     kompose.controller.type: statefulset
   #     kompose.volume.storage-class-name: mnt
   #   environment:
