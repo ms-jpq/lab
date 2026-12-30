@@ -3,6 +3,7 @@ map $http_upgrade $connection_upgrade {
   ''      "";
 }
 
+client_max_body_size    0;
 proxy_buffer_size       1m;
 proxy_buffers           4 1m;
 
