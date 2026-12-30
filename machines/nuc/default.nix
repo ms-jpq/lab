@@ -4,7 +4,9 @@
     ../../packages/_
     ../../packages/avahi
     ../../packages/kata
+    ../../packages/postgresql
     ../../packages/service-monitor
+    ../../packages/telemetry-collector
     ../../packages/zfs
   ];
 
