@@ -58,6 +58,7 @@
   ],
   "SEC_OPENVPN_REMOTES": [
     "droplet.o-udp0.droplet.home.arpa@m5_assert([ENV_DROPLET_DOMAIN])",
+    "nuc.enp1s0.opnsense.home.arpa@nuc.enp1s0.opnsense.home.arpa",
     "pfsense.o-udp0.pfsense.home.arpa@m5_assert([SEC_PFSENSE_DOMAIN])"
   ],
   "SEC_OVPN_SERVER_NAME": "SEC_DOMAIN"

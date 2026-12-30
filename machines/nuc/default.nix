@@ -5,6 +5,7 @@
     ../../packages/avahi
     ../../packages/flux
     ../../packages/kata
+    ../../packages/openvpn-server
     ../../packages/service-monitor
     ../../packages/zfs
   ];

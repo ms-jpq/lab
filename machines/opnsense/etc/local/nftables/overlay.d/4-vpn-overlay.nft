@@ -2,6 +2,6 @@
 
 table inet user {
   chain forward_overlay {
-    iifname @authorized_input_ifs oifname "o-droplet" mark set mark | 0xb00b0000 comment "Allow Lan -> Droplet"
+    iifname @authorized_input_ifs oifname { "o-droplet", "o-nuc" } mark set mark | 0xb00b0000 comment "Allow LAN -> Kubernetes clusters"
   }
 }

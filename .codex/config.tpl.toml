@@ -2,4 +2,4 @@
 url = "http://127.0.0.1:3001/mcp"
 
 [mcp_servers.agentgateway]
-url = "http://[fd00:45::eaa0]:3000/mcp"
+url = "http://agentgateway.komposed-agentgateway.svc.nerub.home.arpa:3000/mcp"
