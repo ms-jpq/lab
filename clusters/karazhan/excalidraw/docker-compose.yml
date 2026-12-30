@@ -1,6 +1,6 @@
 ---
 x-networkpolicy:
-  - librechat
+  - komposed-librechat
 
 services:
   excalidraw:

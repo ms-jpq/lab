@@ -1,6 +1,6 @@
 ---
 x-networkpolicy:
-  - servarr
+  - komposed-servarr
 
 x-k8s:
   - apiVersion: networking.k8s.io/v1

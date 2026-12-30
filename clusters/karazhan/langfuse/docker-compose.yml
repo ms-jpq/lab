@@ -1,6 +1,6 @@
 ---
 x-networkpolicy:
-  - bifrost
+  - komposed-bifrost
 
 services:
   langfuse-web:

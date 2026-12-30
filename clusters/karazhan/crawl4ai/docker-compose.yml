@@ -1,6 +1,6 @@
 ---
 x-networkpolicy:
-  - mcp
+  - komposed-mcp
 
 services:
   crawl4ai:

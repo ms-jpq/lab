@@ -1,7 +1,7 @@
 ---
 x-networkpolicy:
-  - bifrost
-  - librechat
+  - komposed-bifrost
+  - komposed-librechat
 
 services:
   playwright:
