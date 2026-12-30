@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization.json
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: &namespace k8up
+resources:
+  - namespace.yml
+helmCharts:
+  - name: *namespace
+    repo: https://k8up-io.github.io/k8up
+    releaseName: *namespace
+    namespace: *namespace
+    includeCRDs: true
+    skipHooks: true
+    valuesInline:
+      k8up:
+        skipWithoutAnnotation: true
