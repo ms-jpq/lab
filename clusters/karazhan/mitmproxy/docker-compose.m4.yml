@@ -35,8 +35,7 @@ x-k8s:
           io.kompose.service: *mitm
       ingress:
         - ports:
-            - protocol: TCP
-              port: 8080
+            - port: 8080
 
 services:
   mitmproxy:

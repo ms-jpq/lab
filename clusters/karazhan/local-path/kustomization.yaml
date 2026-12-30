@@ -12,6 +12,26 @@ patches:
         name: local-path-config
         namespace: local-path-storage
       data:
+        helperPod.yaml: |-
+          apiVersion: v1
+          kind: Pod
+          metadata:
+            name: &name helper-pod
+          spec:
+            priorityClassName: system-node-critical
+            containers:
+              - name: *name
+                image: nixery.dev/shell/btrfs-progs:latest
+                imagePullPolicy: IfNotPresent
+        setup: |-
+          #!/bin/sh
+          set -eux
+
+          if [ -d "$VOL_DIR" ]; then
+            exit
+          fi
+          btrfs subvolume create -- "$VOL_DIR"
+          chmod -- 0777 "$VOL_DIR"
         config.json: |-
           {
             "storageClassConfigs":
