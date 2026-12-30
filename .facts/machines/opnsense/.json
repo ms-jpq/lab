@@ -7,6 +7,7 @@
   ],
   "ENV_INDEX": [
     "/_gateway/die",
+    "s3/versity/",
     "freenas.enp1s0.pfsense",
     "pfsense.o-udp0.pfsense",
     "droplet.o-udp0.droplet/mail.html",
