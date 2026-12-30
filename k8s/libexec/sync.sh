@@ -19,8 +19,8 @@ if [[ ${RECUR:-} != 1 ]]; then
   exit 0
 fi
 
-: "${K8S_S3_ENDPOINT:?}"
-: "${K8S_S3_BUCKET:?}"
+: "${SEC_FLUX_K8S_S3_ENDPOINT:?}"
+K8S_S3_BUCKET='flux'
 
 ./k8s/libexec/compile.sh "$CLUSTER" "$TMP" "$DST"
-GODEBUG="tlsmlkem=1" exec -- ./var/nix/bin/s5cmd --endpoint-url "$K8S_S3_ENDPOINT" sync --delete "$DST/" "s3://$K8S_S3_BUCKET/${CLUSTER:?}/"
+GODEBUG="tlsmlkem=1" exec -- ./var/nix/bin/s5cmd --endpoint-url "$SEC_FLUX_K8S_S3_ENDPOINT" sync --delete "$DST/" "s3://$K8S_S3_BUCKET/${CLUSTER:?}/"

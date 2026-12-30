@@ -1,3 +1,4 @@
 {
-  "ENV_EXTERNAL_NAMES": []
+  "ENV_EXTERNAL_NAMES": [],
+  "ENV_FLUX_K8S_S3_BUCKET": "flux"
 }

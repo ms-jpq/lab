@@ -11,9 +11,6 @@ TMP="$2"
 DST="$3"
 shift -- 3
 
-: "${K8S_S3_ENDPOINT:?}"
-: "${K8S_S3_BUCKET:?}"
-
 FACTS="$TMP/facts.env"
 WORK="$TMP/render"
 WRAPPER="$TMP/helm-wrapper"
@@ -40,11 +37,10 @@ export -- SOPS_AGE_RECIPIENTS
 SOPS_AGE_RECIPIENTS="$(./var/nix/bin/age-keygen -y <<< "$AGE_KEY")"
 
 {
+  ./libexec/read-facts.sh "./.facts/k8s/"
   ./libexec/read-facts.sh "./.facts/k8s/$CLUSTER.k8s"
   tee -- <<- EOF
 ENV_K8S_CLUSTER=$CLUSTER
-ENV_FLUX_K8S_S3_BUCKET=$K8S_S3_BUCKET
-SEC_FLUX_K8S_S3_ENDPOINT=$K8S_S3_ENDPOINT
 SEC_FLUX_SOPS_AGE_KEY=${AGE_KEY:?}
 EOF
 } > "$FACTS"

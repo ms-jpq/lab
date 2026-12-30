@@ -1,5 +1,6 @@
 {
   "ENV_AWS_REGIONS": ["ca-west-1", "ca-central-1"],
   "ENV_EXTERNAL_NAMES": ["cloudflare-warp:droplet.node.karazhan.home.arpa"],
+  "ENV_FLUX_K8S_S3_BUCKET": "flux",
   "ENV_NPROC": "2"
 }

@@ -107,7 +107,7 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
   gpg --batch --passphrase "" --quick-generate-key fixture default default 1d
   KEY=k8s/mein.sops.agekey.asc
   gpg --batch --encrypt --default-recipient-self --output ".encrypted/$KEY" ${encrypted}/"$KEY"
-  export K8S_S3_ENDPOINT=https://192.0.2.1:9000 K8S_S3_BUCKET=flux
+  echo SEC_FLUX_K8S_S3_ENDPOINT=https://192.0.2.1:9000 > .facts/k8s/.env
   ./k8s/libexec/compile.sh mein "$PWD/work" "$out/mein"
   for STACK in disabled disabled-helm disabled-compose; do
     test ! -e "work/render/$STACK"
