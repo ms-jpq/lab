@@ -5,50 +5,25 @@ shopt -s inherit_errexit
 
 : "${STATE_DIRECTORY:?}"
 
-if [[ -z ${UNDER:-} ]]; then
-  while true; do
-    if UNDER=1 "$0" "$@"; then
-      :
-    else
-      if [[ $? == 143 ]]; then
-        :
-      else
-        exit 1
-      fi
-    fi
-  done
-fi
-
 HOST="$1"
-MACHINE="${HOST#journal.}"
-JOURNAL="$STATE_DIRECTORY/journal.${MACHINE%%.*}.home.arpa.journal"
-TIMEOUT="$2"
+JOURNAL="$STATE_DIRECTORY/$HOST.journal"
 
-CAT=(
+CURL=(
   curl
   --fail
   --unix-socket /tmp/journal.sock
   --no-buffer
   --no-progress-meter
-  --header 'Accept: application/vnd.fdo.journal'
+  --header Accept:application/vnd.fdo.journal
 )
 
 if [[ -f $JOURNAL ]]; then
-  F="$(mktemp)"
-  journalctl --file "$JOURNAL" --reverse --lines 0 --cursor-file "$F" > /dev/null
-  if [[ -s $F ]]; then
-    CURSOR="$(< "$F")"
-    CAT+=(--header "Range: entries=$CURSOR:1:")
+  CURSOR_FILE="$(mktemp)"
+  journalctl --quiet --file "$JOURNAL" --reverse --lines 0 --cursor-file "$CURSOR_FILE"
+  if [[ -s $CURSOR_FILE ]]; then
+    CURL+=(--header "Range:entries=$(< "$CURSOR_FILE"):1:")
   fi
 fi
-CAT+=(-- "http://$HOST/entries?follow")
+CURL+=(-- "http://$HOST/entries?follow")
 
-RTAIL=(
-  chronic
-  --
-  /run/current-system/sw/lib/systemd/systemd-journal-remote
-  --output "$JOURNAL"
-  -- -
-)
-
-timeout --preserve-status "$TIMEOUT" "${CAT[@]}" | "${RTAIL[@]}"
+exec -- /run/current-system/sw/lib/systemd/systemd-journal-remote --output "$JOURNAL" --getter "${CURL[*]}"

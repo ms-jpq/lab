@@ -10,8 +10,6 @@ BindReadOnlyPaths = %t/local/nginx/mtls/%I.sock:/tmp/journal.sock
 
 StateDirectory    = local/%J
 
-SuccessExitStatus = 1 6
-
-Environment       = TIMEOUT=60
+Environment       = SYSTEMD_LOG_LEVEL=warning
 ExecSearchPath    = %t/current-system/sw/bin
-ExecStart         = %t/current-system/sw/lib/libexec/journal-remote/remote-journal.sh %I ${TIMEOUT}
+ExecStart         = %t/current-system/sw/lib/libexec/journal-remote/remote-journal.sh %I
