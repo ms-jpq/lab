@@ -21,12 +21,3 @@ patches:
       - op: add
         path: /metadata/namespace
         value: openshell
-  - target:
-      name: openshell-certgen
-    patch: |-
-      - op: remove
-        path: /metadata/annotations/helm.sh~1hook
-      - op: remove
-        path: /metadata/annotations/helm.sh~1hook-weight
-      - op: remove
-        path: /metadata/annotations/helm.sh~1hook-delete-policy

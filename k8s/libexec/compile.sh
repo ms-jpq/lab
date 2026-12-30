@@ -58,6 +58,7 @@ for FILE in "$WORK"/*/@(docker-compose.yml|kustomization.yaml); do
   # shellcheck disable=SC2312
   exec {FD}< <(
     CRDS="$WRAPPER/crds/${#SHARDS[@]}.yaml"
+    NAMESPACES="$TMP/namespaces-${#SHARDS[@]}.yaml"
     DIR="${FILE%/*}"
     NAME="${DIR##*/}"
 
@@ -73,11 +74,17 @@ for FILE in "$WORK"/*/@(docker-compose.yml|kustomization.yaml); do
       exit 2
       ;;
     esac | "${MANIFESTS[@]}" | while IFS=$'\t' read -r -- KIND OBJECT; do
-      if [[ $KIND == CustomResourceDefinition ]]; then
+      case "$KIND" in
+      CustomResourceDefinition)
         printf -- '---\n%s\n' "$OBJECT" >> "$CRDS"
-      else
+        ;;
+      Namespace)
+        printf -- '---\n%s\n' "$OBJECT" >> "$NAMESPACES"
+        ;;
+      *)
         printf -- '---\n%s\n' "$OBJECT"
-      fi
+        ;;
+      esac
     done
     printf -- '\0'
   )
@@ -97,6 +104,7 @@ done > "$TMP/root.yaml"
 for PID in "${PIDS[@]}"; do
   wait "$PID"
 done
+cat -- /dev/null "$TMP"/namespaces-*.yaml > "$TMP/namespaces.yaml"
 mkdir -p -- "$DST/manifests"
 ./var/nix/bin/tar --create --gzip --file "$DST/helm-wrapper.tgz" --directory "$TMP" -- helm-wrapper
-exec -- mv -f -- "$TMP/root.yaml" "$DST/manifests/root.yaml"
+exec -- mv -f -- "$TMP"/{namespaces,root}.yaml "$DST/manifests/"

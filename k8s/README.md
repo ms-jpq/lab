@@ -2,23 +2,25 @@
 
 ## Cluster Release Model
 
-| Revision | Managed by           | Contents                                                                   |
-| -------- | -------------------- | -------------------------------------------------------------------------- |
-| 1        | Local `helm install` | Flux Bucket, Kustomization, bucket credentials and SOPS age key            |
-| 2+       | Flux `HelmRelease`   | Everything in revision 1 plus all rendered infrastructure and applications |
+| Revision | Managed by                        | Contents                       |
+| -------- | --------------------------------- | ------------------------------ |
+| 1        | Local `helm install`              | Bucket, credentials            |
+| 2+       | Flux `Kustomization(HelmRelease)` | Covering revision 1, workloads |
 
 ---
 
-## `HelmRelease` Bucket Structure
+## Bucket Structure
 
 ```tree
 s3://<bucket>/<cluster>/
-├── helm-wrapper.tgz/
-│   ├── Chart.yaml
-│   ├── crds/
-│   │   └── <shard>.yaml
-│   └── templates/
-│       └── resources.tpl
+├── helm-wrapper.tgz
+│   └── helm-wrapper/
+│       ├── Chart.yaml
+│       ├── crds/
+│       │   └── <shard>.yaml
+│       └── templates/
+│           └── resources.tpl
 └── manifests/
+    ├── namespaces.yaml
     └── root.yaml
 ```

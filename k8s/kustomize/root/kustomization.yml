@@ -14,6 +14,8 @@ patches:
         annotations:
           kustomize.toolkit.fluxcd.io/prune: disabled
       spec:
+        releaseName: root
+        targetNamespace: default
         interval: 1m
         timeout: 10m
         chart:
