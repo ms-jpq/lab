@@ -19,6 +19,7 @@ let
       gnum4
       gnupg
       gnused
+      gnutar
       gojq
       jq
       kubernetes-helm

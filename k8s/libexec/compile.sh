@@ -18,10 +18,6 @@ FACTS="$TMP/facts.env"
 WORK="$TMP/render"
 WRAPPER="$TMP/helm-wrapper"
 
-export -- HELM_CACHE_HOME="$PWD/var/helm/cache"
-export -- HELM_CONFIG_HOME="$PWD/var/helm/config"
-export -- HELM_DATA_HOME="$PWD/var/helm/data"
-
 XARGS=(xargs --null --no-run-if-empty)
 RSYNC=(env -C "$WORK" -- "$PWD/var/nix/bin/rsync" --recursive --copy-links --perms --ignore-times --)
 MANIFESTS=(./var/nix/bin/gojq --yaml-input --raw-output 'select(. != null) | .kind + "\t" + tojson')
@@ -58,7 +54,7 @@ find "$WORK" -mindepth 1 -maxdepth 1 -type d -print0 | "${XARGS[@]}" --max-args=
 
 SHARDS=()
 PIDS=()
-for FILE in "$WORK"/*/@(docker-compose.yml|kustomization.yaml|Chart.yaml); do
+for FILE in "$WORK"/*/@(docker-compose.yml|kustomization.yaml); do
   # shellcheck disable=SC2312
   exec {FD}< <(
     CRDS="$WRAPPER/crds/${#SHARDS[@]}.yaml"
@@ -70,12 +66,7 @@ for FILE in "$WORK"/*/@(docker-compose.yml|kustomization.yaml|Chart.yaml); do
       exec -- env -i PATH="$PATH" ./var/nix/bin/denv -- "$DIR/.env" ./k8s/libexec/compose.sh render "$DIR" "komposed-$NAME"
       ;;
     kustomization.yaml)
-      exec -- ./var/nix/bin/kustomize build -- "$DIR"
-      ;;
-    Chart.yaml)
-      ./var/nix/bin/helm dependency build -- "$DIR" >&2
-      VALUES=("$DIR"/values?(.sec).yaml)
-      exec -- ./var/nix/bin/helm template --include-crds --namespace "$NAME" "${VALUES[@]/#/--values=}" -- "$NAME" "$DIR"
+      exec -- ./var/nix/bin/kustomize build --enable-helm --helm-command "$PWD/var/nix/bin/helm" -- "$DIR"
       ;;
     *)
       set -x
@@ -107,6 +98,5 @@ for PID in "${PIDS[@]}"; do
   wait "$PID"
 done
 mkdir -p -- "$DST/manifests"
-./var/nix/bin/helm package --destination "$WRAPPER" -- "$WRAPPER" >&2
-mv -f -- "$WRAPPER"/*.tgz "$DST/helm-wrapper.tgz"
+./var/nix/bin/tar --create --gzip --file "$DST/helm-wrapper.tgz" --directory "$TMP" -- helm-wrapper
 exec -- mv -f -- "$TMP/root.yaml" "$DST/manifests/root.yaml"

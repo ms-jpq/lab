@@ -1,8 +1,0 @@
----
-apiVersion: v2
-name: &name opentelemetry-collector
-version: 0.0.0
-dependencies:
-  - name: *name
-    repository: https://open-telemetry.github.io/opentelemetry-helm-charts
-    version: "*"
