@@ -6,6 +6,26 @@ resources:
   - /dev/stdin
 patches:
   - target:
+      kind: ConfigMap|Secret
+    patch: |-
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: ignored
+        annotations:
+          internal.config.kubernetes.io/needsHashSuffix: enabled
+  - target:
+      kind: CronJob|DaemonSet|Deployment|Job|ReplicaSet|ReplicationController|StatefulSet
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: ignored
+        annotations:
+          keel.sh/matchTag: "true"
+          keel.sh/policy: force
+          keel.sh/trigger: poll
+  - target:
       kind: Service
     patch: |-
       - op: add
@@ -66,65 +86,21 @@ replacements:
       - select: *workloads
         fieldPaths:
           - spec.template.spec.containers.*.imagePullPolicy
-        options:
+        options: &create
           create: true
       - select:
           <<: *workloads
           annotationSelector: kompose.init.containers.image
         fieldPaths:
           - spec.template.spec.initContainers.*.imagePullPolicy
-        options:
-          create: true
+        options: *create
       - select: *cronjobs
         fieldPaths:
           - spec.jobTemplate.spec.template.spec.containers.*.imagePullPolicy
-        options:
-          create: true
+        options: *create
       - select:
           <<: *cronjobs
           annotationSelector: kompose.init.containers.image
         fieldPaths:
           - spec.jobTemplate.spec.template.spec.initContainers.*.imagePullPolicy
-        options:
-          create: true
-transformers:
-  - |-
-    apiVersion: builtin
-    kind: AnnotationsTransformer
-    metadata:
-      name: conf-hash
-    annotations:
-      internal.config.kubernetes.io/needsHashSuffix: enabled
-    fieldSpecs:
-      - kind: ConfigMap
-        path: metadata/annotations
-        create: true
-      - kind: Secret
-        path: metadata/annotations
-        create: true
-  - |-
-    apiVersion: builtin
-    kind: AnnotationsTransformer
-    metadata:
-      name: keel
-    annotations:
-      keel.sh/matchTag: "true"
-      keel.sh/policy: force
-      keel.sh/trigger: poll
-    fieldSpecs:
-      - &annotations
-        kind: CronJob
-        path: metadata/annotations
-        create: true
-      - <<: *annotations
-        kind: DaemonSet
-      - <<: *annotations
-        kind: Deployment
-      - <<: *annotations
-        kind: Job
-      - <<: *annotations
-        kind: ReplicaSet
-      - <<: *annotations
-        kind: ReplicationController
-      - <<: *annotations
-        kind: StatefulSet
+        options: *create
