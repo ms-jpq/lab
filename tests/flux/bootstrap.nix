@@ -145,6 +145,9 @@ in
             f"helm upgrade -n flux-system -f /run/values.yaml -- root {quote('/run/tree/' + chart['chart'])}",
         )
         assert history() == [(1, "superseded"), (2, "deployed")]
+        namespace = resource("namespace/dogs")
+        assert namespace["metadata"]["labels"]["owner"] == "rover", namespace
+        assert namespace["metadata"]["annotations"]["meta.helm.sh/release-name"] == "root", namespace
         probe = resource("configmap/bucket-probe")
         assert probe["data"]["origin"] == "bucket", probe
         assert probe["metadata"]["annotations"]["meta.helm.sh/release-name"] == "root", probe

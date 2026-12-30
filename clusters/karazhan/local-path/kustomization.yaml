@@ -45,4 +45,5 @@ patches:
       - op: add
         path: /metadata/annotations
         value:
+          defaultVolumeType: local
           storageclass.kubernetes.io/is-default-class: "true"

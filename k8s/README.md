@@ -21,6 +21,5 @@ s3://<bucket>/<cluster>/
 │       └── templates/
 │           └── resources.tpl
 └── manifests/
-    ├── namespaces.yaml
     └── root.yaml
 ```

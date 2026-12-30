@@ -122,11 +122,7 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
       .spec.ingress[0].from[0].namespaceSelector.matchLabels["kubernetes.io/metadata.name"] == "traefik" and
       .spec.ingress[0].ports == [{port:9080}])
   '
-  find "$out/mein" -type f -printf '%P\n' | sort | cmp - <(printf -- '%s\n' helm-wrapper.tgz manifests/namespaces.yaml manifests/root.yaml)
-  gojq --yaml-input --slurp -e '
-    length == 1 and (.[0] | .kind == "Namespace" and .metadata.name == "dogs" and
-      .metadata.labels.owner == "rover")
-  ' "$out/mein/manifests/namespaces.yaml"
+  find "$out/mein" -type f -printf '%P\n' | sort | cmp - <(printf -- '%s\n' helm-wrapper.tgz manifests/root.yaml)
   helm show crds "$out/mein/helm-wrapper.tgz" |
     gojq --yaml-input -e '.kind == "CustomResourceDefinition" and .metadata.name == "dogs.example.org"'
 
@@ -151,7 +147,7 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
     ($releases[0] | .metadata.namespace == "flux-system" and .spec.releaseName == "root" and .spec.targetNamespace == "default") and
     ($releases[0].spec.chart.spec | .sourceRef == {kind:"Bucket",name:"mein"} and .chart == "./mein/helm-wrapper.tgz") and
     ($releases[0].spec.valuesFrom | map(.name)) == ($shards | map(.metadata.name)) and
-    ($shards | length == 2 and all(.data["secrets.yaml"] | startswith("ENC[")))
+    ($shards | length == 3 and all(.data["secrets.yaml"] | startswith("ENC[")))
   ' "$out/mein/manifests/root.yaml"
 
   mv clusters/mein/crds/dogs.yaml clusters/mein/crds/missing.yaml
