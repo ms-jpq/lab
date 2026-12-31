@@ -1,6 +1,12 @@
+variable "gcp_dalaran" {
+  type      = string
+  sensitive = true
+  ephemeral = true
+}
+
 provider "google" {
   alias       = "dalaran"
-  credentials = "${path.module}/../../.facts/terraform/gcp.dalaran.env.json"
+  credentials = var.gcp_dalaran
   project     = "dalaran-3"
 }
 

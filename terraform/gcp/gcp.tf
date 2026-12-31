@@ -73,7 +73,7 @@ resource "google_service_account_key" "fel" {
 }
 
 locals {
-  gcp_files = {
+  encrypted_files = {
     for name, key in google_service_account_key.fel :
     "gcp.${name}.env.json" => base64decode(key.private_key)
   }

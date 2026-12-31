@@ -27,7 +27,7 @@ resource "aws_iam_access_key" "pgp" {
 }
 
 locals {
-  aws_files = {
+  encrypted_files = {
     for name, key in aws_iam_access_key.pgp :
     "aws.${name}.env.ini" => <<-INI
       [${name}]

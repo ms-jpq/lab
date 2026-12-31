@@ -1,13 +1,25 @@
+variable "gcp_kalimdor" {
+  type      = string
+  sensitive = true
+  ephemeral = true
+}
+
+variable "gcp_lordaeron" {
+  type      = string
+  sensitive = true
+  ephemeral = true
+}
+
 provider "google" {
   alias       = "kalimdor"
-  credentials = "${path.module}/../../.facts/terraform/gcp.kalimdor.env.json"
+  credentials = var.gcp_kalimdor
   project     = "kalimdor-3"
   region      = "northamerica-northeast2"
 }
 
 provider "google" {
   alias       = "lordaeron"
-  credentials = "${path.module}/../../.facts/terraform/gcp.lordaeron.env.json"
+  credentials = var.gcp_lordaeron
   project     = "lordaeron-2"
   region      = "us-west1"
 }

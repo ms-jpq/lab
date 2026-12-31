@@ -13,10 +13,6 @@ terraform {
       source  = "hashicorp/external"
       version = "~> 2"
     }
-    google = {
-      source  = "hashicorp/google"
-      version = "~> 7"
-    }
     local = {
       source  = "hashicorp/local"
       version = "~> 2"
