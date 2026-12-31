@@ -35,16 +35,16 @@ data "aws_iam_policy" "cloudwatch_ro" {
 
 locals {
   iam_policies = {
-    s2            = { doc = data.aws_iam_policy_document.s2, users = local.s2_users }
-    smtp          = { doc = data.aws_iam_policy_document.smtp, users = local.smtp_users }
-    s2-debs       = { doc = data.aws_iam_policy_document.deb_bucket, users = local.s3_deb_users }
-    cloudwatch-ro = { doc = { json = data.aws_iam_policy.cloudwatch_ro.policy }, users = local.cloudwatch_users }
+    s2            = { policy = data.aws_iam_policy_document.s2.json, users = local.s2_users }
+    smtp          = { policy = data.aws_iam_policy_document.smtp.json, users = local.smtp_users }
+    s2-debs       = { policy = data.aws_iam_policy_document.deb_bucket.json, users = local.s3_deb_users }
+    cloudwatch-ro = { policy = data.aws_iam_policy.cloudwatch_ro.policy, users = local.cloudwatch_users }
   }
 }
 
 resource "aws_iam_policy" "iam" {
   for_each = local.iam_policies
-  policy   = each.value.doc.json
+  policy   = each.value.policy
 }
 
 locals {

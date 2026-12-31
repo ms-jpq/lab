@@ -30,9 +30,9 @@ resource "aws_s3_bucket_lifecycle_configuration" "kfc" {
 }
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "kfc" {
-  for_each = aws_s3_bucket.kfc
-  bucket   = each.value.bucket
-  region   = each.value.region
+  for_each = toset(local.s3_buckets)
+  bucket   = aws_s3_bucket.kfc[each.key].bucket
+  region   = aws_s3_bucket.kfc[each.key].region
   rule {
     bucket_key_enabled = true
     apply_server_side_encryption_by_default {
