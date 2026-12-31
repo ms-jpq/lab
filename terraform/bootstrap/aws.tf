@@ -26,14 +26,15 @@ resource "aws_iam_access_key" "pgp" {
   user     = each.key
 }
 
-resource "local_sensitive_file" "sponge" {
-  for_each = aws_iam_access_key.pgp
-  filename = "${path.module}/../../.facts/terraform/aws.${each.key}.env.ini"
-  content  = <<-INI
-  [${each.key}]
-  aws_access_key_id = ${each.value.id}
-  aws_secret_access_key = ${each.value.secret}
-  INI
+locals {
+  aws_files = {
+    for name, key in aws_iam_access_key.pgp :
+    "aws.${name}.env.ini" => <<-INI
+      [${name}]
+      aws_access_key_id = ${key.id}
+      aws_secret_access_key = ${key.secret}
+    INI
+  }
 }
 
 output "aws" {
