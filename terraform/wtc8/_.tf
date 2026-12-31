@@ -5,6 +5,10 @@ terraform {
       source  = "auth0/auth0"
       version = "~> 1"
     }
+    external = {
+      source  = "hashicorp/external"
+      version = "~> 2"
+    }
     local = {
       source  = "hashicorp/local"
       version = "~> 2"

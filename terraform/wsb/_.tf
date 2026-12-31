@@ -13,6 +13,10 @@ terraform {
       source  = "digitalocean/digitalocean"
       version = "~> 2"
     }
+    external = {
+      source  = "hashicorp/external"
+      version = "~> 2"
+    }
     google = {
       source  = "hashicorp/google"
       version = "~> 7"

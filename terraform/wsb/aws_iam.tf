@@ -77,8 +77,8 @@ resource "aws_iam_access_key" "iam" {
   user       = each.key
 }
 
-resource "local_sensitive_file" "s2" {
-  for_each = merge(
+locals {
+  ini_keys = merge(
     {
       for user in local.s2_users :
       user => { prefix = "s2", data = aws_iam_access_key.iam["s2-${user}"] }
@@ -92,25 +92,30 @@ resource "local_sensitive_file" "s2" {
       user => { prefix = "cw", data = aws_iam_access_key.iam["cloudwatch-ro-${user}"] }
     }
   )
-  filename = "${path.module}/../../.facts/terraform/${each.value.prefix}.${each.key}.env.ini"
-  content  = <<-INI
-  [${each.key}]
-  aws_access_key_id = ${each.value.data.id}
-  aws_secret_access_key = ${each.value.data.secret}
-  INI
-}
 
-resource "local_sensitive_file" "smtp" {
-  for_each = {
+  smtp_keys = {
     for user in local.smtp_users :
     user => aws_iam_access_key.iam["smtp-${user}"]
   }
-  filename = "${path.module}/../../.facts/terraform/smtp.${each.key}.env.netrc"
-  content  = <<-NETRC
-  machine ${local.mail_srv}
-    login ${each.value.id}
-    password ${each.value.secret} | https://docs.aws.amazon.com/ses/latest/dg/smtp-credentials.html#smtp-credentials-convert
-  NETRC
+
+  ini_files = {
+    for user, key in local.ini_keys :
+    "${key.prefix}.${user}.env.ini" => <<-INI
+      [${user}]
+      aws_access_key_id = ${key.data.id}
+      aws_secret_access_key = ${key.data.secret}
+    INI
+  }
+
+  smtp_files = {
+    for user, key in local.smtp_keys :
+    "smtp.${user}.env.netrc" => <<-NETRC
+      # https://docs.aws.amazon.com/ses/latest/dg/smtp-credentials.html#smtp-credentials-convert
+      machine ${local.mail_srv}
+        login ${key.id}
+        password ${key.secret}
+    NETRC
+  }
 }
 
 output "aws_iam" {
