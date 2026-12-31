@@ -14,6 +14,8 @@ x-k8s:
     spec:
       backup:
         schedule: "@daily-random"
+        podSecurityContext:
+          runAsUser: 911
         labelSelectors:
           - matchExpressions:
               - key: io.kompose.service
