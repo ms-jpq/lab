@@ -10,8 +10,8 @@
 
 ## Encryption suffixes
 
-| Suffix  | Protection                      | Example                        |
-| ------- | ------------------------------- | ------------------------------ |
-| `.asc`  | GPG encryption with ASCII armor | `mtls.ca.pem.asc`              |
-| `.age`  | age encryption for one machine  | `tls-crypt-v1-server.key.age`  |
-| `.cred` | systemd credential encryption   | `tls-crypt-v2-server.key.cred` |
+| Suffix  | Protection                     | Example                        |
+| ------- | ------------------------------ | ------------------------------ |
+| `.asc`  | ASCII-armored OpenPGP message  | `mtls.ca.pem.asc`              |
+| `.age`  | age encryption for one machine | `tls-crypt-v1-server.key.age`  |
+| `.cred` | systemd credential encryption  | `tls-crypt-v2-server.key.cred` |

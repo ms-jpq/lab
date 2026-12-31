@@ -12,6 +12,6 @@ if [[ -f $DST ]] && [[ -f $DST.hash ]] && [[ $(< "$DST.hash") == "$HASH" ]]; the
 fi
 
 mkdir -p -- "${DST%/*}"
-ENCODED="$(gpg --batch --default-recipient-self --armor --encrypt <<< "$DATA")"
+ENCODED="$(sq --batch --quiet encrypt --for-self --signer-self <<< "$DATA")"
 printf -- '%s' "$ENCODED" > "$DST"
 printf -- '%s' "$HASH" > "$DST.hash"

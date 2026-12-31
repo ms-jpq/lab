@@ -59,6 +59,22 @@ let
 in
 {
   inherit renderer encrypted fixturePackage;
+  setupOpenPGP = ''
+    export HOME="$TMPDIR" GNUPGHOME="$TMPDIR/gnupg"
+    mkdir -m 0700 -- "$GNUPGHOME"
+    trap 'gpgconf --kill all' EXIT
+    gpg --batch --passphrase "" --quick-generate-key fixture default default 1d
+    gpg --export fixture | sq --batch --quiet cert import
+    FINGERPRINT="$(gpg --with-colons --list-keys fixture | awk -F: '$1 == "fpr" && !found++ { print $10 }')"
+    CONFIG="$HOME/${
+      if pkgs.stdenv.hostPlatform.isDarwin then
+        "Library/Application Support/org.Sequoia-PGP.sequoia"
+      else
+        ".config/sequoia"
+    }/sq"
+    mkdir -p -- "$CONFIG"
+    printf 'encrypt.for-self = ["%s"]\nsign.signer-self = ["%s"]\n' "$FINGERPRINT" "$FINGERPRINT" > "$CONFIG/config.toml"
+  '';
   network = import ./network.nix args;
   run =
     name: inputs: sources: script:

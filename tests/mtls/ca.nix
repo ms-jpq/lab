@@ -1,9 +1,15 @@
-{ package, pkgs, ... }:
+{
+  package,
+  pkgs,
+  setupOpenPGP,
+  ...
+}:
 pkgs.runCommand "test-mtls-ca"
   {
     nativeBuildInputs = [
       (package ../../packages/mtls).passthru.init-mtls-ca
       pkgs.gnupg
+      pkgs.sequoia-sq
       pkgs.openssh
       pkgs.openssl
     ];
@@ -12,10 +18,8 @@ pkgs.runCommand "test-mtls-ca"
     set -Eeuo pipefail
     shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-    export GNUPGHOME="$TMPDIR/gnupg"
-    mkdir -m 0700 -- "$GNUPGHOME" ./.encrypted
-    trap 'gpgconf --kill all' EXIT
-    gpg --batch --passphrase "" --quick-generate-key fixture default default 1d
+    ${setupOpenPGP}
+    mkdir .encrypted
 
     mtls-ca
     CA=./.encrypted/mtls.ca.pem.asc

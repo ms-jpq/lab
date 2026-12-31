@@ -1,6 +1,7 @@
 {
   pkgs,
   fixturePackage,
+  setupOpenPGP,
   encrypted,
   ...
 }:
@@ -25,6 +26,7 @@ let
       kubernetes-helm
       kustomize
       rsync
+      sequoia-sq
       sops
     ];
   };
@@ -103,10 +105,7 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
           openAPIV3Schema: {type: object}
   EOF
 
-  export GNUPGHOME="$TMPDIR/gnupg"
-  mkdir -m 0700 -- "$GNUPGHOME"
-  trap 'gpgconf --kill all' EXIT
-  gpg --batch --passphrase "" --quick-generate-key fixture default default 1d
+  ${setupOpenPGP}
   KEY=k8s/mein.sops.agekey.asc
   gpg --batch --encrypt --default-recipient-self --output ".encrypted/$KEY" ${encrypted}/"$KEY"
   ./k8s/libexec/compile.sh mein "$PWD/work" "$out/mein"

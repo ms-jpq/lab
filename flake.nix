@@ -51,6 +51,8 @@
           python3
           rsync
           s5cmd
+          sequoia-chameleon-gnupg
+          sequoia-sq
           sops
         ])
         ++ lib.optional stable.stdenv.hostPlatform.isLinux stable.acl;

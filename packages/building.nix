@@ -14,7 +14,7 @@ let
   gpgHome = lib.escapeShellArg (toString <gpg-home>);
 
   gpgDecrypt = lib.removeSuffix "\n" ''
-    gpg --homedir ${gpgHome} --no-permission-warning --batch --quiet --no-autostart --no-default-keyring --keyring ${publicKeyring} --decrypt
+    gpg-sq --homedir ${gpgHome} --no-permission-warning --batch --quiet --no-autostart --no-default-keyring --keyring ${publicKeyring} --decrypt
   '';
 
   decryptFacts = lib.removeSuffix "\n" ''
@@ -42,7 +42,7 @@ let
     inherit machine shellrc encrypted;
     shell = {
       inherit ageEncrypt decryptFacts gpgDecrypt;
-      gpgEncrypt = "gpg --batch --default-recipient-self --armor --encrypt";
+      gpgEncrypt = "sq --batch --quiet encrypt --for-self --signer-self";
     };
   };
 

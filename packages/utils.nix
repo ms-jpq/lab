@@ -51,7 +51,8 @@ in
       inherit name;
       runtimeInputs = [
         pkgs.coreutils
-        pkgs.gnupg
+        pkgs.sequoia-sq
+        pkgs.sequoia-chameleon-gnupg
       ]
       ++ runtimeInputs;
       text = ''

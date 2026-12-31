@@ -16,6 +16,6 @@ FACTS="$(
 )"
 ./libexec/encrypt.sh "$ENV_FILE" <<< "$FACTS"
 
-RECIPIENT="$(gpg --batch --quiet --list-only --status-fd 1 --decrypt -- "$ENV_FILE" | awk '$2 == "ENC_TO" { print $3 }')"
-gpg --batch --export -- "${RECIPIENT:?}" | sponge -- "$DIR/public.gpg"
-exec -- gpg --batch --quiet --decrypt -- "$ENV_FILE"
+RECIPIENT="$(sq --batch --quiet inspect < "$ENV_FILE" | awk -- '/^ +Associated certificate:$/ { getline; print $1 }')"
+sq --batch --quiet cert export --cert "${RECIPIENT:?}" | sponge -- "$DIR/public.gpg"
+exec -- sq --batch --quiet decrypt -- "$ENV_FILE"

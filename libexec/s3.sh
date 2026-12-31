@@ -35,12 +35,11 @@ push)
   trap 'rm -rf -- "$TMP"' EXIT
   for F in "${FILES[@]}"; do
     if [[ -f $F ]]; then
-      cp -v -R --parents -- "$F" "$TMP/"
+      mkdir -p -- "$TMP/$(dirname -- "$F")"
+      sq --batch --quiet encrypt --for-self --signer-self --binary --output "$TMP/$F.gpg" -- "$F"
     fi
   done
 
-  find "$TMP" -type f -exec gpg --batch --yes --encrypt-files -- '{}' +
-  find "$TMP" -type f -not -name '*.gpg' -delete
   env -C "$TMP" -- "${S3[@]}" sync --delete-after --delete-removed -- ./ "$BUCKET"
   ;;
 pull)
@@ -48,7 +47,9 @@ pull)
   trap 'rm -rf -- "$TMP"' EXIT
   env -C "$TMP" -- "${S3[@]}" sync -- "$BUCKET/" ./
   FILES=("$TMP"/**/*.gpg)
-  gpg -v --batch --decrypt-files -- "${FILES[@]}"
+  for F in "${FILES[@]}"; do
+    sq --batch --quiet decrypt --output "${F%.gpg}" -- "$F"
+  done
   for F in "${FILES[@]}"; do
     F="${F%.gpg}"
     NAME="${F#"$TMP/"}"

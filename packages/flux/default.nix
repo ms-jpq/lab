@@ -43,7 +43,7 @@ in
         };
         nativeBuildInputs = with pkgs; [
           gnum4
-          gnupg
+          sequoia-chameleon-gnupg
         ];
       }
       ''

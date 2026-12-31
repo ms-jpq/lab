@@ -11,7 +11,7 @@ trap 'rm -fr -- "$WORK"' EXIT
 
 HOST="$(jq -e --raw-output '.ENV_INTERNAL_FQDN' < .facts/machines/nuc/.json)"
 
-CA="$(gpg --decrypt .encrypted/mtls.ca.pem.asc)"
+CA="$(sq --batch --quiet decrypt -- .encrypted/mtls.ca.pem.asc)"
 ./var/nix/bin/openssl x509 -out "$WORK/ca.crt" <<< "$CA"
 REQ=(
   ./var/nix/bin/openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc
