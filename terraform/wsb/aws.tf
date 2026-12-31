@@ -1,12 +1,7 @@
-locals {
-  aws_profile     = "sudo"
-  aws_credentials = "${path.module}/../../.facts/terraform/aws.${local.aws_profile}.env.ini"
-}
-
 provider "aws" {
-  region                   = "ca-west-1"
-  profile                  = local.aws_profile
-  shared_credentials_files = [local.aws_credentials]
+  region              = "ca-west-1"
+  profile             = "sudo"
+  shared_config_files = ["../utils/aws.config"]
 }
 
 data "aws_caller_identity" "whoami" {

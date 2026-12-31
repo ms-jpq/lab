@@ -18,12 +18,12 @@ terraform {
 
 terraform {
   backend "s3" {
-    bucket                   = "kfc-tfstate"
-    encrypt                  = true
-    key                      = "gcp.json"
-    profile                  = "sudo"
-    region                   = "ca-west-1"
-    shared_credentials_files = ["../../.facts/terraform/aws.sudo.env.ini"]
-    use_lockfile             = true
+    bucket              = "kfc-tfstate"
+    encrypt             = true
+    key                 = "gcp.json"
+    profile             = "sudo"
+    region              = "ca-west-1"
+    shared_config_files = ["../utils/aws.config"]
+    use_lockfile        = true
   }
 }

@@ -27,14 +27,19 @@ resource "aws_iam_access_key" "pgp" {
 }
 
 locals {
-  encrypted_files = {
-    for name, key in aws_iam_access_key.pgp :
-    "aws.${name}.env.ini" => <<-INI
-      [${name}]
-      aws_access_key_id = ${key.id}
-      aws_secret_access_key = ${key.secret}
-    INI
-  }
+  encrypted_files = merge([
+    for name, key in aws_iam_access_key.pgp : {
+      "aws.${name}.env.ini" = <<-INI
+        [${name}]
+        aws_access_key_id = ${key.id}
+        aws_secret_access_key = ${key.secret}
+      INI
+      "aws.${name}.env"     = <<-ENV
+        export -- AWS_ACCESS_KEY_ID='${key.id}'
+        export -- AWS_SECRET_ACCESS_KEY='${key.secret}'
+      ENV
+    }
+  ]...)
 }
 
 output "aws" {
