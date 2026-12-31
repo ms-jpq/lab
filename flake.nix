@@ -53,7 +53,7 @@
           (package ./packages/mtls).passthru.init-mtls-ca
           (package ./packages/openvpn).passthru.init-tls-crypt
         ]
-        ++ (with toolchains; conv ++ crypto ++ m4 ++ s3 ++ unix)
+        ++ (with toolchains; conv ++ crypto ++ m4 ++ unix)
         ++ (with stable; [
           awscli2
           deploy-rs

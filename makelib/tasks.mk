@@ -1,4 +1,4 @@
-.PHONY: dev test test.node test.firefox test.powerdns test.nix s3 push pull iam cost cpu
+.PHONY: dev test test.node test.firefox test.powerdns test.nix iam cost cpu
 
 dev: .codex/config.toml
 .codex/config.toml: .codex/config.tpl.toml .facts/mcp.env | $(BIN)
@@ -11,9 +11,6 @@ test.powerdns: SUITES := powerdns.filter
 
 test test.node test.firefox test.powerdns test.nix: flake.lock
 	$(NIX) build --impure --reference-lock-file '$<' --no-link --print-build-logs -- $(addprefix .\#.t.,$(SUITES))
-
-push pull s3: | $(BIN)
-	./libexec/s3.sh '$@'
 
 iam cost cpu: | $(BIN)
 	./scripts/aws.sh '$@'
