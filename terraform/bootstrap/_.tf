@@ -1,5 +1,9 @@
 terraform {
   required_version = ">= 0"
+  backend "local" {
+    path = "../../.facts/terraform/bootstrap.tfstate"
+  }
+
   required_providers {
     aws = {
       source  = "hashicorp/aws"
