@@ -11,7 +11,25 @@
     let
       system = builtins.currentSystem;
       inherit (import shellrc { }) channels toolchains;
-      inherit (channels) stable;
+      withOpenSSL =
+        package:
+        # TODO: https://github.com/NixOS/nixpkgs/pull/598119
+        package.overrideAttrs (prev: {
+          cargoBuildNoDefaultFeatures = true;
+          doCheck = false;
+          cargoBuildFeatures = [ "crypto-openssl" ];
+          buildInputs = with channels.stable; lib.unique ([ openssl ] ++ lib.remove nettle prev.buildInputs);
+          preBuild = (prev.preBuild or "") + ''
+            export -- CARGO_PROFILE_RELEASE_CODEGEN_UNITS="$NIX_BUILD_CORES"
+            export -- CARGO_PROFILE_RELEASE_DEBUG=0
+            export -- CARGO_PROFILE_RELEASE_LTO=off
+            export -- CARGO_PROFILE_RELEASE_OPT_LEVEL=1
+          '';
+        });
+      stable = channels.stable // {
+        sequoia-chameleon-gnupg = withOpenSSL channels.stable.sequoia-chameleon-gnupg;
+        sequoia-sq = withOpenSSL channels.stable.sequoia-sq;
+      };
       inherit (stable) lib;
       building =
         src:
@@ -42,7 +60,6 @@
           disko
           haproxy
           kompose
-          kubectl
           kubernetes-helm
           kustomize
           nixos-anywhere
@@ -60,29 +77,14 @@
 
       dev = stable.buildEnv {
         name = "lab-dev";
-        paths = [
-          shell
-        ]
-        ++ (with stable; [
-          black
-          gnumake
-          isort
-          jq
-          mypy
-          nixfmt
-          nodejs
-          opentofu
-          prettier
-          python3
-          python3Packages.pip
-          python3Packages.ssort
-          shellcheck
-          shfmt
-          taplo
-          tflint
-          typescript
-          (linkFarm "playwright" { "lib/playwright" = playwright-driver; })
-        ]);
+        paths =
+          (with stable; [
+            shell
+            gnumake
+            jq
+            (linkFarm "playwright" { "lib/playwright" = playwright-driver; })
+          ])
+          ++ (with toolchains; javascript ++ nix ++ python ++ sh ++ terraform ++ toml);
       };
 
     in
