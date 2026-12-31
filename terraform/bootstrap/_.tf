@@ -5,6 +5,10 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6"
     }
+    external = {
+      source  = "hashicorp/external"
+      version = "~> 2"
+    }
     google = {
       source  = "hashicorp/google"
       version = "~> 7"
