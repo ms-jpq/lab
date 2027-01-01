@@ -37,8 +37,9 @@ in
       ''
         SECRETS="$HOME/.local/secrets"
         sudo -- cat -- "$SECRETS/intermediate.crt" | openssl x509 -out "$WORK/intermediate.crt"
-        ISSUE=(${localCert} --mode intermediate --name dog --in-ca-cert "$WORK/intermediate.crt" --out-cert "$WORK/mtls.intermediate.crt")
+        ISSUE=(${localCert} --mode intermediate --name dog --in-ca-cert "$WORK/intermediate.crt" --out-cert "$WORK/tmp.crt")
         sudo -- cat -- "$SECRETS/intermediate.key.asc" | sq --batch --quiet decrypt | "''${ISSUE[@]}"
+        openssl x509 -in /dev/stdin -addtrust serverAuth -addtrust clientAuth -out "$WORK/mtls.intermediate.crt" < "$WORK/tmp.crt"
       ''
     ).overrideAttrs
       (prev: {
@@ -68,7 +69,7 @@ in
 
         mkdir -p -- "$out/etc/local/mtls"
         CA=${vars.encrypted}/mtls.intermediate.crt
-        openssl x509 -in "$CA" -addtrust serverAuth -addtrust clientAuth -out "$out/etc/local/mtls/intermediate.crt"
+        cp -f -- "$CA" "$out/etc/local/mtls/intermediate.crt"
 
         ISSUE=(
           ${localCert}
