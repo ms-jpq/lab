@@ -4,12 +4,21 @@
     {
       unit = "2-dnsmasq@";
       patterns = [
-        "etc/local/dnsmasq/.*[.]conf"
+        "etc/local/dnsmasq/conf[.]d/.*"
         "lib/libexec/dnsmasq/.*[.]sh"
         "etc/local/credentials/1-cname[.]conf[.]age[.]hash"
       ];
       replace = true;
       nixValues = [ pkgs.dnsmasq ];
+    }
+    {
+      unit = "2-dnsmasq@";
+      patterns = [
+        "etc/local/dnsmasq/dhcp[.]hosts[.]d/.*"
+        "etc/local/dnsmasq/dhcp[.]opts[.]d/.*"
+        "etc/local/dnsmasq/hosts[.]d/.*"
+      ];
+      reload = true;
     }
     {
       unit = "2-dnsmasq@";
