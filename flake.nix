@@ -33,6 +33,7 @@
           (stable.linkFarm "denv" { "bin/denv" = "${shellrc}/zsh/dev/bin/denv.py"; })
           (package ./packages/flux).passthru.init-flux-sops
           (package ./packages/mtls).passthru.init-mtls-ca
+          (package ./packages/openssh).passthru.init-ssh-ca
           (package ./packages/openvpn).passthru.init-tls-crypt
         ]
         ++ (with toolchains; conv ++ crypto ++ m4 ++ sequoia ++ unix)

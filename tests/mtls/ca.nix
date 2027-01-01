@@ -10,7 +10,6 @@ pkgs.runCommand "test-mtls-ca"
       (package ../../packages/mtls).passthru.init-mtls-ca
       pkgs.gnupg
       pkgs.sequoia-sq
-      pkgs.openssh
       pkgs.openssl
     ];
   }
@@ -30,13 +29,10 @@ pkgs.runCommand "test-mtls-ca"
     openssl x509 -in ./ca.pem -noout -pubkey > ./cert.pub
     openssl pkey -in ./ca.pem -pubout > ./key.pub
     cmp -- ./cert.pub ./key.pub
-    ssh-keygen -i -m PKCS8 -f ./cert.pub > ./expected.pub
-    cmp -- ./expected.pub ./.encrypted/mtls.ca.pub
 
     cp -- "$CA" ./original.asc
     mtls-ca
     cmp -- ./original.asc "$CA"
-    cmp -- ./expected.pub ./.encrypted/mtls.ca.pub
-    test "$(ls -A -- ./.encrypted)" = $'mtls.ca.pem.asc\nmtls.ca.pub'
+    test "$(ls -A -- ./.encrypted)" = mtls.ca.pem.asc
     touch -- "$out"
   ''

@@ -3,12 +3,11 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-LONG_OPTS='mode:,name:,in-ca-pem:,out-cert:,out-key:,out-ssh-pubkey:,out-trust-anchor:,out-pem:'
+LONG_OPTS='mode:,name:,in-ca-pem:,out-cert:,out-key:,out-trust-anchor:,out-pem:'
 GO="$(getopt --options='' --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
 eval -- set -- "$GO"
 
 PEM=''
-SSH_PUBKEY=''
 TRUST_ANCHOR=''
 while (($#)); do
   case "$1" in
@@ -27,9 +26,6 @@ while (($#)); do
     ;;
   --out-key)
     KEY="$2"
-    ;;
-  --out-ssh-pubkey)
-    SSH_PUBKEY="$2"
     ;;
   --in-ca-pem)
     CA_PEM="$2"
@@ -74,9 +70,6 @@ ca)
       -addext "keyUsage=critical,digitalSignature,keyCertSign,cRLSign"
     )
     "${REQ[@]}"
-  fi
-  if [[ -n $SSH_PUBKEY ]]; then
-    ssh-keygen -y -f "$KEY" > "$SSH_PUBKEY"
   fi
   ;;
 peer)

@@ -33,6 +33,7 @@ let
       {
         nativeBuildInputs = [
           pkgs.openssh
+          (fixturePackage ../packages/openssh).passthru.init-ssh-ca
           (fixturePackage ../packages/mtls).passthru.init-mtls-ca
           (fixturePackage ../packages/openvpn).passthru.init-tls-crypt
           (fixturePackage ../packages/flux).passthru.init-flux-sops
@@ -42,7 +43,10 @@ let
         set -Eeuo pipefail
         shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-        mkdir .encrypted
+        mkdir -p .encrypted/k8s .facts
+        ssh-keygen -q -t ed25519 -N "" -f ssh-intermediate.key
+        mv ssh-intermediate.key.pub .facts/
+        ssh-ca
         ssh-keygen -q -t ed25519 -N "" -f host
         mv host host.pub .encrypted/
         {
