@@ -36,5 +36,6 @@
       resolveLocalQueries = false;
     };
     systemd.services.dnsmasq.enable = false;
+    systemd.services."2-dnsmasq@".stopIfChanged = false;
   };
 }
