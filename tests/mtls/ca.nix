@@ -11,6 +11,11 @@ pkgs.runCommand "test-mtls-ca"
       pkgs.gnupg
       pkgs.sequoia-sq
       pkgs.openssl
+      (pkgs.writeShellScriptBin "sudo" ''
+        set -Eeuo pipefail
+        shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
+        exec -- "$@"
+      '')
     ];
   }
   ''
@@ -18,21 +23,25 @@ pkgs.runCommand "test-mtls-ca"
     shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
     ${setupOpenPGP}
-    mkdir .encrypted
+    SECRETS="$HOME/.local/secrets"
+    mkdir -p .encrypted "$SECRETS"
+    openssl req -new -x509 -newkey ML-DSA-65 -noenc -subj /CN=Poodle -addext 'basicConstraints=critical,CA:TRUE' -out "$SECRETS/intermediate.crt" -keyout - |
+      sq --batch --quiet encrypt --for-self --signer-self > "$SECRETS/intermediate.key.asc"
 
     mtls-ca
-    CA=./.encrypted/mtls.ca.pem.asc
-    grep -qx -- '-----BEGIN PGP MESSAGE-----' "$CA"
-    gpg --batch --decrypt "$CA" > ./ca.pem
-    openssl verify -check_ss_sig -CAfile ./ca.pem ./ca.pem
-    openssl x509 -in ./ca.pem -noout -ext basicConstraints | grep -F -- 'CA:TRUE'
-    openssl x509 -in ./ca.pem -noout -pubkey > ./cert.pub
-    openssl pkey -in ./ca.pem -pubout > ./key.pub
+    CA=.facts/mtls.ca.crt
+    KEY=.facts/mtls.ca.key.asc
+    [[ $CA -ef .encrypted/mtls.ca.crt ]]
+    [[ $KEY -ef .encrypted/mtls.ca.key.asc ]]
+    grep -qx -- '-----BEGIN PGP MESSAGE-----' "$KEY"
+    openssl verify -CAfile "$SECRETS/intermediate.crt" "$CA"
+    openssl x509 -in "$CA" -noout -ext basicConstraints | grep -F -- 'CA:TRUE, pathlen:0'
+    openssl x509 -in "$CA" -noout -pubkey > ./cert.pub
+    gpg --batch --decrypt "$KEY" | openssl pkey -pubout > ./key.pub
     cmp -- ./cert.pub ./key.pub
 
-    cp -- "$CA" ./original.asc
+    cp -- "$KEY" ./original.asc
     mtls-ca
-    cmp -- ./original.asc "$CA"
-    test "$(ls -A -- ./.encrypted)" = mtls.ca.pem.asc
+    cmp -- ./original.asc "$KEY"
     touch -- "$out"
   ''

@@ -39,9 +39,7 @@ in
       systemPackages = [
         pkgs.mcp-grafana
         pkgs.openssl
-        (pkgs.writeShellScriptBin "local-cert" (
-          builtins.readFile ../../packages/local-certs/bin/local-cert.sh
-        ))
+        (pkgs.writeShellScriptBin "x509.sh" (builtins.readFile ../../packages/local-certs/bin/x509.sh))
       ];
       etc = {
         "local/nginx/include/mtls-client.nginx".source = mtls + "/mtls-client.nginx";
@@ -140,29 +138,20 @@ in
   testScript = ''
     machine.wait_for_unit("multi-user.target")
     machine.succeed("mkdir -p /etc/local/mtls")
-    for ca in ["lab", "foreign"]:
+    def issue(name, mode, cn, ca=None):
+        signer = f"--in-ca-cert /run/{ca}.crt < /run/{ca}.pem" if ca else ""
         machine.succeed(
-            f"local-cert --mode ca --name {ca} --out-cert /run/{ca}.crt "
-            f"--out-key /run/{ca}.key --out-pem /run/{ca}.pem"
+            f"umask 077 && KEY=$(x509.sh --mode {mode} --name {cn} {signer} --out-cert /run/{name}.crt) "
+            f'&& cat /run/{name}.crt - <<< "$KEY" > /run/{name}.pem'
         )
-    for mode, name, cn, ca in [
-        ("peer", "peer", "${fqdn}", "lab"),
-        ("client", "client", "client.home.arpa", "lab"),
-        ("client", "other", "other.home.arpa", "foreign"),
-    ]:
-        issue = (
-            f"local-cert --mode {mode} --name {cn} --in-ca-pem /run/{ca}.pem "
-            f"--out-cert /run/{name}.crt --out-key /run/{name}.key --out-pem /run/{name}.pem"
-        )
-        if mode == "peer":
-            issue += " --out-trust-anchor /etc/local/mtls/ca.crt"
-        machine.succeed(issue)
-        machine.fail(issue)
 
-    machine.succeed(
-        "local-cert --mode server --name remote.example.org --in-ca-pem /run/lab.pem "
-        "--out-cert /run/remote.crt --out-key /run/remote.key --out-pem /run/remote.pem"
-    )
+    for ca in ["lab", "foreign"]:
+        issue(ca, "ca", ca)
+    issue("peer", "peer", "${fqdn}", "lab")
+    issue("client", "client", "client.home.arpa", "lab")
+    issue("other", "client", "other.home.arpa", "foreign")
+    issue("remote", "server", "remote.example.org", "lab")
+    machine.succeed("openssl x509 -in /run/lab.pem -out /etc/local/mtls/ca.crt")
 
     with subtest("peer, server and client certificate purposes"):
         machine.succeed("cmp /run/lab.crt /etc/local/mtls/ca.crt")
@@ -242,10 +231,9 @@ in
             machine.fail(portal(name, uri="/admin") + " --cacert /run/lab.crt --cert /run/client.pem")
 
     with subtest("CA rotation preserves the internal FQDN"):
+        issue("peer", "peer", "${fqdn}", "foreign")
         machine.succeed(
-            "local-cert --mode peer --name ${fqdn} --in-ca-pem /run/foreign.pem "
-            "--out-cert /run/rotated.crt --out-key /run/rotated.key --out-pem /run/peer.pem",
-            "openssl verify -CAfile /run/foreign.crt -verify_hostname ${fqdn} /run/rotated.crt",
+            "openssl verify -CAfile /run/foreign.crt -verify_hostname ${fqdn} /run/peer.crt",
             "install -m 0644 /run/foreign.crt /etc/local/mtls/ca.crt",
             "systemctl restart nginx.service",
         )

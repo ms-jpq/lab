@@ -26,12 +26,11 @@ trap 'rm -rf -- "$WORK"' EXIT
 CLIENT_TLS_CRYPT="$WORK/tls-crypt.key"
 
 CLIENT="$(uuid -v 4)"
-local-cert.sh --mode client --name "$CLIENT" --in-ca-pem "$CREDENTIALS_DIRECTORY/ssl.pem" --out-cert "$WORK/client.crt" --out-key "$WORK/client.key"
+CLIENT_KEY="$(x509.sh --mode client --name "$CLIENT" --in-ca-pem "$CREDENTIALS_DIRECTORY/ssl.pem" --out-cert "$WORK/client.crt")"
 openvpn --tls-crypt-v2 "$SERVER_TLS_CRYPT" --genkey tls-crypt-v2-client "$CLIENT_TLS_CRYPT"
 
 SERVER_CA="$(< /etc/local/mtls/ca.crt)"
 CLIENT_CRT="$(< "$WORK/client.crt")"
-CLIENT_KEY="$(< "$WORK/client.key")"
 CLIENT_TLS_CRYPT="$(< "$CLIENT_TLS_CRYPT")"
 
 export -- REMOTE SERVER SERVER_CA CLIENT_CRT CLIENT_KEY CLIENT_TLS_CRYPT

@@ -4,5 +4,5 @@ set -Eeuo pipefail
 shopt -s inherit_errexit
 
 NAME='ssl.pem'
-KEY="$(local-cert.sh --mode ca --name "$1" --out-cert ssl.crt --out-key -)"
+KEY="$(x509.sh --mode ca --name "$1" --out-cert ssl.crt)"
 printf -- '%s\n' "$(< ssl.crt)" "$KEY" | systemd-creds encrypt --name="$NAME" - "$NAME.cred"

@@ -3,12 +3,10 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-LONG_OPTS='mode:,name:,in-ca-pem:,out-cert:,out-key:,out-trust-anchor:,out-pem:'
+LONG_OPTS='mode:,name:,in-ca-pem:,out-cert:'
 GO="$(getopt --options='' --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
 eval -- set -- "$GO"
 
-PEM=''
-TRUST_ANCHOR=''
 while (($#)); do
   case "$1" in
   --)
@@ -24,17 +22,8 @@ while (($#)); do
   --out-cert)
     CERT="$2"
     ;;
-  --out-key)
-    KEY="$2"
-    ;;
   --in-ca-pem)
     CA_PEM="$2"
-    ;;
-  --out-trust-anchor)
-    TRUST_ANCHOR="$2"
-    ;;
-  --out-pem)
-    PEM="$2"
     ;;
   *)
     set -x
@@ -46,31 +35,26 @@ done
 
 umask 077
 
-# TODO: Revisit hybrid certificate signatures when curl have support.
 REQ=(
   openssl req
-  -newkey ec
-  -pkeyopt ec_paramgen_curve:P-256
+  -new -x509
+  -newkey 'ML-DSA-65'
   -noenc
+
   -days 69420
   -subj "/CN=$NAME"
-  -keyout "$KEY"
+
+  -keyout -
   -out "$CERT"
 )
 
 USAGE=''
 case "$MODE" in
 ca)
-  if [[ -e $KEY ]]; then
-    test -s "$CERT"
-  else
-    REQ+=(
-      -x509
-      -addext "basicConstraints=critical,CA:TRUE"
-      -addext "keyUsage=critical,digitalSignature,keyCertSign,cRLSign"
-    )
-    "${REQ[@]}"
-  fi
+  REQ+=(
+    -addext "basicConstraints=critical,CA:TRUE"
+    -addext "keyUsage=critical,digitalSignature,keyCertSign,cRLSign"
+  )
   ;;
 peer)
   USAGE=serverAuth,clientAuth
@@ -88,7 +72,6 @@ client)
 esac
 
 if [[ $MODE != ca ]]; then
-  test ! -e "$KEY"
   REQ+=(
     -CA "$CA_PEM"
     -addext "basicConstraints=critical,CA:FALSE"
@@ -98,12 +81,6 @@ if [[ $MODE != ca ]]; then
   if [[ ,$USAGE, == *,serverAuth,* ]]; then
     REQ+=(-addext "subjectAltName=DNS:$NAME,DNS:*.$NAME")
   fi
-  "${REQ[@]}"
-  if [[ -n $TRUST_ANCHOR ]]; then
-    openssl x509 -in "$CA_PEM" -out "$TRUST_ANCHOR"
-  fi
 fi
 
-if [[ -n $PEM ]]; then
-  cat -- "$CERT" "$KEY" > "$PEM"
-fi
+exec -- "${REQ[@]}"

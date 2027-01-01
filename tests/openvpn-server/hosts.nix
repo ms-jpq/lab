@@ -94,7 +94,7 @@ in
         openvpn
         python3
         (linkFarm "vpn-tools" {
-          "bin/local-cert.sh" = certs + "/bin/local-cert.sh";
+          "bin/x509.sh" = certs + "/bin/x509.sh";
           "bin/envsubst2.sh" = ../../packages/unix/bin/envsubst2.sh;
           "bin/sponge2.sh" = ../../packages/unix/bin/sponge2.sh;
           "lib/libexec/openvpn-client" = ../../packages/openvpn-client/lib/libexec/openvpn-client;
@@ -140,14 +140,15 @@ in
         "resolvectl domain lan0 '~lan0.machine.home.arpa' '~home.arpa' '~cluster.home.arpa' '~lab.test' '~.'",
         "resolvectl domain wan0 '~wan0.machine.home.arpa'",
         "mkdir -p /run/local/ip /etc/local/mtls",
-        "local-cert.sh --mode ca --name lab --out-cert /etc/local/mtls/ca.crt --out-key /run/ca.key --out-pem /run/ca.pem",
+        "umask 077 && KEY=$(x509.sh --mode ca --name lab --out-cert /etc/local/mtls/ca.crt) "
+        '&& cat /etc/local/mtls/ca.crt - <<< "$KEY" > /run/ca.pem',
         "printf '%s\\n' IPV4_NETWORK=10.42.0.0 IPV4_NETMASK=255.255.255.0 IPV4_ADDR=10.42.0.1 "
         f"IPV6_NET={udp6} IPV48_NET=fd42::/48 IPV6_ADDR=fd42::1 > /run/local/ip/o-udp0.env",
     )
     for peer, fqdn in [("machine", "${server}"), ("spot", "spot.lan0.router.home.arpa")]:
         machine.succeed(
-            f"local-cert.sh --mode peer --name {fqdn} --in-ca-pem /run/ca.pem "
-            f"--out-cert /run/{peer}.crt --out-key /run/{peer}.key --out-pem /run/{peer}.pem"
+            f"umask 077 && KEY=$(x509.sh --mode peer --name {fqdn} --in-ca-cert /etc/local/mtls/ca.crt --out-cert /run/{peer}.crt < /run/ca.pem) "
+            f'&& cat /run/{peer}.crt - <<< "$KEY" > /run/{peer}.pem'
         )
     machine.succeed(
         "systemd-creds encrypt --with-key=host --name=mtls.pem /run/machine.pem /run/mtls.cred",
