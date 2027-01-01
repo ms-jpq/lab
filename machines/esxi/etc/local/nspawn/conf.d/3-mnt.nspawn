@@ -1,3 +1,3 @@
 [Files]
-# Bind = /home/mnt/downloads:/home/mnt/downloads:idmap
-Bind = /home/mnt/shared:/home/mnt/shared:idmap
+# Bind = /mnt/downloads:/mnt/downloads:idmap
+Bind = /mnt/shared:/mnt/shared:idmap
