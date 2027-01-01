@@ -54,6 +54,7 @@ in
       {
         inherit pkgs src;
         nativeBuildInputs = with pkgs; [
+          gnupg
           sequoia-chameleon-gnupg
           openssl
           util-linux

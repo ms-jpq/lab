@@ -41,7 +41,10 @@ in
     utils.runCommandPost "openvpn"
       {
         inherit pkgs src;
-        nativeBuildInputs = [ pkgs.sequoia-chameleon-gnupg ];
+        nativeBuildInputs = [
+          pkgs.gnupg
+          pkgs.sequoia-chameleon-gnupg
+        ];
       }
       ''
         ${vars.shell.gpgDecrypt} < ${vars.encrypted}/${key}.asc | ${vars.shell.ageEncrypt key}

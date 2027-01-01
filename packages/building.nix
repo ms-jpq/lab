@@ -71,7 +71,10 @@ in
   build =
     pkgs.runCommand "machine-${machine}"
       {
-        nativeBuildInputs = [ tools ];
+        nativeBuildInputs = [
+          tools
+          pkgs.gnupg
+        ];
       }
       ''
         set -Eeuo pipefail

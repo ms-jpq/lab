@@ -14,7 +14,10 @@ in
     utils.runCommandPost "openvpn-client"
       {
         inherit pkgs src;
-        nativeBuildInputs = [ pkgs.sequoia-chameleon-gnupg ];
+        nativeBuildInputs = [
+          pkgs.gnupg
+          pkgs.sequoia-chameleon-gnupg
+        ];
       }
       ''
         DIR="$out/etc/local/credentials"
