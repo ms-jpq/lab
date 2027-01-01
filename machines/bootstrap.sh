@@ -12,12 +12,7 @@ EXTRA="$DIR/extra"
 KEYS="$EXTRA/root/.ssh/authorized_keys"
 HARDWARE="$DIR/hardware-configuration.nix"
 
-read -r -d '' -- JQ <<- 'JQ' || true
-select(has($name)) | .[$name]
-| (.user // "root") + "@" + (.host // $name)
-JQ
-
-TARGET="$(jq -er --arg name "$MACHINE" "$JQ" < ./inventory.json)"
+TARGET="root@$MACHINE"
 
 if ! read -r -p "Enter ✅ to erase the configured disk on $TARGET: " -- CONFIRM || [[ $CONFIRM != ✅ ]]; then
   exit 130

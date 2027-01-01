@@ -48,7 +48,6 @@ while (($#)); do
 done
 
 SH="./var/nix/share/sh"
-INVENTORY='./inventory.json'
 BUILDS='./var/result'
 DIFFS='./var/diff-result'
 
@@ -111,7 +110,6 @@ else
 
   EXEC=(
     ./libexec/inventory.sh
-    --inventory "$INVENTORY"
     --machine "$MACHINE"
     --action
   )

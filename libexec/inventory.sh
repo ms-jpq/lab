@@ -5,8 +5,8 @@ shopt -s inherit_errexit
 
 cd -- "${0%/*}/.."
 
-OPTS='a:,i:,m:'
-LONG_OPTS='action:,inventory:,machine:'
+OPTS='a:,m:'
+LONG_OPTS='action:,machine:'
 GO="$(getopt --options="$OPTS" --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
 eval -- set -- "$GO"
 
@@ -20,10 +20,6 @@ while (($#)); do
     ACTION="$2"
     shift -- 2
     ;;
-  -i | --inventory)
-    INVENTORY="$2"
-    shift -- 2
-    ;;
   -m | --machine)
     MACHINE="$2"
     shift -- 2
@@ -34,8 +30,6 @@ while (($#)); do
   esac
 done
 
-JQE=(jq --exit-status)
-JQER=("${JQE[@]}" --raw-output)
 BSH=(bash --norc --noprofile -Eeuo pipefail -O inherit_errexit -O dotglob -O nullglob -O extglob -O failglob -O globstar)
 CONN=(
   ssh
@@ -58,64 +52,23 @@ RSY=(
   --delete
 )
 
-conn() {
+if [[ -z ${LOCAL:-} ]]; then
   mkdir -p -- var/tmp
-
-  # shellcheck disable=SC2016
-  JSON="$("${JQER[@]}" --arg key "$MACHINE" '.[$key] // {}' "$INVENTORY")"
-  # shellcheck disable=SC2016
-  HOST="$("${JQER[@]}" --arg host "$MACHINE" '.host // $host' <<< "$JSON")"
-  USER="$("${JQER[@]}" '.user // "root"' <<< "$JSON")"
-  OPTS="$(jq --raw-output '(.options // [])[]' <<< "$JSON")"
-  readarray -t -- OPTIONS <<< "$OPTS"
-  OOS=()
-  for O in "${OPTIONS[@]}"; do
-    if [[ -n $O ]]; then
-      OOS+=("$O")
-    fi
-  done
-
-  CONN+=("${OOS[@]}" -l "$USER")
-  SSH=("${CONN[@]}" -- "$HOST")
+  CONN+=(-l root)
+  SSH=("${CONN[@]}" -- "$MACHINE")
   RSY+=(--rsh "${CONN[*]@Q}" --)
-}
+fi
 
 shell() {
   if [[ -n ${LOCAL:-} ]]; then
     "$@"
   else
-    conn
     # shellcheck disable=SC2029
     "${SSH[@]}" "${*@Q}"
   fi
 }
 
 case "$ACTION" in
-gen)
-  if [[ -f $INVENTORY ]]; then
-    ACC="$(< "$INVENTORY")"
-  else
-    ACC='{}'
-  fi
-
-  read -r -d '' -- JSON << JSON || true
-{
-  "host": null,
-  "user": "root",
-  "options": []
-}
-JSON
-
-  # shellcheck disable=SC2016
-  for m in machines/*/; do
-    m="${m#*/}"
-    m="${m%/}"
-    LEAF="$("${JQE[@]}" --arg val "$m" '.host = $val' <<< "$JSON")"
-    ACC="$("${JQE[@]}" --arg key "$m" --argjson val "$LEAF" '.[$key] = .[$key] // $val' <<< "$ACC")"
-  done
-  printf -- '%s\n' "$ACC" > "$INVENTORY"
-  "${JQE[@]}" <<< "$ACC"
-  ;;
 env)
   SCRIPT="$1"
   shell "${BSH[@]}" < "$SCRIPT"
@@ -129,8 +82,7 @@ sync)
     fi
     "${RSY[@]}" "$SRC" "$DST"
   else
-    conn
-    "${RSY[@]}" "$SRC" "$HOST:$DST"
+    "${RSY[@]}" "$SRC" "$MACHINE:$DST"
   fi
   ;;
 exec)
@@ -148,7 +100,6 @@ deploy)
       "$@"
     )
   else
-    conn
     LOCK="$PWD/var/machines/$MACHINE/flake.lock"
     PIN="$(
       "${SSH[@]}" "${BSH[@]}" << 'BASH'
@@ -161,8 +112,8 @@ BASH
 
     CMD=(
       ./var/nix/bin/deploy
-      --hostname "$HOST"
-      --ssh-user "$USER"
+      --hostname "$MACHINE"
+      --ssh-user root
       --ssh-opts "-o ControlPath=none ${CONN[*]:1}"
       "path:$SRC#$MACHINE.system"
       "$@" --
