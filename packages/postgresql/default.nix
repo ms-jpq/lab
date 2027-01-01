@@ -2,7 +2,7 @@
 {
   imports = [
     ../btrfs
-    ../local-certs
+    ../x509
     ../pgbouncer
   ];
 

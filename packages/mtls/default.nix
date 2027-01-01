@@ -6,10 +6,10 @@
 }:
 let
   utils = import ../utils.nix;
-  localCert = pkgs.writeShellScript "x509.sh" (builtins.readFile ../local-certs/bin/x509.sh);
+  x509 = pkgs.writeShellScript "x509.sh" (builtins.readFile ../x509/bin/x509.sh);
 in
 {
-  imports = [ ../local-certs ];
+  imports = [ ../x509 ];
 
   tracks = [
     {
@@ -37,7 +37,7 @@ in
       ''
         SECRETS="$HOME/.local/secrets"
         sudo -- cat -- "$SECRETS/intermediate.crt" | openssl x509 -out "$WORK/intermediate.crt"
-        ISSUE=(${localCert} --mode intermediate --name dog --in-ca-cert "$WORK/intermediate.crt" --out-cert "$WORK/tmp.crt")
+        ISSUE=(${x509} --mode intermediate --name dog --in-ca-cert "$WORK/intermediate.crt" --out-cert "$WORK/tmp.crt")
         sudo -- cat -- "$SECRETS/intermediate.key.asc" | sq --batch --quiet decrypt | "''${ISSUE[@]}"
         openssl x509 -in /dev/stdin -addtrust serverAuth -addtrust clientAuth -out "$WORK/mtls.intermediate.crt" < "$WORK/tmp.crt"
       ''
@@ -72,7 +72,7 @@ in
         cp -f -- "$CA" "$out/etc/local/mtls/intermediate.crt"
 
         ISSUE=(
-          ${localCert}
+          ${x509}
           --mode "$MODE"
           --name "$FQDN"
           --in-ca-cert "$CA"

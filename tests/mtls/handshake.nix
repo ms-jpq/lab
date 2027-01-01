@@ -39,7 +39,7 @@ in
       systemPackages = [
         pkgs.mcp-grafana
         pkgs.openssl
-        (pkgs.writeShellScriptBin "x509.sh" (builtins.readFile ../../packages/local-certs/bin/x509.sh))
+        (pkgs.writeShellScriptBin "x509.sh" (builtins.readFile ../../packages/x509/bin/x509.sh))
       ];
       etc = {
         "local/nginx/include/mtls-client.nginx".source = mtls + "/mtls-client.nginx";

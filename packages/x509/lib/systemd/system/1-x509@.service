@@ -1,5 +1,5 @@
 [Unit]
-Description         = Local certs for %H @ %C/local/local-certs/%I
+Description         = X.509 credentials for %H @ %C/local/local-certs/%I
 
 ConditionPathExists = !%C/local/local-certs/%I/local.pem.cred
 
@@ -15,4 +15,4 @@ WorkingDirectory    = %C/local/local-certs/%I
 
 ExecSearchPath      = /run/current-system/sw/bin
 ExecStartPre        = +systemd-creds setup
-ExecStart           = %t/current-system/sw/lib/libexec/local-certs/encrypt.sh %H
+ExecStart           = %t/current-system/sw/lib/libexec/x509/encrypt.sh %H

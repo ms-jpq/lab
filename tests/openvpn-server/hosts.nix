@@ -1,7 +1,7 @@
 { pkgs, package, ... }:
 let
   vpn = ../../packages/openvpn-server;
-  certs = ../../packages/local-certs;
+  certs = ../../packages/x509;
   units = vpn + "/lib/systemd/system";
   client = ../../packages/openvpn-client/lib/systemd/system;
   generator = ../../packages/openvpn-client/lib/systemd/system-generators/openvpn-client.sh;
@@ -66,9 +66,7 @@ in
           wantedBy = [ "timers.target" ];
         };
         "0-ovpn-tls-cryptv2.service".text = builtins.readFile (units + "/0-ovpn-tls-cryptv2.service");
-        "1-local-cert@.service".text = builtins.readFile (
-          certs + "/lib/systemd/system/1-local-cert@.service"
-        );
+        "1-x509@.service".text = builtins.readFile (certs + "/lib/systemd/system/1-x509@.service");
         "1-ovpn@.service".text =
           builtins.replaceStrings
             [ "mtls.pem:%t/local/credentials.sock" "tls-crypt-v1-server.key:%t/local/credentials.sock" ]
@@ -99,7 +97,7 @@ in
           "bin/sponge2.sh" = ../../packages/unix/bin/sponge2.sh;
           "lib/libexec/openvpn-client" = ../../packages/openvpn-client/lib/libexec/openvpn-client;
           "lib/libexec/openvpn-server" = vpn + "/lib/libexec/openvpn-server";
-          "lib/libexec/local-certs" = certs + "/lib/libexec/local-certs";
+          "lib/libexec/x509" = certs + "/lib/libexec/x509";
         })
       ];
       etc = {
@@ -159,7 +157,7 @@ in
         f"test $(stat -c %U {hostsdir}) = openvpn",
         "systemctl is-active 1-ovpn-reload.path",
         "cat /etc/local/mtls/intermediate.crt /var/cache/local/local-certs/ovpn/local.crt | cmp - /run/local/openvpn-server/udp/ca.bundle.crt",
-        "test ! -e /run/local/local-certs/ovpn",
+        "test ! -e /run/local/x509/ovpn",
         "test -s /var/cache/local/local-certs/ovpn/local.pem.cred",
         "test ! -e /var/cache/local/local-certs/ovpn/local.key",
         "test ! -e /var/cache/local/local-certs/ovpn/local.pem",
