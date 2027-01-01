@@ -26,7 +26,7 @@ trap 'rm -rf -- "$WORK"' EXIT
 CLIENT_TLS_CRYPT="$WORK/tls-crypt.key"
 
 CLIENT="$(uuid -v 4)"
-CA="$CREDENTIALS_DIRECTORY/ssl.pem"
+CA="$CREDENTIALS_DIRECTORY/local.pem"
 ISSUE=(x509.sh --mode client --name "$CLIENT" --in-ca-cert "$CA" --out-cert "$WORK/client.crt")
 CLIENT_KEY="$("${ISSUE[@]}" < "$CA")"
 openvpn --tls-crypt-v2 "$SERVER_TLS_CRYPT" --genkey tls-crypt-v2-client "$CLIENT_TLS_CRYPT"

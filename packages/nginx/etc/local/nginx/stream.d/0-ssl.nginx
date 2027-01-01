@@ -1,5 +1,5 @@
 # ssl_conf_command SignatureAlgorithms "...";
 ssl_protocols       TLSv1.3;
 ssl_ecdh_curve      X25519MLKEM768;
-ssl_certificate     /run/credentials/nginx.service/ssl.pem;
-ssl_certificate_key /run/credentials/nginx.service/ssl.pem;
+ssl_certificate     /run/credentials/nginx.service/local.pem;
+ssl_certificate_key /run/credentials/nginx.service/local.pem;

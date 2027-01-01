@@ -158,15 +158,15 @@ in
         "test $(stat -c %U /run/local/openvpn-server/routes/routes.conf) = systemd-network",
         f"test $(stat -c %U {hostsdir}) = openvpn",
         "systemctl is-active 1-ovpn-reload.path",
-        "cat /etc/local/mtls/intermediate.crt /var/cache/local/local-certs/ovpn/ssl.crt | cmp - /run/local/openvpn-server/udp/ca.bundle.crt",
+        "cat /etc/local/mtls/intermediate.crt /var/cache/local/local-certs/ovpn/local.crt | cmp - /run/local/openvpn-server/udp/ca.bundle.crt",
         "test ! -e /run/local/local-certs/ovpn",
-        "test -s /var/cache/local/local-certs/ovpn/ssl.pem.cred",
-        "test ! -e /var/cache/local/local-certs/ovpn/ssl.key",
-        "test ! -e /var/cache/local/local-certs/ovpn/ssl.pem",
-        "cp /var/cache/local/local-certs/ovpn/ssl.pem.cred /run/original.cred",
+        "test -s /var/cache/local/local-certs/ovpn/local.pem.cred",
+        "test ! -e /var/cache/local/local-certs/ovpn/local.key",
+        "test ! -e /var/cache/local/local-certs/ovpn/local.pem",
+        "cp /var/cache/local/local-certs/ovpn/local.pem.cred /run/original.cred",
         "systemctl restart 1-ovpn@udp.service",
         f"test -f {hostsdir}/.watch",
-        "cmp /run/original.cred /var/cache/local/local-certs/ovpn/ssl.pem.cred",
+        "cmp /run/original.cred /var/cache/local/local-certs/ovpn/local.pem.cred",
     )
     with subtest("guest profiles verify the internal name when dialing a public endpoint"):
         machine.succeed(
@@ -175,7 +175,7 @@ in
             "systemd-run --wait --unit=guest --setenv=PATH=/run/current-system/sw/bin "
             "--property=LoadCredential=openvpn-server.name:/run/openvpn-server.name "
             "--property=LoadCredentialEncrypted=tls-crypt-v2-server.key:/var/cache/local/openvpn/tls-crypt-v2-server.key.cred "
-            "--property=LoadCredentialEncrypted=ssl.pem:/var/cache/local/local-certs/ovpn/ssl.pem.cred "
+            "--property=LoadCredentialEncrypted=local.pem:/var/cache/local/local-certs/ovpn/local.pem.cred "
             "bash -c '${vpn}/etc/local/cgi/bin/ovpn.client.sh 3<>/run/guest.ovpn'",
             "grep -Fx 'verify-x509-name ${server} name' /run/guest.ovpn",
             "grep -Fx 'remote vpn.example.org 1194 udp' /run/guest.ovpn",

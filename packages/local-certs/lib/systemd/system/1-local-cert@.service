@@ -1,7 +1,7 @@
 [Unit]
 Description         = Local certs for %H @ %C/local/local-certs/%I
 
-ConditionPathExists = !%C/local/local-certs/%I/ssl.pem.cred
+ConditionPathExists = !%C/local/local-certs/%I/local.pem.cred
 
 [Service]
 Type                = oneshot
