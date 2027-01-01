@@ -144,7 +144,8 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
     map(select(.kind == "Secret")) as $shards |
     map(select(.kind == "HelmRelease")) as $releases |
     ($releases | length == 1) and
-    ($releases[0] | .metadata.namespace == "flux-system" and .spec.releaseName == "root" and .spec.targetNamespace == "default") and
+    ($releases[0] | .metadata.namespace == "flux-system" and .spec.releaseName == "root" and
+      (.spec.targetNamespace // .metadata.namespace) == "flux-system") and
     ($releases[0].spec.chart.spec | .sourceRef == {kind:"Bucket",name:"mein"} and .chart == "./mein/helm-wrapper.tgz") and
     ($releases[0].spec.valuesFrom | map(.name)) == ($shards | map(.metadata.name)) and
     ($shards | length == 3 and all(.data["secrets.yaml"] | startswith("ENC[")))
