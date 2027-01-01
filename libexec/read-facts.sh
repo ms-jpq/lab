@@ -7,7 +7,7 @@ BASE="$1"
 
 read -r -d '' -- JQ << 'JQ' || true
 to_entries[]
-| select(.key | startswith("ENV_"))
+| select(.key | test("^(ENV|SEC)_"))
 | "\(.key)=\(.value | if type == "array" then join(",") else . end)"
 JQ
 
