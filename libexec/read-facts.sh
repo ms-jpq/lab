@@ -5,12 +5,18 @@ shopt -s inherit_errexit
 
 BASE="$1"
 
-if [[ -s $BASE.json ]]; then
-  jq --raw-output 'to_entries[] | "\(.key)=\(.value | if type == "array" then join(",") else . end)"' < "$BASE.json"
-fi
-if [[ -s $BASE.local.env ]]; then
-  awk '/^ENV_/' < "$BASE.local.env"
-fi
+read -r -d '' -- JQ << 'JQ' || true
+to_entries[]
+| select(.key | startswith("ENV_"))
+| "\(.key)=\(.value | if type == "array" then join(",") else . end)"
+JQ
+
+for FILE in "$BASE.json" "$BASE.local.json"; do
+  if [[ -s $FILE ]]; then
+    jq --raw-output "$JQ" < "$FILE"
+  fi
+done
+
 if [[ -s $BASE.env ]]; then
   awk '/^SEC_/' < "$BASE.env"
 fi
