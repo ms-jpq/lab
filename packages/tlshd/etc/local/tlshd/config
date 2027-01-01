@@ -1,9 +1,9 @@
 [authenticate.client]
-x509.truststore = /etc/local/mtls/ca.crt
+x509.truststore = /etc/local/mtls/intermediate.crt
 x509.certificate = /run/credentials/tlshd.service/mtls.pem
 x509.private_key = /run/credentials/tlshd.service/mtls.pem
 
 [authenticate.server]
-x509.truststore = /etc/local/mtls/ca.crt
+x509.truststore = /etc/local/mtls/intermediate.crt
 x509.certificate = /run/credentials/tlshd.service/mtls.pem
 x509.private_key = /run/credentials/tlshd.service/mtls.pem

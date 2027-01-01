@@ -19,7 +19,7 @@
       patterns = [
         "etc/local/openvpn/common[.]ovpn"
         "etc/local/openvpn/server[.]ovpn"
-        "etc/local/mtls/ca[.]crt"
+        "etc/local/mtls/intermediate[.]crt"
         "etc/local/credentials/mtls[.]pem[.]age[.]hash"
         "etc/local/credentials/tls-crypt-v1-server[.]key[.]age[.]hash"
         "lib/libexec/openvpn-server/session-state[.]sh"

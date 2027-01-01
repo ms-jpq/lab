@@ -23,7 +23,7 @@ UMask                   = 0077
 RuntimeDirectory        = local/openvpn-server/%I
 ReadWritePaths          = %t/local/openvpn-server/dnsmasq.d
 
-LoadCredential          = ca.crt:%E/local/mtls/ca.crt
+LoadCredential          = ca.crt:%E/local/mtls/intermediate.crt
 LoadCredential          = ssl.crt:%C/local/local-certs/ovpn/ssl.crt
 LoadCredentialEncrypted = mtls.pem:%t/local/credentials.sock
 LoadCredentialEncrypted = tls-crypt-v1-server.key:%t/local/credentials.sock

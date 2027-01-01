@@ -29,7 +29,7 @@ CLIENT="$(uuid -v 4)"
 CLIENT_KEY="$(x509.sh --mode client --name "$CLIENT" --in-ca-pem "$CREDENTIALS_DIRECTORY/ssl.pem" --out-cert "$WORK/client.crt")"
 openvpn --tls-crypt-v2 "$SERVER_TLS_CRYPT" --genkey tls-crypt-v2-client "$CLIENT_TLS_CRYPT"
 
-SERVER_CA="$(< /etc/local/mtls/ca.crt)"
+SERVER_CA="$(< /etc/local/mtls/intermediate.crt)"
 CLIENT_CRT="$(< "$WORK/client.crt")"
 CLIENT_TLS_CRYPT="$(< "$CLIENT_TLS_CRYPT")"
 

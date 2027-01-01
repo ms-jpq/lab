@@ -6,7 +6,7 @@
     {
       patterns = [
         "etc/local/tlshd/.*"
-        "etc/local/mtls/ca[.]crt"
+        "etc/local/mtls/intermediate[.]crt"
         "etc/local/credentials/mtls[.]pem[.]age[.]hash"
       ];
     }

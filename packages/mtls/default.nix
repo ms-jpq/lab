@@ -68,7 +68,7 @@ in
 
         mkdir -p -- "$out/etc/local/mtls"
         CA=${vars.encrypted}/mtls.intermediate.crt
-        openssl x509 -in "$CA" -addtrust serverAuth -addtrust clientAuth -out "$out/etc/local/mtls/ca.crt"
+        openssl x509 -in "$CA" -addtrust serverAuth -addtrust clientAuth -out "$out/etc/local/mtls/intermediate.crt"
 
         ISSUE=(
           ${localCert}
@@ -78,6 +78,5 @@ in
           --out-cert ./peer.crt
         )
         KEY="$(${vars.shell.gpgDecrypt} < ${vars.encrypted}/mtls.intermediate.key.asc | "''${ISSUE[@]}")"
-        printf -- '%s\n' "$(< './peer.crt')" "$KEY" | ${vars.shell.ageEncrypt "mtls.pem"}
-      '';
+        printf -- '%s\n' "$(< './peer.crt')" "$KEY" | ${vars.shell.ageEncrypt "mtls.pem"} '';
 }

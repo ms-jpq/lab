@@ -50,7 +50,7 @@ in
         "etc/local/openvpn/common[.]ovpn"
         "etc/local/openvpn/common-client[.]ovpn"
         "etc/local/openvpn/mtls-client[.]ovpn"
-        "etc/local/mtls/ca[.]crt"
+        "etc/local/mtls/intermediate[.]crt"
         "etc/local/credentials/mtls[.]pem[.]age[.]hash"
         "etc/local/credentials/tls-crypt-v1-server[.]key[.]age[.]hash"
       ];
