@@ -146,7 +146,7 @@ in
         )
 
     for ca in ["lab", "foreign"]:
-        issue(ca, "ca", ca)
+        issue(ca, "intermediate", ca)
     issue("peer", "peer", "${fqdn}", "lab")
     issue("client", "client", "client.home.arpa", "lab")
     issue("other", "client", "other.home.arpa", "foreign")

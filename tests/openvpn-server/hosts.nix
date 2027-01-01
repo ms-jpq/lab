@@ -138,7 +138,7 @@ in
         "resolvectl domain lan0 '~lan0.machine.home.arpa' '~home.arpa' '~cluster.home.arpa' '~lab.test' '~.'",
         "resolvectl domain wan0 '~wan0.machine.home.arpa'",
         "mkdir -p /run/local/ip /etc/local/mtls",
-        "umask 077 && KEY=$(x509.sh --mode ca --name lab --out-cert /etc/local/mtls/intermediate.crt) "
+        "umask 077 && KEY=$(x509.sh --mode intermediate --name dog --out-cert /etc/local/mtls/intermediate.crt) "
         '&& cat /etc/local/mtls/intermediate.crt - <<< "$KEY" > /run/ca.pem',
         "printf '%s\\n' IPV4_NETWORK=10.42.0.0 IPV4_NETMASK=255.255.255.0 IPV4_ADDR=10.42.0.1 "
         f"IPV6_NET={udp6} IPV48_NET=fd42::/48 IPV6_ADDR=fd42::1 > /run/local/ip/o-udp0.env",

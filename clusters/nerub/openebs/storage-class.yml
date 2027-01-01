@@ -8,7 +8,7 @@ metadata:
     storageclass.kubernetes.io/is-default-class: "true"
 provisioner: zfs.csi.openebs.io
 parameters:
-  poolname: blue/k8s
+  poolname: blue/openebs
   fstype: zfs
 allowVolumeExpansion: true
 volumeBindingMode: WaitForFirstConsumer

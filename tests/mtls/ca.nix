@@ -14,7 +14,7 @@ pkgs.runCommand "test-mtls-ca"
       (pkgs.writeShellScriptBin "sudo" ''
         set -Eeuo pipefail
         shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
-        exec -- "$@"
+        exec "$@"
       '')
     ];
   }
@@ -35,7 +35,7 @@ pkgs.runCommand "test-mtls-ca"
     [[ $KEY -ef .encrypted/mtls.intermediate.key.asc ]]
     grep -qx -- '-----BEGIN PGP MESSAGE-----' "$KEY"
     openssl verify -CAfile "$SECRETS/intermediate.crt" "$CA"
-    openssl x509 -in "$CA" -noout -ext basicConstraints | grep -F -- 'CA:TRUE, pathlen:0'
+    openssl x509 -in "$CA" -noout -ext basicConstraints | grep -Fx -- '    CA:TRUE'
     openssl x509 -in "$CA" -noout -pubkey > ./cert.pub
     gpg --batch --decrypt "$KEY" | openssl pkey -pubout > ./key.pub
     cmp -- ./cert.pub ./key.pub
