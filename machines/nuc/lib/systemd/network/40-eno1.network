@@ -1,0 +1,9 @@
+[Match]
+Name         = eno1
+
+[Network]
+DHCP         = yes
+IPv6AcceptRA = yes
+MulticastDNS = yes
+Address      = 10.255.2.69/24
+Address      = fd24:d84c:c786:2::69/128
