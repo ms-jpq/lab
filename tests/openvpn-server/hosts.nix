@@ -19,7 +19,7 @@ let
     ifconfig-noexec
     route-noexec
     explicit-exit-notify
-    ca /etc/local/mtls/ca.crt
+    ca /etc/local/mtls/intermediate.crt
     cert /run/spot.pem
     key /run/spot.pem
     remote-cert-tls server
@@ -140,14 +140,14 @@ in
         "resolvectl domain lan0 '~lan0.machine.home.arpa' '~home.arpa' '~cluster.home.arpa' '~lab.test' '~.'",
         "resolvectl domain wan0 '~wan0.machine.home.arpa'",
         "mkdir -p /run/local/ip /etc/local/mtls",
-        "umask 077 && KEY=$(x509.sh --mode ca --name lab --out-cert /etc/local/mtls/ca.crt) "
-        '&& cat /etc/local/mtls/ca.crt - <<< "$KEY" > /run/ca.pem',
+        "umask 077 && KEY=$(x509.sh --mode ca --name lab --out-cert /etc/local/mtls/intermediate.crt) "
+        '&& cat /etc/local/mtls/intermediate.crt - <<< "$KEY" > /run/ca.pem',
         "printf '%s\\n' IPV4_NETWORK=10.42.0.0 IPV4_NETMASK=255.255.255.0 IPV4_ADDR=10.42.0.1 "
         f"IPV6_NET={udp6} IPV48_NET=fd42::/48 IPV6_ADDR=fd42::1 > /run/local/ip/o-udp0.env",
     )
     for peer, fqdn in [("machine", "${server}"), ("spot", "spot.lan0.router.home.arpa")]:
         machine.succeed(
-            f"umask 077 && KEY=$(x509.sh --mode peer --name {fqdn} --in-ca-cert /etc/local/mtls/ca.crt --out-cert /run/{peer}.crt < /run/ca.pem) "
+            f"umask 077 && KEY=$(x509.sh --mode peer --name {fqdn} --in-ca-cert /etc/local/mtls/intermediate.crt --out-cert /run/{peer}.crt < /run/ca.pem) "
             f'&& cat /run/{peer}.crt - <<< "$KEY" > /run/{peer}.pem'
         )
     machine.succeed(
@@ -158,7 +158,7 @@ in
         "test $(stat -c %U /run/local/openvpn-server/routes/routes.conf) = systemd-network",
         f"test $(stat -c %U {hostsdir}) = openvpn",
         "systemctl is-active 1-ovpn-reload.path",
-        "cat /etc/local/mtls/ca.crt /var/cache/local/local-certs/ovpn/ssl.crt | cmp - /run/local/openvpn-server/udp/ca.bundle.crt",
+        "cat /etc/local/mtls/intermediate.crt /var/cache/local/local-certs/ovpn/ssl.crt | cmp - /run/local/openvpn-server/udp/ca.bundle.crt",
         "test ! -e /run/local/local-certs/ovpn",
         "test -s /var/cache/local/local-certs/ovpn/ssl.pem.cred",
         "test ! -e /var/cache/local/local-certs/ovpn/ssl.key",
@@ -187,7 +187,7 @@ in
         "--property=LoadCredentialEncrypted=tls-crypt-v2-server.key:/var/cache/local/openvpn/tls-crypt-v2-server.key.cred "
         "openvpn --tls-crypt-v2 /run/credentials/spot-key.service/tls-crypt-v2-server.key --genkey tls-crypt-v2-client /run/spot.tcv2",
         "chown openvpn /run/spot.pem /run/spot.tcv2",
-        "chmod 0644 /etc/local/mtls/ca.crt /run/spot.crt",
+        "chmod 0644 /etc/local/mtls/intermediate.crt /run/spot.crt",
         "systemd-creds encrypt --with-key=host --name=spot.ovpn ${profile} /run/spot.cred",
         "systemctl start 1-ovpn-client@spot",
         r"systemctl is-active '1-tun@o\x2dspot'",

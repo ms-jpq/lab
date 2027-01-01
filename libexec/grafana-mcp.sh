@@ -11,7 +11,7 @@ trap 'rm -fr -- "$WORK"' EXIT
 
 HOST="$(jq -e --raw-output '.ENV_INTERNAL_FQDN' < .facts/machines/nuc/.json)"
 
-CA=.facts/mtls.ca.crt
+CA=.facts/mtls.intermediate.crt
 REQ=(
   ./var/nix/bin/openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc
   -subj /CN=codex-grafana -days 1
@@ -20,7 +20,7 @@ REQ=(
   -CA "$CA" -CAkey /dev/stdin
   -keyout "$WORK/client.crt.key" -out "$WORK/client.crt"
 )
-sq --batch --quiet decrypt -- .facts/mtls.ca.key.asc | "${REQ[@]}"
+sq --batch --quiet decrypt -- .facts/mtls.intermediate.key.asc | "${REQ[@]}"
 
 SNI="grafana-mcp.$HOST"
 ./var/nix/bin/haproxy -- /dev/stdin <<- EOF

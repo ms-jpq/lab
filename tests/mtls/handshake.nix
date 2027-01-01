@@ -123,7 +123,7 @@ in
           listen 127.0.0.2:8443 ssl proxy_protocol;
           ssl_certificate /run/credentials/nginx.service/remote.pem;
           ssl_certificate_key /run/credentials/nginx.service/remote.pem;
-          ssl_client_certificate /etc/local/mtls/ca.crt;
+          ssl_client_certificate /etc/local/mtls/intermediate.crt;
           ssl_verify_client on;
           return 200 "$ssl_server_name|$ssl_client_s_dn";
         }
@@ -151,10 +151,10 @@ in
     issue("client", "client", "client.home.arpa", "lab")
     issue("other", "client", "other.home.arpa", "foreign")
     issue("remote", "server", "remote.example.org", "lab")
-    machine.succeed("openssl x509 -in /run/lab.pem -out /etc/local/mtls/ca.crt")
+    machine.succeed("openssl x509 -in /run/lab.pem -out /etc/local/mtls/intermediate.crt")
 
     with subtest("peer, server and client certificate purposes"):
-        machine.succeed("cmp /run/lab.crt /etc/local/mtls/ca.crt")
+        machine.succeed("cmp /run/lab.crt /etc/local/mtls/intermediate.crt")
         verify = "openssl verify -CAfile /run/lab.crt -purpose "
         machine.succeed(verify + "sslclient /run/client.crt /run/peer.crt")
         machine.succeed(verify + "sslserver -verify_hostname ${fqdn} /run/peer.crt")
@@ -166,7 +166,7 @@ in
         machine.succeed(verify + "sslserver -verify_hostname console.${fqdn} /run/peer.crt")
         machine.fail(verify + "sslserver -verify_hostname llama.peer.example.net /run/peer.crt")
 
-    machine.succeed("chmod 0644 /etc/local/mtls/ca.crt", "systemctl start nginx.service")
+    machine.succeed("chmod 0644 /etc/local/mtls/intermediate.crt", "systemctl start nginx.service")
     machine.wait_for_open_port(8444)
     direct = (
         "curl -fsS --max-time 5 --haproxy-protocol --cacert /run/lab.crt "
@@ -234,7 +234,7 @@ in
         issue("peer", "peer", "${fqdn}", "foreign")
         machine.succeed(
             "openssl verify -CAfile /run/foreign.crt -verify_hostname ${fqdn} /run/peer.crt",
-            "install -m 0644 /run/foreign.crt /etc/local/mtls/ca.crt",
+            "install -m 0644 /run/foreign.crt /etc/local/mtls/intermediate.crt",
             "systemctl restart nginx.service",
         )
         machine.wait_for_open_port(8443)

@@ -55,7 +55,7 @@ let
           echo SEC_FLUX_K8S_S3_ENDPOINT=192.0.2.1:9000
         } > .encrypted/facts
         CLUSTER="$(sed -n 's/^ENV_K8S_CLUSTER=//p' .encrypted/facts)"
-        openssl req -new -x509 -newkey ML-DSA-65 -noenc -subj /CN=dog -addext "basicConstraints=critical,CA:TRUE,pathlen:0" -out .encrypted/mtls.ca.crt -keyout .encrypted/mtls.ca.key.asc
+        openssl req -new -x509 -newkey ML-DSA-65 -noenc -subj /CN=dog -addext "basicConstraints=critical,CA:TRUE,pathlen:0" -out .encrypted/mtls.intermediate.crt -keyout .encrypted/mtls.intermediate.key.asc
         ovpn-tls-crypt
         flux-sops "$CLUSTER"
         mv .encrypted "$out"

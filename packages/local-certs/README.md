@@ -12,6 +12,6 @@
 
 | Suffix  | Protection                     | Example                        |
 | ------- | ------------------------------ | ------------------------------ |
-| `.asc`  | ASCII-armored OpenPGP message  | `mtls.ca.key.asc`              |
+| `.asc`  | ASCII-armored OpenPGP message  | `mtls.intermediate.key.asc`    |
 | `.age`  | age encryption for one machine | `tls-crypt-v1-server.key.age`  |
 | `.cred` | systemd credential encryption  | `tls-crypt-v2-server.key.cred` |

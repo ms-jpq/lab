@@ -29,10 +29,10 @@ pkgs.runCommand "test-mtls-ca"
       sq --batch --quiet encrypt --for-self --signer-self > "$SECRETS/intermediate.key.asc"
 
     mtls-ca
-    CA=.facts/mtls.ca.crt
-    KEY=.facts/mtls.ca.key.asc
-    [[ $CA -ef .encrypted/mtls.ca.crt ]]
-    [[ $KEY -ef .encrypted/mtls.ca.key.asc ]]
+    CA=.facts/mtls.intermediate.crt
+    KEY=.facts/mtls.intermediate.key.asc
+    [[ $CA -ef .encrypted/mtls.intermediate.crt ]]
+    [[ $KEY -ef .encrypted/mtls.intermediate.key.asc ]]
     grep -qx -- '-----BEGIN PGP MESSAGE-----' "$KEY"
     openssl verify -CAfile "$SECRETS/intermediate.crt" "$CA"
     openssl x509 -in "$CA" -noout -ext basicConstraints | grep -F -- 'CA:TRUE, pathlen:0'

@@ -25,7 +25,7 @@ in
   ];
 
   passthru.init-mtls-ca =
-    (utils.runCommandInitSecret "mtls.ca.key"
+    (utils.runCommandInitSecret "mtls.intermediate.key"
       {
         inherit pkgs vars;
         name = "mtls-ca";
@@ -37,15 +37,15 @@ in
       ''
         SECRETS="$HOME/.local/secrets"
         sudo -- cat -- "$SECRETS/intermediate.crt" | openssl x509 -out "$WORK/intermediate.crt"
-        ISSUE=(${localCert} --mode intermediate --name dog --in-ca-cert "$WORK/intermediate.crt" --out-cert "$WORK/mtls.ca.crt")
+        ISSUE=(${localCert} --mode intermediate --name dog --in-ca-cert "$WORK/intermediate.crt" --out-cert "$WORK/mtls.intermediate.crt")
         sudo -- cat -- "$SECRETS/intermediate.key.asc" | sq --batch --quiet decrypt | "''${ISSUE[@]}"
       ''
     ).overrideAttrs
       (prev: {
         text = prev.text + ''
-          mv -f -- "$WORK/mtls.ca.crt" .facts/
-          ln -f -- .facts/mtls.ca.crt .encrypted/
-      '';
+          mv -f -- "$WORK/mtls.intermediate.crt" .facts/
+          ln -f -- .facts/mtls.intermediate.crt .encrypted/
+        '';
       });
 
   out =
@@ -60,25 +60,24 @@ in
       }
       ''
         FACTS="$(${vars.shell.decryptFacts} | grep -E '^ENV_(INTERNAL_FQDN|MTLS_MODE)=')"
-        FQDN="$(sed -E -n 's/^ENV_INTERNAL_FQDN=//p' <<< "$FACTS")"
-        MODE="$(sed -E -n 's/^ENV_MTLS_MODE=//p' <<< "$FACTS")"
+        FQDN="$(sed -E -n -e 's/^ENV_INTERNAL_FQDN=//p' <<< "$FACTS")"
+        MODE="$(sed -E -n -e 's/^ENV_MTLS_MODE=//p' <<< "$FACTS")"
 
         : "''${FQDN:?}"
         [[ $MODE == @(server|peer) ]]
 
         mkdir -p -- "$out/etc/local/mtls"
-        ${vars.shell.gpgDecrypt} < ${vars.encrypted}/mtls.ca.pem.asc > ./ca.pem
+        CA=${vars.encrypted}/mtls.intermediate.crt
+        openssl x509 -in "$CA" -addtrust serverAuth -addtrust clientAuth -out "$out/etc/local/mtls/ca.crt"
 
         ISSUE=(
           ${localCert}
           --mode "$MODE"
           --name "$FQDN"
-          --in-ca-pem ./ca.pem
-          --out-trust-anchor "$out/etc/local/mtls/ca.crt"
+          --in-ca-cert "$CA"
           --out-cert ./peer.crt
-          --out-key ./peer.key
-          --out-pem /dev/stdout
         )
-        "''${ISSUE[@]}" | ${vars.shell.ageEncrypt "mtls.pem"}
+        KEY="$(${vars.shell.gpgDecrypt} < ${vars.encrypted}/mtls.intermediate.key.asc | "''${ISSUE[@]}")"
+        printf -- '%s\n' "$(< './peer.crt')" "$KEY" | ${vars.shell.ageEncrypt "mtls.pem"}
       '';
 }
