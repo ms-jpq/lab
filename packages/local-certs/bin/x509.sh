@@ -3,10 +3,11 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-LONG_OPTS='mode:,name:,in-ca-pem:,out-cert:'
+LONG_OPTS='mode:,name:,in-ca-cert:,out-cert:'
 GO="$(getopt --options='' --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
 eval -- set -- "$GO"
 
+CA_CERT=''
 while (($#)); do
   case "$1" in
   --)
@@ -19,11 +20,11 @@ while (($#)); do
   --name)
     NAME="$2"
     ;;
+  --in-ca-cert)
+    CA_CERT="$2"
+    ;;
   --out-cert)
     CERT="$2"
-    ;;
-  --in-ca-pem)
-    CA_PEM="$2"
     ;;
   *)
     set -x
@@ -50,7 +51,7 @@ REQ=(
 
 USAGE=''
 case "$MODE" in
-ca)
+intermediate)
   REQ+=(
     -addext "basicConstraints=critical,CA:TRUE"
     -addext "keyUsage=critical,digitalSignature,keyCertSign,cRLSign"
@@ -71,9 +72,12 @@ client)
   ;;
 esac
 
-if [[ $MODE != ca ]]; then
+if [[ $MODE != intermediate ]] || [[ -n $CA_CERT ]]; then
+  REQ+=(-CA "${CA_CERT:?}" -CAkey /dev/stdin)
+fi
+
+if [[ -n $USAGE ]]; then
   REQ+=(
-    -CA "$CA_PEM"
     -addext "basicConstraints=critical,CA:FALSE"
     -addext "keyUsage=critical,digitalSignature"
     -addext "extendedKeyUsage=$USAGE"

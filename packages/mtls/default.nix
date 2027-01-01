@@ -6,9 +6,7 @@
 }:
 let
   utils = import ../utils.nix;
-  localCert = pkgs.writeShellScript "local-cert.sh" (
-    builtins.readFile ../local-certs/bin/local-cert.sh
-  );
+  localCert = pkgs.writeShellScript "x509.sh" (builtins.readFile ../local-certs/bin/x509.sh);
 in
 {
   imports = [ ../local-certs ];
@@ -27,7 +25,7 @@ in
   ];
 
   passthru.init-mtls-ca =
-    utils.runCommandInitSecret "mtls.ca.pem"
+    (utils.runCommandInitSecret "mtls.ca.key"
       {
         inherit pkgs vars;
         name = "mtls-ca";
@@ -37,8 +35,18 @@ in
         ];
       }
       ''
-        ${localCert} --mode ca --name dog --out-cert "$WORK/ca.crt" --out-key "$WORK/ca.key" --out-pem /dev/stdout
+        SECRETS="$HOME/.local/secrets"
+        sudo -- cat -- "$SECRETS/intermediate.crt" | openssl x509 -out "$WORK/intermediate.crt"
+        ISSUE=(${localCert} --mode intermediate --name dog --in-ca-cert "$WORK/intermediate.crt" --out-cert "$WORK/mtls.ca.crt")
+        sudo -- cat -- "$SECRETS/intermediate.key.asc" | sq --batch --quiet decrypt | "''${ISSUE[@]}"
+      ''
+    ).overrideAttrs
+      (prev: {
+        text = prev.text + ''
+          mv -f -- "$WORK/mtls.ca.crt" .facts/
+          ln -f -- .facts/mtls.ca.crt .encrypted/
       '';
+      });
 
   out =
     utils.runCommandPost "mtls"
