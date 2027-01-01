@@ -11,5 +11,7 @@
   "ENV_MTLS_CLIENTS": [],
   "ENV_MTLS_MODE": "server",
   "ENV_OVPN_ROUTE_IFS": ["cni0", "flannel*"],
+  "SEC_K3S_NODE_IPV4": "10.255.2.69",
+  "SEC_K3S_NODE_IPV6": "fd24:d84c:c786:2::69",
   "SEC_OVPN_SERVER_NAME": "ENV_INTERNAL_FQDN"
 }

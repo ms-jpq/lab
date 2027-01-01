@@ -13,8 +13,7 @@ in
     {
       patterns = [
         "etc/local/default/k3s[.]env"
-        "etc/local/k3s/conf[.]yml"
-        "etc/local/k3s/conf[.]yml[.]d/.*"
+        "etc/local/credentials/k3s[.]yml[.]age[.]hash"
         "etc/local/k3s/containerd/.*"
         "etc/local/k3s/manifests/.*"
         "etc/local/k3s/resolv[.]conf"
