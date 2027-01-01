@@ -22,8 +22,8 @@ in
     pathsToLink = [ "/share/flux" ];
   };
 
-  passthru.init-flux-sops =
-    (utils.runCommandInitSecret "k8s/\${1:?}.sops.agekey"
+  passthru.init-flux-sops = (
+    utils.runCommandInitSecret "k8s/\${1:?}.sops.agekey"
       {
         inherit pkgs vars;
         name = "flux-sops";
@@ -32,12 +32,7 @@ in
       ''
         age-keygen
       ''
-    ).overrideAttrs
-      (prev: {
-        text = prev.text + ''
-          ln -f -- "$DST" .facts/k8s/
-        '';
-      });
+  );
 
   out =
     utils.runCommandPost "flux"

@@ -59,20 +59,22 @@ in
         set -Eeuo pipefail
         shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-        DST=".encrypted/${fileName}.asc"
-        if [[ -f $DST ]]; then
+        DST=".facts/${fileName}.asc"
+        LINKED="./.encrypted/${fileName}.asc"
+        if [[ -f $DST ]] && [[ -f $LINKED ]]; then
           exit 0
         fi
 
         mkdir -p -- "''${DST%/*}"
-        WORK="$(mktemp -d)"
+        WORK="$(mktemp -d -- "$DST.XXXXXXXXXX")"
         trap 'rm -fr -- "$WORK"' EXIT
 
         {
           ${command}
-        } | ${vars.shell.gpgEncrypt} > "$WORK/encrypted.asc"
+        } | ${vars.shell.gpgEncrypt} > "$WORK/facts.asc"
 
-        mv --no-clobber -- "$WORK/encrypted.asc" "$DST"
+        mv -f -- "$WORK/facts.asc" "$DST"
+        ln -f -- "$DST" "$LINKED"
       '';
     };
 }

@@ -10,7 +10,7 @@ WORK="$(./var/nix/bin/mktemp -d)"
 trap './var/nix/bin/rm -rf -- "$WORK"' EXIT
 
 ./var/nix/bin/ssh-keygen -q -t ed25519 -N '' -f "$WORK/id"
-./var/nix/bin/sq --batch --quiet decrypt -- .encrypted/mtls.ca.pem.asc | ./var/nix/bin/openssl pkey -out "$WORK/ca.key"
+sudo cat -- "$HOME/.local/secrets/ssh-intermediate.key.asc" | ./var/nix/bin/sq --batch --quiet decrypt > "$WORK/ca.key"
 ./var/nix/bin/ssh-keygen -s "$WORK/ca.key" -I "recovery" -n root -V -1m:+5m -O clear -O permit-pty "$WORK/id.pub"
 ./var/nix/bin/rm -- "$WORK/ca.key"
 

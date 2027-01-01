@@ -11,26 +11,8 @@
     let
       system = builtins.currentSystem;
       inherit (import shellrc { }) channels toolchains;
-      withOpenSSL =
-        package:
-        # TODO: https://github.com/NixOS/nixpkgs/pull/598119
-        package.overrideAttrs (prev: {
-          cargoBuildNoDefaultFeatures = true;
-          doCheck = false;
-          cargoBuildFeatures = [ "crypto-openssl" ];
-          buildInputs = with channels.stable; lib.unique ([ openssl ] ++ lib.remove nettle prev.buildInputs);
-          preBuild = (prev.preBuild or "") + ''
-            export -- CARGO_PROFILE_RELEASE_CODEGEN_UNITS="$NIX_BUILD_CORES"
-            export -- CARGO_PROFILE_RELEASE_DEBUG=0
-            export -- CARGO_PROFILE_RELEASE_LTO=off
-            export -- CARGO_PROFILE_RELEASE_OPT_LEVEL=1
-          '';
-        });
-      stable = channels.stable // {
-        sequoia-chameleon-gnupg = withOpenSSL channels.stable.sequoia-chameleon-gnupg;
-        sequoia-sq = withOpenSSL channels.stable.sequoia-sq;
-      };
-      inherit (stable) lib;
+      inherit (channels.stable) lib;
+      stable = channels.stable // lib.genAttrs' toolchains.sequoia (pkg: lib.nameValuePair pkg.pname pkg);
       building =
         src:
         import ./packages/building.nix {
@@ -53,7 +35,7 @@
           (package ./packages/mtls).passthru.init-mtls-ca
           (package ./packages/openvpn).passthru.init-tls-crypt
         ]
-        ++ (with toolchains; conv ++ crypto ++ m4 ++ unix)
+        ++ (with toolchains; conv ++ crypto ++ m4 ++ sequoia ++ unix)
         ++ (with stable; [
           awscli2
           deploy-rs
@@ -68,8 +50,6 @@
           python3
           rsync
           s5cmd
-          sequoia-chameleon-gnupg
-          sequoia-sq
           sops
         ])
         ++ lib.optional stable.stdenv.hostPlatform.isLinux stable.acl;
