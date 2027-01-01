@@ -3,11 +3,12 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-LONG_OPTS='mode:,name:,in-ca-cert:,out-cert:'
+LONG_OPTS='mode:,name:,days:,in-ca-cert:,out-cert:'
 GO="$(getopt --options='' --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
 eval -- set -- "$GO"
 
 CA_CERT=''
+DAYS=69420
 while (($#)); do
   case "$1" in
   --)
@@ -19,6 +20,9 @@ while (($#)); do
     ;;
   --name)
     NAME="$2"
+    ;;
+  --days)
+    DAYS="$2"
     ;;
   --in-ca-cert)
     CA_CERT="$2"
@@ -42,7 +46,7 @@ REQ=(
   -newkey 'ML-DSA-65'
   -noenc
 
-  -days 69420
+  -days "$DAYS"
   -subj "/CN=$NAME"
 
   -keyout -

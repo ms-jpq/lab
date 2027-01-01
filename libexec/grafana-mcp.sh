@@ -12,15 +12,8 @@ trap 'rm -fr -- "$WORK"' EXIT
 HOST="$(jq -e --raw-output '.ENV_INTERNAL_FQDN' < .facts/machines/nuc/.json)"
 
 CA=.facts/mtls.intermediate.crt
-REQ=(
-  ./var/nix/bin/openssl req -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc
-  -subj /CN=codex-grafana -days 1
-  -addext "basicConstraints=critical,CA:FALSE"
-  -addext extendedKeyUsage=clientAuth
-  -CA "$CA" -CAkey /dev/stdin
-  -keyout "$WORK/client.crt.key" -out "$WORK/client.crt"
-)
-sq --batch --quiet decrypt -- .facts/mtls.intermediate.key.asc | "${REQ[@]}"
+ISSUE=(./packages/x509/bin/x509.sh --mode client --name codex-grafana --days 1 --in-ca-cert "$CA" --out-cert "$WORK/client.crt")
+sq --batch --quiet decrypt -- .facts/mtls.intermediate.key.asc | PATH="$PWD/var/nix/bin:$PATH" "${ISSUE[@]}" > "$WORK/client.crt.key"
 
 SNI="grafana-mcp.$HOST"
 ./var/nix/bin/haproxy -- /dev/stdin <<- EOF
@@ -30,7 +23,7 @@ SNI="grafana-mcp.$HOST"
 	  timeout connect 5s
 	  timeout client 1h
 	  timeout server 1h
-	  http-request deny unless { hdr(host) -i 127.0.0.1:3001 } { path /mcp }
+	  http-request deny unless { hdr(host) -i 127.0.0.1:3001 }
 	  http-request deny if { hdr_cnt(origin) gt 0 }
 	  server nuc $HOST:8443 send-proxy ssl sni str($SNI) verify required verifyhost $SNI ca-file $CA crt $WORK/client.crt
 EOF

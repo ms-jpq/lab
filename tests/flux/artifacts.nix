@@ -48,7 +48,7 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
   set -Eeuo pipefail
   shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-  mkdir -p -- "$out" var .facts/k8s .encrypted/k8s clusters/mein work
+  mkdir -p -- "$out" var .facts/k8s clusters/mein work
   cp -R -- ${src}/. .
   chmod -R u+w k8sinfra k8s libexec packages
   patchShebangs --build k8s libexec packages
@@ -107,7 +107,7 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
 
   ${setupOpenPGP}
   KEY=k8s/mein.sops.agekey.asc
-  gpg --batch --encrypt --default-recipient-self --output ".encrypted/$KEY" ${encrypted}/"$KEY"
+  gpg --batch --encrypt --default-recipient-self --output ".facts/$KEY" ${encrypted}/"$KEY"
   ./k8s/libexec/compile.sh mein "$PWD/work" "$out/mein"
   for STACK in disabled disabled-helm disabled-compose; do
     test ! -e "work/render/$STACK"

@@ -44,7 +44,7 @@ let
         shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
         mkdir -p .encrypted/k8s .facts
-        ssh-keygen -q -t ed25519 -N "" -f ssh-intermediate.key
+        ssh-keygen -q -t mldsa44-ed25519 -N "" -f ssh-intermediate.key
         mv ssh-intermediate.key.pub .facts/
         ssh-ca
         ssh-keygen -q -t ed25519 -N "" -f host

@@ -2,6 +2,7 @@
 let
   inherit (vars) shellrc;
   posix = shellrc + "/layers/posix/home";
+  qemu = posix + "/.local/libexec/qemu";
   ubuntu = shellrc + "/layers/ubuntu/root";
 in
 {
@@ -17,10 +18,10 @@ in
     "etc/xdg/bottom/!bottom.toml" = posix + "/.config/bottom/bottom.toml";
     "etc/xdg/yazi/!yazi.toml" = posix + "/.config/yazi/yazi.toml";
 
-    "lib/libexec/qemu/!cloud-init" = posix + "/.local/opt/qemu/cloud-init";
-    "lib/libexec/qemu/libexec/!cloud-init.sh" = posix + "/.local/opt/qemu/libexec/cloud-init.sh";
-    "lib/libexec/qemu/libexec/!ip64alloc.sh" = posix + "/.local/opt/qemu/libexec/ip64alloc.sh";
-    "lib/libexec/qemu/libexec/!pprint.sh" = posix + "/.local/opt/qemu/libexec/pprint.sh";
+    "lib/libexec/qemu/!cloud-init" = qemu + "/cloud-init";
+    "lib/libexec/qemu/libexec/!cloud-init.sh" = qemu + "/libexec/cloud-init.sh";
+    "lib/libexec/qemu/libexec/!ip64alloc.sh" = qemu + "/libexec/ip64alloc.sh";
+    "lib/libexec/qemu/libexec/!pprint.sh" = qemu + "/libexec/pprint.sh";
 
     "etc/ssh/!sshd_config.d" = ubuntu + "/etc/ssh/sshd_config.d";
     "lib/sysctl.d/!50-tcp-congestion.conf" = ubuntu + "/usr/local/lib/sysctl.d/50-tcp-congestion.conf";
