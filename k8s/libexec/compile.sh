@@ -32,7 +32,7 @@ RELEASE=(
 KUSTOMIZE=(./var/nix/bin/kustomize build --load-restrictor LoadRestrictionsNone -- ./k8s/kustomize/root)
 ENCRYPT=(./var/nix/bin/sops encrypt --input-type json --output-type yaml --encrypted-regex '^data$' -- /dev/stdin)
 
-AGE_KEY="$(./var/nix/bin/sq --batch --quiet decrypt -- ".encrypted/k8s/$CLUSTER.sops.agekey.asc" | sed -E -n -e '/^AGE-SECRET-KEY-/p')"
+AGE_KEY="$(./var/nix/bin/sq --batch --quiet decrypt -- "./.facts/k8s/$CLUSTER.sops.agekey.asc" | sed -E -n -e '/^AGE-SECRET-KEY-/p')"
 export -- SOPS_AGE_RECIPIENTS
 SOPS_AGE_RECIPIENTS="$(./var/nix/bin/age-keygen -y <<< "$AGE_KEY")"
 
