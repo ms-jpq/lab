@@ -23,8 +23,6 @@
   };
 
   nixos = {
-    networking.interfaces.enp7s0.useDHCP = true;
-
     boot = {
       kernelParams = [ "intel_iommu=on" ];
       zfs.extraPools = [

@@ -3,6 +3,7 @@ Name          = m5_assert([ENV_WAN_IF])
 
 [[Network]]
 DHCP          = ipv4
+MulticastDNS  = no
 
 # TODO: OVH lmao
 [[Address]]
