@@ -4,7 +4,7 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: &namespace flux-mcp-server
 resources:
-  - namespace.yml
+  - namespace.yaml
 helmCharts:
   - name: flux-operator-mcp
     repo: oci://ghcr.io/controlplaneio-fluxcd/charts
