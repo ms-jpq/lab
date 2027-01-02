@@ -17,8 +17,5 @@
     }
   ];
 
-  nixos = {
-    environment.systemPackages = [ pkgs.wireguard-tools ];
-    boot.kernelModules = [ "wireguard" ];
-  };
+  nixos.environment.systemPackages = [ pkgs.wireguard-tools ];
 }

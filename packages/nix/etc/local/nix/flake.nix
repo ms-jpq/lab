@@ -29,16 +29,12 @@
             '';
           };
 
-          systemd = {
-            tmpfiles.rules = [ "f /.die" ];
+          systemd.services.nixos-upgrade.preStart = ''
+            set -Eeuo pipefail
+            shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-            services.nixos-upgrade.preStart = ''
-              set -Eeuo pipefail
-              shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
-
-              ${config.nix.package}/bin/nix flake update --flake path:/etc/local/nix nixpkgs
-            '';
-          };
+            ${config.nix.package}/bin/nix flake update --flake path:/etc/local/nix nixpkgs
+          '';
 
           networking.hostName = hostName;
           documentation.doc.enable = false;

@@ -19,6 +19,13 @@
     ../unix
   ];
 
+  tracks = [
+    {
+      unit = "systemd-modules-load";
+      patterns = [ "lib/modules-load[.]d/.*[.]conf" ];
+    }
+  ];
+
   nixos.systemd = {
     packages = [ (import ./sandbox.nix pkgs) ];
     sysusers.enable = true;

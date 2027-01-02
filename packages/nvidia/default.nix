@@ -6,7 +6,6 @@
       pciutils
     ];
 
-    boot.kernelModules = [ "nvidia" ];
     services = {
       xserver.videoDrivers = [ "nvidia" ];
       k3s.manifests.nvidia-device-plugin = {
