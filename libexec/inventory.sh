@@ -58,19 +58,17 @@ if [[ -z ${LOCAL:-} ]]; then
   RSY+=(--rsh "${CONN[*]@Q}" --)
 fi
 
-shell() {
-  if [[ -n ${LOCAL:-} ]]; then
-    "$@"
-  else
-    # shellcheck disable=SC2029
-    "${SSH[@]}" "${*@Q}"
-  fi
-}
-
 case "$ACTION" in
-env)
-  SCRIPT="$1"
-  shell "${BSH[@]}" < "$SCRIPT"
+env | exec)
+  if [[ $ACTION == env ]]; then
+    exec < "$1"
+  else
+    BSH+=("$@")
+  fi
+  if [[ -n ${LOCAL:-} ]]; then
+    exec -- "${BSH[@]}"
+  fi
+  exec -- "${SSH[@]}" "${BSH[*]@Q}"
   ;;
 sync)
   SRC="$1"
@@ -83,9 +81,6 @@ sync)
   else
     "${RSY[@]}" "$SRC" "$MACHINE:$DST"
   fi
-  ;;
-exec)
-  shell "${BSH[@]}" "$@"
   ;;
 deploy)
   SRC="$1"
