@@ -31,7 +31,7 @@ services:
       CLEANUP_ARCHIVE_READ_DAYS: -1
       CLEANUP_ARCHIVE_UNREAD_DAYS: -1
       CREATE_ADMIN: 1
-      DATABASE_URL: postgres://${COMPOSE_PROJECT_NAME}:${COMPOSE_PROJECT_NAME}@pg.${COMPOSE_PROJECT_NAME}.svc.cluster.home.arpa/${COMPOSE_PROJECT_NAME}
+      DATABASE_URL: postgres://${COMPOSE_PROJECT_NAME}:${COMPOSE_PROJECT_NAME}@pg.${COMPOSE_PROJECT_NAME}.svc.cluster.home.arpa/${COMPOSE_PROJECT_NAME}?sslmode=disable
       HTTP_CLIENT_PROXY: socks5://cloudflare-warp.ext.svc.cluster.home.arpa:1081
       HTTP_CLIENT_TIMEOUT: &timeout 600
       INVIDIOUS_INSTANCE: youku.${DOMAIN}
