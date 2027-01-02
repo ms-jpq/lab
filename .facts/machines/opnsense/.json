@@ -52,7 +52,7 @@
     "metrics.nuc.enp1s0.opnsense.home.arpa@nuc.enp1s0.opnsense.home.arpa",
     "metrics.orthanc.enp1s0.opnsense.home.arpa@orthanc.enp1s0.opnsense.home.arpa",
     "otlp.freenas.enp1s0.pfsense.home.arpa@freenas.o-udp0.opnsense.home.arpa",
-    "s3.esxi.enp1s0.opnsense.home.arpa@esxi.enp1s0.opnsense.home.arpa"
+    "s3.freenas.enp1s0.pfsense.home.arpa@freenas.o-udp0.opnsense.home.arpa"
   ],
   "ENV_MTLS_MODE": "peer",
   "ENV_OVPN_ROUTE_IFS": ["enp1s0"],
