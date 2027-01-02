@@ -11,7 +11,7 @@ trap './var/nix/bin/rm -rf -- "$WORK"' EXIT
 
 ALGO='mldsa44-ed25519'
 ./var/nix/bin/ssh-keygen -q -t "$ALGO" -N '' -f "$WORK/id"
-sudo cat -- "$HOME/.local/secrets/ssh-intermediate.key.asc" | ./var/nix/bin/sq --batch --quiet decrypt > "$WORK/ca.key"
+sudo cat -- "$HOME/.local/vault/ssh-intermediate.key.asc" | ./var/nix/bin/sq --batch --quiet decrypt > "$WORK/ca.key"
 ./var/nix/bin/ssh-keygen -s "$WORK/ca.key" -I "recovery" -n root -V -1m:+5m -O clear -O permit-pty "$WORK/id.pub"
 ./var/nix/bin/rm -- "$WORK/ca.key"
 

@@ -33,7 +33,7 @@ in
 
       KEY=ssh-intermediate.key.pub
       if ! [[ -f .facts/$KEY ]]; then
-        ${../unix/bin/sponge2.sh} ".facts/$KEY" sudo -- cat "$HOME/.local/secrets/$KEY"
+        ${../unix/bin/sponge2.sh} ".facts/$KEY" sudo -- cat "$HOME/.local/vault/$KEY"
       fi
       mkdir -p -- .encrypted
       ln -f -- ".facts/$KEY" .encrypted/

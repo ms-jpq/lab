@@ -23,10 +23,10 @@ pkgs.runCommand "test-mtls-ca"
     shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
     ${setupOpenPGP}
-    SECRETS="$HOME/.local/secrets"
-    mkdir -p .encrypted "$SECRETS"
-    openssl req -new -x509 -newkey ML-DSA-65 -noenc -subj /CN=Poodle -addext 'basicConstraints=critical,CA:TRUE' -out "$SECRETS/intermediate.crt" -keyout - |
-      sq --batch --quiet encrypt --for-self --signer-self > "$SECRETS/intermediate.key.asc"
+    VAULT="$HOME/.local/vault"
+    mkdir -p .encrypted "$VAULT"
+    openssl req -new -x509 -newkey ML-DSA-65 -noenc -subj /CN=Poodle -addext 'basicConstraints=critical,CA:TRUE' -out "$VAULT/intermediate.crt" -keyout - |
+      sq --batch --quiet encrypt --for-self --signer-self > "$VAULT/intermediate.key.asc"
 
     mtls-ca
     CA=.facts/mtls.intermediate.crt
@@ -34,7 +34,7 @@ pkgs.runCommand "test-mtls-ca"
     [[ $CA -ef .encrypted/mtls.intermediate.crt ]]
     [[ $KEY -ef .encrypted/mtls.intermediate.key.asc ]]
     grep -qx -- '-----BEGIN PGP MESSAGE-----' "$KEY"
-    openssl verify -CAfile "$SECRETS/intermediate.crt" "$CA"
+    openssl verify -CAfile "$VAULT/intermediate.crt" "$CA"
     openssl x509 -in "$CA" -noout -ext basicConstraints | grep -Fx -- '    CA:TRUE'
     openssl x509 -in "$CA" -noout -pubkey > ./cert.pub
     gpg --batch --decrypt "$KEY" | openssl pkey -pubout > ./key.pub

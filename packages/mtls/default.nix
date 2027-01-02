@@ -38,10 +38,10 @@ in
         ];
       }
       ''
-        SECRETS="$HOME/.local/secrets"
-        sudo -- cat -- "$SECRETS/intermediate.crt" | openssl x509 -out "$WORK/intermediate.crt"
+        VAULT="$HOME/.local/vault"
+        sudo -- cat -- "$VAULT/intermediate.crt" | openssl x509 -out "$WORK/intermediate.crt"
         ISSUE=(${x509} --mode intermediate --name dog --in-ca-cert "$WORK/intermediate.crt" --out-cert "$WORK/tmp.crt")
-        sudo -- cat -- "$SECRETS/intermediate.key.asc" | sq --batch --quiet decrypt | "''${ISSUE[@]}"
+        sudo -- cat -- "$VAULT/intermediate.key.asc" | sq --batch --quiet decrypt | "''${ISSUE[@]}"
         openssl x509 -in /dev/stdin -addtrust serverAuth -addtrust clientAuth -out "$WORK/mtls.intermediate.crt" < "$WORK/tmp.crt"
       ''
     ).overrideAttrs
