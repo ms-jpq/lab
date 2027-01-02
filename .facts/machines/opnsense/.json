@@ -1,6 +1,12 @@
 {
   "ENV_DDNS_TYPE": "nat",
-  "ENV_GATEWAY_ROUTES": ["llama:llama.*", "public:s3.*"],
+  "ENV_GATEWAY_ROUTES": [
+    "media:bt.*",
+    "llama:llama.*",
+    "media:media.*",
+    "otlp:otlp.*",
+    "public:s3.*"
+  ],
   "ENV_HOST_FORWARD_LIST": [
     "XBOX.enp1s0.opnsense.home.arpa@tcp*3074",
     "XBOX.enp1s0.opnsense.home.arpa@udp*3074"
@@ -23,7 +29,7 @@
   "ENV_INTERNAL_FQDN": "opnsense.o-udp0.opnsense.home.arpa",
   "ENV_IPV4_RESERVE": "10.255.0.0/20",
   "ENV_LAN_IFS": ["enp1s0"],
-  "ENV_LDAP_GROUPS": ["gateway", "llama", "root", "samba"],
+  "ENV_LDAP_GROUPS": ["gateway", "llama", "media", "otlp", "root", "samba"],
   "ENV_LDAP_USERS": ["llama@llama", "root@root", "samba@samba"],
   "ENV_MACHINES": [
     "droplet.o-udp0.droplet",
@@ -35,6 +41,7 @@
   "ENV_MTLS_CLIENTS": [
     "console.droplet.o-udp0.droplet.home.arpa@m5_assert([ENV_DROPLET_DOMAIN])",
     "console.esxi.enp1s0.opnsense.home.arpa@esxi.enp1s0.opnsense.home.arpa",
+    "console.freenas.enp1s0.pfsense.home.arpa@freenas.o-udp0.opnsense.home.arpa",
     "console.nuc.enp1s0.opnsense.home.arpa@nuc.enp1s0.opnsense.home.arpa",
     "console.orthanc.enp1s0.opnsense.home.arpa@orthanc.enp1s0.opnsense.home.arpa",
     "journal.esxi.enp1s0.opnsense.home.arpa@esxi.enp1s0.opnsense.home.arpa",
@@ -44,6 +51,7 @@
     "metrics.esxi.enp1s0.opnsense.home.arpa@esxi.enp1s0.opnsense.home.arpa",
     "metrics.nuc.enp1s0.opnsense.home.arpa@nuc.enp1s0.opnsense.home.arpa",
     "metrics.orthanc.enp1s0.opnsense.home.arpa@orthanc.enp1s0.opnsense.home.arpa",
+    "otlp.freenas.enp1s0.pfsense.home.arpa@freenas.o-udp0.opnsense.home.arpa",
     "s3.esxi.enp1s0.opnsense.home.arpa@esxi.enp1s0.opnsense.home.arpa"
   ],
   "ENV_MTLS_MODE": "peer",
@@ -56,7 +64,10 @@
   "ENV_WAN_TX_RTT": "100ms",
   "SEC_CERTBOT_SITES": [
     "SEC_TLD",
+    "bt.SEC_TLD",
     "llama.SEC_TLD",
+    "media.SEC_TLD",
+    "otlp.SEC_TLD",
     "s3.SEC_TLD",
     "m5_for([MACH], [MACH.SEC_TLD,], ENV_MACHINES)"
   ],
