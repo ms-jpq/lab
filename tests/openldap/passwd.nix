@@ -39,7 +39,8 @@ run "openldap-passwd"
     test "$(stat -c %a "$DIR/.passwd")" = 600
     echo '{"ENV_LDAP_GROUPS":["media"],"ENV_LDAP_USERS":["spot@media"]}' > "$DIR/.json"
     ./libexec/read-facts.sh "$DIR/" | ./packages/unix/lib/libexec/m4/m4.sh ./packages/openldap/etc/local/credentials/data.m4.ldif > "$TMPDIR/data"
+    grep -qx "member: uid=media,domainComponent=arpa" "$TMPDIR/data"
     grep -qx "member: uid=spot,domainComponent=arpa" "$TMPDIR/data"
-    test "$(grep -c '^member:' "$TMPDIR/data")" = 1
+    test "$(grep -c '^member:' "$TMPDIR/data")" = 2
     awk '/^uid: / { USERNAME = $2 } /^userPassword: / { print USERNAME ":" $2 }' "$TMPDIR/data" | cmp - "$DIR/.passwd"
   ''
