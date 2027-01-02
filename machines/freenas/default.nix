@@ -29,10 +29,6 @@
       unit = "6-cgi-yt\\x2ddl.sh@";
       replace = true;
     }
-    {
-      unit = "commit-downloads";
-      replace = true;
-    }
   ];
 
   bootstrap = {

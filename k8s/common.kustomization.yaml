@@ -14,7 +14,7 @@ patches:
         name: "<place holder>"
       spec:
         interval: 1m
-        timeout: 10m
+        timeout: 2m
         chart:
           spec:
             reconcileStrategy: Revision
