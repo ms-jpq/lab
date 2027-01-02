@@ -23,11 +23,12 @@ let
     m4 --prefix-builtins --fatal-warnings \
       -DENV_INTERNAL_FQDN=${fqdn} \
       -DENV_MTLS_MODE=peer \
-      -DENV_JOURNAL_HOSTS=remote.lan.router.home.arpa \
-      -DENV_PROMETHEUS_HOSTS=${fqdn},ENV_JOURNAL_HOSTS \
+      -DENV_JOURNAL_HOSTS=remote.lan.router.home.arpa@SEC_GATEWAY \
+      -DSEC_GATEWAY=127.0.0.2 \
+      -DENV_PROMETHEUS_HOSTS=ENV_JOURNAL_HOSTS \
       -DENV_MTLS_CLIENTS=console.remote.lan.router.home.arpa@127.0.0.2,llama.remote.example.org@127.0.0.2 \
       ${../../packages/unix/lib/libexec/m4}/prelude.m4 \
-      ${../../packages/mtls/etc/local/nginx/stream.d/1-mtls.m4.nginx} > "$out"
+      ${../../packages/mtls/etc/local/credentials/stream.d.1-mtls.m4.nginx} > "$out"
     substituteInPlace "$out" --replace-fail '[::]:8443' '127.0.0.1:8443' --replace-fail 'ipv6only=off' ""
   '';
 in

@@ -14,7 +14,10 @@ in
   tracks = [
     {
       unit = "nginx";
-      patterns = [ "etc/local/credentials/mtls[.]pem[.]age[.]hash" ];
+      patterns = [
+        "etc/local/credentials/mtls[.]pem[.]age[.]hash"
+        "etc/local/credentials/stream[.]d[.]1-mtls[.]nginx[.]age[.]hash"
+      ];
       replace = true;
     }
     {

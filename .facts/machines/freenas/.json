@@ -7,21 +7,18 @@
   "ENV_FS_WALLPAPER": "wallpapers",
   "ENV_INTERNAL_FQDN": "freenas.enp1s0.pfsense.home.arpa",
   "ENV_JOURNAL_HOSTS": [
-    "droplet.o-udp0.droplet.home.arpa",
-    "esxi.enp1s0.opnsense.home.arpa",
-    "opnsense.o-udp0.opnsense.home.arpa",
-    "orthanc.enp1s0.opnsense.home.arpa",
-    "pfsense.o-udp0.pfsense.home.arpa",
-    "nuc.enp1s0.opnsense.home.arpa"
+    "droplet.o-udp0.droplet.home.arpa@m5_assert([ENV_DROPLET_DOMAIN])",
+    "esxi.enp1s0.opnsense.home.arpa@SEC_OPNSENSE_DOMAIN",
+    "nuc.enp1s0.opnsense.home.arpa@SEC_OPNSENSE_DOMAIN",
+    "opnsense.o-udp0.opnsense.home.arpa@SEC_OPNSENSE_DOMAIN",
+    "orthanc.enp1s0.opnsense.home.arpa@SEC_OPNSENSE_DOMAIN",
+    "pfsense.o-udp0.pfsense.home.arpa@pfsense.enp1s0.pfsense.home.arpa"
   ],
   "ENV_MEDIA_EXPORTS": ["media", "downloads"],
   "ENV_MTLS_CLIENTS": [],
   "ENV_MTLS_MODE": "peer",
   "ENV_PG_CLUSTERS": ["18-miniflux", "18-wallabag"],
-  "ENV_PROMETHEUS_HOSTS": [
-    "freenas.enp1s0.pfsense.home.arpa",
-    "ENV_JOURNAL_HOSTS"
-  ],
+  "ENV_PROMETHEUS_HOSTS": ["ENV_JOURNAL_HOSTS"],
   "ENV_PROMETHEUS_K8S_HOSTS": ["droplet.o-udp0.droplet.home.arpa"],
   "ENV_RCLONE_LOCAL": ["gray", "hao", "media", "wallpapers", "downloads/done"],
   "ENV_ZFS_MEM": 30,

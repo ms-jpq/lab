@@ -1,4 +1,5 @@
-# m5_for([HOST], [
+# m5_for([ROUTE], [
+# m4_pushdef([HOST], m4_regexp(ROUTE, [^[^@]+], [\&]))
 # m4_pushdef([SOCKET], m4_ifelse(HOST, m5_assert([ENV_INTERNAL_FQDN]), [node-exporter.sock], [nginx/mtls/metrics.HOST.sock]))
 server {
   listen unix:/run/local/nginx/metrics/HOST.sock;
@@ -12,5 +13,5 @@ server {
     return 404;
   }
 }
-# m4_popdef([SOCKET])
-# ], m5_assert([ENV_PROMETHEUS_HOSTS]))
+# m4_popdef([SOCKET], [HOST])
+# ], m5_assert([ENV_INTERNAL_FQDN]), m5_assert([ENV_PROMETHEUS_HOSTS]))

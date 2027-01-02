@@ -17,6 +17,7 @@ http {
 
 stream {
   include /etc/local/nginx/stream.d/*.nginx;
+  include /run/credentials/nginx.service/stream.d.*.nginx;
 }
 
 mail {

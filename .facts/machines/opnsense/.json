@@ -35,9 +35,15 @@
   "ENV_MTLS_CLIENTS": [
     "console.droplet.o-udp0.droplet.home.arpa@m5_assert([ENV_DROPLET_DOMAIN])",
     "console.esxi.enp1s0.opnsense.home.arpa@esxi.enp1s0.opnsense.home.arpa",
-    "console.orthanc.enp1s0.opnsense.home.arpa@orthanc.enp1s0.opnsense.home.arpa",
     "console.nuc.enp1s0.opnsense.home.arpa@nuc.enp1s0.opnsense.home.arpa",
+    "console.orthanc.enp1s0.opnsense.home.arpa@orthanc.enp1s0.opnsense.home.arpa",
+    "journal.esxi.enp1s0.opnsense.home.arpa@esxi.enp1s0.opnsense.home.arpa",
+    "journal.nuc.enp1s0.opnsense.home.arpa@nuc.enp1s0.opnsense.home.arpa",
+    "journal.orthanc.enp1s0.opnsense.home.arpa@orthanc.enp1s0.opnsense.home.arpa",
     "llama.orthanc.enp1s0.opnsense.home.arpa@orthanc.enp1s0.opnsense.home.arpa",
+    "metrics.esxi.enp1s0.opnsense.home.arpa@esxi.enp1s0.opnsense.home.arpa",
+    "metrics.nuc.enp1s0.opnsense.home.arpa@nuc.enp1s0.opnsense.home.arpa",
+    "metrics.orthanc.enp1s0.opnsense.home.arpa@orthanc.enp1s0.opnsense.home.arpa",
     "s3.esxi.enp1s0.opnsense.home.arpa@esxi.enp1s0.opnsense.home.arpa"
   ],
   "ENV_MTLS_MODE": "peer",
