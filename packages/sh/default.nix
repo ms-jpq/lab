@@ -3,7 +3,7 @@ let
   inherit (vars) shellrc;
   posix = shellrc + "/layers/posix/home";
   qemu = posix + "/.local/libexec/qemu";
-  ubuntu = shellrc + "/layers/ubuntu/root";
+  linux = shellrc + "/layers/linux/root";
 in
 {
   out = pkgs.linkFarm "sh" {
@@ -23,10 +23,10 @@ in
     "lib/libexec/qemu/libexec/!ip64alloc.sh" = qemu + "/libexec/ip64alloc.sh";
     "lib/libexec/qemu/libexec/!pprint.sh" = qemu + "/libexec/pprint.sh";
 
-    "etc/ssh/!sshd_config.d" = shellrc + "/layers/nix/root/etc/ssh/sshd_config.d";
+    "etc/ssh/!sshd_config.d" = linux + "/etc/ssh/sshd_config.d";
     "lib/systemd/system/systemd-tmpfiles-clean.timer.d/!0-override.conf" =
-      ubuntu + "/usr/local/lib/systemd/system/systemd-tmpfiles-clean.timer.d/0-override.conf";
+      linux + "/usr/local/lib/systemd/system/systemd-tmpfiles-clean.timer.d/0-override.conf";
     "lib/systemd/user/systemd-tmpfiles-clean.timer.d/!0-override.conf" =
-      ubuntu + "/usr/local/lib/systemd/user/systemd-tmpfiles-clean.timer.d/0-override.conf";
+      linux + "/usr/local/lib/systemd/user/systemd-tmpfiles-clean.timer.d/0-override.conf";
   };
 }
