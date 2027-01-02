@@ -20,6 +20,7 @@ fi
 
 mkdir -p -- "${KEYS%/*}"
 cp -f -- ~/.ssh/id_mldsa44_ed25519.pub "$KEYS"
+ssh-keygen -lf "$KEYS"
 
 INSTALL=(
   ./var/nix/bin/nixos-anywhere
@@ -32,10 +33,6 @@ INSTALL=(
   --option pure-eval false
   # --option tarball-ttl 31536000
 )
-
-if [[ $OSTYPE == darwin ]]; then
-  INSTALL+=(--build-on remote)
-fi
 
 GIT_CEILING_DIRECTORIES="$PWD/var" "${INSTALL[@]}"
 
