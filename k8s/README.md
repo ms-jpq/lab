@@ -1,4 +1,19 @@
-# README
+# Kubernetes releases
+
+## Generation pipeline
+
+```text
+docker-compose.yml
+  ↓ jq preprocess
+  ↓ Kompose
+  ↓ compose.kustomization.yaml
+  ↓ jq postprocess
+  ↓ common.kustomization.yaml
+  ↓ <release>/kustomization.yaml
+  ↓ package
+```
+
+---
 
 ## Bucket Structure
 
