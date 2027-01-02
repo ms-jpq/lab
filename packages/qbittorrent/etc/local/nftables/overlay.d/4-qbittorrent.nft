@@ -1,5 +1,7 @@
 # NL
 
+define QBT_WG_MARK = 0xca6c
+
 table inet user {
   set qbittorrent {
     type cgroupsv2
@@ -10,6 +12,11 @@ table inet user {
   }
 
   chain output_overlay {
-    socket cgroupv2 level 2 @qbittorrent oifname != { "lo", "w-qbt" } meta mark != 0x0000ca6c counter drop comment "Deny non WG traffic for qbittorrent"
+    socket cgroupv2 level 2 @qbittorrent oifname != { "lo", "w-qbt" } meta mark != $QBT_WG_MARK counter drop comment "Deny non WG traffic for qbittorrent"
+  }
+
+  chain postmangle_overlay {
+    meta mark $QBT_WG_MARK ip  dscp set cs1
+    meta mark $QBT_WG_MARK ip6 dscp set cs1
   }
 }
