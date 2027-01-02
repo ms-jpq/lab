@@ -19,7 +19,7 @@ if ! read -r -p "Enter ✅ to erase the configured disk on $TARGET: " -- CONFIRM
 fi
 
 mkdir -p -- "${KEYS%/*}"
-curl --fail --silent --show-error -- https://github.com/ms-jpq.keys | tee -- "$KEYS" | ssh-keygen -lf -
+cp -f -- ~/.ssh/id_mldsa44_ed25519.pub "$KEYS"
 
 INSTALL=(
   ./var/nix/bin/nixos-anywhere
