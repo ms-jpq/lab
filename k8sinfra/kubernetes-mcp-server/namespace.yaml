@@ -1,5 +1,1 @@
----
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: <placeholder>
+../../k8s/namespace.yaml
