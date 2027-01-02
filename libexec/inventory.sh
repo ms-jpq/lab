@@ -45,8 +45,7 @@ RSY=(
   --keep-dirlinks
   --recursive
   --mkpath
-  # TODO: --executability https://github.com/RsyncProject/rsync/pull/1148
-  --perms
+  --executability
   --checksum
   --filter='protect /flake.lock'
   --delete
