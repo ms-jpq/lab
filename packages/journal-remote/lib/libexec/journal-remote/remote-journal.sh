@@ -3,10 +3,10 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-: "${STATE_DIRECTORY:?}"
+: "${LOGS_DIRECTORY:?}"
 
 HOST="$1"
-JOURNAL="$STATE_DIRECTORY/$HOST.journal"
+JOURNAL="$LOGS_DIRECTORY/$HOST.journal"
 
 CURL=(
   curl

@@ -9,7 +9,7 @@ PrivateNetwork      = yes
 PrivateTmp          = yes
 BindReadOnlyPaths   = %t/local/nginx/mtls/%I.sock:/tmp/journal.sock
 
-StateDirectory      = local/%J
+LogsDirectory       = journal/remote
 
 Environment         = SYSTEMD_LOG_LEVEL=warning
 ExecSearchPath      = %t/current-system/sw/bin
