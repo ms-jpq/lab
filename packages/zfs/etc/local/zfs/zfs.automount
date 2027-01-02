@@ -1,0 +1,12 @@
+[Unit]
+Description         = AutoMount -- %f
+DefaultDependencies = no
+
+Requires            = ${UNLOCK}
+After               = ${UNLOCK}
+
+Before              = umount.target
+Conflicts           = umount.target
+
+[Automount]
+Where               = %f
