@@ -92,7 +92,7 @@ in
                 raise AssertionError(release)
 
     def history() -> list[tuple[int, str]]:
-        releases = loads(machine.succeed("env -u KUBECONFIG helm history root -n flux-system -o json"))
+        releases = loads(machine.succeed("env -u KUBECONFIG helm history flux-system -n flux-system -o json"))
         return [revision(release) for release in releases]
 
     with subtest("a failed operator install leaves bootstrap retryable"):
@@ -100,7 +100,7 @@ in
         machine.succeed("touch /run/fail-install")
         machine.fail("systemctl start 0-flux-bootstrap.service")
         machine.succeed("test ! -e /var/lib/rancher/k3s/bootstrap/done", "rm /run/fail-install")
-        assert not machine.succeed(f"{kube} get secret -l owner=helm,name=root -o name")
+        assert not machine.succeed(f"{kube} get secret -l owner=helm,name=flux-system -o name")
 
     with subtest("local Helm installs revision 1 with no object store"):
         machine.succeed("systemctl start 0-flux-bootstrap.service", timeout=660)
@@ -109,7 +109,7 @@ in
             f"{kube} get fluxinstance/flux bucket/mein kustomization/mein secret/flux-s3 secret/sops-age",
         )
         assert history() == [(1, "deployed")]
-        assert not machine.succeed(f"{kube} get helmrelease/root configmap/bucket-probe --ignore-not-found -o name")
+        assert not machine.succeed(f"{kube} get helmrelease/flux-system configmap/bucket-probe --ignore-not-found -o name")
 
     with subtest("download the published tree using the installed Bucket and Secret"):
         machine.succeed(
@@ -137,7 +137,7 @@ in
             f":s3:{bucket}/{prefix} /run/tree/{prefix}",
         )
 
-    with subtest("build the Kustomization and decrypt each SOPS shard"):
+    with subtest("build the Kustomization and decrypt each release Secret"):
         match resource("kustomization/mein"):
             case {"spec": {
                 "sourceRef": {"kind": "Bucket", "name": "mein"},
@@ -150,18 +150,17 @@ in
         machine.succeed(
             f"{kube} get secret/{key} -o json | gojq -er '.data[\"identity.agekey\"] | @base64d' > /run/key",
             f"flux build ks mein --path /run/tree/{path} > /run/manifests.yaml",
-            f"cp /run/tree/{path}/root.yaml /run/root.yaml",
             """set -eo pipefail
             export SOPS_AGE_KEY_FILE=/run/key
-            gojq --yaml-input -ec 'select(.kind == "Secret")' /run/root.yaml | while read -r object; do
+            gojq --yaml-input -ec 'select(.kind == "Secret")' /run/tree/mein/manifests/*.yaml | while read -r object; do
               sops decrypt --input-type json --output-type json /dev/stdin <<< "$object" | k3s kubectl apply -f -
             done""",
-            """gojq --yaml-input -ec 'select(.kind == "HelmRelease")' /run/manifests.yaml > /run/release.json""",
+            """gojq --yaml-input --slurp -ec '{apiVersion:"v1",kind:"List",items:map(select(.kind == "HelmRelease"))}' /run/manifests.yaml > /run/release.json""",
             "k3s kubectl apply -f /run/release.json",
         )
 
     with subtest("upgrade revision 1 using the HelmRelease chart and merged values"):
-        match resource("helmrelease/root"):
+        match resource("helmrelease/flux-system"):
             case {"spec": {"chart": {"spec": {
                 "sourceRef": {"kind": "Bucket", "name": "mein"},
                 "reconcileStrategy": "Revision",
@@ -171,20 +170,27 @@ in
             case unexpected:
                 raise AssertionError(unexpected)
         machine.succeed(
-            "flux debug hr root --show-values > /run/values.yaml",
-            f"helm upgrade -n flux-system -f /run/values.yaml -- root {quote('/run/tree/' + chart)}",
+            "flux debug hr flux-system --show-values > /run/values.yaml",
+            f"helm upgrade -n flux-system -f /run/values.yaml -- flux-system {quote('/run/tree/' + chart)}",
         )
         assert history() == [(1, "superseded"), (2, "deployed")]
+
+    with subtest("install independent folder releases"):
+        for name in ("crds", "probe"):
+            machine.succeed(
+                f"flux debug hr {name} --show-values > /run/values.yaml",
+                f"helm install -n flux-system -f /run/values.yaml -- {name} /run/tree/mein/{name}.tgz",
+            )
         match resource("namespace/dogs"):
-            case {"metadata": {"labels": {"owner": "rover"}, "annotations": {"meta.helm.sh/release-name": "root"}}}:
+            case {"metadata": {"labels": {"owner": "rover"}, "annotations": {"meta.helm.sh/release-name": "crds"}}}:
                 pass
             case unexpected:
                 raise AssertionError(unexpected)
         match resource("configmap/bucket-probe"):
-            case {"data": {"origin": "bucket"}, "metadata": {"annotations": {"meta.helm.sh/release-name": "root"}}}:
+            case {"data": {"origin": "bucket"}, "metadata": {"annotations": {"meta.helm.sh/release-name": "probe"}}}:
                 pass
             case unexpected:
                 raise AssertionError(unexpected)
-        assert "bucket-probe" in machine.succeed("helm get manifest root -n flux-system --revision 2")
+        assert "bucket-probe" not in machine.succeed("helm get manifest flux-system -n flux-system --revision 2")
   '';
 }

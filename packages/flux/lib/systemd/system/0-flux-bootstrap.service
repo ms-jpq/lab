@@ -24,6 +24,6 @@ Environment             = KUBECONFIG=%E/rancher/k3s/k3s.yaml
 ExecSearchPath          = %t/current-system/sw/bin
 
 ExecStart               = flux-operator install -f %t/current-system/sw/share/flux/instance.yml
-ExecStart               = helm install --namespace flux-system --set-file secrets.init=%d/flux-init.yml -- root %t/current-system/sw/share/flux/helm-wrapper
+ExecStart               = helm install --namespace flux-system --set-file resources=%d/flux-init.yml -- flux-system %t/current-system/sw/share/flux/helm-wrapper
 
 ExecStartPost           = touch -- ${STATE_DIRECTORY}/done

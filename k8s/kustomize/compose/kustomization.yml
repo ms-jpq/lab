@@ -11,7 +11,7 @@ patches:
       apiVersion: v1
       kind: ConfigMap
       metadata:
-        name: ignored
+        name: "<place holder>"
         annotations:
           internal.config.kubernetes.io/needsHashSuffix: enabled
   - target:
@@ -20,7 +20,7 @@ patches:
       apiVersion: apps/v1
       kind: Deployment
       metadata:
-        name: ignored
+        name: "<place holder>"
         annotations:
           keel.sh/matchTag: "true"
           keel.sh/policy: force

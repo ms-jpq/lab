@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://json.schemastore.org/kustomization.json
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../k8s/kustomize/common
+patches:
+  - target:
+      kind: HelmRelease
+      name: flux-system
+    patch: |-
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: flux-system
+        annotations:
+          kustomize.toolkit.fluxcd.io/prune: disabled

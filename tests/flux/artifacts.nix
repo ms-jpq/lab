@@ -34,7 +34,7 @@ let
     root = ../..;
     fileset = pkgs.lib.fileset.unions [
       ../../k8s/libexec
-      ../../k8s/kustomize/root
+      ../../k8s/kustomize/release
       ../../k8sinfra/flux-system
       ../../libexec/read-facts.sh
       ../../libexec/render.sh
@@ -122,8 +122,8 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
       .spec.ingress[0].from[0].namespaceSelector.matchLabels["kubernetes.io/metadata.name"] == "traefik" and
       .spec.ingress[0].ports == [{port:9080}])
   '
-  find "$out/mein" -type f -printf '%P\n' | sort | cmp - <(printf -- '%s\n' helm-wrapper.tgz manifests/root.yaml)
-  helm show crds "$out/mein/helm-wrapper.tgz" |
+  find "$out/mein" -type f -printf '%P\n' | sort | cmp - <(printf -- '%s\n' crds.tgz flux-system.tgz manifests/{crds,flux-system,probe}.yaml probe.tgz)
+  helm show crds "$out/mein/crds.tgz" |
     gojq --yaml-input -e '.kind == "CustomResourceDefinition" and .metadata.name == "dogs.example.org"'
 
   cp -- ${encrypted}/host host
@@ -136,20 +136,25 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
     .spec.cluster.domain == "cluster.home.arpa" and .spec.sync == null and
     (.spec.components | sort) == ["helm-controller","kustomize-controller","source-controller"]
   ' ${flux}/share/flux/instance.yml
-  for CHART in ${flux}/share/flux/helm-wrapper "$out/mein/helm-wrapper.tgz"; do
-    helm template root "$CHART" --namespace flux-system --set-file "secrets.init=$out/flux-init.yml" |
+  for CHART in ${flux}/share/flux/helm-wrapper "$out/mein/flux-system.tgz"; do
+    helm template flux-system "$CHART" --namespace flux-system --set-file "resources=$out/flux-init.yml" |
       gojq --yaml-input --slurp -e 'map(.kind + "/" + .metadata.name) | sort == ["Bucket/mein","Kustomization/mein","Secret/flux-s3","Secret/sops-age"]'
   done
-  gojq --yaml-input --slurp -e '
-    map(select(.kind == "Secret")) as $shards |
-    map(select(.kind == "HelmRelease")) as $releases |
-    ($releases | length == 1) and
-    ($releases[0] | .metadata.namespace == "flux-system" and .spec.releaseName == "root" and
-      (.spec.targetNamespace // .metadata.namespace) == "flux-system") and
-    ($releases[0].spec.chart.spec | .sourceRef == {kind:"Bucket",name:"mein"} and .chart == "./mein/helm-wrapper.tgz") and
-    ($releases[0].spec.valuesFrom | map(.name)) == ($shards | map(.metadata.name)) and
-    ($shards | length == 3 and all(.data["secrets.yaml"] | startswith("ENC[")))
-  ' "$out/mein/manifests/root.yaml"
+  for NAME in crds probe flux-system; do
+    gojq --yaml-input --slurp -e --arg name "$NAME" '
+      (map(.kind) | sort) == ["HelmRelease","Secret"] and
+      all(.[]; .metadata.name == $name and .metadata.namespace == "flux-system") and
+      any(.[]; .kind == "Secret" and (.data["secrets.yaml"] | startswith("ENC["))) and
+      any(.[]; .kind == "HelmRelease" and
+        (.metadata.annotations["kustomize.toolkit.fluxcd.io/prune"] == "disabled") == ($name == "flux-system") and
+        .spec.healthCheckExprs == null and
+        .spec.interval == "1m" and
+        .spec.releaseName == null and
+        .spec.chart.spec.sourceRef == {kind:"Bucket",name:"mein"} and
+        .spec.chart.spec.chart == ("./mein/" + $name + ".tgz") and
+        .spec.valuesFrom == [{kind:"Secret",name:$name,valuesKey:"secrets.yaml"}])
+    ' "$out/mein/manifests/$NAME.yaml"
+  done
 
   mv clusters/mein/crds/dogs.yaml clusters/mein/crds/missing.yaml
   mkdir failed
