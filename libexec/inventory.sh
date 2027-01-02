@@ -52,7 +52,7 @@ RSY=(
 )
 
 if [[ -z ${LOCAL:-} ]]; then
-  mkdir -p -- var/tmp
+  mkdir -p -- ./var/tmp
   CONN+=(-l root)
   SSH=("${CONN[@]}" -- "$MACHINE")
   RSY+=(--rsh "${CONN[*]@Q}" --)

@@ -106,5 +106,6 @@ in
         mkdir -- "$out/machines"
         mv -- ./packages "$out/"
         mv -- ./machines/${machine} "$out/machines/"
+        find "$out" -type l -exec chmod -h 0777 -- {} +
       '';
 }
