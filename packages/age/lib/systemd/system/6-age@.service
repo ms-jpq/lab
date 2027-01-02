@@ -2,9 +2,6 @@
 Description    = Decrypt age credential
 CollectMode    = inactive-or-failed
 
-Wants          = sshd-keygen.service
-After          = sshd-keygen.service
-
 [Service]
 Type           = oneshot
 StandardInput  = socket

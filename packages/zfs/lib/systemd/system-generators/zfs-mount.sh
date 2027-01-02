@@ -10,8 +10,7 @@ mkdir -p -- "$WANTS"
 /run/current-system/sw/bin/read-list.sh zfs | while IFS=: read -r DATASET DIR; do
   NAME="$(systemd-escape --path -- "$DIR")"
   UNLOCK="$(systemd-escape --template=1-zfs-unlock@.service -- "$DATASET")"
-  for TYPE in mount automount; do
-    DATASET="$DATASET" UNLOCK="$UNLOCK" envsubst < "/etc/local/zfs/zfs.$TYPE" > "$RUN/$NAME.$TYPE"
-  done
+  DATASET="$DATASET" UNLOCK="$UNLOCK" envsubst < /etc/local/zfs/zfs.mount > "$RUN/$NAME.mount"
+  ln -v -sTnfr -- /etc/local/zfs/zfs.automount "$RUN/$NAME.automount"
   ln -v -sTnfr -- "$RUN/$NAME.automount" "$WANTS/$NAME.automount"
 done

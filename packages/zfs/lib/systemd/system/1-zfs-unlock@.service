@@ -1,19 +1,18 @@
 [Unit]
-Description             = Unlock ZFS dataset -- %I
+Description     = Unlock ZFS dataset -- %I
 
-Wants                   = zfs-import.target
-After                   = zfs-import.target
+Wants           = sshd-keygen.service
+After           = sshd-keygen.service
 
-Requires                = sockets.target
-After                   = sockets.target
+Wants           = zfs-import.target
+After           = zfs-import.target
 
 [Service]
-Type                    = oneshot
-RemainAfterExit         = yes
+Type            = oneshot
+RemainAfterExit = yes
 
-PrivateNetwork          = yes
+PrivateNetwork  = yes
 
-ExecSearchPath          = %t/current-system/sw/bin
-LoadCredentialEncrypted = zfs.key:%t/local/credentials.sock
-ExecCondition           = %t/current-system/sw/lib/libexec/zfs/needs-unlock.sh %I
-ExecStart               = zfs load-key -L file://%d/zfs.key %I
+ExecSearchPath  = %t/current-system/sw/bin
+ExecCondition   = %t/current-system/sw/lib/libexec/zfs/needs-unlock.sh %I
+ExecStart       = %t/current-system/sw/lib/libexec/zfs/unlock.sh %I
