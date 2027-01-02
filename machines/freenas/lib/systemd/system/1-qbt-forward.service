@@ -1,26 +1,28 @@
 [Unit]
-Description       = Forward qBittorrent to Servarr
+Description           = Forward qBittorrent to Servarr
 
-Wants             = network-online.target
-After             = network-online.target
+ConditionPathIsSocket = %t/local/nginx/qbittorrent-servarr.sock
 
-After             = nginx.service
-PartOf            = nginx.service
-Wants             = nginx.service
+Wants                 = network-online.target
+After                 = network-online.target
+
+After                 = nginx.service
+PartOf                = nginx.service
+Wants                 = nginx.service
 
 [Service]
-DynamicUser       = yes
-BindReadOnlyPaths = %t/local/nginx/qbittorrent-servarr.sock:/tmp/qbt.sock
-Restart           = always
-RestartSec        = 9
-IPAccounting      = yes
+DynamicUser           = yes
+BindReadOnlyPaths     = %t/local/nginx/qbittorrent-servarr.sock:/tmp/qbt.sock
+Restart               = always
+RestartSec            = 9
+IPAccounting          = yes
 
-ExecSearchPath    = %t/current-system/sw/bin
+ExecSearchPath        = %t/current-system/sw/bin
 
-ExecStart         = ssh -NT -F none -p 2222 \
-                    -o BatchMode=yes -o PreferredAuthentications=none \
-                    -o ConnectTimeout=9 -o ExitOnForwardFailure=yes \
-                    -o ServerAliveInterval=1 -o ServerAliveCountMax=6 \
-                    -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/null \
-                    -R 8080:/tmp/qbt.sock \
-                    tunnel@openssh-server.komposed-openssh-server.svc.karazhan.home.arpa
+ExecStart             = ssh -NT -F none -p 2222 \
+                          -o BatchMode=yes -o PreferredAuthentications=none \
+                          -o ConnectTimeout=9 -o ExitOnForwardFailure=yes \
+                          -o ServerAliveInterval=1 -o ServerAliveCountMax=6 \
+                          -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=/dev/null \
+                          -R 8080:/tmp/qbt.sock \
+                          tunnel@openssh-server.komposed-openssh-server.svc.karazhan.home.arpa

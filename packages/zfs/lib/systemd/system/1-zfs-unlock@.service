@@ -15,4 +15,5 @@ PrivateNetwork          = yes
 
 ExecSearchPath          = %t/current-system/sw/bin
 LoadCredentialEncrypted = zfs.key:%t/local/credentials.sock
+ExecCondition           = %t/current-system/sw/lib/libexec/zfs/needs-unlock.sh %I
 ExecStart               = zfs load-key -L file://%d/zfs.key %I
