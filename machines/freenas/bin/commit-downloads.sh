@@ -11,7 +11,10 @@ if [[ -z ${INVOCATION_ID:-} ]]; then
     exec -- journalctl --boot --follow --unit "$SVC"
   else
     PROPERTIES=(
+      --property=ProtectSystem=strict
       --property=ProtectHome=tmpfs
+      --property=PrivateTmp=yes
+      --property=SyslogIdentifier="$SVC"
       --property=BindReadOnlyPaths=/home/mnt/downloads
       --property=BindPaths=/home/mnt/media/_tmp_
     )
