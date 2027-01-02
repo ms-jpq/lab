@@ -20,11 +20,12 @@ in
       systemd = {
         tmpfiles.rules = [
           "d /run/local/nginx/mtls 0755 nginx nginx -"
+          (builtins.readFile ../../packages/http-gateway/lib/tmpfiles.d/nginx-gateway.conf)
         ];
         services.nginx = {
-          serviceConfig.SetCredential = [
-            "gateway.session.js:export default Buffer.alloc(32, 1)"
-          ];
+          preStart = ''
+            echo "export default '0123456789abcdef'.repeat(4)" > /run/local/nginx/gateway/session.js
+          '';
         };
       };
       services.nginx = {
@@ -76,7 +77,7 @@ in
     machine.wait_for_unit("nginx.service")
     machine.wait_for_open_unix_socket("/run/openldap-auth/http.sock")
     with subtest("the session key is private to nginx"):
-        path = "/run/credentials/nginx.service/gateway.session.js"
+        path = "/run/local/nginx/gateway/session.js"
         machine.succeed(f"runuser -u nginx -- cat {path} >/dev/null")
         for user in ["systemd-network", "nobody"]:
             machine.fail(f"runuser -u {user} -- cat {path} >/dev/null")

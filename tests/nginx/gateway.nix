@@ -12,7 +12,6 @@ run "nginx-gateway"
     ../../packages/guacamole/etc/local/nginx
     ../../packages/openldap/etc/local/nginx/include/openldap.nginx
     ../../packages/http-gateway/etc/local/nginx
-    ../../packages/http-gateway/etc/local/credentials/gateway.session.m4.js
     ../../packages/mail/etc/local/nginx
     ../../packages/mail/etc/local/credentials/mail.domain.m4.js
     ../../packages/mail/etc/local/credentials/mail.m4.domain

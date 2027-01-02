@@ -72,7 +72,7 @@ before(async () => {
     [nginx, "http.d/0-proxy-headers.nginx"],
     [nginx, "http.d/0-realip.nginx"],
   ] as const
-  for (const sub of ["http.d", "server.d", "njs", "include"])
+  for (const sub of ["http.d", "server.d", "njs", "include", "gateway"])
     await mkdir(join(dir, sub))
   for (const [base, file] of files) {
     const source = readFileSync(join(base, file), "utf8")
@@ -225,13 +225,16 @@ const accounts = new Map([
   ["otlp:logs", "otlp"],
   ["rover:bones", "llama-extra,otlp-extra,gateway-extra"],
 ])
-const sessionKey = randomBytes(32).toString("hex")
+const sessionKey = randomBytes(256).toString("hex")
 const signedCookie = (
   payload: string,
   key = sessionKey,
   domain = host,
 ): string => {
-  const signature = createHmac("sha256", Buffer.from(key, "hex"))
+  const signature = createHmac(
+    "sha256",
+    Buffer.from(key, "hex").subarray(0, 32),
+  )
     .update(`\x00${domain}\x00${payload}`)
     .digest("base64")
   return `__Secure-gateway=${signature}.${Buffer.from(payload).toString("base64")}`
@@ -267,10 +270,7 @@ const start = async (
     join(dir, "mail.domain.js"),
     renderMail("mail.domain.m4.js", domains),
   )
-  await writeFile(
-    join(dir, "gateway.session.js"),
-    `export default Buffer.from("${key}", "hex")`,
-  )
+  await writeFile(join(dir, "gateway/session.js"), `export default "${key}"`)
   const controller = new AbortController()
   const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(5000)])
   const watcher = watch(dir)
@@ -664,7 +664,7 @@ test("sessions survive restarts until the signing key changes", async () => {
   equal((await probe()).status, 200)
   await stop()
   try {
-    await start(randomBytes(32).toString("hex"))
+    await start(randomBytes(256).toString("hex"))
     equal((await probe()).status, 401)
     equal(
       (await send("/private", { headers: { Authorization: basic } })).status,

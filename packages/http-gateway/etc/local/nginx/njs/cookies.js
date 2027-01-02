@@ -3,8 +3,9 @@
 import { cookies, is_secure, sign_json, verified_json } from "./utils.js"
 
 // @ts-expect-error
-import HMAC_SECRET from "/run/credentials/nginx.service/gateway.session.js"
+import session_key from "/run/local/nginx/gateway/session.js"
 
+const HMAC_SECRET = Buffer.from(session_key, "hex").subarray(0, 32)
 const COOKIE_NAME = "gateway"
 const COOKIE_TTL = 60 * 60 * 24 * 7
 
