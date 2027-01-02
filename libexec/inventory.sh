@@ -97,9 +97,10 @@ deploy)
     LOCK="$PWD/var/machines/$MACHINE/flake.lock"
     PIN="$(
       "${SSH[@]}" "${BSH[@]}" << BASH
+export -- NIX_CONFIG+=$'\nextra-experimental-features = nix-command flakes'
 cd -- /etc/local/nix
-nix --extra-experimental-features 'nix-command flakes' flake lock path:.
-nix --extra-experimental-features 'nix-command flakes' eval --raw --no-update-lock-file 'path:.#deploy.nodes.'${MACHINE@Q}'.profiles.system.path.drvPath' >&2
+nix flake lock path:.
+nix eval --raw --no-update-lock-file 'path:.#deploy.nodes.'${MACHINE@Q}'.profiles.system.path.drvPath' >&2
 cat -- flake.lock
 BASH
     )"

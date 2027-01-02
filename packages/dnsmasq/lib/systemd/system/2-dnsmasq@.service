@@ -3,6 +3,7 @@ Description              = dnsmasq - %I
 StopWhenUnneeded         = yes
 
 [Service]
+X-StopIfChanged          = no
 Restart                  = on-failure
 User                     = dnsmasq
 AmbientCapabilities      = CAP_NET_BIND_SERVICE CAP_NET_ADMIN CAP_NET_RAW
