@@ -1,19 +1,18 @@
 { pkgs, ... }:
 {
   imports = [
+    # ../../packages/postgresql
+    # ../../packages/qbittorrent
     ../../packages/_
     ../../packages/gh-mirror
     ../../packages/journal-remote
     ../../packages/media-player
     ../../packages/media-user
     ../../packages/openvpn-client
-    ../../packages/postgresql
-    ../../packages/qbittorrent
     ../../packages/service-monitor
     ../../packages/telemetry-collector
     ../../packages/versitygw
-    ../../packages/vnet
-    # ../../packages/wireguard-peer
+    ../../packages/wireguard-peer
     ../../packages/zfs
   ];
 
