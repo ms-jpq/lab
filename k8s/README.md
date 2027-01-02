@@ -1,25 +1,16 @@
 # README
 
-## Cluster Release Model
-
-| Revision | Managed by                        | Contents                       |
-| -------- | --------------------------------- | ------------------------------ |
-| 1        | Local `helm install`              | Bucket, credentials            |
-| 2+       | Flux `Kustomization(HelmRelease)` | Covering revision 1, workloads |
-
----
-
 ## Bucket Structure
 
 ```tree
 s3://<bucket>/<cluster>/
-├── helm-wrapper.tgz
+├── <release>.tgz
 │   └── helm-wrapper/
 │       ├── Chart.yaml
 │       ├── crds/
-│       │   └── <shard>.yaml
+│       │   └── bundle.yaml
 │       └── templates/
 │           └── resources.tpl
 └── manifests/
-    └── root.yaml
+    └── <release>.yaml
 ```
