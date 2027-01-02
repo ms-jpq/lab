@@ -22,7 +22,7 @@ while read -r LINK; do
 done <<< "$LINKS"
 
 if ((${#UNITS[@]})); then
-  export -- MV_UNITS="${UNITS[*]}" MAC_VTAPS="${TAPS[*]}"
+  export -- MV_UNITS="${UNITS[*]}" QEMU_SHIM_MAC_VTAPS="${TAPS[*]}"
 
   DIR="$RUN/systemd-winspawn@.service.d"
   mkdir -p -- "$DIR"

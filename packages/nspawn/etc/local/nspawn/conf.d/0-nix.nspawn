@@ -2,7 +2,7 @@
 Environment  = NIX_REMOTE=daemon
 
 [Files]
-BindReadOnly = /nix/store
+BindReadOnly = /nix/store:/nix/store:idmap
 BindReadOnly = /nix/var/nix/daemon-socket
 
 Bind         = /nix/var/nix/profiles/2-systemd-nspawn/${MACHINE}:/nix/var/nix/profiles:idmap

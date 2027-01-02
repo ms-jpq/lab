@@ -23,7 +23,7 @@ in
     "lib/libexec/qemu/libexec/!ip64alloc.sh" = qemu + "/libexec/ip64alloc.sh";
     "lib/libexec/qemu/libexec/!pprint.sh" = qemu + "/libexec/pprint.sh";
 
-    "etc/ssh/!sshd_config.d" = ubuntu + "/etc/ssh/sshd_config.d";
+    "etc/ssh/!sshd_config.d" = shellrc + "/layers/nix/root/etc/ssh/sshd_config.d";
     "lib/sysctl.d/!50-tcp-congestion.conf" = ubuntu + "/usr/local/lib/sysctl.d/50-tcp-congestion.conf";
     "lib/systemd/resolved.conf.d/!0-override.conf" =
       ubuntu + "/usr/local/lib/systemd/resolved.conf.d/0-override.conf";

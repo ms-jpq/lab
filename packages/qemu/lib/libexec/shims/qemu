@@ -8,7 +8,16 @@ if [[ -f ${RUNTIME_DIRECTORY:?}/vmspawn.conf ]]; then
 fi
 
 ARGV=("$@")
-read -r -a TAPS <<< "${MAC_VTAPS:-}"
+if [[ ${QEMU_SHIM_DISABLE_BALLOON:-} == yes ]]; then
+  for IDX in "${!ARGV[@]}"; do
+    if [[ ${ARGV[IDX]} == -readconfig ]]; then
+      sed -E -i -e '/^\[device "balloon0"\]$/,/^$/d' -- "${ARGV[IDX + 1]}"
+      break
+    fi
+  done
+fi
+
+read -r -a TAPS <<< "${QEMU_SHIM_MAC_VTAPS:-}"
 
 IDX=0
 while ((IDX < ${#TAPS[@]})); do
