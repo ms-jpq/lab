@@ -1,20 +1,20 @@
 ---
-# x-k8s:
-#   - apiVersion: k8up.io/v1
-#     kind: Schedule
-#     metadata:
-#       name: pg
-#       namespace: ${COMPOSE_PROJECT_NAME}
-#     spec:
-#       backup:
-#         schedule: "@daily-random"
-#         labelSelectors:
-#           - matchLabels:
-#               statefulset.kubernetes.io/pod-name: pg-0
-#       prune:
-#         schedule: "@weekly-random"
-#         retention:
-#           keepDaily: 7
+x-k8s:
+  - apiVersion: k8up.io/v1
+    kind: Schedule
+    metadata:
+      name: pg
+      namespace: ${COMPOSE_PROJECT_NAME}
+    spec:
+      backup:
+        schedule: "@daily-random"
+        labelSelectors:
+          - matchLabels:
+              statefulset.kubernetes.io/pod-name: pg-0
+      prune:
+        schedule: "@weekly-random"
+        retention:
+          keepDaily: 7
 
 services:
   wallabag:
@@ -26,11 +26,11 @@ services:
     environment:
       PHP_MEMORY_LIMIT: 512M
       SYMFONY__ENV__DATABASE_DRIVER: pdo_pgsql
-      SYMFONY__ENV__DATABASE_HOST:
-      SYMFONY__ENV__DATABASE_NAME: wallabag
-      SYMFONY__ENV__DATABASE_PASSWORD:
+      SYMFONY__ENV__DATABASE_HOST: pg
+      SYMFONY__ENV__DATABASE_NAME: ${COMPOSE_PROJECT_NAME}
+      SYMFONY__ENV__DATABASE_PASSWORD: ${COMPOSE_PROJECT_NAME}
       SYMFONY__ENV__DATABASE_PORT: 5432
-      SYMFONY__ENV__DATABASE_USER:
+      SYMFONY__ENV__DATABASE_USER: ${COMPOSE_PROJECT_NAME}
       SYMFONY__ENV__DOMAIN_NAME: https://pocket.${DOMAIN}
       SYMFONY__ENV__MAILER_DSN: smtp://host.home.arpa:25
     ports:
@@ -45,21 +45,22 @@ services:
     volumes:
       - data:/data
 
-  # pg:
-  #   image: docker.io/library/postgres:18
-  #   labels:
-  #     k8up.io/backupcommand: pg_dump --no-owner --no-privileges --username ${COMPOSE_PROJECT_NAME} --dbname ${COMPOSE_PROJECT_NAME}
-  #     kompose.controller.type: statefulset
-  #     kompose.volume.storage-class-name: mnt
-  #   environment:
-  #     POSTGRES_DB: ${COMPOSE_PROJECT_NAME}
-  #     POSTGRES_PASSWORD: ${COMPOSE_PROJECT_NAME}
-  #     POSTGRES_USER: ${COMPOSE_PROJECT_NAME}
-  #   ports:
-  #     - 5432
-  #   volumes:
-  #     - postgresql:/var/lib/postgresql
+  pg:
+    image: docker.io/library/postgres:18
+    labels:
+      k8up.io/backupcommand: pg_dump --no-owner --no-privileges --username ${COMPOSE_PROJECT_NAME} --dbname ${COMPOSE_PROJECT_NAME}
+      kompose.controller.type: statefulset
+      kompose.service.type: headless
+      kompose.volume.storage-class-name: mnt
+    environment:
+      POSTGRES_DB: ${COMPOSE_PROJECT_NAME}
+      POSTGRES_PASSWORD: ${COMPOSE_PROJECT_NAME}
+      POSTGRES_USER: ${COMPOSE_PROJECT_NAME}
+    ports:
+      - 5432
+    volumes:
+      - postgresql:/var/lib/postgresql
 
 volumes:
   data:
-  # postgresql:
+  postgresql:
