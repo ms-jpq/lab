@@ -5,6 +5,10 @@ shopt -s inherit_errexit
 
 cd -- "${0%/*}"
 
+if [[ -n ${UNDER:-} ]]; then
+  set -- --machine "${!#}" "${@:1:$#-1}"
+fi
+
 OPTS='sm:edk'
 LONG_OPTS='secrets,machine:,exec,diff,k8s'
 GO="$(getopt --options="$OPTS" --longoptions="$LONG_OPTS" --name="$0" -- "$@")"
@@ -68,7 +72,7 @@ if ((K8S)); then
     exit 2
   fi
   mkdir -p -- ./var/tmp
-  WORK=(./k8s/libexec/sync.sh @MACHINE@ ./var/tmp/@MACHINE@-build ./var/tmp/@MACHINE@-dist)
+  WORK=(./k8s/libexec/sync.sh)
 elif ((SECRETS)); then
   shopt -u failglob
   if (($#)); then
@@ -81,7 +85,7 @@ elif ((SECRETS)); then
   ./var/nix/bin/mtls-ca
   ./var/nix/bin/ovpn-tls-crypt
   find ./clusters -mindepth 1 -maxdepth 1 -type d -printf '%f\0' | xargs -r -0 -n 1 -P 0 -- ./var/nix/bin/flux-sops
-  WORK=(./libexec/discover.sh @MACHINE@)
+  WORK=(./libexec/discover.sh)
 elif [[ -z ${UNDER:-} ]]; then
   if ! ((EX)); then
     LINK="$BUILDS"
@@ -101,7 +105,7 @@ elif [[ -z ${UNDER:-} ]]; then
     ARGV=()
   fi
   export -- UNDER=1
-  WORK=("$0" --machine @MACHINE@ "${ARGV[@]}" -- "$@")
+  WORK=("$0" "${ARGV[@]}" -- "$@")
 else
   MACHINE="${MACHINES[*]}"
   if ((DIFF)); then
@@ -132,8 +136,8 @@ RESULTS="$(mktemp)"
 trap 'rm -f -- "$RESULTS"' EXIT
 STATUS=0
 # shellcheck disable=SC2016
-REPORT=(bash -c '"$@" && printf -- "%s\n" "$0" >> "$RESULTS"' @MACHINE@)
-printf -- '%s\0' "${MACHINES[@]}" | RESULTS="$RESULTS" xargs -r -0 -I @MACHINE@ -P "$PAR" -- "${REPORT[@]}" "${WORK[@]}" | "${TEE[@]}" || STATUS=$?
+REPORT=(bash -c '"$@" && printf -- "%s\n" "${!#}" >> "$RESULTS"' report)
+printf -- '%s\0' "${MACHINES[@]}" | RESULTS="$RESULTS" xargs --no-run-if-empty --null --max-args=1 --max-procs="$PAR" -- "${REPORT[@]}" "${WORK[@]}" | "${TEE[@]}" || STATUS=$?
 
 {
   tee << 'EOF'

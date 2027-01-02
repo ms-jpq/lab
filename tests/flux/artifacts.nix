@@ -16,6 +16,7 @@ let
       diffutils
       findutils
       gawk
+      gettext
       getopt
       gnum4
       gnupg
@@ -34,7 +35,9 @@ let
     root = ../..;
     fileset = pkgs.lib.fileset.unions [
       ../../k8s/libexec
-      ../../k8s/kustomize/release
+      ../../k8s/common.kustomization.yaml
+      ../../k8s/compose.kustomization.yaml
+      ../../k8s/helm-release.k8s.yml
       ../../k8sinfra/flux-system
       ../../libexec/read-facts.sh
       ../../libexec/render.sh
@@ -108,7 +111,8 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
   ${setupOpenPGP}
   KEY=k8s/mein.sops.agekey.asc
   gpg --batch --encrypt --default-recipient-self --output ".facts/$KEY" ${encrypted}/"$KEY"
-  ./k8s/libexec/compile.sh mein "$PWD/work" "$out/mein"
+  ./k8s/libexec/compile.sh mein "$PWD/work"
+  mv -- work/output "$out/mein"
   for STACK in disabled disabled-helm disabled-compose; do
     test ! -e "work/render/$STACK"
   done
@@ -158,9 +162,9 @@ pkgs.runCommand "test-flux-artifacts" { nativeBuildInputs = [ tools ]; } ''
 
   mv clusters/mein/crds/dogs.yaml clusters/mein/crds/missing.yaml
   mkdir failed
-  if ./k8s/libexec/compile.sh mein "$PWD/failed" "$PWD/partial" 2>failure.log; then
+  if ./k8s/libexec/compile.sh mein "$PWD/failed" 2>failure.log; then
     exit 1
   fi
   grep -q 'dogs.yaml' failure.log
-  test ! -e partial
+  test ! -e failed/output
 ''

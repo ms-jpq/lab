@@ -19,7 +19,8 @@ run "compose-readiness"
   ''
     cd "$TMPDIR"
     ln -s "$src/k8s" k8s
-    mkdir -p var dogs
+    mkdir -p -- var dogs compose
+    cp -- k8s/compose.kustomization.yaml compose/kustomization.yaml
     ln -s ${tools} var/nix
     export DOG_TOKEN=fixture
     echo 'name: rover' > dogs/config.sec.yml
@@ -73,7 +74,7 @@ run "compose-readiness"
       shared:
       data:
     EOF
-    bash k8s/libexec/compose.sh render "$PWD/dogs" komposed-dogs |
+    bash k8s/libexec/compose.sh "$PWD/dogs" "$PWD/compose" |
       gojq --yaml-input --slurp -e '
         def secrets: .[] | select(.kind == "Secret");
         (secrets | select(.stringData.DOG_TOKEN == "fixture").metadata.name) as $token |
