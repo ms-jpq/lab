@@ -52,9 +52,13 @@
         requestEncryptionCredentials = false;
       };
     };
+    hardware.graphics = {
+      enable = true;
+      extraPackages = [ pkgs.intel-media-driver ];
+    };
     environment.systemPackages = with pkgs; [
       figlet
-      intel-media-driver
+      libva-utils
       rclone
       wireguard-tools
       yt-dlp
