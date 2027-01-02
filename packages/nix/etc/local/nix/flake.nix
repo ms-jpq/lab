@@ -33,7 +33,7 @@
             set -Eeuo pipefail
             shopt -s inherit_errexit dotglob nullglob extglob failglob globstar
 
-            ${config.nix.package}/bin/nix flake update --flake path:/etc/local/nix nixpkgs
+            ${config.nix.package}/bin/nix flake update --flake ${config.system.autoUpgrade.flake} nixpkgs
           '';
 
           networking.hostName = hostName;
@@ -89,8 +89,7 @@
         profiles.system.path =
           let
             inherit (host) pkgs;
-            src = pkgs.deploy-rs.src;
-            deploy-rs = builtins.getFlake "tarball+${src.url}?narHash=${src.outputHash}";
+            deploy-rs = import pkgs.deploy-rs.src;
             deployPkgs = deploy-rs.overlays.default (pkgs // { deploy-rs.deploy-rs = pkgs.deploy-rs; }) pkgs;
           in
           deployPkgs.deploy-rs.lib.activate.nixos host;
