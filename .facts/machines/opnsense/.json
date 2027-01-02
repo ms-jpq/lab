@@ -44,6 +44,7 @@
     "console.freenas.enp1s0.pfsense.home.arpa@freenas.o-udp0.opnsense.home.arpa",
     "console.nuc.enp1s0.opnsense.home.arpa@nuc.enp1s0.opnsense.home.arpa",
     "console.orthanc.enp1s0.opnsense.home.arpa@orthanc.enp1s0.opnsense.home.arpa",
+    "grafana-mcp.freenas.enp1s0.pfsense.home.arpa@freenas.o-udp0.opnsense.home.arpa",
     "journal.esxi.enp1s0.opnsense.home.arpa@esxi.enp1s0.opnsense.home.arpa",
     "journal.nuc.enp1s0.opnsense.home.arpa@nuc.enp1s0.opnsense.home.arpa",
     "journal.orthanc.enp1s0.opnsense.home.arpa@orthanc.enp1s0.opnsense.home.arpa",
