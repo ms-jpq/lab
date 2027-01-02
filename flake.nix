@@ -36,7 +36,7 @@
           (package ./packages/openssh).passthru.init-ssh-ca
           (package ./packages/openvpn).passthru.init-tls-crypt
         ]
-        ++ (with toolchains; conv ++ crypto ++ m4 ++ sequoia ++ unix)
+        ++ (with toolchains; conv ++ crypto ++ sequoia ++ unix)
         ++ (with stable; [
           awscli2
           deploy-rs
