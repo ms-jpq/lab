@@ -1,5 +1,6 @@
 # NL
 
+define MARK_ACCEPT = 0xb00b0000
 define QBT_WG_MARK = 0xca6c
 
 table inet user {
@@ -8,6 +9,7 @@ table inet user {
   }
 
   chain premangle_overlay {
+    iifname "w-qbt" ct state new fib daddr type local meta l4proto { tcp, udp } th dport m5_assert([ENV_QBT_FORWARDED_PORT]) counter mark set mark | $MARK_ACCEPT accept
     iifname "w-qbt" ct state != { established, related } counter drop
   }
 
