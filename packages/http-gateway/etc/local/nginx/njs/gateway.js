@@ -12,12 +12,11 @@ import {
 } from "./utils.js"
 
 /** @param {NginxHTTPRequest} r */
-const login_or_401 = async (
-  r,
-  redirect = r.variables.request_uri ?? "/",
-  user = "",
-) => {
-  if (!/html/i.test(r.headersIn["Accept"] ?? "")) {
+const wants_html = (r) => /html/i.test(r.headersIn["Accept"] ?? "")
+
+/** @param {NginxHTTPRequest} r */
+const login_or_401 = async (r) => {
+  if (!wants_html(r)) {
     r.headersOut["WWW-Authenticate"] =
       `Basic realm="${r.variables["auth_group"]}"`
     return r.return(401)
@@ -28,7 +27,7 @@ const login_or_401 = async (
     "utf8",
   )
   const rendered = html.replace(/@REDIRECT|@USER/g, (token) =>
-    escape_html(token === "@USER" ? user : redirect),
+    token === "@USER" ? "" : escape_html(r.variables.request_uri ?? "/"),
   )
 
   r.headersOut["Content-Type"] = "text/html; charset=utf-8"
@@ -51,7 +50,7 @@ const login = async (r) => {
     string_or_empty(password),
   )
   if (!identity) {
-    return login_or_401(r, path, user)
+    return wants_html(r) ? r.return(303, path) : login_or_401(r)
   }
 
   set_session(r, identity)
