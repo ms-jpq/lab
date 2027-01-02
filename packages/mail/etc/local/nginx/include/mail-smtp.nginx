@@ -1,3 +1,4 @@
+include        /run/local/certbot/nginx/*.nginx;
 auth_http      http://unix:/run/local/nginx/mail-auth.sock:/smtp;
 protocol       smtp;
 proxy_protocol on;
