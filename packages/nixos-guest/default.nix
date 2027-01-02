@@ -28,10 +28,13 @@ let
     };
     services = {
       openssh.enable = true;
-      resolved.settings.Resolve = {
-        Cache = "no";
-        MulticastDNS = "yes";
-      };
+      resolved.enable = true;
+    };
+    environment.etc = {
+      "systemd/resolved.conf.d/0-override.conf".source =
+        ../systemd-resolved/lib/systemd/resolved.conf.d/0-override.conf;
+      "systemd/timesyncd.conf.d/0-override.conf".source =
+        ../systemd-timesyncd/lib/systemd/timesyncd.conf.d/0-override.conf;
     };
   };
   container = pkgs.nixos [
