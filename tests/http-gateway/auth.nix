@@ -104,10 +104,14 @@ in
             page = machine.succeed(f"{browser} -i {site}/fetch?dog=spot")
             assert "401" in page and "www-authenticate:" not in page.lower(), page
             assert 'action="/_gateway/welcome"' in page and 'value="/fetch?dog=spot"' in page, page
+            other = next(account for account in services.values() if account != user)
+            denied = machine.succeed(f"{browser} -i -u {other}:test-only {site}/fetch?dog=spot")
+            assert "403" in denied and 'action="/_gateway/welcome"' in denied and 'value="/fetch?dog=spot"' in denied, denied
             wrong = f"{browser} -d 'username={user}&password=wrong&redirect=/fetch?dog=spot'"
-            retry = machine.succeed(f"{wrong} -i -L --max-redirs 1 {site}/_gateway/welcome")
-            assert "303" in retry and "401" in retry and "set-cookie:" not in retry.lower(), retry
+            retry = machine.succeed(f"{wrong} -i {site}/_gateway/welcome")
+            assert "401" in retry.splitlines()[0] and "set-cookie:" not in retry.lower(), retry
             assert 'action="/_gateway/welcome"' in retry and 'value="/fetch?dog=spot"' in retry, retry
+            assert f'name="username" value="{user}"' in retry, retry
             login = f"{browser} -d 'username={user}&password=test-only&redirect=/fetch?dog=spot'"
             status = machine.succeed(f"{login} -o /dev/null -w '%{{http_code}}:%header{{location}}' {site}/_gateway/welcome")
             assert status in ("303:/fetch?dog=spot", f"303:{site}/fetch?dog=spot"), status

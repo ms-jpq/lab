@@ -11,15 +11,19 @@ import {
   string_or_empty,
 } from "./utils.js"
 
-/** @param {NginxHTTPRequest} r */
-const wants_html = (r) => /html/i.test(r.headersIn["Accept"] ?? "")
-
-/** @param {NginxHTTPRequest} r */
-const login_or_401 = async (r) => {
-  if (!wants_html(r)) {
-    r.headersOut["WWW-Authenticate"] =
-      `Basic realm="${r.variables["auth_group"]}"`
-    return r.return(401)
+/**
+ * @param {NginxHTTPRequest} r
+ * @param {401 | 403} status
+ * @param {string} redirect
+ * @param {string} user
+ */
+const deny = async (r, status, redirect, user) => {
+  if (!/html/i.test(r.headersIn["Accept"] ?? "")) {
+    if (status === 401) {
+      r.headersOut["WWW-Authenticate"] =
+        `Basic realm="${r.variables["auth_group"]}"`
+    }
+    return r.return(status)
   }
 
   const html = await fs.promises.readFile(
@@ -27,18 +31,18 @@ const login_or_401 = async (r) => {
     "utf8",
   )
   const rendered = html.replace(/@REDIRECT|@USER/g, (token) =>
-    token === "@USER" ? "" : escape_html(r.variables.request_uri ?? "/"),
+    escape_html(token === "@USER" ? user : redirect),
   )
 
   r.headersOut["Content-Type"] = "text/html; charset=utf-8"
-  return r.return(401, rendered)
+  return r.return(status, rendered)
 }
 
 /** @param {NginxHTTPRequest} r */
 const login = async (r) => {
   const origin = same_origin(r)
   if (!origin) {
-    return r.return(403)
+    return deny(r, 403, "/", "")
   }
 
   const { username, password, redirect } = qs.parse(await r.readRequestText())
@@ -50,7 +54,7 @@ const login = async (r) => {
     string_or_empty(password),
   )
   if (!identity) {
-    return wants_html(r) ? r.return(303, path) : login_or_401(r)
+    return deny(r, 401, path, user)
   }
 
   set_session(r, identity)
@@ -102,7 +106,12 @@ const authorize = async (r) => {
     header,
   })
   if (!identity) {
-    return authenticated ? r.return(403) : login_or_401(r)
+    return deny(
+      r,
+      authenticated ? 403 : 401,
+      r.variables.request_uri ?? "/",
+      "",
+    )
   }
 
   r.variables["gateway_verified_user"] = identity.user

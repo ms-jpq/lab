@@ -11,17 +11,14 @@ in
       data =
         pkgs.runCommand "openldap-fixture.ldif"
           {
-            nativeBuildInputs = with pkgs; [
-              gnum4
-              libossp_uuid
-            ];
+            nativeBuildInputs = [ pkgs.gnum4 ];
           }
           ''
             set -Eeuo pipefail
             HASH='{SSHA}zvWzX6K/WFImjDvKqLHI099OmZPmdMXX'
             m4 --prefix-builtins --fatal-warnings \
               -DENV_LDAP_GROUPS=media,root,med,gateway,llama,otlp \
-              -DENV_LDAP_USERS=testuser@media,spot@gateway,llama@llama,otlp@otlp \
+              -DENV_LDAP_USERS=testuser@media,spot@gateway \
               -DSEC_LDAP_PASSWD="testuser:$HASH,ungrouped:$HASH,spot:$HASH,llama:$HASH,otlp:$HASH" \
               ${../../packages/unix/lib/libexec/m4/prelude.m4} ${src}/etc/local/credentials/data.m4.ldif > "$out"
           '';
@@ -93,6 +90,9 @@ in
         assert "204" in headers[0], headers
         assert "x-forwarded-user: testuser" in headers, headers
         assert "x-forwarded-groups: media" in headers, headers
+    for account in ["llama", "otlp"]:
+        headers = machine.succeed(f"{curl} -u {account}:test-only").lower().splitlines()
+        assert f"x-forwarded-groups: {account}" in headers, headers
     headers = machine.succeed(f"{curl} -u ungrouped:test-only").lower().splitlines()
     assert "204" in headers[0] and "x-forwarded-user: ungrouped" in headers, headers
     assert "x-forwarded-groups:" in [h.strip() for h in headers], headers
