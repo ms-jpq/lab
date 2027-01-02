@@ -45,7 +45,8 @@ RSY=(
   --keep-dirlinks
   --recursive
   --mkpath
-  --executability
+  --perms
+  --chmod=u+w
   --checksum
   --filter='protect /flake.lock'
   --delete
