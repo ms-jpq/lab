@@ -4,4 +4,4 @@ set -Eeuo pipefail
 shopt -s inherit_errexit
 
 DATASET="$1"
-/run/current-system/sw/lib/libexec/age/read.sh zfs.key | zfs load-key -L prompt "$DATASET"
+/run/current-system/sw/lib/libexec/age/decrypt.sh zfs.key | zfs load-key -L prompt "$DATASET"

@@ -1,5 +1,5 @@
 [Unit]
-Description    = Decrypt age credential
+Description    = Re-encrypt age credential
 CollectMode    = inactive-or-failed
 
 [Service]
@@ -10,4 +10,4 @@ StandardError  = journal
 PrivateNetwork = yes
 
 ExecSearchPath = %t/current-system/sw/bin
-ExecStart      = %t/current-system/sw/lib/libexec/age/decrypt.sh
+ExecStart      = %t/current-system/sw/lib/libexec/age/reencrypt.sh

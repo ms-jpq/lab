@@ -3,8 +3,5 @@
 set -Eeuo pipefail
 shopt -s inherit_errexit
 
-: "${REMOTE_ADDR:?}"
-
-NAME="${REMOTE_ADDR##*/}"
-CREDENTIAL="$("${0%/*}/read.sh" "$NAME" | systemd-creds encrypt --with-key=host --name="$NAME" -- - -)"
-printf -- '%s\n' "$CREDENTIAL"
+NAME="$1"
+exec -- age --decrypt -i /etc/ssh/ssh_host_ed25519_key -- "/etc/local/credentials/$NAME.age"
