@@ -12,7 +12,7 @@ DST="$3"
 shift -- 3
 
 if [[ ${RECUR:-} != 1 ]]; then
-  mkdir -- "$TMP" "$DST"
+  mkdir -p -- "$TMP" "$DST"
   trap 'rm -rf -- "$TMP" "$DST"' EXIT
 
   RECUR=1 ./var/nix/bin/denv -- ./.facts/k8s/.env ./k8s/libexec/sync.sh "$CLUSTER" "$TMP" "$DST"

@@ -1,20 +1,20 @@
 ---
-# x-k8s:
-#   - apiVersion: k8up.io/v1
-#     kind: Schedule
-#     metadata:
-#       name: pg
-#       namespace: ${COMPOSE_PROJECT_NAME}
-#     spec:
-#       backup:
-#         schedule: "@daily-random"
-#         labelSelectors:
-#           - matchLabels:
-#               statefulset.kubernetes.io/pod-name: pg-0
-#       prune:
-#         schedule: "@weekly-random"
-#         retention:
-#           keepDaily: 7
+x-k8s:
+  - apiVersion: k8up.io/v1
+    kind: Schedule
+    metadata:
+      name: pg
+      namespace: ${COMPOSE_PROJECT_NAME}
+    spec:
+      backup:
+        schedule: "@daily-random"
+        labelSelectors:
+          - matchLabels:
+              statefulset.kubernetes.io/pod-name: pg-0
+      prune:
+        schedule: "@weekly-random"
+        retention:
+          keepDaily: 7
 
 services:
   # https://miniflux.app/docs/keyboard_shortcuts.html
@@ -31,33 +31,33 @@ services:
       CLEANUP_ARCHIVE_READ_DAYS: -1
       CLEANUP_ARCHIVE_UNREAD_DAYS: -1
       CREATE_ADMIN: 1
-      DATABASE_URL:
+      DATABASE_URL: postgres://${COMPOSE_PROJECT_NAME}:${COMPOSE_PROJECT_NAME}@pg.${COMPOSE_PROJECT_NAME}.svc.cluster.home.arpa/${COMPOSE_PROJECT_NAME}
       HTTP_CLIENT_PROXY: socks5://cloudflare-warp.ext.svc.cluster.home.arpa:1081
       HTTP_CLIENT_TIMEOUT: &timeout 600
       INVIDIOUS_INSTANCE: youku.${DOMAIN}
       MEDIA_PROXY_HTTP_CLIENT_TIMEOUT: *timeout
-      MEDIA_PROXY_RESOURCE_TYPES: image,audio,video
       MEDIA_PROXY_MODE: all
+      MEDIA_PROXY_RESOURCE_TYPES: image,audio,video
       RUN_MIGRATIONS: 1
       WORKER_POOL_SIZE:
       YOUTUBE_EMBED_URL_OVERRIDE: https://youku.${DOMAIN}/embed/
     ports:
       - 8080
 
-  # pg:
-  #   image: docker.io/library/postgres:18
-  #   labels:
-  #     k8up.io/backupcommand: pg_dump --no-owner --no-privileges --username ${COMPOSE_PROJECT_NAME} --dbname ${COMPOSE_PROJECT_NAME}
-  #     kompose.controller.type: statefulset
-  #     kompose.volume.storage-class-name: mnt
-  #   environment:
-  #     POSTGRES_DB: ${COMPOSE_PROJECT_NAME}
-  #     POSTGRES_PASSWORD: ${COMPOSE_PROJECT_NAME}
-  #     POSTGRES_USER: ${COMPOSE_PROJECT_NAME}
-  #   ports:
-  #     - 5432
-  #   volumes:
-  #     - postgresql:/var/lib/postgresql
+  pg:
+    image: docker.io/library/postgres:18
+    labels:
+      k8up.io/backupcommand: pg_dump --no-owner --no-privileges --username ${COMPOSE_PROJECT_NAME} --dbname ${COMPOSE_PROJECT_NAME}
+      kompose.controller.type: statefulset
+      kompose.volume.storage-class-name: mnt
+    environment:
+      POSTGRES_DB: ${COMPOSE_PROJECT_NAME}
+      POSTGRES_PASSWORD: ${COMPOSE_PROJECT_NAME}
+      POSTGRES_USER: ${COMPOSE_PROJECT_NAME}
+    ports:
+      - 5432
+    volumes:
+      - postgresql:/var/lib/postgresql
 
-# volumes:
-#   postgresql:
+volumes:
+  postgresql:

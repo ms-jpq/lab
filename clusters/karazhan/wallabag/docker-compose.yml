@@ -50,7 +50,6 @@ services:
     labels:
       k8up.io/backupcommand: pg_dump --no-owner --no-privileges --username ${COMPOSE_PROJECT_NAME} --dbname ${COMPOSE_PROJECT_NAME}
       kompose.controller.type: statefulset
-      kompose.service.type: headless
       kompose.volume.storage-class-name: mnt
     environment:
       POSTGRES_DB: ${COMPOSE_PROJECT_NAME}
