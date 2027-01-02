@@ -2,13 +2,13 @@
 {
   imports = [
     # ../../packages/postgresql
-    # ../../packages/qbittorrent
     ../../packages/_
     ../../packages/gh-mirror
     ../../packages/journal-remote
     ../../packages/media-player
     ../../packages/media-user
     ../../packages/openvpn-client
+    ../../packages/qbittorrent
     ../../packages/service-monitor
     ../../packages/telemetry-collector
     ../../packages/versitygw

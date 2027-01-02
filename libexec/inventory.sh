@@ -101,10 +101,11 @@ deploy)
   else
     LOCK="$PWD/var/machines/$MACHINE/flake.lock"
     PIN="$(
-      "${SSH[@]}" "${BSH[@]}" << 'BASH'
+      "${SSH[@]}" "${BSH[@]}" << BASH
 cd -- /etc/local/nix
 nix --extra-experimental-features 'nix-command flakes' flake lock path:.
-cat flake.lock
+nix --extra-experimental-features 'nix-command flakes' eval --raw --no-update-lock-file 'path:.#deploy.nodes.'${MACHINE@Q}'.profiles.system.path.drvPath' >&2
+cat -- flake.lock
 BASH
     )"
     printf -- '%s\n' "$PIN" > "$LOCK"
