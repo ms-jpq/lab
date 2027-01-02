@@ -17,16 +17,13 @@ in
         "etc/local/k3s/containerd/.*"
         "etc/local/k3s/manifests/.*"
         "etc/local/k3s/resolv[.]conf"
-        "lib/libexec/k3s/down[.]nft"
       ];
-      nixValues = [ pkgs.nftables ];
       replace = true;
     }
   ];
 
   nixos = {
     environment.systemPackages = with pkgs; [
-      nftables
       (writeShellScriptBin "k9s" ''
         export -- K9S_SKIN="../../../..${pkgs.k9s}/share/k9s/skins/rose-pine-dawn"
         export -- LC_ALL=en_CA.UTF-8 KUBECONFIG="''${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
